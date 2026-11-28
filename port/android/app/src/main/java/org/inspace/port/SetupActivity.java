@@ -23,10 +23,12 @@ import java.io.OutputStream;
 /**
  * Start: the game when its files are in the game folder (the app's external files folder, which
  * the port's platform_data_dir() names), else a page that names that folder and can copy the
- * user's own game folder into it (the system's folder picker).
+ * user's own game folder into it (the system's folder picker).  Game files found a few folders
+ * down (a folder that holds the game folder was copied) are moved up to the game folder.
  */
 public class SetupActivity extends Activity {
     private static final int PICK_FOLDER = 1;
+    private static final int SEARCH_DEPTH = 3;
 
     private TextView message;
     private Button importButton;
@@ -52,7 +54,7 @@ public class SetupActivity extends Activity {
             if (haveGame()) {
                 startGame();
             } else {
-                showMissing();
+                showNotFound();
             }
         });
         LinearLayout page = new LinearLayout(this);
@@ -73,9 +75,8 @@ public class SetupActivity extends Activity {
         return getExternalFilesDir(null);
     }
 
-    private boolean haveGame() {
-        File dir = gameFolder();
-        String[] names = dir != null ? dir.list() : null;
+    private static boolean holdsGame(File dir) {
+        String[] names = dir.list();
         if (names != null) {
             for (String name : names) {
                 if (name.equalsIgnoreCase("INSPACE.EXE")) {
@@ -86,9 +87,51 @@ public class SetupActivity extends Activity {
         return false;
     }
 
+    /** The folder at most depth levels below dir that holds INSPACE.EXE, or null. */
+    private static File findGame(File dir, int depth) {
+        if (holdsGame(dir)) {
+            return dir;
+        }
+        File[] subs = depth > 0 ? dir.listFiles(File::isDirectory) : null;
+        if (subs != null) {
+            for (File sub : subs) {
+                File found = findGame(sub, depth - 1);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** True when the game folder holds the game, after moving it up from a folder below. */
+    private boolean haveGame() {
+        File dir = gameFolder();
+        File found = dir != null ? findGame(dir, SEARCH_DEPTH) : null;
+        if (found == null) {
+            return false;
+        }
+        File[] files = found.listFiles();
+        if (!found.equals(dir) && files != null) {
+            for (File f : files) {
+                if (!f.renameTo(new File(dir, f.getName()))) {
+                    return false;
+                }
+            }
+        }
+        return holdsGame(dir);
+    }
+
     private void startGame() {
         startActivity(new Intent(this, GameActivity.class));
         finish();
+    }
+
+    private void showNotFound() {
+        File dir = gameFolder();
+        String[] names = dir != null ? dir.list() : null;
+        String list = names == null || names.length == 0 ? "-" : android.text.TextUtils.join(", ", names);
+        message.setText(getString(R.string.setup_not_found, dir != null ? dir.getPath() : "?", list));
     }
 
     private void showMissing() {
@@ -121,7 +164,7 @@ public class SetupActivity extends Activity {
                 } else if (haveGame()) {
                     startGame();
                 } else {
-                    showMissing();
+                    showNotFound();
                 }
             });
         }, "import").start();
