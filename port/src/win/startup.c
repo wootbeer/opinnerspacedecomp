@@ -10,7 +10,7 @@ int win_init(void)
 {
     char exe[1024];
 
-    expand_compressed();
+    install_from_disks();
     profile_first_start();
     gdi_init();
     controls_register();
