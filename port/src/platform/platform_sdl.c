@@ -176,6 +176,15 @@ const char *platform_data_dir(void)
 #endif
 }
 
+int platform_keeps_log(void)
+{
+#ifdef SDL_PLATFORM_ANDROID
+    return 1;
+#else
+    return 0;
+#endif
+}
+
 int platform_full_screen(void)
 {
 #ifdef SDL_PLATFORM_ANDROID

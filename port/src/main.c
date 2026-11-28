@@ -11,6 +11,42 @@
 #include <stdlib.h>
 #include <string.h>
 
+static FILE *log_file;              /* PORT.LOG in the game folder (platform_keeps_log) */
+static SDL_LogOutputFunction log_default;
+static void *log_default_data;
+
+static void SDLCALL log_both(void *data, int category, SDL_LogPriority priority, const char *message)
+{
+    (void)data;
+    log_default(log_default_data, category, priority, message);
+    fprintf(log_file, "%s\n", message);
+    fflush(log_file);
+}
+
+/* Where nobody sees the console (Android): the log also goes to PORT.LOG
+ * in the game folder, readable with a file manager. */
+static void log_to_file(void)
+{
+    char path[1024];
+
+    SDL_snprintf(path, sizeof path, "%s/PORT.LOG", platform_data_dir());
+    if (!(log_file = fopen(path, "w")))
+        return;
+    SDL_GetLogOutputFunction(&log_default, &log_default_data);
+    SDL_SetLogOutputFunction(log_both, NULL);
+}
+
+/* A start-up failure: logged and shown, since a console may not be seen. */
+static int fail(const char *what)
+{
+    char text[600];
+
+    SDL_snprintf(text, sizeof text, "%s: %s", what, SDL_GetError());
+    SDL_Log("%s", text);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Inner Space", text, NULL);
+    return 1;
+}
+
 static int frame_limit = -1;        /* --frames N: run N frames, then exit */
 static const char *dump_path;       /* --dump FILE: save the last frame */
 static int shot_every;              /* --shots N: also save every Nth frame */
@@ -381,16 +417,14 @@ int main(int argc, char **argv)
         else
             SDL_strlcpy(cmd, argv[i], sizeof cmd);
     }
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
-        fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
-        return 1;
-    }
-    if (!video_open("Inner Space", 640, 480)) {
-        fprintf(stderr, "video: %s\n", SDL_GetError());
-        return 1;
-    }
+    if (platform_keeps_log())
+        log_to_file();
+    if (!SDL_Init(SDL_INIT_VIDEO))
+        return fail("SDL_Init");
+    if (!video_open("Inner Space", 640, 480))
+        return fail("video");
     if (!win_init())
-        return 1;
+        return fail("start");
     r = win_run(cmd);
     finish(r);
     return r;

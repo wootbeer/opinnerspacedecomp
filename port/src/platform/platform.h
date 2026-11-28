@@ -49,6 +49,8 @@ const char *platform_data_dir(void);
 /* How the picture is shown: 1 on phones and tablets (Android), the whole
  * screen with the picture scaled to fit; 0 elsewhere, a window with the
  * picture scaled by whole numbers. */
+/* Whether the log also goes to PORT.LOG in the game folder (no console). */
+int platform_keeps_log(void);
 int platform_full_screen(void);
 
 /* A file shipped with the port (the fonts), from the folder of the

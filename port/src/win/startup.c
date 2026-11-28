@@ -1,4 +1,5 @@
 /* Start-up of the native layer and the call of the game's WinMain. */
+#include <SDL3/SDL_error.h>
 #include <stdio.h>
 
 #include "user.h"
@@ -16,7 +17,7 @@ int win_init(void)
     dialog_register();
     menu_register();
     if (!dos_to_host(GAME_DIR "INSPACE.EXE", exe, sizeof exe) || !dgroup_init(exe) || !module_init()) {
-        fprintf(stderr, "cannot read INSPACE.EXE (%s)\n", exe);
+        SDL_SetError("cannot read INSPACE.EXE (%s)", exe);
         return 0;
     }
     return 1;
