@@ -16,7 +16,8 @@ android {
         minSdk 21
         targetSdk 35
         versionCode 1
-        versionName '0.1'
+        // -Pinspace.build=<commit> names the build in Share log
+        versionName '0.1' + (project.hasProperty('inspace.build') ? '-' + project.property('inspace.build') : '')
         ndk {
             abiFilters 'arm64-v8a', 'x86_64'
         }
