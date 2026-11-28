@@ -25,8 +25,9 @@ import java.io.RandomAccessFile;
 import java.util.Date;
 
 /**
- * Share log, the app icon's long-press shortcut (res/xml/shortcuts.xml): the device, the port's
- * PORT.LOG from the game folder and the app's recent system log (which holds native crashes) in one
+ * Share log, the app icon's long-press shortcut (res/xml/shortcuts.xml): the device, the game
+ * folder's INSPACE.INI, WIN.INI and the port's PORT.LOG, and the app's recent system log (which
+ * holds native crashes) in one
  * text file, handed to Android's share sheet.  It runs in a process of its own, so it works when
  * the game won't start.
  */
@@ -78,6 +79,8 @@ public class ShareLogActivity extends Activity {
                 w.println("=== Game folder " + games + " ===");
                 String[] names = games.list();
                 w.println(names == null ? "(can't list it)" : android.text.TextUtils.join(", ", names));
+                tail(w, "INSPACE.INI", new File(games, "INSPACE.INI"));
+                tail(w, "WIN.INI", new File(games, "WIN.INI"));
                 tail(w, "PORT.LOG", new File(games, "PORT.LOG"));
             }
             w.println();

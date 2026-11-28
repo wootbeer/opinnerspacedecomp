@@ -24,7 +24,8 @@ static void SDLCALL log_both(void *data, int category, SDL_LogPriority priority,
 }
 
 /* Where nobody sees the console (Android): the log also goes to PORT.LOG
- * in the game folder, readable with a file manager. */
+ * in the game folder, readable with a file manager, with --frame-stats'
+ * lines. */
 static void log_to_file(void)
 {
     char path[1024];
@@ -419,8 +420,10 @@ int main(int argc, char **argv)
         else
             SDL_strlcpy(cmd, argv[i], sizeof cmd);
     }
-    if (platform_keeps_log())
+    if (platform_keeps_log()) {
         log_to_file();
+        video_frame_stats();
+    }
     if (!SDL_Init(SDL_INIT_VIDEO))
         return fail("SDL_Init");
     if (!video_open("Inner Space", 640, 480))
