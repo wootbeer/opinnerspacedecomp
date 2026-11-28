@@ -161,10 +161,11 @@ folder); it pauses while the app is in the background.
 
 The game can be run straight from its master disks' files, without the
 1994 installer: on every start, files the disks keep compressed
-(`INSPACE.EX_`, `ISPACE.DL_`, …, Microsoft's COMPRESS.EXE format) are
+(`INSPACE.EX_`, `ISPACE.DL_`, …, Microsoft's COMPRESS.EXE formats) are
 expanded next to themselves under their full names, in the game folder
 and up to three folders below it. The compressed files are kept, and a
-file already expanded is left alone.
+file already expanded is left alone. Files the port can't expand are
+named in the log (PORT.LOG in the game folder on Android).
 
 On the first start, with no INSPACE.INI in the game folder, the port
 writes the one the 1994 installer left (all parts in `C:\SPACE\`, Normal

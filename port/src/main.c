@@ -43,6 +43,8 @@ static int fail(const char *what)
 
     SDL_snprintf(text, sizeof text, "%s: %s", what, SDL_GetError());
     SDL_Log("%s", text);
+    if (log_file)
+        SDL_strlcat(text, "\n\nMore in PORT.LOG in the game folder.", sizeof text);
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Inner Space", text, NULL);
     return 1;
 }
