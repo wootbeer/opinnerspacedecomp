@@ -1,0 +1,384 @@
+/* The port's settings screen: its own INSPACE.INI [Port] options and the
+ * gamepad's keys in one dialog in the look of the game's (Helv 8, Windows
+ * 3.1 controls), built from the table below; OK writes what changed,
+ * Cancel nothing (port/README.md "Settings screen").  It is a modal
+ * dialog of another task, as WinHelp was: the game's idle check (2:11f8)
+ * sees another task's window active and stops the game (and its music),
+ * and starts it again when the dialog has gone. */
+#include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_stdinc.h>
+
+#include "user.h"
+
+#define INI "INSPACE.INI"
+#define CB_GETCOUNT (WM_USER + 6)
+#define CBS_DROPDOWN 2
+#define CBS_DROPDOWNLIST 3
+#define BS_DEFPUSHBUTTON 1
+#define BS_GROUPBOX 7
+#define SS_RIGHT 2
+#define CLASS_BUTTON 0x80
+#define CLASS_STATIC 0x82
+#define CLASS_COMBO 0x85
+#define NO_ID 0xffff
+#define FIRST_ID 100            /* the control of row i is FIRST_ID + i */
+#define MAX_ROWS 64
+#define VALUE_LEN 256
+
+/* Layout, in dialog units. */
+#define MARGIN 7
+#define COLUMN_W 140
+#define COLUMNS 2
+#define LINE_H 14
+#define FIELD_H 12
+#define LABEL_W 56
+#define GROUP_TOP 11
+#define GROUP_BOTTOM 4
+#define DROP_H 80               /* a combo box with its list */
+#define BUTTON_W 50
+#define BUTTON_H 14
+#define DIALOG_W (4 * MARGIN + COLUMNS * COLUMN_W + (COLUMNS - 1) * MARGIN) /* columns inside group boxes */
+
+typedef struct Kind Kind;
+
+typedef struct {
+    char key[32];               /* [Port] key */
+    char label[80];
+    const Kind *kind;
+    const char *def;            /* the value when the INI has none */
+    const char *section;        /* rows of a section are together, in a group box */
+} Row;
+
+/* A control type: its columns, the control, how it shows a value and
+ * reads one back. */
+struct Kind {
+    int columns;
+    int labelled;               /* a static label left of the control */
+    uint8_t cls;
+    DWORD style;
+    int height;
+    void (*show)(HWND c, const char *value);
+    void (*read)(HWND c, char *out, int size);
+};
+
+static void check_show(HWND c, const char *value);
+static void check_read(HWND c, char *out, int size);
+static void keys_show(HWND c, const char *value);
+static void list_read(HWND c, char *out, int size);
+static void path_show(HWND c, const char *value);
+static void text_read(HWND c, char *out, int size);
+
+static const Kind CHECK = {COLUMNS, 0, CLASS_BUTTON, BS_AUTOCHECKBOX, FIELD_H, check_show, check_read};
+static const Kind KEYS = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
+static const Kind SOUNDFONT = {COLUMNS, 1, CLASS_COMBO, CBS_DROPDOWN | WS_VSCROLL, DROP_H, path_show, text_read};
+
+#define PORT_OPTIONS "Port options"
+
+/* The port's options (port/README.md "Settings"), one row each: the
+ * [Port] key, the label, the control, the default, whether it is read
+ * only when the game starts, the section. */
+static const struct {
+    const char *key, *label;
+    const Kind *kind;
+    const char *def;
+    int restart;
+    const char *section;
+} options[] = {
+    {"CopyCheck", "1994 copy check (limited copy without the key)", &CHECK, "0", 1, PORT_OPTIONS},
+    {"HelpMissing", "1994 \"Cannot find the file\" box for the dialogs' Help", &CHECK, "0", 0, PORT_OPTIONS},
+    {"SoundFont", "SoundFont:", &SOUNDFONT, "", 1, PORT_OPTIONS},
+};
+
+/* What a pad button can send: the keys of port/README.md's Gamepad table. */
+static const char *const pad_keys[] = {"Return", "Escape", "Space", "Tab", "P", "Alt+G", SETTINGS_KEYS, "H", "R",
+                                       "Up", "Down", "Left", "Right", "Ctrl", "CapsLock", "None"};
+
+static struct {
+    Row rows[MAX_ROWS];
+    int n;
+    char was[MAX_ROWS][VALUE_LEN];
+    int open;
+} set;
+
+static void build_rows(void)
+{
+    const PadBinding *b;
+    Row *r;
+    size_t i;
+
+    set.n = 0;
+    for (i = 0; i < SDL_arraysize(options); i++) {
+        r = &set.rows[set.n++];
+        SDL_strlcpy(r->key, options[i].key, sizeof r->key);
+        SDL_snprintf(r->label, sizeof r->label, "%s%s", options[i].label, options[i].restart ? " *" : "");
+        r->kind = options[i].kind;
+        r->def = options[i].def;
+        r->section = options[i].section;
+    }
+    for (i = 0; (b = pad_binding((int)i)) && set.n < MAX_ROWS; i++) {
+        r = &set.rows[set.n++];
+        SDL_snprintf(r->key, sizeof r->key, "Pad%s", b->name);
+        SDL_snprintf(r->label, sizeof r->label, "%s:", b->label);
+        r->kind = &KEYS;
+        r->def = b->keys;
+        r->section = "Gamepad buttons send";
+    }
+}
+
+static void check_show(HWND c, const char *value)
+{
+    SendMessage(c, BM_SETCHECK, SDL_atoi(value) != 0, 0);
+}
+
+static void check_read(HWND c, char *out, int size)
+{
+    SDL_strlcpy(out, SendMessage(c, BM_GETCHECK, 0, 0) ? "1" : "0", (size_t)size);
+}
+
+/* The item that is value (any case), added when it is not there. */
+static int item_of(HWND c, const char *value)
+{
+    char item[VALUE_LEN];
+    int i, n = (int)SendMessage(c, CB_GETCOUNT, 0, 0);
+
+    for (i = 0; i < n; i++)
+        if (SendMessage(c, CB_GETLBTEXT, (WPARAM)i, (LPARAM)item) >= 0 && !SDL_strcasecmp(item, value))
+            return i;
+    return (int)SendMessage(c, CB_ADDSTRING, 0, (LPARAM)value);
+}
+
+static void keys_show(HWND c, const char *value)
+{
+    size_t i;
+
+    for (i = 0; i < SDL_arraysize(pad_keys); i++)
+        SendMessage(c, CB_ADDSTRING, 0, (LPARAM)pad_keys[i]);
+    SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, value), 0);
+}
+
+static void list_read(HWND c, char *out, int size)
+{
+    char item[VALUE_LEN] = "";
+
+    SendMessage(c, CB_GETLBTEXT, (WPARAM)SendMessage(c, CB_GETCURSEL, 0, 0), (LPARAM)item);
+    SDL_strlcpy(out, item, (size_t)size);
+}
+
+/* The field holds the path; the list offers the game folder's .sf2 files. */
+static void path_show(HWND c, const char *value)
+{
+    char folder[1024], path[1200];
+    char **found;
+    size_t len;
+    int i, n = 0;
+
+    if (dos_to_host(GAME_DIR, folder, sizeof folder) && (len = SDL_strlen(folder)) > 0 &&
+        (found = SDL_GlobDirectory(folder, "*.sf2", SDL_GLOB_CASEINSENSITIVE, &n))) {
+        for (i = 0; i < n; i++) {
+            SDL_snprintf(path, sizeof path, "%s%s%s", folder, SDL_strchr("/\\", folder[len - 1]) ? "" : "/",
+                         found[i]);
+            SendMessage(c, CB_ADDSTRING, 0, (LPARAM)path);
+        }
+        SDL_free(found);
+    }
+    SetWindowText(c, value);
+}
+
+static void text_read(HWND c, char *out, int size)
+{
+    GetWindowText(c, out, (int16_t)SDL_min(size, 0x7fff));
+}
+
+/* The dialog template, written as Windows 3.1's DIALOG resources are. */
+typedef struct {
+    uint8_t b[8192];
+    uint32_t n;
+    int count;
+} Tpl;
+
+static void put_bytes(Tpl *t, const void *p, uint32_t len)
+{
+    if (t->n + len <= sizeof t->b) {
+        SDL_memcpy(t->b + t->n, p, len);
+        t->n += len;
+    }
+}
+
+static void put_word(Tpl *t, unsigned v)
+{
+    uint8_t w[2] = {(uint8_t)v, (uint8_t)(v >> 8)};
+
+    put_bytes(t, w, 2);
+}
+
+static void put_dword(Tpl *t, DWORD v)
+{
+    put_word(t, v & 0xffff);
+    put_word(t, v >> 16);
+}
+
+static void put_string(Tpl *t, const char *s)
+{
+    put_bytes(t, s, (uint32_t)SDL_strlen(s) + 1);
+}
+
+static void put_control(Tpl *t, int x, int y, int w, int h, unsigned id, DWORD style, uint8_t cls,
+                        const char *text)
+{
+    put_word(t, (unsigned)x);
+    put_word(t, (unsigned)y);
+    put_word(t, (unsigned)w);
+    put_word(t, (unsigned)h);
+    put_word(t, id);
+    put_dword(t, style | WS_CHILD | WS_VISIBLE);
+    put_bytes(t, &cls, 1);
+    put_string(t, text);
+    put_bytes(t, "", 1);        /* no creation data */
+    t->count++;
+}
+
+static void put_row(Tpl *t, const Row *row, int id, int x, int y)
+{
+    int w = row->kind->columns * COLUMN_W + (row->kind->columns - 1) * MARGIN;
+    int label_w = row->kind->labelled ? LABEL_W : 0;
+
+    if (label_w)
+        put_control(t, x, y + 2, label_w - 3, FIELD_H - 2, NO_ID, SS_RIGHT, CLASS_STATIC, row->label);
+    put_control(t, x + label_w, y, w - label_w, row->kind->height, (unsigned)id, row->kind->style | WS_TABSTOP,
+                row->kind->cls, label_w ? "" : row->label);
+}
+
+/* Rows flow through COLUMNS columns, a row of more columns on a line of
+ * its own; each section in a group box. */
+static int put_rows(Tpl *t)
+{
+    int i = 0, y = MARGIN;
+
+    while (i < set.n) {
+        const char *section = set.rows[i].section;
+        int top = y, col = 0;
+
+        y += GROUP_TOP;
+        for (; i < set.n && !SDL_strcmp(set.rows[i].section, section); i++) {
+            int cols = set.rows[i].kind->columns;
+            if (col + cols > COLUMNS) {
+                col = 0;
+                y += LINE_H;
+            }
+            put_row(t, &set.rows[i], FIRST_ID + i, 2 * MARGIN + col * (COLUMN_W + MARGIN), y);
+            col += cols;
+        }
+        y += LINE_H + GROUP_BOTTOM;
+        put_control(t, MARGIN, top, DIALOG_W - 2 * MARGIN, y - top, NO_ID, BS_GROUPBOX, CLASS_BUTTON, section);
+        y += MARGIN / 2;
+    }
+    return y;
+}
+
+static uint32_t make_template(Tpl *t)
+{
+    static const DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_MODALFRAME | DS_SETFONT;
+    Tpl body = {{0}, 0, 0};
+    int y = put_rows(&body);
+
+    put_control(&body, MARGIN, y + 3, DIALOG_W - 3 * MARGIN - 2 * BUTTON_W - 4, FIELD_H, NO_ID, 0, CLASS_STATIC,
+                "* Takes effect the next time the game starts.");
+    put_control(&body, DIALOG_W - MARGIN - 2 * BUTTON_W - 4, y, BUTTON_W, BUTTON_H, IDOK,
+                BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, CLASS_BUTTON, "OK");
+    put_control(&body, DIALOG_W - MARGIN - BUTTON_W, y, BUTTON_W, BUTTON_H, IDCANCEL, WS_TABSTOP, CLASS_BUTTON,
+                "Cancel");
+    y += BUTTON_H + MARGIN;
+    t->n = 0;
+    put_dword(t, style);
+    put_bytes(t, (uint8_t[]){(uint8_t)body.count}, 1);
+    put_word(t, 0);
+    put_word(t, 0);
+    put_word(t, DIALOG_W);
+    put_word(t, (unsigned)y);
+    put_bytes(t, "", 1);        /* no menu */
+    put_bytes(t, "", 1);        /* the dialog class */
+    put_string(t, "Port Settings");
+    put_word(t, 8);
+    put_string(t, "Helv");
+    put_bytes(t, body.b, body.n);
+    return t->n;
+}
+
+static void value_of(const Row *row, char *out, int size)
+{
+    if (!port_setting(row->key, out, size))
+        SDL_strlcpy(out, row->def, (size_t)size);
+}
+
+static void centre(HWND h)
+{
+    RECT r;
+
+    GetWindowRect(h, &r);
+    MoveWindow(h, (int16_t)((GetSystemMetrics(SM_CXSCREEN) - (r.right - r.left)) / 2),
+               (int16_t)((GetSystemMetrics(SM_CYSCREEN) - (r.bottom - r.top)) / 2), (int16_t)(r.right - r.left),
+               (int16_t)(r.bottom - r.top), 0);
+}
+
+static void init(HWND h)
+{
+    int i;
+
+    wnd_get(h)->inst = PORT_INSTANCE;
+    for (i = 0; i < set.n; i++) {
+        value_of(&set.rows[i], set.was[i], VALUE_LEN);
+        set.rows[i].kind->show(GetDlgItem(h, (int16_t)(FIRST_ID + i)), set.was[i]);
+    }
+    centre(h);
+}
+
+static void save(HWND h)
+{
+    char now[VALUE_LEN];
+    int i;
+
+    for (i = 0; i < set.n; i++) {
+        set.rows[i].kind->read(GetDlgItem(h, (int16_t)(FIRST_ID + i)), now, sizeof now);
+        if (SDL_strcmp(now, set.was[i]))
+            WritePrivateProfileString("Port", set.rows[i].key, now, INI);
+    }
+    pad_reload();
+}
+
+static BOOL settings_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
+{
+    (void)lp;
+    switch (msg) {
+    case WM_INITDIALOG:
+        init(h);
+        return 1;
+    case WM_COMMAND:
+        if (wp == IDOK)
+            save(h);
+        if (wp == IDOK || wp == IDCANCEL)
+            EndDialog(h, (int16_t)wp);
+        return 1;
+    }
+    return 0;
+}
+
+/* The game's clock stands still meanwhile, and the key that closed the
+ * dialog (Return, Escape) is not let go into the game. */
+void settings_open(HWND owner)
+{
+    static const int closing_keys[] = {VK_RETURN, VK_ESCAPE};
+    static Tpl t;
+    size_t i;
+
+    if (set.open)
+        return;
+    set.open = 1;
+    build_rows();
+    game_clock_hold(1);
+    dialog_box_indirect(t.b, make_template(&t), owner, settings_proc, 0);
+    game_clock_hold(0);
+    for (i = 0; i < SDL_arraysize(closing_keys); i++)
+        if (GetKeyState(closing_keys[i]) < 0)
+            input_eat_key_up(closing_keys[i]);
+    set.open = 0;
+}

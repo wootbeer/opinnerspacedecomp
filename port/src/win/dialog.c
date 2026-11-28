@@ -395,6 +395,8 @@ static int dialog_char(HWND dlg, const MSG *m, LRESULT code)
     if (m->message == WM_CHAR && code & DLGC_WANTCHARS)
         return 0;
     c = mnemonic(dlg, (int)m->wParam);
+    if (!c && m->message == WM_SYSCHAR && SDL_tolower((int)m->wParam) == SETTINGS_CHAR)
+        settings_open(dlg);
     if (!c)
         return m->message == WM_SYSCHAR;
     code = SendMessage(c, WM_GETDLGCODE, 0, 0);

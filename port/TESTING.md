@@ -49,6 +49,14 @@ Checks that need a person, real hardware or the original game. Items move to
       compressed here in the same format). If the disks also need files
       moved into folders (SOUNDS, SHIPS ...), tell me what goes where.
 
+- [ ] Settings screen (Alt+P, or Back + Start on a pad): opens over the
+      title, Navigation, a wave and Game Settings; the game pauses (race
+      time doesn't jump); OK saves, Cancel doesn't. Mouse in the drop-down
+      lists. Pick a SoundFont, restart, music plays.
+- [ ] Pad: Back and Start now send their keys when released (so Back +
+      Start can open the settings): does the slight delay on Start's pause
+      feel all right?
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).

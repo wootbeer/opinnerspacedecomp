@@ -184,7 +184,8 @@ difficulty and speed, full screen, the player "your name") with commented
 rewritten; delete it to start afresh.
 
 Port options live in INSPACE.INI (the game folder) under `[Port]`;
-the switches are off unless set to 1.
+the switches are off unless set to 1. Most of them can be set in the
+game, on the settings screen ("Settings screen").
 
 - `CopyCheck=1`: the original copy check (ISPACE.DLL ordinal 24, mode 2).
   Off, the port reports a registered copy. On, it checks the key in
@@ -207,6 +208,31 @@ the switches are off unless set to 1.
   DEMON.MID) is then played on it, on every platform. Without it Windows
   and Android play the music on their own MIDI synthesizer and Linux
   plays none (NOTES-port.md "Music").
+
+## Settings screen
+
+Alt+P (in the game's windows and dialogs: the title, the Navigation
+window, a wave, Game Settings; not while a menu is open) or Back + Start on a gamepad opens "Port Settings", a
+dialog in the look of the game's own. The game stops while it is open, as
+it did while another program was active (music too), and none of that
+time counts in the game. On it:
+
+- Port options: the 1994 copy check (`CopyCheck`), the 1994 "Cannot find
+  the file" box (`HelpMissing`), the SoundFont (`SoundFont`: type a path,
+  or pick one of the .sf2 files in the game folder from the list).
+- Gamepad buttons send: each button's keys (`Pad<button>`), chosen from
+  the keys of the table in "Gamepad" and None; a value set in INSPACE.INI
+  that is not in the list is kept and shown.
+
+OK writes what was changed to INSPACE.INI `[Port]`; Cancel (or Escape)
+changes nothing. Settings marked * take effect the next time the game
+starts; the others at once (the pad's once no button is held). Keys: Tab
+and Shift+Tab move, Space ticks a box, Up/Down change a list (Alt+Down or
+F4 opens it), Return is OK, Escape is Cancel; with the pad Y, X, the
+d-pad, A and B do the same. The drive folders (`Drive<letter>`) are not
+on it: set them in INSPACE.INI. The game itself has no Alt+P (its
+accelerators are Alt+A, B, E, G, H, I, R, S, W, X, Alt + and -, F1, F2;
+its menu letters M, C, R, F, T, L), so 1994 only beeped there.
 
 ## Help
 
@@ -260,13 +286,17 @@ needed. It does two things:
 | Right shoulder | R | new ship target | |
 | Left trigger | Ctrl | turbo thrust | |
 | Right trigger | Caps Lock | cloak or shield | |
+| Back + Start | Alt+P | the port's settings screen | the port's settings screen |
+
+Back and Start send their own keys when let go, unless they were pressed
+together (then they send Alt+P while both are held).
 
 A, B, X and Y are named by place (on a Switch controller A is the right
 button, on a PlayStation one Cross is A). Any button's keys can be set in
 INSPACE.INI `[Port]`: `PadA=`, `PadB=`, `PadX=`, `PadY=`, `PadBack=`,
 `PadStart=`, `PadLeftStick=`, `PadRightStick=`, `PadLeftShoulder=`,
 `PadRightShoulder=`, `PadUp=`, `PadDown=`, `PadLeft=`, `PadRight=`,
-`PadLeftTrigger=`, `PadRightTrigger=`, each an SDL key name with
+`PadLeftTrigger=`, `PadRightTrigger=`, `PadBack+Start=`, each an SDL key name with
 modifiers before it as in `--keys` (`PadStart=Alt+G`), or `None`. The game
 has a large dead zone of its own (the stick's middle three fifths do
 nothing), so the port adds none.

@@ -1949,3 +1949,46 @@ clock (1 ms timer resolution).
   top-level window of its own (style 0x10cc0000, owned by the main
   window), so 1994 behaved the same [inferred]. Navigation's Help button
   opens help at once.
+
+## Settings screen (port/src/win/settings.c)
+
+- **Not 1994's:** the port's own dialog for INSPACE.INI `[Port]`, in the
+  look of the game's (DS_SETFONT Helv 8, as ENG_LANG.DLL's templates 100,
+  666 and 999; Windows 3.1 controls). Its template is written in memory
+  from a table: `options[]` (key, label, control kind, default, needs a
+  restart) followed by pad.c's bindings (`pad_binding`). A control kind
+  (check box, list of keys, path with a list of .sf2 files) is a struct
+  of its control class and style, its width in columns and how it shows
+  and reads a value; rows flow through two columns, each section in a
+  group box. A new setting is one row of `options[]`; a new pad
+  binding, one row of pad.c's table.
+- **Key:** Alt+P. MainAccel (ENG_LANG.DLL) has Alt+A, B, E, G, H, I, R,
+  S, W, X, Alt + - =, F1, F2; the menu bar's letters are M, C, R, F, T,
+  L (St&rategy's R in menu 102); the game's window procedure leaves
+  WM_SYSKEYDOWN/WM_SYSCHAR to DefWindowProc, so in 1994 Alt+P beeped.
+  It is taken where Windows would beep: DefWindowProc's WM_SYSCHAR and
+  IsDialogMessage's WM_SYSCHAR without a mnemonic (the Navigation window
+  is a dialog). FACTACCEL's Alt+P is Ship Factory's (FACTORY.EXE, not
+  run by the port).
+- **Pad:** Back + Start, a binding of two buttons in pad.c's table
+  (`PadBack+Start=`). A button that is in a combination sends its keys
+  when let go, unless the combination was made while it was held (Back's
+  Escape is acted on at WM_KEYUP by the game, 11:7b7a, so it cannot be
+  sent and taken back). New pad keys are read once no button is held, so
+  a held button releases the keys it pressed.
+- **Pause:** Game Settings (2:13b2 0xc0, 10:7f18) runs inside the game's
+  WM_COMMAND, then restarts the frame clock (`now_ms`) and ignores keys
+  for 500 ms (`g_3b94`). The settings screen comes from the port, not
+  the game, so it pauses the 1994 way for another program: its window is
+  another task (PORT_INSTANCE, as WINHELP.EXE's), so the game's idle
+  check (2:11f8, on WM_TIMER, which the dialog's loop dispatches) stops
+  the game and its music, and starts them when the main window has the
+  focus again. GetCurrentTime and timeGetTime stand still while it is
+  open (user.c `game_clock_hold`), so race times and timers count none
+  of it, and the key-up of the Return or Escape that closed it is not
+  posted (the game acts on Escape's key-up).
+- **Checked:** ASan/UBSan run in a wave: opened with Alt+P, changed with
+  Space, Tab, Down and Return; opened with Back + Start, changed with X,
+  Y and A; reopened and cancelled by Escape and by B. INI as expected, no
+  findings in port/src/win (UBSan's misaligned and out-of-bounds reports
+  are the generated game code's, as before).

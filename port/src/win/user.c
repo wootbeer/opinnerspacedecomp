@@ -873,8 +873,9 @@ WORD SetClassWord(HWND h, int16_t index, WORD v)
 HTASK GetWindowTask(HWND h)
 {
     const Wnd *w = wnd_get(h);
+    HINSTANCE inst = w ? top_level(w)->inst : 0;
 
-    return w && top_level(w)->inst == WINHELP_INSTANCE ? WINHELP_TASK : 1;
+    return inst == WINHELP_INSTANCE || inst == PORT_INSTANCE ? WINHELP_TASK : 1;
 }
 
 int16_t GetDlgCtrlID(HWND h)
@@ -1280,6 +1281,8 @@ LRESULT DefWindowProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             MessageBeep(0);
         else if (wp == ' ' && wnd_is_child(w))
             SendMessage(w->parent, msg, wp, lp);
+        else if (SDL_tolower((int)wp) == SETTINGS_CHAR)
+            settings_open(top_level(w)->hwnd);
         else if (wp != '\t' && wp != 27)
             SendMessage(h, WM_SYSCOMMAND, SC_KEYMENU, (LPARAM)wp);
         return 0;
@@ -1487,17 +1490,39 @@ static void pace_idle(void)
  * one before shows what was drawn and sleeps until the next. */
 #define CLOCK_POLLS 1000
 
+/* The game's clock, which stands still while it is held (the port's
+ * settings screen): the game counts none of that time, as the end of
+ * Game Settings (10:7f18) restarts its frame clock. */
+static struct {
+    int on;
+    uint32_t since, lost;
+} hold;
+
+static uint32_t game_ms(void)
+{
+    return (hold.on ? hold.since : platform_time_ms()) - hold.lost;
+}
+
+void game_clock_hold(int on)
+{
+    if (on && !hold.on)
+        hold.since = platform_time_ms();
+    else if (!on && hold.on)
+        hold.lost += platform_time_ms() - hold.since;
+    hold.on = on;
+}
+
 static uint32_t clock_read(void)
 {
     static uint32_t last;
-    uint32_t now = platform_time_ms();
+    uint32_t now = game_ms();
 
     if (clock_reads < CLOCK_POLLS)
         clock_reads++;
     else if (now == last) {
         video_show();
         wait_next_ms();
-        now = platform_time_ms();
+        now = game_ms();
     }
     return last = now;
 }

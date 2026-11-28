@@ -121,7 +121,7 @@ HDC GetWindowDC(HWND h);
 /* The help viewer's windows (winhelp.c) belong to another task, as
  * WINHELP.EXE's did: GetWindowTask tells them from the game's. */
 #define WINHELP_INSTANCE 0xfffe
-#define WINHELP_TASK 2
+#define WINHELP_TASK 2         /* and the settings screen's (PORT_INSTANCE) */
 
 /* Room for a window's text, its NUL included (the language DLL's longest
  * text for a dialog's edit field is 2816 bytes). */
@@ -232,6 +232,26 @@ void input_key(uint32_t key, int down);
  * joystick answers.  pad_poll: the keys of the buttons (win_pump). */
 int pad_game_port(uint16_t count[2], uint16_t *buttons, int n);
 void pad_poll(void);
+/* A binding of the table: pad_binding(0, 1, ...) until NULL. */
+typedef struct {
+    const char *name;           /* INI [Port] Pad<name> */
+    const char *label;          /* on the settings screen */
+    uint32_t buttons;           /* 1 << PAD_x held together */
+    const char *keys;           /* by default */
+} PadBinding;
+const PadBinding *pad_binding(int i);
+void pad_reload(void);          /* after the INI's Pad<name> changed */
+
+/* The port's settings screen (settings.c): Alt+P where no menu or
+ * dialog mnemonic takes it (DefWindowProc's and IsDialogMessage's
+ * WM_SYSCHAR; the 1994 game has no Alt+P), or the pad's Back + Start.  A modal
+ * dialog of another task, so the game stops as for WinHelp. */
+#define SETTINGS_CHAR 'p'
+#define SETTINGS_KEYS "Alt+P"
+#define PORT_INSTANCE 0xfffd
+void settings_open(HWND owner);
+/* GetCurrentTime and timeGetTime stand still while on (user.c). */
+void game_clock_hold(int on);
 
 /* Menus (menu.c).  A top-level window's menu bar is its id (GWW_ID), as
  * in Windows. */

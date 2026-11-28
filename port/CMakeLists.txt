@@ -69,6 +69,7 @@ target_sources(inspace PRIVATE
     src/win/pad.c
     src/win/profile.c
     src/win/scrollbar.c
+    src/win/settings.c
     src/win/startup.c
     src/win/text.c
     src/win/user.c
