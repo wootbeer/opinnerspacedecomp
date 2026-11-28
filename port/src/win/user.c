@@ -483,9 +483,10 @@ BOOL ShowWindow(HWND h, int16_t cmd)
     w->visible = cmd != SW_HIDE;
     zgen++;
     if (w->visible) {
-        if (!was)
+        if (!was) {             /* showing a shown window repaints nothing */
             save_under(w);
-        invalidate(w, &w->rect, 1);
+            invalidate(w, &w->rect, 1);
+        }
         if (!wnd_is_child(w) && (cmd == SW_SHOW || cmd == SW_SHOWNORMAL || !active))
             SetActiveWindow(h);
     } else if (was) {

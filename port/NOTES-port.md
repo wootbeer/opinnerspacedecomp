@@ -757,10 +757,17 @@ in ispace_room.h.
   one gives 904 for Sans, 980 for Sans Bold (Arial Bold: 983). Advances are
   the unhinted widths rounded; `GetTextExtent` and drawing use the same
   ones. No kerning (Windows 3.1 had none).
+- **Scan conversion** as the TrueType rasteriser did it: a pixel is on
+  when its centre is inside the outline (sampled from an outline drawn 8
+  times finer), with dropout control (Arial's prep turns SCANCTRL on at
+  these sizes): along each row and column through pixel centres, a piece
+  of the outline holding no centre turns on its middle pixel. Without
+  it, thin stems vanished: the desk monitor's text (seg15b, Arial 12x4
+  at 640 wide: (screen width - 63) / 15 high, 8/21 of that wide) lost
+  most of its horizontal bars and N/T/U strokes.
 - **Uncertain, not pixel-exact:** Windows 3.1 hinted Arial and used its
-  hdmx widths; the port rasterises unhinted outlines and inks a pixel at
-  50% coverage, so glyph shapes and some advances differ by a pixel from
-  the original. tmFirstChar/LastChar/DefaultChar are guesses (the game
+  hdmx widths; the port rasterises unhinted outlines, so glyph shapes and
+  some advances differ by a pixel from the original. tmFirstChar/LastChar/DefaultChar are guesses (the game
   reads only tmHeight and tmExternalLeading).
 
 ## Windows, input and dialogs (port/src/win/user.c, input.c, dialog.c, controls.c)
@@ -989,7 +996,12 @@ in ispace_room.h.
   colour, with black marks across them 21 pixels in from each corner
   [uncertain]; captions are drawn in the inactive colours (white, black
   text) when the window is not the active one, and repainted when
-  activation changes (WM_NCACTIVATE). ShowWindow with SW_SHOW or
+  activation changes (WM_NCACTIVATE). ShowWindow of a window already
+  shown repaints nothing, as in Windows: a wave's start (9:60bc; races
+  9:5cca, which have no panel or frame: 11:2120) calls ShowWindow(main_window, SW_SHOW),
+  and when it invalidated the window the erase that followed blacked out
+  the circuit-board frame and the panel 11:0afe had just drawn (they
+  came back only on a later 11:0afe, e.g. after the ambulance). ShowWindow with SW_SHOW or
   SW_SHOWNORMAL activates a top-level window, and when the active window
   is destroyed or hidden its owner (else the topmost other window) is
   activated, as in Windows; dialogs are now the active window while

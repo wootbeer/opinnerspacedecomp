@@ -1,8 +1,9 @@
 /* Fonts and text output.  The game asks for Windows' TrueType fonts
  * (Arial, Times New Roman); the metric-compatible Liberation fonts stand
  * in for them (port/third_party/liberation, loaded from fonts/ next to
- * the executable).  stb_truetype rasterises each font at the size asked
- * for, one bit per pixel as Windows 3.1 drew TrueType text. */
+ * the executable).  Glyphs are one bit per pixel, scan-converted as
+ * Windows 3.1 drew TrueType text: a pixel is on when its centre is inside
+ * the outline, with dropout control (see dropouts()). */
 #include <SDL3/SDL_stdinc.h>
 #include <math.h>
 #include <stdio.h>
@@ -18,7 +19,9 @@
 #define TA_BASELINE 0x0018
 #define ETO_OPAQUE 0x0002
 
-/* Coverage (0-255) from which a pixel is drawn. */
+/* Glyphs are sampled from an outline rendered OVER times finer; a sample
+ * is inside the outline from coverage INK (0-255). */
+#define OVER 8
 #define INK 128
 
 /* Font files by family (0 sans, 1 serif) * 4 + bold * 2 + italic.  Only
@@ -263,11 +266,41 @@ static Face *dc_face(const Dc *d)
     return font ? face_of(font) : NULL;
 }
 
+/* TrueType's scan conversion with dropout control, as Windows' rasteriser
+ * did it for Arial (its prep turns SCANCTRL on at every size the game
+ * uses): along each scanline through pixel centres (rows of a w * h
+ * glyph, or columns with transpose), a stretch of the outline that holds
+ * no pixel centre turns on the pixel at its middle, so stems and bars
+ * thinner than a pixel are not lost.  cov is the glyph OVER times finer. */
+static void dropouts(uint8_t *bits, const uint8_t *cov, int w, int h, int transpose)
+{
+    int lines = transpose ? w : h, len = OVER * (transpose ? h : w), stride = OVER * w, j, t;
+
+    for (j = 0; j < lines; j++) {
+        int line = OVER * j + OVER / 2, start = -1, centred = 0;
+        for (t = 0; t <= len; t++) {
+            int inside = t < len && cov[transpose ? t * stride + line : line * stride + t] >= INK;
+            if (inside && start < 0) {
+                start = t;
+                centred = 0;
+            }
+            centred |= inside && t % OVER == OVER / 2;
+            if (!inside && start >= 0 && !centred) {
+                int mid = (start + t) / 2 / OVER;
+                bits[transpose ? mid * w + j : j * w + mid] = 1;
+            }
+            if (!inside)
+                start = -1;
+        }
+    }
+}
+
 static const Glyph *glyph(Face *f, uint8_t c)
 {
     Glyph *g = &f->glyph[c];
     const stbtt_fontinfo *info;
-    int cp = unicode_of(c), adv, lsb, x0, y0, x1, y1, i;
+    int cp = unicode_of(c), adv, lsb, x0, y0, x1, y1, fx0, fy0, fx1, fy1, w, i, j;
+    uint8_t *cov;
 
     if (g->ready)
         return g;
@@ -282,18 +315,31 @@ static const Glyph *glyph(Face *f, uint8_t c)
     stbtt_GetCodepointBitmapBox(info, cp, f->sx, f->sy, &x0, &y0, &x1, &y1);
     if (x1 <= x0 || y1 <= y0)
         return g;
-    g->bits = calloc((size_t)(x1 - x0 + f->embolden) * (y1 - y0), 1);
-    if (!g->bits)
+    w = x1 - x0;
+    g->bits = calloc((size_t)(w + f->embolden) * (y1 - y0), 1);
+    cov = calloc((size_t)OVER * w * OVER * (y1 - y0), 1);
+    if (!g->bits || !cov) {
+        free(cov);
         return g;
+    }
     g->x = x0;
     g->y = f->tm.tmAscent + y0;
-    g->w = x1 - x0 + f->embolden;
+    g->w = w + f->embolden;
     g->h = y1 - y0;
-    stbtt_MakeCodepointBitmap(info, g->bits, x1 - x0, g->h, g->w, f->sx, f->sy, cp);
-    for (i = 0; i < g->w * g->h; i++)
-        g->bits[i] = g->bits[i] >= INK;
-    for (i = g->w * g->h - 1; f->embolden && i > 0; i--)
-        g->bits[i] |= i % g->w ? g->bits[i - 1] : 0;
+    stbtt_GetCodepointBitmapBox(info, cp, OVER * f->sx, OVER * f->sy, &fx0, &fy0, &fx1, &fy1);
+    fx0 -= OVER * x0;
+    fy0 -= OVER * y0;
+    stbtt_MakeCodepointBitmap(info, cov + fy0 * OVER * w + fx0, OVER * w - fx0, OVER * g->h - fy0, OVER * w,
+                              OVER * f->sx, OVER * f->sy, cp);
+    for (j = 0; j < g->h; j++)
+        for (i = 0; i < w; i++)
+            g->bits[j * w + i] = cov[(OVER * j + OVER / 2) * OVER * w + OVER * i + OVER / 2] >= INK;
+    dropouts(g->bits, cov, w, g->h, 0);
+    dropouts(g->bits, cov, w, g->h, 1);
+    free(cov);
+    for (j = g->h - 1; f->embolden && j >= 0; j--)
+        for (i = w; i >= 0; i--)
+            g->bits[j * g->w + i] = (i < w && g->bits[j * w + i]) | (i > 0 && g->bits[j * w + i - 1]);
     return g;
 }
 
