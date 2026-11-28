@@ -109,12 +109,58 @@ void FreeLibrary(HINSTANCE h)
     }
 }
 
+/* CTL3D.DLL, which the game loads from the Windows folder when it is
+ * there (2:1994; the disks carry it): Microsoft's 3D look for dialogs.
+ * The port keeps Windows 3.1's plain look, so its calls do nothing:
+ * Ctl3dCtlColorEx returning 0 leaves WM_CTLCOLOR to the game. */
+static void ctl3d_task(HINSTANCE h)
+{
+    (void)h;
+}
+
+static int16_t ctl3d_subclass_ctl(int16_t hwnd)
+{
+    (void)hwnd;
+    return 1;
+}
+
+static int16_t ctl3d_ctl_color(int16_t msg, int16_t wp, int32_t lp)
+{
+    (void)msg;
+    (void)wp;
+    (void)lp;
+    return 0;
+}
+
+static const struct {
+    const char *name;
+    FARPROC proc;
+} ctl3d[] = {
+    {"Ctl3dRegister", (FARPROC)(void (*)(void))ctl3d_task},
+    {"Ctl3dAutoSubclass", (FARPROC)(void (*)(void))ctl3d_task},
+    {"Ctl3dUnregister", (FARPROC)(void (*)(void))ctl3d_task},
+    {"Ctl3dSubclassCtl", (FARPROC)(void (*)(void))ctl3d_subclass_ctl},
+    {"Ctl3dCtlColorEx", (FARPROC)(void (*)(void))ctl3d_ctl_color},
+};
+
+static FARPROC ctl3d_proc(LPCSTR name)
+{
+    size_t i;
+
+    for (i = 0; i < sizeof ctl3d / sizeof ctl3d[0]; i++)
+        if (!strcmp(ctl3d[i].name, name))
+            return ctl3d[i].proc;
+    return NULL;
+}
+
 /* Module 0 is the program's own [inferred: ISPACE.DLL's 10:1b13 asks it
  * for INSPACE.EXE's export 13, 10:a118, the saved game summary]. */
 FARPROC GetProcAddress(HINSTANCE h, LPCSTR name)
 {
     if (module_is(h, "ISPACE.DLL") && IS_INTRESOURCE(name))
         return ispace_proc((int)(uintptr_t)name);
+    if (module_is(h, "CTL3D.DLL") && !IS_INTRESOURCE(name))
+        return ctl3d_proc(name);
     if ((h == 0 || h == exe) && name == MAKEINTRESOURCE(13))
         return (FARPROC)(void (*)(void))fn_10_a118;
     return NULL;

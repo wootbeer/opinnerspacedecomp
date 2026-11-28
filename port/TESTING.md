@@ -117,6 +117,10 @@ Checks that need a person, real hardware or the original game. Items move to
       (they were all 1 px); check they look right.
 
 ## Decisions
+- [ ] CTL3D: with CTL3D.DLL in its Windows folder (the disks carry it), the
+      1994 game gave its dialogs Microsoft's 3D look. The port answers
+      CTL3D's calls with nothing and keeps the plain Windows 3.1 look. A
+      native 3D look could be an option later.
 - [ ] Optional: turn on and calibrate the joystick automatically when a
       modern pad is found (off by default).
 - [ ] Scope the ideas from smashport (per-user save folder, file check at
