@@ -24,7 +24,8 @@ import java.io.OutputStream;
  * Start: the game when its files are in the game folder (the app's external files folder, which
  * the port's platform_data_dir() names), else a page that names that folder and can copy the
  * user's own game folder into it (the system's folder picker).  Game files found a few folders
- * down (a folder that holds the game folder was copied) are moved up to the game folder.
+ * down (a folder that holds the game folder was copied) are moved up to the game folder.  The
+ * master disks' compressed files (INSPACE.EX_, ...) count: the port expands them on start.
  */
 public class SetupActivity extends Activity {
     private static final int PICK_FOLDER = 1;
@@ -79,7 +80,7 @@ public class SetupActivity extends Activity {
         String[] names = dir.list();
         if (names != null) {
             for (String name : names) {
-                if (name.equalsIgnoreCase("INSPACE.EXE")) {
+                if (name.equalsIgnoreCase("INSPACE.EXE") || name.equalsIgnoreCase("INSPACE.EX_")) {
                     return true;
                 }
             }

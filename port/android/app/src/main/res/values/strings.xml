@@ -5,6 +5,6 @@
     <string name="setup_import">Import game folder…</string>
     <string name="setup_retry">Start</string>
     <string name="setup_copying">Copying %1$s</string>
-    <string name="setup_not_found">INSPACE.EXE is not in the game folder or the folders below it.\n\n%1$s holds: %2$s\n\nImport the folder that holds INSPACE.EXE itself.</string>
+    <string name="setup_not_found">Neither INSPACE.EXE nor INSPACE.EX_ is in the game folder or the folders below it.\n\n%1$s holds: %2$s\n\nImport the folder that holds it itself.</string>
     <string name="setup_failed">The import stopped: %1$s</string>
 </resources>

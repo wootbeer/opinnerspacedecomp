@@ -61,6 +61,7 @@ int port_option(const char *name);
 int port_setting(const char *name, char *buf, int size);
 /* Writes the installer's INSPACE.INI when there is none. */
 void profile_first_start(void);
+void expand_compressed(void);
 
 /* Modules and resources (module.c).  A resource name or type is a
  * string or MAKEINTRESOURCE(n). */

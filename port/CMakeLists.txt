@@ -33,6 +33,7 @@ target_sources(inspace PRIVATE
     src/win/dosfs.c
     src/win/draw.c
     src/win/edit.c
+    src/win/expand.c
     src/win/gdi.c
     src/win/handles.c
     src/win/help.c

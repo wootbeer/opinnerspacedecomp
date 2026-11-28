@@ -39,6 +39,12 @@ Checks that need a person, real hardware or the original game. Items move to
       bars; Back acts as Esc in dialogs; music plays, loops, pauses in the
       background and resumes; fonts load; startup time; a gamepad.
 
+- [ ] Running from the master disks' files (INSPACE.EX_ ...): the port
+      expands them on start; check every `_` file got its expanded twin and
+      the game runs, on Android too (expansion only tested with files
+      compressed here in the same format). If the disks also need files
+      moved into folders (SOUNDS, SHIPS ...), tell me what goes where.
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).
