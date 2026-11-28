@@ -32,6 +32,10 @@ Checks that need a person, real hardware or the original game. Items move to
 - [ ] Difficulty: a fresh start uses the installer's Normal (Complex=2);
       an INI the game wrote itself has no Complex key and plays Gentle.
 
+- [ ] Android, open: on the RP6 the game starts (disk files, CTL3D fixed)
+      but the SDI logo animates over and over and the title never comes.
+      Not reproduced on desktop with the same layout. Next step: build
+      fa64c16's Share log (INSPACE.INI and frame stats) after 30 s of it.
 - [ ] Android (debug APK built, never run): the first-start screen names
       the game folder and "Import game folder..." copies a chosen folder in
       (try an SD card or USB stick; on Android 11+ check that folder is
