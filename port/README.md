@@ -59,7 +59,10 @@ Needs CMake and SDL3.
     cmake -S port -B build -DCMAKE_PREFIX_PATH=<SDL3 install>
     cmake --build build
 
-Run headless (tests): `SDL_VIDEO_DRIVER=offscreen build/inspace --frames 3 --dump out.ppm`.
+The program is `innerspace` (`innerspace.exe`), so it can sit in the
+game's folder next to the game's own INSPACE.EXE.
+
+Run headless (tests): `SDL_VIDEO_DRIVER=offscreen build/innerspace --frames 3 --dump out.ppm`.
 
 Command line:
 
@@ -102,8 +105,10 @@ Command line:
   stick (-32768 to 32767; with `/HOLD` back to the middle after HOLD
   frames). Example: `--pad "10:attach,1600:B,3600:LX=32767/100"`.
 
-Game data (INSPACE.EXE and the other original files) is read from `data/`
-or the folder in `INSPACE_DATA` (Android: see "Android"); it is not part of the repository. The game
+Game data (INSPACE.EXE and the other original files) is read from the
+folder in `INSPACE_DATA`, else the first of these that holds INSPACE.EXE
+(or the disks' INSPACE.EX_): `data/` in the working folder, `data/` next
+to the program, the program's own folder (Android: see "Android"); it is not part of the repository. The game
 sees it as `C:\SPACE\`; `C:\WINDOWS\` (INSPACE.INI, WIN.INI) is the
 same folder, so the port writes nothing to the user's settings folders
 (AppData, ~/.local/share). The rest of the game's drives are the

@@ -16,7 +16,10 @@ file(GLOB GAME_SOURCES src/game/*.c)
 if(ANDROID)
     add_library(inspace SHARED)
 else()
+    # innerspace(.exe): the game's own program is INSPACE.EXE, and the port
+    # may sit in the game's folder.
     add_executable(inspace)
+    set_target_properties(inspace PROPERTIES OUTPUT_NAME innerspace)
 endif()
 target_sources(inspace PRIVATE
     src/main.c

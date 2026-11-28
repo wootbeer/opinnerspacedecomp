@@ -162,19 +162,6 @@ int platform_list_dir(const char *path, const char *pattern,
     return c.count;
 }
 
-const char *platform_data_dir(void)
-{
-    const char *env = SDL_getenv("INSPACE_DATA");
-
-    if (env)
-        return env;
-#ifdef SDL_PLATFORM_ANDROID
-    env = SDL_GetAndroidExternalStoragePath();
-    return env ? env : ".";
-#else
-    return "data";
-#endif
-}
 
 int platform_keeps_log(void)
 {
@@ -257,6 +244,56 @@ int platform_find_path(const char *path, char *out, int size)
             path++;
     }
     return exists;
+}
+
+/* Whether dir holds the game's program, by either of its names. */
+static int holds_game(const char *dir)
+{
+    static const char *const names[] = {"INSPACE.EXE", "INSPACE.EX_"};
+    size_t i;
+
+    for (i = 0; i < SDL_arraysize(names); i++) {
+        FindCtx c = {names[i], ""};
+        SDL_EnumerateDirectory(dir, find_one, &c);
+        if (c.found[0])
+            return 1;
+    }
+    return 0;
+}
+
+/* The game folder: INSPACE_DATA; on Android the app's storage; else the
+ * first of data/ (the working folder's), data/ beside the program and the
+ * program's own folder that holds the game, so the port can be put into
+ * the game's folder. */
+const char *platform_data_dir(void)
+{
+    static char found[1024];
+    const char *env = SDL_getenv("INSPACE_DATA");
+
+    if (env)
+        return env;
+#ifdef SDL_PLATFORM_ANDROID
+    env = SDL_GetAndroidExternalStoragePath();
+    return env ? env : ".";
+#else
+    if (!found[0]) {
+        const char *base = SDL_GetBasePath();
+        char beside[1024];
+        const char *places[3];
+        size_t i, n = 0;
+
+        places[n++] = "data";
+        if (base) {
+            SDL_snprintf(beside, sizeof beside, "%sdata", base);
+            places[n++] = beside;
+            places[n++] = base;
+        }
+        for (i = 0; i < n && !holds_game(places[i]); i++)
+            ;
+        SDL_strlcpy(found, i < n ? places[i] : "data", sizeof found);
+    }
+    return found;
+#endif
 }
 
 static struct {
