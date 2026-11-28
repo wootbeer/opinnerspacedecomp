@@ -232,11 +232,12 @@ int16_t GetProfileString(LPCSTR section, LPCSTR key, LPCSTR def, LPSTR buf, int1
     return GetPrivateProfileString(section, key, def, buf, size, "WIN.INI");
 }
 
-/* A new INSPACE.INI as the 1994 installer (BACKUP.EXE, "IS Installer")
- * left it with its default choices: all parts, C:\SPACE\, Normal
- * difficulty and speed, full screen, the highest detail (a fast machine).
- * The installer took Language from its disk and wrote no MainShip: both
- * as the game's own 6:06d8 writes them.  The [Port] lines are examples. */
+/* INSPACE.INI's settings as the 1994 installer (BACKUP.EXE, "IS
+ * Installer") wrote them with its default choices: all parts, C:\SPACE\,
+ * Normal difficulty and speed, full screen, the highest detail (a fast
+ * machine).  The installer took Language from its disk and wrote no
+ * MainShip: both as the game's own 6:06d8 writes them.  The [Port] lines
+ * are examples. */
 static const struct {
     const char *section, *key, *value;
 } first_ini[] = {
@@ -262,33 +263,20 @@ static const struct {
     {"Port", ";DriveD", ""},
 };
 
+/* Not installed (no INSPACE.INI, or the disks' INSPACE.INI without the
+ * Path the installer added): the installer's settings written, keeping
+ * any already there. */
 void profile_first_start(void)
 {
-    char path[1024];
-    Ini *ini;
-    FILE *fp;
+    char value[LINE_LEN];
     size_t i;
 
-    ini_path("INSPACE.INI", path, sizeof path);
-    fp = fopen(path, "r");
-    if (fp) {
-        fclose(fp);
+    if (GetPrivateProfileString("Inner Space", "Path", "", value, sizeof value, "INSPACE.INI"))
         return;
-    }
-    ini = calloc(1, sizeof *ini);
-    if (!ini)
-        return;
-    for (i = 0; i < sizeof first_ini / sizeof first_ini[0]; i++) {
-        if (i == 0 || strcmp(first_ini[i].section, first_ini[i - 1].section)) {
-            if (i)
-                ini->line[ini->n++][0] = 0;
-            snprintf(ini->line[ini->n++], LINE_LEN, "[%s]", first_ini[i].section);
-        }
-        snprintf(ini->line[ini->n++], LINE_LEN, "%s=%s", first_ini[i].key, first_ini[i].value);
-    }
-    ini_save(ini, "INSPACE.INI");
-    free(ini);
-    SDL_Log("INSPACE.INI: none, wrote the installer's settings to %s", path);
+    for (i = 0; i < sizeof first_ini / sizeof first_ini[0]; i++)
+        if (!GetPrivateProfileString(first_ini[i].section, first_ini[i].key, "", value, sizeof value, "INSPACE.INI"))
+            WritePrivateProfileString(first_ini[i].section, first_ini[i].key, first_ini[i].value, "INSPACE.INI");
+    SDL_Log("INSPACE.INI: not installed, wrote the installer's settings");
 }
 
 /* Port settings, listed in port/README.md: INSPACE.INI [Port] name=1

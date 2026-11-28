@@ -165,19 +165,19 @@ folder); it pauses while the app is in the background.
 
 The game can be run straight from its master disks' files, without the
 1994 installer. On every start the port does the installer's work:
-- Files ending in `_` (`INSPACE.EX_`, …) are put next to themselves under
-  their full names, in the game folder and up to three folders below it:
-  expanded if in Microsoft's COMPRESS.EXE formats, else copied unchanged,
-  as Windows' LZCopy did. The `_` files are kept, and a file already there
-  is left alone.
+- Files ending in `_` (the disks' `INSPACE.EX_`) are copied next to
+  themselves under their full names (`INSPACE.EXE`), as the installer's
+  LZCopy did for files that aren't compressed. The `_` files are kept,
+  and a file already there is left alone.
 - With no SOUNDS folder (the disks' flat layout), the folders of an
   installed copy are made (SOUNDS, SHIPS, GAMES, RETIRED) and the music,
   `*_FX.DLL` sounds and ship files copied into them.
 
 What it did is in the log (PORT.LOG in the game folder on Android).
 
-On the first start, with no INSPACE.INI in the game folder, the port
-writes the one the 1994 installer left (all parts in `C:\SPACE\`, Normal
+On the first start, with no INSPACE.INI in the game folder or only the
+disks' one (no `Path`), the port writes, keeping what is already there,
+the settings the 1994 installer wrote (all parts in `C:\SPACE\`, Normal
 difficulty and speed, full screen, the player "your name") with commented
 `[Port]` examples, so the game starts as an installed copy without its
 "Some game settings are missing" box. An existing INSPACE.INI is never

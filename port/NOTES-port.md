@@ -448,12 +448,14 @@ the overrides; `src/inspace/` is unchanged.
   else shows "Some game settings are missing" and writes the paths,
   Dead, Games, Language=ENG, MainShip=TRANSFORMER, ThePlayer=your name;
   Complex then defaults to 0 (Gentle) in 6:11ec.
-- **Port.** With no INSPACE.INI, win_init writes the installer's
-  defaults first (profile_first_start, one table), Language and
-  MainShip as 6:06d8 writes them, plus commented [Port] examples.  An
-  existing INI is never changed: a missing Path still gives the 1994
-  box and regeneration; missing other keys take the game's defaults,
-  none of which breaks the port.
+- **Port.** With no [Inner Space] Path (no INSPACE.INI, or the disks'
+  own INSPACE.INI, which the installer filled in), win_init writes the
+  installer's defaults first (profile_first_start, one table) for every
+  key not already there, Language and MainShip as 6:06d8 writes them,
+  plus commented [Port] examples.  An INI with a Path is never changed;
+  its missing keys take the game's defaults, none of which breaks the
+  port.  Before that, install.c does the rest of the installer's work for
+  the disks' files (README "Settings").
 
 ## ISPACE.DLL (port/src/win/ispace*.c)
 

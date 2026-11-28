@@ -144,16 +144,20 @@ static void present(void)
     refresh = (uint64_t)(SDL_NS_PER_SECOND / (mode && mode->refresh_rate > 0 ? mode->refresh_rate : 60.0f));
 }
 
+#define RESHOW_NS (SDL_NS_PER_SECOND / 2)
+
 /* A picture is shown at once unless the last went out less than half a
  * refresh ago (the game draws faster than the display shows: the title,
- * high rates, no limit); every refresh still gets the newest. */
+ * high rates, no limit); every refresh still gets the newest.  An
+ * unchanged picture is shown again every RESHOW_NS: a system may drop a
+ * frame (Android while it rebuilds the window's surface) and send no event
+ * after. */
 void video_show(void)
 {
-    uint64_t now;
+    uint64_t now = platform_time_ns();
 
-    if (!fb.drawn && !pending)
+    if (!fb.drawn && !pending && now - shown < RESHOW_NS)
         return;
-    now = platform_time_ns();
     if (fb.drawn) {
         fb.drawn = 0;
         pending = 1;

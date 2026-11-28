@@ -51,7 +51,7 @@ STATICS = {0: (0, 0, 0), 1: (128, 0, 0), 2: (0, 128, 0), 3: (128, 128, 0), 4: (0
 TYPENAMES = {2: 'BITMAP', 6: 'STRING', 10: 'RCDATA'}
 # INSPACE.INI for the sound ordinals (tools/README.md, sound.txt): one
 # channel (sndPlaySound), so the sounds the DLL plays are its own calls.
-INI = {'SndPath': 'C:\\SPACE\\SOUNDS\\', 'ShipPath': 'C:\\SPACE\\SHIPS\\', 'Language': 'ENG', 'MixChannels': '1', 'LocalPath': 'C:\\SPACE\\'}
+INI = {'SndPath': 'C:\\SPACE\\SOUNDS\\', 'ShipPath': 'C:\\SPACE\\SHIPS\\', 'Language': 'ENG', 'MixChannels': '1', 'LocalPath': 'C:\\SPACE\\', 'Path': 'C:\\SPACE\\'}
 CAPS = {8: 640, 10: 480, 12: 8, 14: 1, 24: 20, 38: 0x799, 104: 256, 106: 20}
 
 
