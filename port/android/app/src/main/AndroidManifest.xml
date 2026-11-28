@@ -28,7 +28,23 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Share log: the icon's long-press shortcut, in a process of its own. -->
+        <activity
+            android:name=".ShareLogActivity"
+            android:process=":log"
+            android:label="@string/share_log"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:exported="true" />
+        <provider
+            android:name=".ShareLogActivity$Provider"
+            android:authorities="org.inspace.port.log"
+            android:process=":log"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <activity
             android:name=".GameActivity"

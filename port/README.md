@@ -143,6 +143,10 @@ pick the folder of your copy that holds INSPACE.EXE (the system's folder
 picker) and the app copies it, with its subfolders, into its own. Or copy
 the files yourself:
 
+Long-press the app icon for **Share log**: it sends the device details,
+the game folder's file list, PORT.LOG and the app's recent system log
+(native crashes included) through Android's share sheet.
+
     adb push <your game folder>/. /sdcard/Android/data/org.inspace.port/files/
 
 (a computer over USB sees the same folder; Android 11 and later file
