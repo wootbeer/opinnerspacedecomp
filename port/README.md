@@ -247,7 +247,8 @@ time counts in the game. On it:
   or pick one of the .sf2 files in the game folder from the list), the
   look (`Theme`: Modern or Windows 3.1; on OK every window and dialog on
   the screen is drawn again in it), the window (`Window`), the scaling
-  (`Scale`) and the filter (`Filter`) of "Display", applied on OK.
+  (`Scale`) and the filter (`Filter`) of "Display", applied on OK, and the
+  screen size (`Screen`, from the next start).
 - Gameplay (changes 1994 play; from the next wave): Defenders
   (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never; a wave
   set in INSPACE.INI that is not in the list is kept and shown.
@@ -290,10 +291,12 @@ inside it, and stays as it was.
   dark lines between the picture's rows) or `CRT` (scanlines and an
   aperture grille: red, green and blue stripes of the screen's pixels).
   Scanlines look best at a whole scale of 3 or more.
-- `Screen=WxH` (experimental, read at start; 640x480 when absent, at
-  least 640x480): the size of the Windows screen the game sees, as a
-  1994 player's display setting (800x600, 1024x768, or a wide size such
-  as 1280x720). The game lays itself out on it: a larger play view (more
+- `Screen=WxH` (Screen on the settings screen; read at start; 640x480
+  when absent, at least 640x480): the size of the Windows screen the game
+  sees, as a 1994 player's display setting. The settings screen offers
+  640x480, 800x600, 854x480, 1024x576 and 1280x720; any other size can be
+  set here. With the game's own Game Border off (Alt+G, Display) the
+  wide sizes have no frame. The game lays itself out on it: a larger play view (more
   of the world in sight, which changes play), its panel's larger layout
   from 760 wide, the desk drawn larger; the title, briefing and
   Navigation keep their size. `Fit` and `Whole` keep this size's shape

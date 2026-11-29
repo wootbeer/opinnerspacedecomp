@@ -80,14 +80,17 @@ static void waves_show(const Row *row, HWND c, const char *value);
 static void waves_read(const Row *row, HWND c, char *out, int size);
 static void choice_show(const Row *row, HWND c, const char *value);
 static void choice_read(const Row *row, HWND c, char *out, int size);
-static int theme_choice(int which, int i, const char **value, const char **label);
+static int list_choice(int which, int i, const char **value, const char **label);
+
+enum { LIST_THEMES, LIST_SCREENS };
 
 static const Kind KEYS = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
 static const Kind SOUNDFONT = {COLUMNS, 1, CLASS_COMBO, CBS_DROPDOWN | WS_VSCROLL, DROP_H, path_show, text_read};
 static const Kind WAVES = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, waves_show, waves_read};
 static const Kind CHOICE = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, choice_show, choice_read};
 
-static const Chooser THEMES = {theme_choice, 0, NULL};
+static const Chooser THEMES = {list_choice, LIST_THEMES, NULL};
+static const Chooser SCREENS = {list_choice, LIST_SCREENS, NULL};
 static const Chooser WINDOW = {video_choice, VIDEO_WINDOW, video_set};
 static const Chooser SCALE = {video_choice, VIDEO_SCALE, video_set};
 static const Chooser FILTER = {video_choice, VIDEO_FILTER, video_set};
@@ -118,6 +121,7 @@ static const struct {
     {"Window", "Window:", &CHOICE, &WINDOW, "Windowed", 0, PORT_OPTIONS},
     {"Scale", "Scaling:", &CHOICE, &SCALE, DEFAULT_SCALE, 0, PORT_OPTIONS},
     {"Filter", "Filter:", &CHOICE, &FILTER, "Sharp", 0, PORT_OPTIONS},
+    {"Screen", "Screen:", &CHOICE, &SCREENS, "640x480", 1, PORT_OPTIONS},
     {"DefendersFrom", "Defenders:", &WAVES, NULL, "", 0, GAMEPLAY},
 };
 
@@ -262,15 +266,27 @@ static void waves_read(const Row *row, HWND c, char *out, int size)
 }
 
 /* Theme: the INI values and what the list shows for them. */
+/* Fixed lists: INI value and label. */
 static const char *const themes[][2] = {{"Modern", "Modern"}, {"Win31", "Windows 3.1"}};
+static const char *const screens[][2] = {
+    {"640x480", "640x480 (1994)"}, {"800x600", "800x600"},       {"854x480", "854x480 wide"},
+    {"1024x576", "1024x576 wide"}, {"1280x720", "1280x720 wide"},
+};
 
-static int theme_choice(int which, int i, const char **value, const char **label)
+static const struct {
+    const char *const (*items)[2];
+    int count;
+} lists[] = {
+    [LIST_THEMES] = {themes, (int)SDL_arraysize(themes)},
+    [LIST_SCREENS] = {screens, (int)SDL_arraysize(screens)},
+};
+
+static int list_choice(int which, int i, const char **value, const char **label)
 {
-    (void)which;
-    if (i < 0 || i >= (int)SDL_arraysize(themes))
+    if (i < 0 || i >= lists[which].count)
         return 0;
-    *value = themes[i][0];
-    *label = themes[i][1];
+    *value = lists[which].items[i][0];
+    *label = lists[which].items[i][1];
     return 1;
 }
 
@@ -514,7 +530,8 @@ void settings_apply(void)
 }
 
 /* [Port] Screen=WxH: the size of the Windows screen the game lays itself
- * out on (experimental; 640x480, the port's tests' size, unless set).
+ * out on (640x480, 1994's and the port's tests' size, unless set; the
+ * settings screen offers 4:3 and 16:9 sizes).
  * At least 640x480, as the game's fixed pictures need. */
 int settings_screen(void)
 {
