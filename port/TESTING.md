@@ -72,7 +72,7 @@ Checks that need a person, real hardware or the original game. Items move to
       left; Scanlines/CRT strength on a real screen; the frame rate with
       Scanlines/CRT on a real GPU (only measured on a software renderer).
 - [ ] Alt+Return now toggles fullscreen, so with Alt held the game's poll
-      of a held Return (attractive-force weapons, 13: also Z) doesn't see
+      of a held Return (attractive-force weapons; Z does the same) doesn't see
       Return; Z still works.
 
 ## Saves
