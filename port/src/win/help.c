@@ -5,7 +5,8 @@
  * the call succeeds whether the file is there or not: WINHELP.EXE, not
  * the caller, told the user about a missing file.  A missing file is
  * looked for as the game's own help file in the game folder, unless
- * [Port] HelpMissing=1 keeps 1994's box (port/NOTES-port.md "Help"). */
+ * [Port] HelpMissing=1 keeps 1994's box, for the oracle's comparison
+ * with the 1994 DLL only (port/NOTES-port.md "Help"). */
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_stdinc.h>
 

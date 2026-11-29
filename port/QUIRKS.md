@@ -6,15 +6,15 @@ INSPACE.EXE or ISPACE.DLL as there.
 
 ## Settings that change behaviour
 
-INSPACE.INI in the game folder, section `[Port]`. Off unless set to 1.
-
-| Key | Off (the port's default) | On: as in 1994 |
-|---|---|---|
-| `HelpMissing` | Help in Game Settings, Display Options and Joystick opens its topic in the game's help file, C:\SPACE\ENG_HELP.HLP. | Those buttons look for INSPACE.HLP in the sounds folder, where no help file is, and show "Cannot find the file". ("Help") |
+INSPACE.INI in the game folder, section `[Port]`.
 
 The copy is always treated as registered (the 1994 copy check failed
-for copies made from the disks); `[Port] CopyCheck=1` still runs the
-check, for testing only.
+for copies made from the disks). Help in Game Settings, Display Options
+and Joystick opens its topic in the game's help file (C:\SPACE\ENG_HELP.HLP);
+in 1994 those buttons looked in the sounds folder, where no help file
+is, and showed "Cannot find the file". `[Port] CopyCheck=1` and
+`HelpMissing=1` bring the 1994 behaviour back, for the oracle's tests
+only.
 
 `DefendersFrom` changes 1994 play rather than restoring it: empty or
 absent (the default) icons get defenders by 1994's rules (from wave 3 on
@@ -37,7 +37,7 @@ SoundFont instead of the system's MIDI synthesizer); see README.md
 | 10:0ec2, 10:0f26 Restore, New Game | Esc does nothing; Alt+C cancels. | "ISPACE.DLL dialogs" |
 | Ship files (MASTER.SHP), New Game | A ship file's length is taken as its low word, sign-extended: files of 32 KB or more give no ships. | "ISPACE.DLL dialogs" |
 | 9:2f30 Audio Options | Any scroll bar moves the effects/music bar; a bar moved back to the last position it showed is not redrawn; a new sound system opens the mixer only at the next wave; Display and Audio Options start without focus. | "Game Settings" |
-| 9:40da Joystick | Corners and "4 Buttons" survive Cancel until the next wave; an uncalibrated joystick is saved on OK; Esc does nothing; Help asks for a file the game lacks (see `HelpMissing`); only JMinX and JRangeX decide "calibrated". | "Joystick" |
+| 9:40da Joystick | Corners and "4 Buttons" survive Cancel until the next wave; an uncalibrated joystick is saved on OK; Esc does nothing; Help asks for a file the game lacks (the port opens the game's help file); only JMinX and JRangeX decide "calibrated". | "Joystick" |
 | 5:34c8 palette manager (ord 4) | Mode 6 answers -1 both when no entry is free and when a near colour exists; entries 10 and 245 are never given out; mode 1 with -1000 reaches the screen only at the next mode 3. | "ISPACE.DLL" |
 | 10:2e1a, 5:0062 (ord 36) | A copy both doubled and mirrored is one column off. | "ISPACE.DLL" |
 | 6:7fc8 VGA-colour images | The colour search compares counts with the index found so far [sic]. | "ISPACE.DLL" |

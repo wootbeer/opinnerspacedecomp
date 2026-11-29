@@ -72,8 +72,6 @@ struct Kind {
     void (*read)(const Row *row, HWND c, char *out, int size);
 };
 
-static void check_show(const Row *row, HWND c, const char *value);
-static void check_read(const Row *row, HWND c, char *out, int size);
 static void keys_show(const Row *row, HWND c, const char *value);
 static void list_read(const Row *row, HWND c, char *out, int size);
 static void path_show(const Row *row, HWND c, const char *value);
@@ -84,7 +82,6 @@ static void choice_show(const Row *row, HWND c, const char *value);
 static void choice_read(const Row *row, HWND c, char *out, int size);
 static int theme_choice(int which, int i, const char **value, const char **label);
 
-static const Kind CHECK = {COLUMNS, 0, CLASS_BUTTON, BS_AUTOCHECKBOX, FIELD_H, check_show, check_read};
 static const Kind KEYS = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
 static const Kind SOUNDFONT = {COLUMNS, 1, CLASS_COMBO, CBS_DROPDOWN | WS_VSCROLL, DROP_H, path_show, text_read};
 static const Kind WAVES = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, waves_show, waves_read};
@@ -116,7 +113,6 @@ static const struct {
     int restart;
     const char *section;
 } options[] = {
-    {"HelpMissing", "1994 \"Cannot find the file\" box for the dialogs' Help", &CHECK, NULL, "0", 0, PORT_OPTIONS},
     {"SoundFont", "SoundFont:", &SOUNDFONT, NULL, "", 1, PORT_OPTIONS},
     {"Theme", "Look:", &CHOICE, &THEMES, "Modern", 0, PORT_OPTIONS},
     {"Window", "Window:", &CHOICE, &WINDOW, "Windowed", 0, PORT_OPTIONS},
@@ -161,18 +157,6 @@ static void build_rows(void)
         r->def = b->keys;
         r->section = "Gamepad buttons send";
     }
-}
-
-static void check_show(const Row *row, HWND c, const char *value)
-{
-    (void)row;
-    SendMessage(c, BM_SETCHECK, SDL_atoi(value) != 0, 0);
-}
-
-static void check_read(const Row *row, HWND c, char *out, int size)
-{
-    (void)row;
-    SDL_strlcpy(out, SendMessage(c, BM_GETCHECK, 0, 0) ? "1" : "0", (size_t)size);
 }
 
 /* The item that is value (any case), added when it is not there. */
