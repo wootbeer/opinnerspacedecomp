@@ -11,9 +11,19 @@ point says otherwise.
 - Check the user's game files at start: recognise the release (Plus
   Edition v1.29 and others) and say clearly what is missing or wrong.
 
+## Interface look
+- A selectable theme for every dialog, the game's own included (Game
+  Settings, Save/Restore, Navigation, message boxes, the port's screens):
+  Windows 3.1 (as 1994) or a modern flat look (cleaner controls, larger
+  readable text, drawn at the display's resolution). Modern by default.
+  Layout and behaviour stay as 1994; only the drawing changes. The 1994
+  CTL3D 3D look is not planned.
+- Text through FreeType with the fonts' hinting, so small text matches
+  Windows' (in progress).
+
 ## Settings screen
-- One screen in the game for all port options, styled like the game's own
-  dialogs.
+- One screen in the game for all port options (done: Alt+P), in the
+  selected theme.
 - Usable with keyboard, mouse, gamepad and touch. The rest of the port's
   interface follows the same rule.
 
