@@ -2060,7 +2060,12 @@ records and no ticks.
   of its control class and style, its width in columns and how it shows
   and reads a value; rows flow through two columns, each section in a
   group box. A new setting is one row of `options[]`; a new pad
-  binding, one row of pad.c's table.
+  binding, one row of pad.c's table. A list of named values (the theme,
+  the display's window, scaling and filter) is the CHOICE kind with a
+  chooser: its choices, and for the display's the function that applies
+  one (`video_set`), called for those rows on OK and at start
+  (`settings_apply`). Port options and display share one group box and
+  rows are 13 dialog units apart so the dialog stays within 480 lines.
 - **Key:** Alt+P. MainAccel (ENG_LANG.DLL) has Alt+A, B, E, G, H, I, R,
   S, W, X, Alt + - =, F1, F2; the menu bar's letters are M, C, R, F, T,
   L (St&rategy's R in menu 102); the game's window procedure leaves
@@ -2091,3 +2096,64 @@ records and no ticks.
   Y and A; reopened and cancelled by Escape and by B. INI as expected, no
   findings in port/src/win (UBSan's misaligned and out-of-bounds reports
   are the generated game code's, as before).
+
+## Display (port/src/video.c; `[Port] Window`, `Scale`, `Filter`)
+
+- **Not 1994's:** how the host window shows the 640x480 framebuffer. The
+  game's `Full` (Display Options) is its main window covering the Win16
+  screen and is untouched. Three tables in video.c, one entry per choice
+  (INI value, label, what it does): `windows[]` (SDL_SetWindowFullscreen
+  without a mode: borderless desktop fullscreen), `scales[]` (a function
+  from the window's size to the picture's scale on each axis), and
+  `filters[]` (sharp upscale first or not, the last step's scale mode,
+  depths of scanlines, grille and glow). settings.c lists and saves them;
+  `video_set` applies one at once.
+- **Drawing** (`draw`, every present; no SDL logical presentation, the
+  picture's place is computed, so the mouse maps through the same
+  `place()`): the framebuffer is converted to an XRGB texture as before;
+  Sharp draws it nearest, Smooth linear. SharpSmooth draws it nearest
+  into a render target of the largest whole multiple n that fits, then
+  that target linear to the final size (at a whole scale it is skipped:
+  nearest is the same picture). Scanlines and CRT add, at the window's
+  resolution: a 1 x h texture of row shades (a beam bright above a row's
+  middle, dark at its lower edge: at 2x one bright and one dark line, at
+  fractional scales uneven but without moire) stretched over the picture
+  with SDL_BLENDMODE_MOD; for CRT a w x 1 texture of red, green and blue
+  stripes (aperture grille, one screen pixel each) also MOD; then the
+  picture again with SDL_BLENDMODE_ADD at 0.2-0.35 for the brightness the
+  shades take (and a little bloom on bright lines). The shade textures
+  are remade only when the picture's size changes. Everything is
+  SDL_Renderer API, so it works on every backend (Direct3D 11/12, OpenGL,
+  OpenGL ES 2 on Android, Vulkan, Metal, software).
+- **Shaders, not used:** SDL 3.2's renderer has no custom shaders; the
+  GPU API (SDL_gpu) would need the presentation rewritten on it and each
+  shader compiled for SPIR-V, DXIL/DXBC and MSL (SDL_shadercross, a new
+  build dependency), and does not run on OpenGL ES (older Android). The
+  blend-mode passes give scanlines and a mask, not curvature, convergence
+  or a phosphor blur; those would need the GPU API.
+- **Cost:** CPU work per picture is the 640x480 conversion, as before,
+  plus a few draw calls. Measured with `--frame-stats` (present time per
+  picture, title screen, 1920x1080 window, SDL's software renderer, the
+  only one here (offscreen and Xvfb); relative only): before (logical
+  integer scale) 2.5-2.7 ms; Whole/Sharp 2.3; Fit/Sharp 2.5-2.8;
+  Stretch/Sharp 2.7-3.1; Fit/Smooth 4.4-5.1; Fit/SharpSmooth 5.1-6.1;
+  Whole/Scanlines 10.5-14; Whole/CRT 13-14; Fit/Scanlines 18-23;
+  Fit/CRT 21-25. On the software renderer Scanlines and CRT slow the
+  game (each pass is a full-screen blend on the CPU); with a GPU they are
+  three quads.
+- **Window:** created hidden and shown by `settings_start` (startup.c
+  `win_init`) once the options and its size and place (`WindowSize`,
+  `WindowPos`) are set, so it does not flash at 640x480 first. (Shown
+  only at the first picture, it had no focus in the oracle harness,
+  which presents nothing, and SDL then ignored the virtual joystick.) The windowed place and size
+  (not maximized, not fullscreen) are written on exit only if they
+  changed since the first picture, so headless runs write nothing.
+  Alt+Enter is taken in input.c before the key reaches the game: its
+  Return is neither posted nor in the key state. The game's key handler
+  (seg11c.c) acts on Return in WM_KEYDOWN/WM_KEYUP, which Alt+Return
+  never was (WM_SYSKEYDOWN); seg13.c's GetAsyncKeyState(VK_RETURN) poll
+  saw Return held with Alt before and does not now. Android keeps
+  fullscreen (`platform_full_screen`) and defaults to Fit, as before.
+- **Tests:** `--present-dump FILE.bmp` reads the drawn window back
+  (SDL_RenderReadPixels) at exit; `--dump` and `--shots` stay the raw
+  framebuffer.

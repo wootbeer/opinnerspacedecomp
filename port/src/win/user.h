@@ -253,6 +253,14 @@ void pad_reload(void);          /* after the INI's Pad<name> changed */
 #define SETTINGS_KEYS "Alt+P"
 #define PORT_INSTANCE 0xfffd
 void settings_open(HWND owner);
+/* The display options (port/README.md "Display"): settings_start places
+ * the window and sets them from INSPACE.INI, settings_apply sets them
+ * again after a change, settings_exit keeps the window's place,
+ * settings_toggle_window is Alt+Enter. */
+void settings_start(void);
+void settings_apply(void);
+void settings_exit(void);
+void settings_toggle_window(void);
 /* The theme changed: frames, dialogs and controls are drawn again. */
 void wnd_repaint_all(void);
 /* GetCurrentTime and timeGetTime stand still while on (user.c). */

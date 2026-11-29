@@ -20,14 +20,87 @@ static struct {
     int on;
     uint64_t start, cpu, last;  /* the period's start, processor time then; the last picture */
     int frames, shown;
+    uint64_t present_ns;        /* in present() */
     float ms[STATS_MAX];        /* time from the picture before, of up to STATS_MAX */
 } stats;
 
+/* The picture's place in the window's pixels. */
+typedef struct {
+    int x, y, w, h;
+} Place;
+
+typedef struct {
+    const char *value, *label;
+} Named;
+
+/* Window: the host window, not the game's own "full screen". */
+static const struct WindowMode {
+    Named name;
+    int full;
+} windows[] = {
+    {{"Windowed", "Windowed"}, 0},
+    {{"Fullscreen", "Fullscreen"}, 1},
+};
+
+/* Scale: the picture's scale on each axis from the window's size over
+ * the picture's on each (rx, ry) and the smaller of them (best). */
+static void whole(float best, float rx, float ry, float *sx, float *sy);
+static void fit(float best, float rx, float ry, float *sx, float *sy);
+static void stretch(float best, float rx, float ry, float *sx, float *sy);
+
+static const struct Scale {
+    Named name;
+    void (*size)(float best, float rx, float ry, float *sx, float *sy);
+} scales[] = {
+    {{"Whole", "Whole numbers"}, whole},
+    {{"Fit", "Fit"}, fit},
+    {{"Stretch", "Stretch"}, stretch},
+};
+
+/* Filter: the scaling's last step, after an optional sharp upscale to
+ * the largest whole multiple; then scanlines and an aperture grille
+ * multiplied over the picture at the window's resolution, and the
+ * picture added back faintly for the brightness they take. */
+static const struct Filter {
+    Named name;
+    int prescale;
+    SDL_ScaleMode last;
+    float scan, mask, glow;     /* depths, 0 for none */
+} filters[] = {
+    {{"Sharp", "Sharp"}, 0, SDL_SCALEMODE_NEAREST, 0, 0, 0},
+    {{"Smooth", "Smooth"}, 0, SDL_SCALEMODE_LINEAR, 0, 0, 0},
+    {{"SharpSmooth", "Sharp smooth"}, 1, SDL_SCALEMODE_LINEAR, 0, 0, 0},
+    {{"Scanlines", "Scanlines"}, 1, SDL_SCALEMODE_LINEAR, 0.5f, 0, 0.2f},
+    {{"CRT", "CRT"}, 1, SDL_SCALEMODE_LINEAR, 0.45f, 0.3f, 0.35f},
+};
+
+static int chosen[VIDEO_OPTIONS];
+
+static const struct {
+    const void *table;
+    size_t size;                /* of an entry, whose first member is its Named */
+    int count;
+} options[VIDEO_OPTIONS] = {
+    [VIDEO_WINDOW] = {windows, sizeof windows[0], SDL_arraysize(windows)},
+    [VIDEO_SCALE] = {scales, sizeof scales[0], SDL_arraysize(scales)},
+    [VIDEO_FILTER] = {filters, sizeof filters[0], SDL_arraysize(filters)},
+};
+
+/* Textures made for the current place: the sharp upscale, the scanlines
+ * (one column) and the grille (one row). */
+static struct {
+    SDL_Texture *big, *scan, *mask;
+    int big_n, scan_h, mask_w;
+    float scan_depth, mask_depth;
+} made;
+
+static VideoRect windowed, first;
+static int settled;             /* first is known */
+
 int video_open(const char *title, int width, int height)
 {
-    int full = platform_full_screen();
-
-    window = SDL_CreateWindow(title, width, height, full ? SDL_WINDOW_FULLSCREEN : SDL_WINDOW_RESIZABLE);
+    window = SDL_CreateWindow(title, width, height,
+                              SDL_WINDOW_HIDDEN | (platform_full_screen() ? SDL_WINDOW_FULLSCREEN : SDL_WINDOW_RESIZABLE));
     if (!window)
         return 0;
     renderer = SDL_CreateRenderer(window, NULL);
@@ -36,18 +109,114 @@ int video_open(const char *title, int width, int height)
     /* A present waiting for the display's refresh would hold up the
      * game, whose pace is its own (NOTES-port.md "Game speed"). */
     SDL_SetRenderVSync(renderer, 0);
-    SDL_SetRenderLogicalPresentation(renderer, width, height,
-                                     full ? SDL_LOGICAL_PRESENTATION_LETTERBOX
-                                          : SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+    SDL_Log("video: %s renderer", SDL_GetRendererName(renderer));
     texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888,
                                 SDL_TEXTUREACCESS_STREAMING, width, height);
     if (!texture)
         return 0;
-    SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
+    windowed = (VideoRect){VIDEO_NOWHERE, VIDEO_NOWHERE, width, height};
     fb.width = width;
     fb.height = height;
     fb.pixels = calloc((size_t)width * height, 1);
     return fb.pixels != NULL;
+}
+
+static void whole(float best, float rx, float ry, float *sx, float *sy)
+{
+    (void)rx;
+    (void)ry;
+    *sx = *sy = best >= 1 ? SDL_floorf(best) : best;
+}
+
+static void fit(float best, float rx, float ry, float *sx, float *sy)
+{
+    (void)rx;
+    (void)ry;
+    *sx = *sy = best;
+}
+
+static void stretch(float best, float rx, float ry, float *sx, float *sy)
+{
+    (void)best;
+    *sx = rx;
+    *sy = ry;
+}
+
+static const Named *named(int option, int i)
+{
+    return (const Named *)((const char *)options[option].table + (size_t)i * options[option].size);
+}
+
+int video_choice(int option, int i, const char **value, const char **label)
+{
+    if (option < 0 || option >= VIDEO_OPTIONS || i < 0 || i >= options[option].count)
+        return 0;
+    *value = named(option, i)->value;
+    *label = named(option, i)->label;
+    return 1;
+}
+
+static void note_windowed(void)
+{
+    if (SDL_GetWindowFlags(window) & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_MAXIMIZED | SDL_WINDOW_MINIMIZED |
+                                      SDL_WINDOW_HIDDEN))
+        return;
+    SDL_GetWindowPosition(window, &windowed.x, &windowed.y);
+    SDL_GetWindowSize(window, &windowed.w, &windowed.h);
+}
+
+static void apply_window(void)
+{
+    int full = platform_full_screen() || windows[chosen[VIDEO_WINDOW]].full;
+
+    if (full)
+        note_windowed();
+    SDL_SetWindowFullscreen(window, full);
+}
+
+void video_set(int option, const char *value)
+{
+    int i;
+
+    if (option < 0 || option >= VIDEO_OPTIONS)
+        return;
+    chosen[option] = 0;
+    for (i = 0; i < options[option].count; i++)
+        if (value && !SDL_strcasecmp(value, named(option, i)->value))
+            chosen[option] = i;
+    if (option == VIDEO_WINDOW)
+        apply_window();
+    pending = 1;
+}
+
+const char *video_toggle_window(void)
+{
+    const char *value = windows[!windows[chosen[VIDEO_WINDOW]].full].name.value;
+
+    video_set(VIDEO_WINDOW, value);
+    return value;
+}
+
+void video_place_window(VideoRect r)
+{
+    if (r.w > 0 && r.h > 0) {
+        windowed.w = r.w;
+        windowed.h = r.h;
+        SDL_SetWindowSize(window, r.w, r.h);
+    }
+    if (r.x != VIDEO_NOWHERE && r.y != VIDEO_NOWHERE) {
+        windowed.x = r.x;
+        windowed.y = r.y;
+        SDL_SetWindowPosition(window, r.x, r.y);
+    }
+    SDL_ShowWindow(window);
+}
+
+int video_window_moved(VideoRect *r)
+{
+    note_windowed();
+    *r = windowed;
+    return settled && SDL_memcmp(&windowed, &first, sizeof first) != 0;
 }
 
 static int by_value(const void *a, const void *b)
@@ -66,13 +235,15 @@ static void stats_report(uint64_t now)
     if (n) {
         qsort(stats.ms, (size_t)n, sizeof stats.ms[0], by_value);
         SDL_Log("frame-stats: %.1f fps over %.1f s (%d frames, %d shown), frame time p50 %.2f "
-                "p95 %.2f p99 %.2f max %.2f ms, cpu %.0f%%",
+                "p95 %.2f p99 %.2f max %.2f ms, cpu %.0f%%, present %.2f ms",
                 stats.frames / s, s, stats.frames, stats.shown, stats.ms[n / 2],
-                stats.ms[n * 95 / 100], stats.ms[n * 99 / 100], stats.ms[n - 1], 100 * cpu / s);
+                stats.ms[n * 95 / 100], stats.ms[n * 99 / 100], stats.ms[n - 1], 100 * cpu / s,
+                stats.shown ? (double)stats.present_ns / stats.shown / SDL_NS_PER_MS : 0.0);
     }
     stats.start = now;
     stats.cpu = platform_cpu_ns();
     stats.frames = stats.shown = 0;
+    stats.present_ns = 0;
 }
 
 static void stats_frame(uint64_t now)
@@ -111,6 +282,9 @@ void video_close(void)
         stats_report(platform_time_ns());
     free(fb.pixels);
     fb.pixels = NULL;
+    SDL_DestroyTexture(made.big);
+    SDL_DestroyTexture(made.scan);
+    SDL_DestroyTexture(made.mask);
     SDL_DestroyTexture(texture);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
@@ -121,9 +295,25 @@ Framebuffer *video_framebuffer(void)
     return &fb;
 }
 
-static void present(void)
+static Place place(void)
 {
-    const SDL_DisplayMode *mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
+    int w = fb.width, h = fb.height;
+    float rx, ry, sx, sy;
+    Place p;
+
+    SDL_GetRenderOutputSize(renderer, &w, &h);
+    rx = (float)SDL_max(w, 1) / fb.width;
+    ry = (float)SDL_max(h, 1) / fb.height;
+    scales[chosen[VIDEO_SCALE]].size(SDL_min(rx, ry), rx, ry, &sx, &sy);
+    p.w = SDL_max((int)SDL_lroundf(sx * fb.width), 1);
+    p.h = SDL_max((int)SDL_lroundf(sy * fb.height), 1);
+    p.x = (w - p.w) / 2;
+    p.y = (h - p.h) / 2;
+    return p;
+}
+
+static void upload(void)
+{
     void *dst;
     int pitch, x, y;
 
@@ -138,10 +328,146 @@ static void present(void)
         }
     }
     SDL_UnlockTexture(texture);
-    SDL_RenderClear(renderer);
+}
+
+/* A texture of w x h pixels of one grey or colour each, from fn. */
+static SDL_Texture *pattern(int w, int h, Uint32 (*fn)(int i, int n, float depth), float depth)
+{
+    SDL_Texture *t = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STATIC, w, h);
+    Uint32 *px = t ? malloc((size_t)w * h * sizeof *px) : NULL;
+    int i, n = w * h;
+
+    if (!px) {
+        SDL_DestroyTexture(t);
+        return NULL;
+    }
+    for (i = 0; i < n; i++)
+        px[i] = fn(i, n, depth);
+    SDL_UpdateTexture(t, NULL, px, w * (int)sizeof *px);
+    free(px);
+    SDL_SetTextureScaleMode(t, SDL_SCALEMODE_NEAREST);
+    SDL_SetTextureBlendMode(t, SDL_BLENDMODE_MOD);
+    return t;
+}
+
+static Uint32 grey(float v)
+{
+    Uint32 c = (Uint32)SDL_lroundf(255 * SDL_clamp(v, 0.0f, 1.0f));
+
+    return c << 16 | c << 8 | c;
+}
+
+/* Window row i of n over the picture's rows: bright near a row's upper
+ * middle, dark at its lower edge (at 2x one bright and one dark row). */
+static Uint32 scanline(int i, int n, float depth)
+{
+    float t = (i + 0.5f) * fb.height / n, f = t - SDL_floorf(t);
+    float beam = SDL_expf(-((f - 0.35f) / 0.35f) * ((f - 0.35f) / 0.35f));
+
+    return grey(1 - depth * (1 - beam));
+}
+
+/* Window column i: red, green and blue stripes in turn. */
+static Uint32 grille(int i, int n, float depth)
+{
+    Uint32 dim = grey(1 - depth) & 0xff, c[3] = {dim, dim, dim};
+
+    (void)n;
+    c[i % 3] = 0xff;
+    return c[0] << 16 | c[1] << 8 | c[2];
+}
+
+static void remake(SDL_Texture **t, int *had, int want, float *had_depth, float depth, SDL_Texture *(*make)(int, float))
+{
+    if (*t && *had == want && *had_depth == depth)
+        return;
+    SDL_DestroyTexture(*t);
+    *t = make(want, depth);
+    *had = want;
+    *had_depth = depth;
+}
+
+static SDL_Texture *make_scan(int h, float depth)
+{
+    return pattern(1, h, scanline, depth);
+}
+
+static SDL_Texture *make_mask(int w, float depth)
+{
+    return pattern(w, 1, grille, depth);
+}
+
+/* The picture n times its size, pixels doubled (no blur), or the
+ * framebuffer itself when that fails or n is 1. */
+static SDL_Texture *upscaled(int n)
+{
+    if (n < 2)
+        return texture;
+    if (!made.big || made.big_n != n) {
+        SDL_DestroyTexture(made.big);
+        made.big = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_TARGET, fb.width * n,
+                                     fb.height * n);
+        made.big_n = n;
+    }
+    if (!made.big || !SDL_SetRenderTarget(renderer, made.big))
+        return texture;
+    SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
     SDL_RenderTexture(renderer, texture, NULL, NULL);
+    SDL_SetRenderTarget(renderer, NULL);
+    return made.big;
+}
+
+static void overlay(SDL_Texture *t, const SDL_FRect *dst)
+{
+    if (t)
+        SDL_RenderTexture(renderer, t, NULL, dst);
+}
+
+static void draw(void)
+{
+    const struct Filter *f = &filters[chosen[VIDEO_FILTER]];
+    Place p = place();
+    SDL_FRect dst = {(float)p.x, (float)p.y, (float)p.w, (float)p.h};
+    int n = SDL_min(p.w / fb.width, p.h / fb.height);
+    int exact = p.w == n * fb.width && p.h == n * fb.height;
+    SDL_Texture *pic = f->prescale && !exact ? upscaled(n) : texture;
+
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+    SDL_RenderClear(renderer);
+    SDL_SetTextureScaleMode(pic, exact ? SDL_SCALEMODE_NEAREST : f->last);
+    SDL_RenderTexture(renderer, pic, NULL, &dst);
+    if (f->scan > 0) {
+        remake(&made.scan, &made.scan_h, p.h, &made.scan_depth, f->scan, make_scan);
+        overlay(made.scan, &dst);
+    }
+    if (f->mask > 0) {
+        remake(&made.mask, &made.mask_w, p.w, &made.mask_depth, f->mask, make_mask);
+        overlay(made.mask, &dst);
+    }
+    if (f->glow > 0) {
+        SDL_SetTextureBlendMode(pic, SDL_BLENDMODE_ADD);
+        SDL_SetTextureColorModFloat(pic, f->glow, f->glow, f->glow);
+        SDL_RenderTexture(renderer, pic, NULL, &dst);
+        SDL_SetTextureBlendMode(pic, SDL_BLENDMODE_NONE);
+        SDL_SetTextureColorModFloat(pic, 1, 1, 1);
+    }
+}
+
+static void present(void)
+{
+    const SDL_DisplayMode *mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
+    uint64_t start = platform_time_ns();
+
+    if (!settled) {
+        note_windowed();
+        first = windowed;
+        settled = 1;
+    }
+    upload();
+    draw();
     SDL_RenderPresent(renderer);
     refresh = (uint64_t)(SDL_NS_PER_SECOND / (mode && mode->refresh_rate > 0 ? mode->refresh_rate : 60.0f));
+    stats.present_ns += platform_time_ns() - start;
 }
 
 #define RESHOW_NS (SDL_NS_PER_SECOND / 2)
@@ -195,18 +521,35 @@ int video_save_ppm(const char *path)
     return fclose(f) == 0;
 }
 
+int video_save_presented(const char *path)
+{
+    SDL_Surface *shot;
+    int ok;
+
+    upload();
+    draw();
+    shot = SDL_RenderReadPixels(renderer, NULL);
+    ok = shot && SDL_SaveBMP(shot, path);
+    SDL_DestroySurface(shot);
+    return ok;
+}
+
 void video_window_point(int x, int y, float *wx, float *wy)
 {
+    Place p = place();
+
     *wx = (float)x;
     *wy = (float)y;
-    SDL_RenderCoordinatesToWindow(renderer, (float)x + 0.5f, (float)y + 0.5f, wx, wy);
+    SDL_RenderCoordinatesToWindow(renderer, p.x + (x + 0.5f) * p.w / fb.width, p.y + (y + 0.5f) * p.h / fb.height,
+                                  wx, wy);
 }
 
 void video_map_point(float wx, float wy, int *x, int *y)
 {
+    Place p = place();
     float fx = wx, fy = wy;
 
     SDL_RenderCoordinatesFromWindow(renderer, wx, wy, &fx, &fy);
-    *x = (int)fx;
-    *y = (int)fy;
+    *x = (int)SDL_floorf((fx - p.x) * fb.width / p.w);
+    *y = (int)SDL_floorf((fy - p.y) * fb.height / p.h);
 }

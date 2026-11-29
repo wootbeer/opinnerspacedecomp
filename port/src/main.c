@@ -52,6 +52,7 @@ static int fail(const char *what)
 
 static int frame_limit = -1;        /* --frames N: run N frames, then exit */
 static const char *dump_path;       /* --dump FILE: save the last frame */
+static const char *present_path;    /* --present-dump FILE: the window's last picture */
 static int shot_every;              /* --shots N: also save every Nth frame */
 static int frame_count;
 
@@ -358,6 +359,9 @@ static void finish(int code)
 {
     if (dump_path)
         video_save_ppm(dump_path);
+    if (present_path)
+        video_save_presented(present_path);
+    win_exit();
     video_close();
     platform_audio_close();
     SDL_Quit();
@@ -393,6 +397,8 @@ int main(int argc, char **argv)
             frame_limit = SDL_atoi(argv[++i]);
         else if (!strcmp(argv[i], "--dump") && i + 1 < argc)
             dump_path = argv[++i];
+        else if (!strcmp(argv[i], "--present-dump") && i + 1 < argc)
+            present_path = argv[++i];
         else if (!strcmp(argv[i], "--audio-dump") && i + 1 < argc)
             platform_audio_dump(argv[++i]);
         else if (!strcmp(argv[i], "--frame-stats"))

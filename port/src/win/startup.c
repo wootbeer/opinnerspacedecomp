@@ -20,7 +20,13 @@ int win_init(void)
         SDL_SetError("cannot read INSPACE.EXE (%s)", exe);
         return 0;
     }
+    settings_start();
     return 1;
+}
+
+void win_exit(void)
+{
+    settings_exit();
 }
 
 int win_run(const char *cmdline)

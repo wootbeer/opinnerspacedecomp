@@ -33,7 +33,31 @@ void video_restore(void);
 /* --frame-stats: every 5 seconds, the pictures the game finished and
  * the time between them, on the log. */
 void video_frame_stats(void);
+/* The framebuffer as it is (640x480, the tests' pictures). */
 int  video_save_ppm(const char *path);
+/* The window's picture as presented (scaled and filtered), as a BMP. */
+int  video_save_presented(const char *path);
+
+/* How the host window shows the picture (port/README.md "Display"):
+ * options with named choices, set by their INI values. */
+enum { VIDEO_WINDOW, VIDEO_SCALE, VIDEO_FILTER, VIDEO_OPTIONS };
+/* Choice i of an option: its INI value and label; 0 past the last. */
+int  video_choice(int option, int i, const char **value, const char **label);
+/* Takes effect at once; an unknown value is the first choice. */
+void video_set(int option, const char *value);
+/* Windowed if fullscreen and the other way round; the new INI value. */
+const char *video_toggle_window(void);
+
+/* The windowed window's place and size; x and y VIDEO_NOWHERE when the
+ * system places it. */
+#define VIDEO_NOWHERE (-0x7fffffff)
+typedef struct {
+    int x, y, w, h;
+} VideoRect;
+/* Places the window (created hidden) and shows it. */
+void video_place_window(VideoRect r);
+/* The windowed place and size if they changed since the first picture. */
+int  video_window_moved(VideoRect *r);
 
 /* Window pixel position to framebuffer position. */
 void video_map_point(float wx, float wy, int *x, int *y);

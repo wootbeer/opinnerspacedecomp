@@ -8,6 +8,7 @@
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_stdinc.h>
 
+#include "video.h"
 #include "theme.h"
 #include "user.h"
 
@@ -30,7 +31,7 @@
 #define MARGIN 7
 #define COLUMN_W 140
 #define COLUMNS 2
-#define LINE_H 14
+#define LINE_H 13
 #define FIELD_H 12
 #define LABEL_W 56
 #define GROUP_TOP 11
@@ -42,10 +43,19 @@
 
 typedef struct Kind Kind;
 
+/* A list of named values: choice i of `which` (INI value and label; 0
+ * past the last), and what sets it at once (NULL: its module reads it). */
+typedef struct {
+    int (*choice)(int which, int i, const char **value, const char **label);
+    int which;
+    void (*apply)(int which, const char *value);
+} Chooser;
+
 typedef struct {
     char key[32];               /* [Port] key */
     char label[80];
     const Kind *kind;
+    const Chooser *chooser;     /* for CHOICE */
     const char *def;            /* the value when the INI has none */
     const char *section;        /* rows of a section are together, in a group box */
 } Row;
@@ -58,45 +68,62 @@ struct Kind {
     uint8_t cls;
     DWORD style;
     int height;
-    void (*show)(HWND c, const char *value);
-    void (*read)(HWND c, char *out, int size);
+    void (*show)(const Row *row, HWND c, const char *value);
+    void (*read)(const Row *row, HWND c, char *out, int size);
 };
 
-static void check_show(HWND c, const char *value);
-static void check_read(HWND c, char *out, int size);
-static void keys_show(HWND c, const char *value);
-static void list_read(HWND c, char *out, int size);
-static void path_show(HWND c, const char *value);
-static void text_read(HWND c, char *out, int size);
-static void waves_show(HWND c, const char *value);
-static void waves_read(HWND c, char *out, int size);
-static void theme_show(HWND c, const char *value);
-static void theme_read(HWND c, char *out, int size);
+static void check_show(const Row *row, HWND c, const char *value);
+static void check_read(const Row *row, HWND c, char *out, int size);
+static void keys_show(const Row *row, HWND c, const char *value);
+static void list_read(const Row *row, HWND c, char *out, int size);
+static void path_show(const Row *row, HWND c, const char *value);
+static void text_read(const Row *row, HWND c, char *out, int size);
+static void waves_show(const Row *row, HWND c, const char *value);
+static void waves_read(const Row *row, HWND c, char *out, int size);
+static void choice_show(const Row *row, HWND c, const char *value);
+static void choice_read(const Row *row, HWND c, char *out, int size);
+static int theme_choice(int which, int i, const char **value, const char **label);
 
 static const Kind CHECK = {COLUMNS, 0, CLASS_BUTTON, BS_AUTOCHECKBOX, FIELD_H, check_show, check_read};
 static const Kind KEYS = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
 static const Kind SOUNDFONT = {COLUMNS, 1, CLASS_COMBO, CBS_DROPDOWN | WS_VSCROLL, DROP_H, path_show, text_read};
 static const Kind WAVES = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, waves_show, waves_read};
-static const Kind THEME = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, theme_show, theme_read};
+static const Kind CHOICE = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, choice_show, choice_read};
 
-#define PORT_OPTIONS "Port options"
+static const Chooser THEMES = {theme_choice, 0, NULL};
+static const Chooser WINDOW = {video_choice, VIDEO_WINDOW, video_set};
+static const Chooser SCALE = {video_choice, VIDEO_SCALE, video_set};
+static const Chooser FILTER = {video_choice, VIDEO_FILTER, video_set};
+
+/* Phones and tablets fit the picture to the screen, as before. */
+#ifdef SDL_PLATFORM_ANDROID
+#define DEFAULT_SCALE "Fit"
+#else
+#define DEFAULT_SCALE "Whole"
+#endif
+
+#define PORT_OPTIONS "Port options (Window: this computer's window; Alt+Enter switches it)"
 #define GAMEPLAY "Gameplay (changes 1994 play; from the next wave)"
 
 /* The port's options (port/README.md "Settings"), one row each: the
- * [Port] key, the label, the control, the default, whether it is read
- * only when the game starts, the section. */
+ * [Port] key, the label, the control (and its list), the default,
+ * whether it is read only when the game starts, the section. */
 static const struct {
     const char *key, *label;
     const Kind *kind;
+    const Chooser *chooser;
     const char *def;
     int restart;
     const char *section;
 } options[] = {
-    {"CopyCheck", "1994 copy check (limited copy without the key)", &CHECK, "0", 1, PORT_OPTIONS},
-    {"HelpMissing", "1994 \"Cannot find the file\" box for the dialogs' Help", &CHECK, "0", 0, PORT_OPTIONS},
-    {"SoundFont", "SoundFont:", &SOUNDFONT, "", 1, PORT_OPTIONS},
-    {"Theme", "Look:", &THEME, "Modern", 0, PORT_OPTIONS},
-    {"DefendersFrom", "Defenders:", &WAVES, "", 0, GAMEPLAY},
+    {"CopyCheck", "1994 copy check (limited copy without the key)", &CHECK, NULL, "0", 1, PORT_OPTIONS},
+    {"HelpMissing", "1994 \"Cannot find the file\" box for the dialogs' Help", &CHECK, NULL, "0", 0, PORT_OPTIONS},
+    {"SoundFont", "SoundFont:", &SOUNDFONT, NULL, "", 1, PORT_OPTIONS},
+    {"Theme", "Look:", &CHOICE, &THEMES, "Modern", 0, PORT_OPTIONS},
+    {"Window", "Window:", &CHOICE, &WINDOW, "Windowed", 0, PORT_OPTIONS},
+    {"Scale", "Scaling:", &CHOICE, &SCALE, DEFAULT_SCALE, 0, PORT_OPTIONS},
+    {"Filter", "Filter:", &CHOICE, &FILTER, "Sharp", 0, PORT_OPTIONS},
+    {"DefendersFrom", "Defenders:", &WAVES, NULL, "", 0, GAMEPLAY},
 };
 
 /* What a pad button can send: the keys of port/README.md's Gamepad table. */
@@ -122,6 +149,7 @@ static void build_rows(void)
         SDL_strlcpy(r->key, options[i].key, sizeof r->key);
         SDL_snprintf(r->label, sizeof r->label, "%s%s", options[i].label, options[i].restart ? " *" : "");
         r->kind = options[i].kind;
+        r->chooser = options[i].chooser;
         r->def = options[i].def;
         r->section = options[i].section;
     }
@@ -130,18 +158,21 @@ static void build_rows(void)
         SDL_snprintf(r->key, sizeof r->key, "Pad%s", b->name);
         SDL_snprintf(r->label, sizeof r->label, "%s:", b->label);
         r->kind = &KEYS;
+        r->chooser = NULL;
         r->def = b->keys;
         r->section = "Gamepad buttons send";
     }
 }
 
-static void check_show(HWND c, const char *value)
+static void check_show(const Row *row, HWND c, const char *value)
 {
+    (void)row;
     SendMessage(c, BM_SETCHECK, SDL_atoi(value) != 0, 0);
 }
 
-static void check_read(HWND c, char *out, int size)
+static void check_read(const Row *row, HWND c, char *out, int size)
 {
+    (void)row;
     SDL_strlcpy(out, SendMessage(c, BM_GETCHECK, 0, 0) ? "1" : "0", (size_t)size);
 }
 
@@ -157,8 +188,9 @@ static int item_of(HWND c, const char *value)
     return (int)SendMessage(c, CB_ADDSTRING, 0, (LPARAM)value);
 }
 
-static void keys_show(HWND c, const char *value)
+static void keys_show(const Row *row, HWND c, const char *value)
 {
+    (void)row;
     size_t i;
 
     for (i = 0; i < SDL_arraysize(pad_keys); i++)
@@ -166,8 +198,9 @@ static void keys_show(HWND c, const char *value)
     SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, value), 0);
 }
 
-static void list_read(HWND c, char *out, int size)
+static void list_read(const Row *row, HWND c, char *out, int size)
 {
+    (void)row;
     char item[VALUE_LEN] = "";
 
     SendMessage(c, CB_GETLBTEXT, (WPARAM)SendMessage(c, CB_GETCURSEL, 0, 0), (LPARAM)item);
@@ -175,8 +208,9 @@ static void list_read(HWND c, char *out, int size)
 }
 
 /* The field holds the path; the list offers the game folder's .sf2 files. */
-static void path_show(HWND c, const char *value)
+static void path_show(const Row *row, HWND c, const char *value)
 {
+    (void)row;
     char folder[1024], path[1200];
     char **found;
     size_t len;
@@ -194,8 +228,9 @@ static void path_show(HWND c, const char *value)
     SetWindowText(c, value);
 }
 
-static void text_read(HWND c, char *out, int size)
+static void text_read(const Row *row, HWND c, char *out, int size)
 {
+    (void)row;
     GetWindowText(c, out, (int16_t)SDL_min(size, 0x7fff));
 }
 
@@ -204,8 +239,9 @@ static void text_read(HWND c, char *out, int size)
 #define LAST_WAVE 20
 #define FROM_WAVE "From wave "
 
-static void waves_show(HWND c, const char *value)
+static void waves_show(const Row *row, HWND c, const char *value)
 {
+    (void)row;
     char item[VALUE_LEN];
     char *end;
     long from = SDL_strtol(value, &end, 10);
@@ -228,12 +264,13 @@ static void waves_show(HWND c, const char *value)
     SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, item), 0);
 }
 
-static void waves_read(HWND c, char *out, int size)
+static void waves_read(const Row *row, HWND c, char *out, int size)
 {
+    (void)row;
     char item[VALUE_LEN];
     const char *value = "";
 
-    list_read(c, item, sizeof item);
+    list_read(row, c, item, sizeof item);
     if (!SDL_strncmp(item, FROM_WAVE, sizeof FROM_WAVE - 1))
         value = item + sizeof FROM_WAVE - 1;
     else if (!SDL_strcmp(item, "Never"))
@@ -244,28 +281,42 @@ static void waves_read(HWND c, char *out, int size)
 /* Theme: the INI values and what the list shows for them. */
 static const char *const themes[][2] = {{"Modern", "Modern"}, {"Win31", "Windows 3.1"}};
 
-static void theme_show(HWND c, const char *value)
+static int theme_choice(int which, int i, const char **value, const char **label)
 {
-    size_t i, pick = 0;
-
-    for (i = 0; i < SDL_arraysize(themes); i++) {
-        SendMessage(c, CB_ADDSTRING, 0, (LPARAM)themes[i][1]);
-        if (!SDL_strcasecmp(value, themes[i][0]))
-            pick = i;
-    }
-    SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, themes[pick][1]), 0);
+    (void)which;
+    if (i < 0 || i >= (int)SDL_arraysize(themes))
+        return 0;
+    *value = themes[i][0];
+    *label = themes[i][1];
+    return 1;
 }
 
-static void theme_read(HWND c, char *out, int size)
+/* A list of the chooser's labels; a value not among them is the first. */
+static void choice_show(const Row *row, HWND c, const char *value)
 {
-    char item[VALUE_LEN];
-    size_t i;
+    const Chooser *ch = row->chooser;
+    const char *v, *label, *pick = NULL;
+    int i;
 
-    list_read(c, item, sizeof item);
-    SDL_strlcpy(out, themes[0][0], (size_t)size);
-    for (i = 0; i < SDL_arraysize(themes); i++)
-        if (!SDL_strcmp(item, themes[i][1]))
-            SDL_strlcpy(out, themes[i][0], (size_t)size);
+    for (i = 0; ch->choice(ch->which, i, &v, &label); i++) {
+        SendMessage(c, CB_ADDSTRING, 0, (LPARAM)label);
+        if (!pick || !SDL_strcasecmp(value, v))
+            pick = label;
+    }
+    SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, pick ? pick : ""), 0);
+}
+
+static void choice_read(const Row *row, HWND c, char *out, int size)
+{
+    const Chooser *ch = row->chooser;
+    const char *v, *label;
+    char item[VALUE_LEN];
+    int i;
+
+    list_read(row, c, item, sizeof item);
+    for (i = 0; ch->choice(ch->which, i, &v, &label); i++)
+        if (!i || !SDL_strcmp(item, label))
+            SDL_strlcpy(out, v, (size_t)size);
 }
 
 /* The dialog template, written as Windows 3.1's DIALOG resources are. */
@@ -406,7 +457,7 @@ static void init(HWND h)
     wnd_get(h)->inst = PORT_INSTANCE;
     for (i = 0; i < set.n; i++) {
         value_of(&set.rows[i], set.was[i], VALUE_LEN);
-        set.rows[i].kind->show(GetDlgItem(h, (int16_t)(FIRST_ID + i)), set.was[i]);
+        set.rows[i].kind->show(&set.rows[i], GetDlgItem(h, (int16_t)(FIRST_ID + i)), set.was[i]);
     }
     centre(h);
 }
@@ -417,7 +468,7 @@ static void save(HWND h)
     int i;
 
     for (i = 0; i < set.n; i++) {
-        set.rows[i].kind->read(GetDlgItem(h, (int16_t)(FIRST_ID + i)), now, sizeof now);
+        set.rows[i].kind->read(&set.rows[i], GetDlgItem(h, (int16_t)(FIRST_ID + i)), now, sizeof now);
         if (SDL_strcmp(now, set.was[i]))
             WritePrivateProfileString("Port", set.rows[i].key, now, INI);
     }
@@ -458,8 +509,59 @@ void settings_open(HWND owner)
     game_clock_hold(0);
     if (theme_load())
         wnd_repaint_all();
+    settings_apply();
     for (i = 0; i < SDL_arraysize(closing_keys); i++)
         if (GetKeyState(closing_keys[i]) < 0)
             input_eat_key_up(closing_keys[i]);
     set.open = 0;
+}
+
+/* The options set at once by their modules (the display's). */
+void settings_apply(void)
+{
+    char value[VALUE_LEN];
+    size_t i;
+
+    for (i = 0; i < SDL_arraysize(options); i++)
+        if (options[i].chooser && options[i].chooser->apply) {
+            if (!port_setting(options[i].key, value, sizeof value))
+                SDL_strlcpy(value, options[i].def, sizeof value);
+            options[i].chooser->apply(options[i].chooser->which, value);
+        }
+}
+
+/* The windowed window's place and size: [Port] WindowPos=X,Y and
+ * WindowSize=WxH. */
+void settings_start(void)
+{
+    VideoRect r = {VIDEO_NOWHERE, VIDEO_NOWHERE, 0, 0};
+    char value[VALUE_LEN];
+
+    if (port_setting("WindowPos", value, sizeof value) && SDL_sscanf(value, "%d,%d", &r.x, &r.y) != 2)
+        r.x = r.y = VIDEO_NOWHERE;
+    if (port_setting("WindowSize", value, sizeof value) && SDL_sscanf(value, "%dx%d", &r.w, &r.h) != 2)
+        r.w = r.h = 0;
+    settings_apply();
+    video_place_window(r);
+}
+
+void settings_exit(void)
+{
+    char value[VALUE_LEN];
+    VideoRect r;
+
+    if (!video_window_moved(&r))
+        return;
+    if (r.x != VIDEO_NOWHERE) {
+        SDL_snprintf(value, sizeof value, "%d,%d", r.x, r.y);
+        WritePrivateProfileString("Port", "WindowPos", value, INI);
+    }
+    SDL_snprintf(value, sizeof value, "%dx%d", r.w, r.h);
+    WritePrivateProfileString("Port", "WindowSize", value, INI);
+}
+
+/* Alt+Enter. */
+void settings_toggle_window(void)
+{
+    WritePrivateProfileString("Port", "Window", video_toggle_window(), INI);
 }

@@ -16,6 +16,7 @@ static uint32_t last_tick;
 static int alt_alone;           /* Alt or F10 pressed with no other key since */
 static int menu_key_tapped;     /* ... and released */
 static int eaten_key;           /* a held key whose release the menu loop took */
+static int host_key;            /* Return of Alt+Enter while held: the host's, not the game's */
 
 /* SDL key to virtual-key code. */
 static const struct {
@@ -108,6 +109,16 @@ static void on_key(SDL_Keycode key, int down, int repeat)
 
     if (!vk)
         return;
+    if (vk == VK_RETURN && down && !repeat && keys[VK_MENU] & 0x80 && !(keys[VK_CONTROL] & 0x80)) {
+        host_key = vk;
+        alt_alone = 0;
+        settings_toggle_window();
+        return;
+    }
+    if (vk == host_key) {
+        host_key = down ? vk : 0;
+        return;
+    }
     if (down) {
         if (!(keys[vk] & 0x80))
             keys[vk] ^= 1;

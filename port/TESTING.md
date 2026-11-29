@@ -67,6 +67,14 @@ Checks that need a person, real hardware or the original game. Items move to
       game pictures on the cream background, focus shown only as a navy
       border or the selection colour. Do the colours suit?
 
+- [ ] Display (Alt+P: Window, Scaling, Filter; Alt+Enter): fullscreen and
+      Alt+Enter on Windows and the Deck; the window reopens where it was
+      left; Scanlines/CRT strength on a real screen; the frame rate with
+      Scanlines/CRT on a real GPU (only measured on a software renderer).
+- [ ] Alt+Return now toggles fullscreen, so with Alt held the game's poll
+      of a held Return (attractive-force weapons, 13: also Z) doesn't see
+      Return; Z still works.
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).

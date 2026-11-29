@@ -8,6 +8,9 @@
  * files cannot be read. */
 int win_init(void);
 
+/* Before the window closes: keeps what is kept of it in INSPACE.INI. */
+void win_exit(void);
+
 /* Runs the game (its WinMain) with the given command line. */
 int win_run(const char *cmdline);
 

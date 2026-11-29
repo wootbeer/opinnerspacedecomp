@@ -88,10 +88,15 @@ Command line:
   `FILE-NNNNN.ppm`.
 - `--frame-stats`: every 5 seconds, a log line on the pictures the game
   finished and showed: frames a second, the time between them (median,
-  95th and 99th percentile, longest) and the processor time used, e.g.
-  `frame-stats: 34.5 fps over 5.0 s (173 frames, 173 shown), frame time
-  p50 29.00 p95 29.70 p99 29.95 max 30.02 ms, cpu 7%`. "shown" is less
-  than "frames" when the game draws faster than the display refreshes.
+  95th and 99th percentile, longest), the processor time used and the
+  average time one picture takes to show (converted, scaled, filtered and
+  presented), e.g. `frame-stats: 34.5 fps over 5.0 s (173 frames, 173
+  shown), frame time p50 29.00 p95 29.70 p99 29.95 max 30.02 ms, cpu 7%,
+  present 0.90 ms`. "shown" is less than "frames" when the game draws
+  faster than the display refreshes.
+- `--present-dump FILE.bmp`: save the window's last picture as shown
+  (scaled and filtered, at the window's size), for checking the display
+  settings ("Display"); `--dump` stays the 640x480 framebuffer.
 - `--audio-dump FILE.wav`: also write everything played (the sound
   device's mix of effects and SoundFont music, 16-bit, at the device's
   rate) to FILE.wav. Without a sound device run with
@@ -165,7 +170,7 @@ managers on the phone may not be allowed into Android/data). The folder
 goes when the app is uninstalled, saved games with it.
 
 **Playing.** Full screen in landscape, the 640x480 picture scaled to fit
-with black bars; the screen stays on. A touch is the mouse (a tap is a
+with black bars (scaling and filter as in "Display"); the screen stays on. A touch is the mouse (a tap is a
 left click where it lands); Back is Escape. Game controllers work as on
 the desktop ("Gamepad"). Music plays on Android's own MIDI synthesizer
 (MediaPlayer; `src/platform/music_android.c`), or on a SoundFont named by
@@ -219,6 +224,8 @@ game, on the settings screen ("Settings screen").
   DEMON.MID) is then played on it, on every platform. Without it Windows
   and Android play the music on their own MIDI synthesizer and Linux
   plays none (NOTES-port.md "Music").
+- `Window=`, `Scale=`, `Filter=`, `WindowPos=`, `WindowSize=`: the
+  host window and how the picture is scaled ("Display").
 - `DefendersFrom=<wave>`: changes 1994 play. Icons create no defenders
   before that wave; from it on, 1994's rules (more defenders at higher
   waves, the Detail and Complex limits). `Never` (or 0): no defenders at
@@ -251,7 +258,8 @@ time counts in the game. On it:
   the file" box (`HelpMissing`), the SoundFont (`SoundFont`: type a path,
   or pick one of the .sf2 files in the game folder from the list), the
   look (`Theme`: Modern or Windows 3.1; on OK every window and dialog on
-  the screen is drawn again in it).
+  the screen is drawn again in it), the window (`Window`), the scaling
+  (`Scale`) and the filter (`Filter`) of "Display", applied on OK.
 - Gameplay (changes 1994 play; from the next wave): Defenders
   (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never; a wave
   set in INSPACE.INI that is not in the list is kept and shown.
@@ -268,6 +276,38 @@ d-pad, A and B do the same. The drive folders (`Drive<letter>`) are not
 on it: set them in INSPACE.INI. The game itself has no Alt+P (its
 accelerators are Alt+A, B, E, G, H, I, R, S, W, X, Alt + and -, F1, F2;
 its menu letters M, C, R, F, T, L), so 1994 only beeped there.
+
+## Display
+
+The game draws a 640x480 picture, as on a 1994 VGA screen. How the port's
+window shows it is set on the settings screen (Alt+P) or in INSPACE.INI
+`[Port]`; changes apply at once. These are about this computer's window
+only: the game's own "full screen" (INI `Full`, Display Options) is
+1994's, its main window covering the 640x480 screen or a smaller window
+inside it, and stays as it was.
+
+- `Window=Windowed` (the default) or `Fullscreen` (borderless, the whole
+  desktop). Alt+Enter switches between them anywhere (the game has no
+  Alt+Enter of its own: its accelerators are listed under "Settings
+  screen"; the Return of Alt+Enter does not reach the game). Windowed,
+  the window's place and size are kept on exit as `WindowPos=X,Y` and
+  `WindowSize=WxH`. Android is always fullscreen and ignores `Window`.
+- `Scale=Whole` (the default, Fit on Android; the largest whole
+  multiple that fits, black bars around), `Fit` (the largest 4:3 picture that fits) or
+  `Stretch` (the whole window, not 4:3).
+- `Filter=Sharp` (the default; pixels as squares, uneven in size when the
+  scale is not whole), `Smooth` (bilinear), `SharpSmooth` (pixels
+  doubled to the largest whole multiple first, then smoothed to the
+  size: even pixels with soft edges only), `Scanlines` (SharpSmooth with
+  dark lines between the picture's rows) or `CRT` (scanlines and an
+  aperture grille: red, green and blue stripes of the screen's pixels).
+  Scanlines look best at a whole scale of 3 or more.
+
+The mouse follows the picture in every mode. The filters are drawn by
+SDL's renderer (Direct3D, OpenGL, OpenGL ES, Vulkan or Metal), a few
+quads a picture; on SDL's software renderer (no graphics driver)
+Scanlines and CRT cost 10-20 ms a picture at 1920x1080 and can slow the
+game (NOTES-port.md "Display").
 
 ## Help
 
