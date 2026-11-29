@@ -14,12 +14,14 @@ point says otherwise.
 ## Interface look
 - A selectable theme for every dialog, the game's own included (Game
   Settings, Save/Restore, Navigation, message boxes, the port's screens):
-  Windows 3.1 (as 1994) or a modern flat look (cleaner controls, larger
-  readable text, drawn at the display's resolution). Modern by default.
+  Windows 3.1 (as 1994) or a modern flat look, Modern by default (done).
   Layout and behaviour stay as 1994; only the drawing changes. The 1994
   CTL3D 3D look is not planned.
 - Text through FreeType with the fonts' hinting, so small text matches
-  Windows' (in progress).
+  Windows' (done).
+- Dialogs stay inside the 640x480 picture and scale with it; drawing them
+  at the display's own resolution is not planned (they needn't scale up
+  as much as the play area).
 
 ## Settings screen
 - One screen in the game for all port options (done: Alt+P), in the
