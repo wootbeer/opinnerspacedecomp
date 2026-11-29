@@ -513,6 +513,19 @@ void settings_apply(void)
         }
 }
 
+/* [Port] Screen=WxH: the size of the Windows screen the game lays itself
+ * out on (experimental; 640x480, the port's tests' size, unless set).
+ * At least 640x480, as the game's fixed pictures need. */
+int settings_screen(void)
+{
+    char value[VALUE_LEN];
+    int w = 640, h = 480;
+
+    if (port_setting("Screen", value, sizeof value) && SDL_sscanf(value, "%dx%d", &w, &h) != 2)
+        w = 640, h = 480;
+    return video_set_screen(SDL_clamp(w, 640, 4096), SDL_clamp(h, 480, 4096));
+}
+
 /* The windowed window's place and size: [Port] WindowPos=X,Y and
  * WindowSize=WxH. */
 void settings_start(void)

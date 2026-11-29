@@ -12,6 +12,8 @@ int win_init(void)
 
     install_from_disks();
     profile_first_start();
+    if (!settings_screen())
+        return 0;
     gdi_init();
     controls_register();
     dialog_register();

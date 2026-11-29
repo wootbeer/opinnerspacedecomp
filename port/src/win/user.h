@@ -256,7 +256,9 @@ void settings_open(HWND owner);
 /* The display options (port/README.md "Display"): settings_start places
  * the window and sets them from INSPACE.INI, settings_apply sets them
  * again after a change, settings_exit keeps the window's place,
- * settings_toggle_window is Alt+Enter. */
+ * settings_toggle_window is Alt+Enter.  settings_screen sizes the screen
+ * ([Port] Screen=WxH) before anything draws. */
+int  settings_screen(void);
 void settings_start(void);
 void settings_apply(void);
 void settings_exit(void);

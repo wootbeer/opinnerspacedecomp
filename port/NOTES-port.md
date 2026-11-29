@@ -2157,3 +2157,58 @@ records and no ticks.
 - **Tests:** `--present-dump FILE.bmp` reads the drawn window back
   (SDL_RenderReadPixels) at exit; `--dump` and `--shots` stay the raw
   framebuffer.
+
+## Screen size (`[Port] Screen=WxH`, experimental)
+
+The game lays itself out on the Windows screen (GetSystemMetrics
+SM_CXSCREEN/SM_CYSCREEN, GetDeviceCaps HORZRES/VERTRES, the main
+window's client size, kept in g_90ea/g_0010), as it did on a 1994
+display at 640x480, 800x600 or 1024x768. The port's screen is the
+framebuffer: settings_screen (win_init, before gdi_init makes the screen
+bitmap) sizes it from `Screen=`, 640x480 by default, and every
+screen-size use reads it (the metrics, the desktop and default window
+size of CreateWindow CW_USEDEFAULT, WM_GETMINMAXINFO, GetClientRect and
+GetWindowRect of no window, the presentation's aspect, the mouse
+mapping, `--dump`). The window starts at the screen's size.
+
+Tried at 800x600, 854x480, 1024x576 and 1280x720, Border on and off
+(title, desk, Navigation, briefing, a wave, a race, Game Settings): no
+crash, nothing drawn outside the screen, mouse and dialogs where they
+belong.
+
+- **Lays itself out:** the frame (11:0afe tiles the circuit board and the
+  bevel to any size), the play view g_1d30 (2:0ca4, the window less the
+  frame and the 85-pixel panel), the panel (11:0afe: three layouts, below
+  660, below 760 and from 760 wide, with larger SCORE digits and fonts;
+  the text and weapon boxes take the extra width; 11:238e, 11:04ea,
+  16:2e3c and 3:06ec switch fonts and texts at 700), the star field and
+  objects over the whole view, the radar's view rectangle (it grows with
+  the view), the desk (drawn to the screen; monitor text (w-63)/15),
+  Game Settings and the other dialogs centred (9:1254, 16:2726, 16:2918;
+  17:3929 200 left of centre), the title centred.
+- **Keeps 640x480 sizes:** the briefing and debriefing (9:8934: at most
+  620x460, centred), the title pictures (centred, black around),
+  Navigation (6:1c72: INI NavLeft/Top/Right/Bottom, default 30,30
+  560x350, at the top left), IS_ICON at IconLeft (6:0000, screen width
+  - 48). 1994 behaved the same at 800x600.
+- **Literals in game code:** 9:8934 (640, 620x460 caps), 6:62b6 (480: 10
+  lines, fewer below), 2:088e (an x clamped to 640..760), 15:5962 (440,
+  500), 16:1f78 (700), the panel tiers above. Others are world units, not
+  screen (13:24aa radar colours by distance, 12:1f7a, 16:33a2, 16:0b4e).
+- **Changes play:** the world is drawn 1:1, so a larger view shows more
+  of it: about 550x300 at 640x480 with the frame, 640x395 without, 663x424
+  and 800x515 at 800x600, 1185x544 and 1280x635 at 1280x720 (four times
+  640x480's area). Enemies are seen, and targeted, from further away.
+- **800x600** is the 1994 option worth keeping on its own: 4:3, about 1.7
+  times the view, the larger panel layout (its text box cuts long lines,
+  "SDi Speedw", as in 1994).
+- **Widescreen, next steps:** 1280x720 (a whole 1.5x of 1920x1080 is not
+  possible; 1280x720 is 2x 640x360 and scales whole to 2560x1440) or
+  1024x576 with Border off already give a full-width view and a panel
+  across the bottom. Left to do: a view size apart from the screen size
+  (an override of 2:0ca4 that caps g_1d30, so the world in sight can stay
+  close to 1994's while the picture is wide, or a 2x sprite zoom), the
+  briefing and Navigation centred or scaled (overrides of 9:8934 and
+  6:1c72 defaults), and the panel over the view (11:0afe draws it at
+  g_8e5a = height - 85; drawn over a view that reaches the bottom, with
+  the view not cleared under it).

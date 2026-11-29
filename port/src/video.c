@@ -110,15 +110,34 @@ int video_open(const char *title, int width, int height)
      * game, whose pace is its own (NOTES-port.md "Game speed"). */
     SDL_SetRenderVSync(renderer, 0);
     SDL_Log("video: %s renderer", SDL_GetRendererName(renderer));
-    texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888,
-                                SDL_TEXTUREACCESS_STREAMING, width, height);
-    if (!texture)
-        return 0;
     windowed = (VideoRect){VIDEO_NOWHERE, VIDEO_NOWHERE, width, height};
+    return video_set_screen(width, height);
+}
+
+int video_set_screen(int width, int height)
+{
+    uint8_t *pixels = calloc((size_t)width * height, 1);
+    SDL_Texture *t = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
+
+    if (!pixels || !t) {
+        free(pixels);
+        SDL_DestroyTexture(t);
+        return 0;
+    }
+    free(fb.pixels);
+    SDL_DestroyTexture(texture);
+    SDL_DestroyTexture(made.big);
+    made.big = NULL;
+    fb.pixels = pixels;
+    texture = t;
+    if (windowed.w == fb.width && windowed.h == fb.height) {
+        windowed.w = width;
+        windowed.h = height;
+        SDL_SetWindowSize(window, width, height);
+    }
     fb.width = width;
     fb.height = height;
-    fb.pixels = calloc((size_t)width * height, 1);
-    return fb.pixels != NULL;
+    return 1;
 }
 
 static void whole(float best, float rx, float ry, float *sx, float *sy)

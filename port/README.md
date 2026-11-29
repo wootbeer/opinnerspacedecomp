@@ -96,7 +96,7 @@ Command line:
   faster than the display refreshes.
 - `--present-dump FILE.bmp`: save the window's last picture as shown
   (scaled and filtered, at the window's size), for checking the display
-  settings ("Display"); `--dump` stays the 640x480 framebuffer.
+  settings ("Display"); `--dump` stays the framebuffer (640x480, or `[Port] Screen`).
 - `--audio-dump FILE.wav`: also write everything played (the sound
   device's mix of effects and SoundFont music, 16-bit, at the device's
   rate) to FILE.wav. Without a sound device run with
@@ -213,7 +213,7 @@ game, on the settings screen ("Settings screen").
   DEMON.MID) is then played on it, on every platform. Without it Windows
   and Android play the music on their own MIDI synthesizer and Linux
   plays none (NOTES-port.md "Music").
-- `Window=`, `Scale=`, `Filter=`, `WindowPos=`, `WindowSize=`: the
+- `Window=`, `Scale=`, `Filter=`, `WindowPos=`, `WindowSize=`, `Screen=`: the
   host window and how the picture is scaled ("Display").
 - `DefendersFrom=<wave>`: changes 1994 play. Icons create no defenders
   before that wave; from it on, 1994's rules (more defenders at higher
@@ -267,7 +267,7 @@ its menu letters M, C, R, F, T, L), so 1994 only beeped there.
 
 ## Display
 
-The game draws a 640x480 picture, as on a 1994 VGA screen. How the port's
+The game draws a 640x480 picture (`Screen=` below), as on a 1994 VGA screen. How the port's
 window shows it is set on the settings screen (Alt+P) or in INSPACE.INI
 `[Port]`; changes apply at once. These are about this computer's window
 only: the game's own "full screen" (INI `Full`, Display Options) is
@@ -290,6 +290,15 @@ inside it, and stays as it was.
   dark lines between the picture's rows) or `CRT` (scanlines and an
   aperture grille: red, green and blue stripes of the screen's pixels).
   Scanlines look best at a whole scale of 3 or more.
+- `Screen=WxH` (experimental, read at start; 640x480 when absent, at
+  least 640x480): the size of the Windows screen the game sees, as a
+  1994 player's display setting (800x600, 1024x768, or a wide size such
+  as 1280x720). The game lays itself out on it: a larger play view (more
+  of the world in sight, which changes play), its panel's larger layout
+  from 760 wide, the desk drawn larger; the title, briefing and
+  Navigation keep their size. `Fit` and `Whole` keep this size's shape
+  instead of 4:3, and `--dump` saves pictures of this size.
+  NOTES-port.md "Screen size".
 
 The mouse follows the picture in every mode. The filters are drawn by
 SDL's renderer (Direct3D, OpenGL, OpenGL ES, Vulkan or Metal), a few

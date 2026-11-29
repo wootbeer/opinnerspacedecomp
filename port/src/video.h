@@ -20,6 +20,9 @@ typedef struct {
 
 int  video_open(const char *title, int width, int height);
 void video_close(void);
+/* The game's screen ([Port] Screen=WxH): a new, black framebuffer of
+ * that size, before anything draws. */
+int  video_set_screen(int width, int height);
 Framebuffer *video_framebuffer(void);
 /* The game waits (for a message or for time), so what it drew is
  * finished: shown at once, or a little later when it draws faster than
@@ -33,7 +36,8 @@ void video_restore(void);
 /* --frame-stats: every 5 seconds, the pictures the game finished and
  * the time between them, on the log. */
 void video_frame_stats(void);
-/* The framebuffer as it is (640x480, the tests' pictures). */
+/* The framebuffer as it is (the screen's size, 640x480 by default: the
+ * tests' pictures). */
 int  video_save_ppm(const char *path);
 /* The window's picture as presented (scaled and filtered), as a BMP. */
 int  video_save_presented(const char *path);

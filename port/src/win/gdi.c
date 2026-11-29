@@ -352,9 +352,9 @@ int16_t GetDeviceCaps(HDC h, int16_t i)
     (void)h;
     switch (i) {
     case HORZRES:
-        return 640;
+        return (int16_t)video_framebuffer()->width;
     case VERTRES:
-        return 480;
+        return (int16_t)video_framebuffer()->height;
     case BITSPIXEL:
         return 8;
     case PLANES:

@@ -16,8 +16,8 @@
 #define MAX_WINDOWS 128
 #define MAX_TIMERS 16
 #define QUEUE_LEN 256
-#define SCREEN_W 640
-#define SCREEN_H 480
+#define SCREEN_W (video_framebuffer()->width)
+#define SCREEN_H (video_framebuffer()->height)
 #define CAPTION_H 19        /* SM_CYCAPTION less the line it shares with the frame */
 #define FRAME 4             /* SM_CXDLGFRAME, SM_CXFRAME [inferred: border width 3, plus 1] */
 #define SYSBOX 18           /* SM_CXSIZE: the system menu box */
