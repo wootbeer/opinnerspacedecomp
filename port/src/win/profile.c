@@ -1,6 +1,7 @@
 /* Private profile (INI) files.  A bare file name (INSPACE.INI) lives in
  * the Windows folder, which is the platform's writable settings folder. */
 #include <SDL3/SDL_log.h>
+#include <SDL3/SDL_stdinc.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -290,4 +291,21 @@ int port_option(const char *name)
 int port_setting(const char *name, char *buf, int size)
 {
     return GetPrivateProfileString("Port", name, "", buf, (int16_t)(size < 0x7fff ? size : 0x7fff), "INSPACE.INI");
+}
+
+/* [Port] DefendersFrom, read as each wave is set up (9:5cca): the icons'
+ * defenders of that wave, 1994's count from the wave named on, none
+ * before it, none at all for Never or 0; not set, always 1994's. */
+int port_defenders_per_icon(int count, int wave)
+{
+    char value[16];
+    char *end;
+    long from;
+
+    if (!port_setting("DefendersFrom", value, sizeof value))
+        return count;
+    from = SDL_strtol(value, &end, 10);
+    if (end == value)
+        from = SDL_strcasecmp(value, "Never") ? 1 : 0;
+    return from > 0 && wave >= from ? count : 0;
 }

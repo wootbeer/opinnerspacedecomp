@@ -213,6 +213,12 @@ game, on the settings screen ("Settings screen").
   DEMON.MID) is then played on it, on every platform. Without it Windows
   and Android play the music on their own MIDI synthesizer and Linux
   plays none (NOTES-port.md "Music").
+- `DefendersFrom=<wave>`: changes 1994 play. Icons create no defenders
+  before that wave; from it on, 1994's rules (more defenders at higher
+  waves, the Detail and Complex limits). `Never` (or 0): no defenders at
+  all. Empty or absent: 1994 (defenders from wave 3 on Normal). Read as
+  each wave is set up, so a change counts from the next wave; a wave in
+  progress or restored from a saved game keeps the defenders it has.
 
 ## Settings screen
 
@@ -225,6 +231,9 @@ time counts in the game. On it:
 - Port options: the 1994 copy check (`CopyCheck`), the 1994 "Cannot find
   the file" box (`HelpMissing`), the SoundFont (`SoundFont`: type a path,
   or pick one of the .sf2 files in the game folder from the list).
+- Gameplay (changes 1994 play; from the next wave): Defenders
+  (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never; a wave
+  set in INSPACE.INI that is not in the list is kept and shown.
 - Gamepad buttons send: each button's keys (`Pad<button>`), chosen from
   the keys of the table in "Gamepad" and None; a value set in INSPACE.INI
   that is not in the list is kept and shown.

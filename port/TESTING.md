@@ -57,6 +57,11 @@ Checks that need a person, real hardware or the original game. Items move to
       Start can open the settings): does the slight delay on Start's pause
       feel all right?
 
+- [ ] Defenders (Alt+P, Gameplay): default 1994 shows them from wave 3 on
+      Normal; "Never" and "From wave N" stop them before N (from the next
+      wave). Capturing an icon still gives you its defenders. Only checked
+      by forcing values in a debugger, not in real play.
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).

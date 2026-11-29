@@ -220,3 +220,11 @@ fix seg06c.c fn_06_12b6: LoadCursor(NULL, IDC_ARROW) => LoadCursor(0, IDC_ARROW)
 fix seg06c.c fn_06_12b6: LoadCursor(NULL, IDC_ARROW) => LoadCursor(0, IDC_ARROW)
 fix seg06c.c fn_06_12b6: LoadCursor(NULL, IDC_ARROW) => LoadCursor(0, IDC_ARROW)
 fix seg06c.c fn_06_12b6: LoadCursor(NULL, IDC_ARROW) => LoadCursor(0, IDC_ARROW)
+
+# --- Port settings that change 1994 play (port/QUIRKS.md).
+# [Port] DefendersFrom: the wave's defenders per icon (9:5cca, after the
+# random count of 9:3202 and the budget and Complex caps), none before the
+# wave named or none at all; the wave being set up is g_91f8 + 1.
+decl seg09.c: int port_defenders_per_icon(int count, int wave);
+fix seg09.c fn_09_5cca: g_0992 += n * g_932e * 4; => g_932e = port_defenders_per_icon(g_932e, g_91f8 + 1);
+    g_0992 += n * g_932e * 4;

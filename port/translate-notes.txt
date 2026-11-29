@@ -44,8 +44,8 @@ seg08b.c:1896: call to fn_08_99ce: dropped 1 extra argument(s): ret
 seg08b.c:2079: call to fn_08_99ce: dropped 1 extra argument(s): ret + 2
 seg08c.c:396: call to fn_07_2080: dropped 1 extra argument(s): -1
 seg08c.c:478: call to fn_08_9028: record -> two values
-seg09.c:602: call to fn_11_3cc2: dropped 1 extra argument(s): 0
-seg09.c:792: call to fn_17_30b0: two words -> long
+seg09.c:603: call to fn_11_3cc2: dropped 1 extra argument(s): 0
+seg09.c:793: call to fn_17_30b0: two words -> long
 seg09b.c:2187: view g_9f39 read as g_9f3a with the last index shifted by -1
 seg10.c:411: call to g_fp_3c50: long -> two words
 seg10.c:458: call to g_fp_3c50: long -> two words
@@ -577,7 +577,8 @@ signedness view: 664
   DS+9e90: DWORD[], ulong[] -> DWORD[]
   DS+9f40: POINT[0x28][0x3], struct PAIR[0x28][0x3] -> struct PAIR[0x28][0x3]
   DS+a198: char, schar -> char
-== api calls not found in the headers (0)
+== api calls not found in the headers (1)
+  port_defenders_per_icon
 == identifiers not found in the headers (0)
 == dropped call arguments (46)
   seg02.c:144 fn_06_1c0c: dropped 1 extra argument(s): 1
@@ -596,7 +597,7 @@ signedness view: 664
   seg08b.c:1896 fn_08_99ce: dropped 1 extra argument(s): ret
   seg08b.c:2079 fn_08_99ce: dropped 1 extra argument(s): ret + 2
   seg08c.c:396 fn_07_2080: dropped 1 extra argument(s): -1
-  seg09.c:602 fn_11_3cc2: dropped 1 extra argument(s): 0
+  seg09.c:603 fn_11_3cc2: dropped 1 extra argument(s): 0
   seg11.c:4461 fn_07_2080: dropped 1 extra argument(s): -1
   seg11.c:4989 fn_07_2080: dropped 1 extra argument(s): -1
   seg11d.c:202 fn_11_3cc2: dropped 1 extra argument(s): 1
@@ -815,10 +816,10 @@ signedness view: 664
   seg08c.c:564: store to long: (int16_t), overflow: object_records[2][j].f_0c - object_records[g_52ec[j].f_18.a][g_52ec[j].f_18.b].f_0c
   seg08c.c:565: store to long: (int16_t), overflow: object_records[2][j].f_0e - object_records[g_52ec[j].f_18.a][g_52ec[j].f_18.b].f_0e
   seg08c.c:620: compare: constant -> 0xffff
-  seg09.c:160: divide: (int16_t), overflow: chance * 4
-  seg09.c:300: divide: (int16_t), overflow: object_records[0][j].f_1e * -90
-  seg09.c:520: compare: (int16_t), overflow: n4 - i - 1
-  seg09.c:1037: compare: (int16_t), overflow: LO16(g_90ea) - 20
+  seg09.c:163: divide: (int16_t), overflow: chance * 4
+  seg09.c:303: divide: (int16_t), overflow: object_records[0][j].f_1e * -90
+  seg09.c:523: compare: (int16_t), overflow: n4 - i - 1
+  seg09.c:1040: compare: (int16_t), overflow: LO16(g_90ea) - 20
   seg09a.c:230: compare: (int16_t), overflow: x + 32
   seg09a.c:231: compare: (int16_t), overflow: y + 32
   seg09b.c:230: modulo: (int16_t), overflow: ((LO16(g_05a0)) - 150)

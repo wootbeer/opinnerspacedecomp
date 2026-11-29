@@ -1,6 +1,8 @@
 /* INSPACE.EXE segment 9 (selector 1040). */
 #include "game.h"
 
+int port_defenders_per_icon(int count, int wave);
+
 /* g_05a0 is declared long in inspace.h; read here as two ints (world
  * width and height [inferred]). */
                                        
@@ -65,6 +67,7 @@ void fn_09_5cca(void)
         g_932e = min(g_932e, 1);
     else if (g_8ff8 == 1)
         g_932e = min(g_932e, 2);
+    g_932e = port_defenders_per_icon(g_932e, g_91f8 + 1);
     g_0992 += n * g_932e * 4;
     g_92ec[2] = g_932e * 8;
     if (g_92e8) {

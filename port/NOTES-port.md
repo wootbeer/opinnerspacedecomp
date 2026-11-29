@@ -1962,6 +1962,43 @@ clock (1 ms timer resolution).
   window), so 1994 behaved the same [inferred]. Navigation's Help button
   opens help at once.
 
+## Icons' defenders (9:3202, 9:5cca; `[Port] DefendersFrom`)
+
+How many defenders each icon gets is decided once, as a wave is set up:
+- 9:3202: g_932e, the defenders per icon, is rand() % 3 + g_9334 / 2 - 1
+  (g_9334 the game's level, 9:484c, moved by the wave's kind), 0 in the
+  first wave (g_91f8 < 1), never below 0, at most 4 / 3 / 2 for INI
+  Detail 3+ / 2 / 1- (g_9208), and 0 when g_92e8 is set or the wave's
+  kind g_9320 is 6. 9:22b4 sizes the defender records (type 2) as
+  g_932e * 8, one share per icon.
+- 9:5cca (a wave starts; the wave being set up is g_91f8 + 1, g_91f8 is
+  raised further on): g_932e is cut to what the wave's budget allows
+  (4 per defender and free icon, g_0992 spent of g_932a), to 1 for
+  Complex 0 and 2 for Complex 1 (g_8ff8), charged to the budget, and
+  g_92ec[2] = g_932e * 8.
+- In the wave, every 10 s while g_92ec[2] is non-zero and F9 has not
+  cleared DS:1048 (the wave loop in seg07b), 8:9464 gives each icon not captured
+  one more defender from its share; 8:9564 warns half a second before.
+
+`DefendersFrom` is a `fix` in 9:5cca, after the caps and before the
+budget charge: g_932e = port_defenders_per_icon(g_932e, g_91f8 + 1)
+(profile.c), which reads the INI each wave and returns the count
+unchanged when the key is empty or absent, 0 before the wave named or
+for `Never`/0. A wave with no defenders is then set up exactly as 1994
+sets up one whose roll gave none (the budget not charged goes to the
+wave's other ships, as in 1994). Saved games and the waves in progress
+keep what they have: the count is only decided at a wave's start. The
+demo's waves are set up the same way, so the setting applies there too.
+The translator lists port_defenders_per_icon under "api calls not found
+in the headers" (port/translate-notes.txt): it is the port's, declared
+by a `decl` entry.
+
+Evidence (a New Game's first wave, whose 1994 count is 0, with gdb
+setting the function's count to 2 and its wave to 5 or 7): 1994 and
+`DefendersFrom=7` at wave 7 give 16 defender records and the 10 s
+spawn ticks of 8:9464; `Never` and `DefendersFrom=7` at wave 5 give 0
+records and no ticks.
+
 ## Settings screen (port/src/win/settings.c)
 
 - **Not 1994's:** the port's own dialog for INSPACE.INI `[Port]`, in the

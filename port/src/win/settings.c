@@ -67,12 +67,16 @@ static void keys_show(HWND c, const char *value);
 static void list_read(HWND c, char *out, int size);
 static void path_show(HWND c, const char *value);
 static void text_read(HWND c, char *out, int size);
+static void waves_show(HWND c, const char *value);
+static void waves_read(HWND c, char *out, int size);
 
 static const Kind CHECK = {COLUMNS, 0, CLASS_BUTTON, BS_AUTOCHECKBOX, FIELD_H, check_show, check_read};
 static const Kind KEYS = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
 static const Kind SOUNDFONT = {COLUMNS, 1, CLASS_COMBO, CBS_DROPDOWN | WS_VSCROLL, DROP_H, path_show, text_read};
+static const Kind WAVES = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, waves_show, waves_read};
 
 #define PORT_OPTIONS "Port options"
+#define GAMEPLAY "Gameplay (changes 1994 play; from the next wave)"
 
 /* The port's options (port/README.md "Settings"), one row each: the
  * [Port] key, the label, the control, the default, whether it is read
@@ -87,6 +91,7 @@ static const struct {
     {"CopyCheck", "1994 copy check (limited copy without the key)", &CHECK, "0", 1, PORT_OPTIONS},
     {"HelpMissing", "1994 \"Cannot find the file\" box for the dialogs' Help", &CHECK, "0", 0, PORT_OPTIONS},
     {"SoundFont", "SoundFont:", &SOUNDFONT, "", 1, PORT_OPTIONS},
+    {"DefendersFrom", "Defenders:", &WAVES, "", 0, GAMEPLAY},
 };
 
 /* What a pad button can send: the keys of port/README.md's Gamepad table. */
@@ -187,6 +192,48 @@ static void path_show(HWND c, const char *value)
 static void text_read(HWND c, char *out, int size)
 {
     GetWindowText(c, out, (int16_t)SDL_min(size, 0x7fff));
+}
+
+/* DefendersFrom: empty is 1994's, a wave number from that wave on, Never
+ * (or 0) none; the list offers waves 2 to LAST_WAVE. */
+#define LAST_WAVE 20
+#define FROM_WAVE "From wave "
+
+static void waves_show(HWND c, const char *value)
+{
+    char item[VALUE_LEN];
+    char *end;
+    long from = SDL_strtol(value, &end, 10);
+    int wave;
+
+    SendMessage(c, CB_ADDSTRING, 0, (LPARAM)"1994");
+    for (wave = 2; wave <= LAST_WAVE; wave++) {
+        SDL_snprintf(item, sizeof item, FROM_WAVE "%d", wave);
+        SendMessage(c, CB_ADDSTRING, 0, (LPARAM)item);
+    }
+    SendMessage(c, CB_ADDSTRING, 0, (LPARAM)"Never");
+    if (end == value)
+        from = SDL_strcasecmp(value, "Never") ? 1 : 0;
+    if (from < 1)
+        SDL_strlcpy(item, "Never", sizeof item);
+    else if (from == 1)
+        SDL_strlcpy(item, "1994", sizeof item);
+    else
+        SDL_snprintf(item, sizeof item, FROM_WAVE "%ld", from);
+    SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, item), 0);
+}
+
+static void waves_read(HWND c, char *out, int size)
+{
+    char item[VALUE_LEN];
+    const char *value = "";
+
+    list_read(c, item, sizeof item);
+    if (!SDL_strncmp(item, FROM_WAVE, sizeof FROM_WAVE - 1))
+        value = item + sizeof FROM_WAVE - 1;
+    else if (!SDL_strcmp(item, "Never"))
+        value = item;
+    SDL_strlcpy(out, value, (size_t)size);
 }
 
 /* The dialog template, written as Windows 3.1's DIALOG resources are. */

@@ -59,6 +59,8 @@ int dos_match(const char *name, const char *pattern);
  * value and its length (0: not set). */
 int port_option(const char *name);
 int port_setting(const char *name, char *buf, int size);
+/* The defenders per icon of wave (DefendersFrom; 1994: count). */
+int port_defenders_per_icon(int count, int wave);
 /* Writes the installer's INSPACE.INI when there is none. */
 void profile_first_start(void);
 void install_from_disks(void);
