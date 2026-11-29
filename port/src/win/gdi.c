@@ -107,8 +107,12 @@ static long distance2(int r, int g, int b, COLORREF c)
  * [inferred: the nearest static colour mixed with the one that brings the
  * mix closest, in 16 steps of an ordered dither; the driver's own choice
  * of colours and pattern is not known]: RGB(64, 64, 64) is black and dark
- * gray in a checkerboard, RGB(255, 114, 0) red with 7/16 yellow. */
-static void dither(Brush *br, COLORREF c)
+ * gray, RGB(255, 114, 0) red with 7/16 yellow.  cell is the size of the
+ * dither's squares: 1 for the stock dark gray (a checkerboard), 2 for
+ * brushes the game makes, so a 1-pixel halftone ANDed with them (the hot
+ * rocks' MERGECOPY of the halftoned ROCKS sheet, 7:3bae) shows the same
+ * mix wherever it lies. */
+static void dither(Brush *br, COLORREF c, int cell)
 {
     int a = 0, b = 0, n = 0, i, x;
     long best;
@@ -140,10 +144,10 @@ static void dither(Brush *br, COLORREF c)
         return;
     br->has_pattern = br->dithered = 1;
     for (x = 0; x < 64; x++)
-        br->pattern[x] = statics[bayer(x % 8, x / 8) < n ? b : a].index;
+        br->pattern[x] = statics[bayer(x % 8 / cell, x / 8 / cell) < n ? b : a].index;
 }
 
-static HGDIOBJ new_brush(COLORREF c, int null)
+static HGDIOBJ new_brush(COLORREF c, int null, int cell)
 {
     Brush *b = calloc(1, sizeof *b);
 
@@ -152,7 +156,7 @@ static HGDIOBJ new_brush(COLORREF c, int null)
     b->color = c;
     b->null = null;
     if (!null && c >> 24 == 0)
-        dither(b, c);
+        dither(b, c, cell);
     return handle_new(H_BRUSH, b);
 }
 
@@ -192,12 +196,12 @@ void gdi_init(void)
     screen_bmp = handle_new(H_BITMAP, s);
     default_bmp = gdi_new_bitmap(1, 1, 1);
     default_pal = gdi_new_palette(e, 20);
-    stock[WHITE_BRUSH] = new_brush(RGB(255, 255, 255), 0);
-    stock[LTGRAY_BRUSH] = new_brush(RGB(192, 192, 192), 0);
-    stock[GRAY_BRUSH] = new_brush(RGB(128, 128, 128), 0);
-    stock[DKGRAY_BRUSH] = new_brush(RGB(64, 64, 64), 0);
-    stock[BLACK_BRUSH] = new_brush(RGB(0, 0, 0), 0);
-    stock[NULL_BRUSH] = new_brush(0, 1);
+    stock[WHITE_BRUSH] = new_brush(RGB(255, 255, 255), 0, 1);
+    stock[LTGRAY_BRUSH] = new_brush(RGB(192, 192, 192), 0, 1);
+    stock[GRAY_BRUSH] = new_brush(RGB(128, 128, 128), 0, 1);
+    stock[DKGRAY_BRUSH] = new_brush(RGB(64, 64, 64), 0, 1);
+    stock[BLACK_BRUSH] = new_brush(RGB(0, 0, 0), 0, 1);
+    stock[NULL_BRUSH] = new_brush(0, 1, 1);
     stock[WHITE_PEN] = new_pen(RGB(255, 255, 255), 1, 0);
     stock[BLACK_PEN] = new_pen(RGB(0, 0, 0), 1, 0);
     stock[8] = new_pen(0, 1, 1);
@@ -692,13 +696,13 @@ int16_t UpdateColors(HDC h)
 /* Brushes, pens, fonts, regions. */
 HBRUSH CreateSolidBrush(COLORREF c)
 {
-    return new_brush(c, 0);
+    return new_brush(c, 0, 2);
 }
 
 HBRUSH CreatePatternBrush(HBITMAP hb)
 {
     Bmp *b = handle_get(hb, H_BITMAP);
-    HBRUSH h = new_brush(0, 0);
+    HBRUSH h = new_brush(0, 0, 2);
     Brush *br = handle_get(h, H_BRUSH);
     int x, y;
 

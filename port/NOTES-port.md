@@ -295,8 +295,10 @@ game uses where it wants a solid palette colour) is dithered from the 20
 static colours; raster operations then work on those palette indices.
 Model [inferred: the driver's colours and pattern are not known]: the
 nearest static colour mixed with the static colour that brings the mix
-closest, in 16 steps of an 8 x 8 ordered dither anchored at the brush
-origin; a static colour, or one no mix improves, stays solid.
+closest, in 16 steps of an ordered dither anchored at the brush origin;
+a static colour, or one no mix improves, stays solid. The stock dark gray
+is a 1-pixel checkerboard (as the oracle's emulator has it); brushes the
+game creates dither in 2 x 2 squares (a 4 x 4 ordered dither doubled).
 
 What it changes: hot rocks (7:3bae). A rock hit by the gun gets a heat
 level 1-9 (f_2f of its record, raised in 7:5090, 7:3bae and 7:4a38,
@@ -309,7 +311,15 @@ left only bit 0 of each sprite index (black or dark red) and the rock
 blinked red and black as it turned. Dithered, the brush is red and
 yellow (0xfb) at the top levels, red with dark yellow or green lower
 down, so more of the sprite's index bits survive and the rock shows the
-yellows and oranges of the 1994 game, with less black. Other RGB brushes
+yellows and oranges of the 1994 game, with less black. The hot rock's
+source is the monochrome, pre-halftoned ROCKS sheet (g_39e8[6], 10:3a2e;
+every other row a 1-pixel checkerboard), so its 1-bits show the brush
+pattern through a checkerboard: with a 1-pixel dither the rock sampled
+only one of the two colours on those rows, and which one depended on its
+position (an orange or a plain red rock from the same level). The 2 x 2
+squares give the same mix at any position. The sheet's own sparse
+dither dots at the cell's bottom rows and right edge light up when hot,
+in 1994 as in the port. Other RGB brushes
 with MERGECOPY (green RGB(0x80, 0xff, 0), cyan RGB(0, 196, 255), ...) are
 dithered the same way. Brushes on a monochrome bitmap stay solid.
 
