@@ -244,3 +244,9 @@ fix seg08.c fn_08_0b76: done: => done:
     tween_sprite(ref, mode);
 fix seg08.c fn_08_158a: if (g_9154 != g_9152) => tween_stars(maxsz);
     if (g_9154 != g_9152)
+
+# The in-game Online Help window (IS_HELP, F1 in a wave, 2:088e) closes
+# only on its OK button (id 105); Return and Escape reach it as IDOK and
+# IDCANCEL through IsDialogMessage and did nothing, so with a keyboard
+# or a pad the game stayed paused behind it. They now close it like OK.
+fix seg17.c fn_17_5782: case 105: => case IDOK: case IDCANCEL: case 105:

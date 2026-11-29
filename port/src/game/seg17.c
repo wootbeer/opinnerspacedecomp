@@ -4130,7 +4130,7 @@ LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             g_9468++;
             fn_17_67e6();
             break;
-        case 105:
+        case IDOK: case IDCANCEL: case 105:
             PostMessage(g_9460, WM_CLOSE, 0, 0L);
             break;
         case 107:

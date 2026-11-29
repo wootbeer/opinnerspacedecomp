@@ -356,6 +356,10 @@ static void command(HWND dlg, int id)
     SendMessage(dlg, WM_COMMAND, (WPARAM)id, MAKELONG(c, 0));
 }
 
+/* Tab, arrows, Return and Escape in a dialog.  The release of a Return or
+ * Escape the dialog acted on is taken too: when it closed the dialog it
+ * would otherwise reach the window below (the game acts on Escape's and
+ * Return's key-up in play). */
 static int dialog_key(HWND dlg, const MSG *m, LRESULT code)
 {
     int vk = (int)m->wParam;
@@ -374,6 +378,7 @@ static int dialog_key(HWND dlg, const MSG *m, LRESULT code)
         move_focus(next_control(dlg, control_of(dlg, GetFocus()), vk == VK_LEFT || vk == VK_UP ? -1 : 1, 1));
         return 1;
     case VK_RETURN:
+        input_eat_key_up(vk);
         if (code & (DLGC_DEFPUSHBUTTON | DLGC_UNDEFPUSHBUTTON)) {
             command(dlg, GetDlgCtrlID(m->hwnd));
             return 1;
@@ -382,6 +387,7 @@ static int dialog_key(HWND dlg, const MSG *m, LRESULT code)
         command(dlg, HIWORD(def) == DC_HASDEFID ? LOWORD(def) : IDOK);
         return 1;
     case VK_ESCAPE:
+        input_eat_key_up(vk);
         command(dlg, IDCANCEL);
         return 1;
     }

@@ -16,6 +16,10 @@ is, and showed "Cannot find the file". `[Port] CopyCheck=1` and
 `HelpMissing=1` bring the 1994 behaviour back, for the oracle's tests
 only.
 
+The in-game Online Help window (F1 in a wave) also closes with Return or
+Escape, not only its OK button, and the release of a Return or Escape a
+dialog acted on doesn't reach the game.
+
 `DefendersFrom` changes 1994 play rather than restoring it: empty or
 absent (the default) icons get defenders by 1994's rules (from wave 3 on
 Normal); a wave number N gives no defenders before wave N and 1994's
