@@ -288,6 +288,31 @@ one per frame, 15:80da). Frames per second and the gameplay constants
 would not change (all are above 380 and paced by time). The rate is
 one constant (the idle call's period in `pace_idle`, user.c).
 
+## RGB brushes (gdi.c)
+
+On the 8-bit display a brush made with RGB (not PALETTERGB, which the
+game uses where it wants a solid palette colour) is dithered from the 20
+static colours; raster operations then work on those palette indices.
+Model [inferred: the driver's colours and pattern are not known]: the
+nearest static colour mixed with the static colour that brings the mix
+closest, in 16 steps of an 8 x 8 ordered dither anchored at the brush
+origin; a static colour, or one no mix improves, stays solid.
+
+What it changes: hot rocks (7:3bae). A rock hit by the gun gets a heat
+level 1-9 (f_2f of its record, raised in 7:5090, 7:3bae and 7:4a38,
+lowered one step every 3 seconds of GetCurrentTime through f_6a) and is
+drawn with MERGECOPY (source AND brush, 8:0b76 with c != 0) through the
+brush g_3b74[level], RGB(255, 114, 0) at 9 down to RGB(127, 64, 64) at
+1 (10:4b2e). Before, each brush was the single nearest static colour:
+red (249 = 0xf9) for levels 4-9 and dark red (1) below, so levels 1-3
+left only bit 0 of each sprite index (black or dark red) and the rock
+blinked red and black as it turned. Dithered, the brush is red and
+yellow (0xfb) at the top levels, red with dark yellow or green lower
+down, so more of the sprite's index bits survive and the rock shows the
+yellows and oranges of the 1994 game, with less black. Other RGB brushes
+with MERGECOPY (green RGB(0x80, 0xff, 0), cyan RGB(0, 196, 255), ...) are
+dithered the same way. Brushes on a monochrome bitmap stay solid.
+
 ## Silent fixes in the game code (`fix` entries in overrides/signatures.txt)
 
 Memory-safety bugs of the 1994 code, fixed where the translator applies
@@ -825,7 +850,8 @@ in ispace_room.h.
   number [uncertain: the phase of Windows' gray pattern]). Stock
   DKGRAY_BRUSH is a checkerboard of black and dark gray (entry 248), as
   an 8-bit display dithers RGB(64, 64, 64) [uncertain: which colour is at
-  the origin]; other RGB brushes are not dithered. Not modelled: list
+  the origin]; it is the general RGB brush dither (see "RGB brushes").
+  Not modelled: list
   scroll bars elsewhere. At 14 pixels some glyphs lose
   detail (the colon's upper dot), see "Text".
 - **Edit controls** (edit.c): single-line ones are edited as in Windows

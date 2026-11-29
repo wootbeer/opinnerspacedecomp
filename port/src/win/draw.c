@@ -35,7 +35,7 @@ static uint8_t brush_pixel(const Dc *d, const Brush *b, int x, int y)
 
     if (!b || b->null)
         return 0;
-    if (!b->has_pattern)
+    if (!b->has_pattern || (b->dithered && dc_bmp(d)->mono))
         return gdi_pixel_of(d, b->color);
     v = b->pattern[(y & 7) * 8 + (x & 7)];
     if (b->pattern_mono)

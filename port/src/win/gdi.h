@@ -20,6 +20,7 @@ typedef struct {
     int null;
     COLORREF color;
     int has_pattern, pattern_mono;
+    int dithered;                       /* an RGB colour on the 8-bit display */
     uint8_t pattern[64];
 } Brush;
 

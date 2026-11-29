@@ -77,6 +77,63 @@ HPALETTE gdi_new_palette(const PALETTEENTRY *e, int n)
     return handle_new(H_PALETTE, p);
 }
 
+/* Threshold of each pixel of an 8 x 8 ordered dither (0 at the origin). */
+static int bayer(int x, int y)
+{
+    int v = 0, bit;
+
+    for (bit = 0; bit < 3; bit++)
+        v = v << 2 | ((x >> bit ^ y >> bit) & 1) << 1 | (y >> bit & 1);
+    return v;
+}
+
+static long distance2(int r, int g, int b, COLORREF c)
+{
+    long dr = r - (long)GetRValue(c), dg = g - (long)GetGValue(c), db = b - (long)GetBValue(c);
+
+    return dr * dr + dg * dg + db * db;
+}
+
+/* An RGB brush on the 8-bit display is dithered from the static colours
+ * [inferred: the nearest static colour mixed with the one that brings the
+ * mix closest, in 16 steps of an ordered dither; the driver's own choice
+ * of colours and pattern is not known]: RGB(64, 64, 64) is black and dark
+ * gray in a checkerboard, RGB(255, 114, 0) red with 7/16 yellow. */
+static void dither(Brush *br, COLORREF c)
+{
+    int a = 0, b = 0, n = 0, i, x;
+    long best;
+
+    for (i = 1; i < 20; i++)
+        if (distance2(statics[i].r, statics[i].g, statics[i].b, c)
+            < distance2(statics[a].r, statics[a].g, statics[a].b, c))
+            a = i;
+    best = distance2(statics[a].r, statics[a].g, statics[a].b, c);
+    for (i = 0; i < 20; i++) {
+        long dr = statics[i].r - statics[a].r, dg = statics[i].g - statics[a].g;
+        long db = statics[i].b - statics[a].b, len = dr * dr + dg * dg + db * db;
+        long dot = (GetRValue(c) - statics[a].r) * dr + (GetGValue(c) - statics[a].g) * dg
+            + (GetBValue(c) - statics[a].b) * db;
+        int k = len ? (int)((dot * 16 + len / 2) / len) : 0;
+        long e;
+
+        if (k < 1 || k > 16)
+            continue;
+        e = distance2((int)(statics[a].r + dr * k / 16), (int)(statics[a].g + dg * k / 16),
+                      (int)(statics[a].b + db * k / 16), c);
+        if (e < best) {
+            best = e;
+            b = i;
+            n = k * 4;
+        }
+    }
+    if (!n)
+        return;
+    br->has_pattern = br->dithered = 1;
+    for (x = 0; x < 64; x++)
+        br->pattern[x] = statics[bayer(x % 8, x / 8) < n ? b : a].index;
+}
+
 static HGDIOBJ new_brush(COLORREF c, int null)
 {
     Brush *b = calloc(1, sizeof *b);
@@ -85,24 +142,9 @@ static HGDIOBJ new_brush(COLORREF c, int null)
         return 0;
     b->color = c;
     b->null = null;
+    if (!null && c >> 24 == 0)
+        dither(b, c);
     return handle_new(H_BRUSH, b);
-}
-
-/* DKGRAY_BRUSH: RGB(64, 64, 64) is not a static colour, so the 8-bit
- * display dithers it from black and dark gray (entry 248), half each, in
- * a checkerboard [uncertain: which of the two is at the origin]. */
-static HGDIOBJ new_dark_gray(void)
-{
-    HGDIOBJ h = new_brush(RGB(64, 64, 64), 0);
-    Brush *b = handle_get(h, H_BRUSH);
-    int i;
-
-    if (!b)
-        return h;
-    b->has_pattern = 1;
-    for (i = 0; i < 64; i++)
-        b->pattern[i] = (uint8_t)((i / 8 + i % 8) & 1 ? 0 : 248);
-    return h;
 }
 
 static HGDIOBJ new_pen(COLORREF c, int width, int null)
@@ -144,7 +186,7 @@ void gdi_init(void)
     stock[WHITE_BRUSH] = new_brush(RGB(255, 255, 255), 0);
     stock[LTGRAY_BRUSH] = new_brush(RGB(192, 192, 192), 0);
     stock[GRAY_BRUSH] = new_brush(RGB(128, 128, 128), 0);
-    stock[DKGRAY_BRUSH] = new_dark_gray();
+    stock[DKGRAY_BRUSH] = new_brush(RGB(64, 64, 64), 0);
     stock[BLACK_BRUSH] = new_brush(RGB(0, 0, 0), 0);
     stock[NULL_BRUSH] = new_brush(0, 1);
     stock[WHITE_PEN] = new_pen(RGB(255, 255, 255), 1, 0);

@@ -75,6 +75,11 @@ Checks that need a person, real hardware or the original game. Items move to
       of a held Return (attractive-force weapons; Z does the same) doesn't see
       Return; Z still works.
 
+- [ ] Shot rocks glow red/yellow/orange (dithered) with little black;
+      other tints drawn with plain RGB brushes (green, cyan) now dither
+      too. A screenshot from the original at 256 colours would let us match
+      the dither exactly.
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).
