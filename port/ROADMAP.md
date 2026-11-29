@@ -8,8 +8,10 @@ point says otherwise.
 - The port keeps everything in the game folder, as 1994 did: saves,
   settings, race times. Nothing goes to the Windows user folder or
   AppData. On Android the game folder is the app's own storage (done).
-- Check the user's game files at start: recognise the release (Plus
-  Edition v1.29 and others) and say clearly what is missing or wrong.
+- Check the user's game files at start: the port runs the disks' or an
+  installed copy's files (done), and warns about files of another version
+  than Plus Edition v1.29.08 (done). Other versions are added when someone
+  has one.
 
 ## Interface look
 - A selectable theme for every dialog, the game's own included (Game
@@ -30,18 +32,17 @@ point says otherwise.
   interface follows the same rule.
 
 ## Controls
-- Remapping for keyboard and gamepad, including each stick direction, in
-  the settings screen.
-- Touch controls (Android, touch screens).
+- Remapping for the gamepad (done: every button and Back + Start) and the
+  keyboard (next), in the settings screen.
+- Touch controls (Android, touch screens; Android is on hold).
 
 ## Display
-- Fullscreen, integer scaling, smooth scaling, CRT and other filters,
-  through SDL's GPU support so they work on Windows, Linux, Steam Deck
-  and Android.
-- Widescreen: remove the circuit-board frame around the play area, move
-  panel elements to overlays, and use the freed space for a wider play
-  area with little or no stretching.
-- GPU effects such as bloom, lighting, particles and debris, each with its
+- Fullscreen, integer scaling, smooth scaling, scanline and CRT filters
+  (done; blended layers that work on every SDL renderer).
+- Widescreen (done): Screen= 800x600 to 1280x720, laid out by the game
+  itself; Game Border off drops the frame. The view shows more of the
+  world. Not planned for now: a 1994-sized view, the panel as an overlay.
+- GPU effects (needs SDL 3.4's renderer shaders) such as bloom, lighting, particles and debris, each with its
   own switch, plus reduced-flash and reduced-motion options.
 
 ## Audio
