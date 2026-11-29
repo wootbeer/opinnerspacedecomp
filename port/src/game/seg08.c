@@ -3,6 +3,12 @@
  * another source file: see seg08c.c. */
 #include "game.h"
 
+void tween_sprite_begin(void);
+
+void tween_sprite(int ref, int mode);
+
+void tween_stars(int maxsz);
+
                                                                              
 
 /* 8:0764 */
@@ -75,6 +81,7 @@ int16_t fn_08_0b76(WORD ref, int16_t mode, HDC dc, int16_t c)
     int16_t draw;
 
     draw = 1;
+    tween_sprite_begin();
     type = HIBYTE(ref);
     idx = LOBYTE(ref);
     if (object_records[type][idx].f_1a == 0 && type != 7 && mode != 4 && mode != 5
@@ -216,6 +223,7 @@ int16_t fn_08_0b76(WORD ref, int16_t mode, HDC dc, int16_t c)
         }
     }
 done:
+    tween_sprite(ref, mode);
     return 1;
 hidden:
     return 0;
@@ -1162,6 +1170,7 @@ void fn_08_158a(int16_t still)
             }
         }
     }
+    tween_stars(maxsz);
     if (g_9154 != g_9152)
         g_9152 = g_9154;
 }

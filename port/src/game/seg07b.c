@@ -4,6 +4,8 @@
 
 static unsigned char dissolve_map[4][0x800];
 
+void tween_step(void);
+
 /* Main per-tick dispatcher on the game state g_90f4 [inferred].
  * Remaining difference: the original places the flow_interactive arm of
  * the g_1e80 timer test (9134 clamp, g_1e84 = g_1e50 / fn_09_6bc2) after
@@ -398,6 +400,7 @@ void fn_07_0000(void)
         fn_10_7f88();
         g_103c = 0;
     }
+    tween_step();
     fn_08_158a(0);
     fn_08_0000();
     if (g_9140)

@@ -1,5 +1,6 @@
 #include "video.h"
 #include "platform/platform.h"
+#include "win/tween.h"
 
 #include <SDL3/SDL.h>
 #include <stdio.h>
@@ -331,16 +332,56 @@ static Place place(void)
     return p;
 }
 
+/* --present-frames DIR: every picture presented, numbered, as PPM; the
+ * framebuffer too when a new one is first shown. */
+static struct {
+    const char *dir;
+    int n;
+} frames;
+
+void video_present_frames(const char *dir)
+{
+    frames.dir = dir;
+}
+
+static void save_pixels(const uint8_t *px, const char *kind)
+{
+    char path[1024];
+    FILE *f;
+    int i, n = fb.width * fb.height;
+
+    SDL_snprintf(path, sizeof path, "%s/%05d-%s.ppm", frames.dir, frames.n, kind);
+    if (!(f = fopen(path, "wb")))
+        return;
+    fprintf(f, "P6\n%d %d\n255\n", fb.width, fb.height);
+    for (i = 0; i < n; i++) {
+        Rgb c = fb.palette[px[i]];
+        fputc(c.r, f);
+        fputc(c.g, f);
+        fputc(c.b, f);
+    }
+    fclose(f);
+}
+
 static void upload(void)
 {
+    const uint8_t *pic = tween_picture(&fb, platform_time_ns());
     void *dst;
     int pitch, x, y;
 
+    if (!pic)
+        pic = fb.pixels;
+    if (frames.dir) {
+        if (pending)
+            save_pixels(fb.pixels, "step");
+        save_pixels(pic, pic == fb.pixels ? "shown" : "tween");
+        frames.n++;
+    }
     if (!SDL_LockTexture(texture, NULL, &dst, &pitch))
         return;
     for (y = 0; y < fb.height; y++) {
         Uint32 *row = (Uint32 *)((Uint8 *)dst + (size_t)y * pitch);
-        const uint8_t *src = fb.pixels + (size_t)y * fb.width;
+        const uint8_t *src = pic + (size_t)y * fb.width;
         for (x = 0; x < fb.width; x++) {
             Rgb c = fb.palette[src[x]];
             row[x] = (Uint32)c.r << 16 | (Uint32)c.g << 8 | c.b;
@@ -496,19 +537,21 @@ static void present(void)
  * high rates, no limit); every refresh still gets the newest.  An
  * unchanged picture is shown again every RESHOW_NS: a system may drop a
  * frame (Android while it rebuilds the window's surface) and send no event
- * after. */
+ * after.  With smooth motion, the pictures between the game's are shown
+ * once a refresh. */
 void video_show(void)
 {
     uint64_t now = platform_time_ns();
+    int moving = tween_moving(now);
 
-    if (!fb.drawn && !pending && now - shown < RESHOW_NS)
+    if (!fb.drawn && !pending && !moving && now - shown < RESHOW_NS)
         return;
     if (fb.drawn) {
         fb.drawn = 0;
         pending = 1;
         stats_frame(now);
     }
-    if (now - shown < refresh / 2)
+    if (now - shown < (pending ? refresh / 2 : refresh))
         return;
     present();
     shown = now;

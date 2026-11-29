@@ -76,6 +76,7 @@ target_sources(inspace PRIVATE
     src/win/startup.c
     src/win/text.c
     src/win/theme.c
+    src/win/tween.c
     src/win/user.c
     src/win/wavemix.c
     ${GAME_SOURCES}

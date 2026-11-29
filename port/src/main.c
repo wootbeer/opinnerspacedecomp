@@ -55,6 +55,8 @@ static const char *dump_path;       /* --dump FILE: save the last frame */
 static const char *present_path;    /* --present-dump FILE: the window's last picture */
 static int shot_every;              /* --shots N: also save every Nth frame */
 static int frame_count;
+static int frames_from;             /* --present-frames FRAME:DIR: from frame FRAME on */
+static const char *frames_dir;
 
 /* --keys "FRAME:KEY,...": keys pressed at a frame and released two
  * frames later (or HOLD frames later: FRAME:KEY/HOLD), for headless
@@ -380,6 +382,8 @@ void app_tick(void)
 {
     if (dump_path && shot_every > 0 && frame_count % shot_every == 0)
         save_shot();
+    if (frames_dir && frame_count == frames_from)
+        video_present_frames(frames_dir);
     if (++frame_count >= frame_limit && frame_limit >= 0)
         finish(0);
     inject_keys();
@@ -399,6 +403,14 @@ int main(int argc, char **argv)
             dump_path = argv[++i];
         else if (!strcmp(argv[i], "--present-dump") && i + 1 < argc)
             present_path = argv[++i];
+        else if (!strcmp(argv[i], "--present-frames") && i + 1 < argc) {
+            int n = 0;
+            if (SDL_sscanf(argv[++i], "%d:%n", &frames_from, &n) != 1 || !n) {
+                fprintf(stderr, "--present-frames: FRAME:DIR\n");
+                return 1;
+            }
+            frames_dir = argv[i] + n;
+        }
         else if (!strcmp(argv[i], "--audio-dump") && i + 1 < argc)
             platform_audio_dump(argv[++i]);
         else if (!strcmp(argv[i], "--frame-stats"))

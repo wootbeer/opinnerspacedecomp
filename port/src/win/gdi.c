@@ -34,11 +34,20 @@ Bmp *dc_bmp(const Dc *d)
     return handle_get(d->bmp, H_BITMAP);
 }
 
+static uint32_t screen_drawn;
+
 Bmp *dc_target(const Dc *d)
 {
-    if (d->bmp == screen_bmp)
+    if (d->bmp == screen_bmp) {
         video_framebuffer()->drawn = 1;
+        screen_drawn++;
+    }
     return dc_bmp(d);
+}
+
+uint32_t gdi_screen_drawn(void)
+{
+    return screen_drawn;
 }
 
 HBITMAP gdi_new_bitmap(int w, int h, int mono)

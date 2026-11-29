@@ -33,11 +33,11 @@ seg07.c:1696: call to fn_07_2080: dropped 1 extra argument(s): -1
 seg07.c:1735: call to fn_07_2080: dropped 1 extra argument(s): -1
 seg07.c:1953: call to fn_07_2080: dropped 1 extra argument(s): n
 seg07b.c:570: call to fn_16_7210: dropped 1 extra argument(s): 0
-seg07b.c:883: call to fn_07_119c: dropped 1 extra argument(s): 0
-seg07b.c:1234: call to fn_07_2080: dropped 1 extra argument(s): g_221c[i].idx
-seg08.c:1081: call to fn_07_2080: dropped 1 extra argument(s): -1
-seg08.c:1128: call to fn_08_1cbe: packed word -> OBJREF
-seg08.c:1407: call: assignment read by another argument: done before the call
+seg07b.c:884: call to fn_07_119c: dropped 1 extra argument(s): 0
+seg07b.c:1235: call to fn_07_2080: dropped 1 extra argument(s): g_221c[i].idx
+seg08.c:1083: call to fn_07_2080: dropped 1 extra argument(s): -1
+seg08.c:1130: call to fn_08_1cbe: packed word -> OBJREF
+seg08.c:1409: call: assignment read by another argument: done before the call
 seg08b.c:1245: call to fn_18_5350: record -> two values
 seg08b.c:1882: call to fn_07_2080: dropped 1 extra argument(s): idx
 seg08b.c:1896: call to fn_08_99ce: dropped 1 extra argument(s): ret
@@ -577,8 +577,12 @@ signedness view: 664
   DS+9e90: DWORD[], ulong[] -> DWORD[]
   DS+9f40: POINT[0x28][0x3], struct PAIR[0x28][0x3] -> struct PAIR[0x28][0x3]
   DS+a198: char, schar -> char
-== api calls not found in the headers (1)
+== api calls not found in the headers (5)
   port_defenders_per_icon
+  tween_sprite
+  tween_sprite_begin
+  tween_stars
+  tween_step
 == identifiers not found in the headers (0)
 == dropped call arguments (46)
   seg02.c:144 fn_06_1c0c: dropped 1 extra argument(s): 1
@@ -590,9 +594,9 @@ signedness view: 664
   seg07.c:1735 fn_07_2080: dropped 1 extra argument(s): -1
   seg07.c:1953 fn_07_2080: dropped 1 extra argument(s): n
   seg07b.c:570 fn_16_7210: dropped 1 extra argument(s): 0
-  seg07b.c:883 fn_07_119c: dropped 1 extra argument(s): 0
-  seg07b.c:1234 fn_07_2080: dropped 1 extra argument(s): g_221c[i].idx
-  seg08.c:1081 fn_07_2080: dropped 1 extra argument(s): -1
+  seg07b.c:884 fn_07_119c: dropped 1 extra argument(s): 0
+  seg07b.c:1235 fn_07_2080: dropped 1 extra argument(s): g_221c[i].idx
+  seg08.c:1083 fn_07_2080: dropped 1 extra argument(s): -1
   seg08b.c:1882 fn_07_2080: dropped 1 extra argument(s): idx
   seg08b.c:1896 fn_08_99ce: dropped 1 extra argument(s): ret
   seg08b.c:2079 fn_08_99ce: dropped 1 extra argument(s): ret + 2
@@ -718,54 +722,54 @@ signedness view: 664
   seg07.c:17: compare: (int16_t), overflow: amount * 3 + object_records[0][n].f_1e
   seg07.c:1393: divide: (int16_t), overflow: amount * 3
   seg07.c:1447: divide: (int16_t), overflow: object_records[g_934a][n].f_22 * 2
-  seg07b.c:842: divide: (int16_t), overflow: (object_records[8][r * 2 + 1].f_04.x - object_records[8][r * 2].f_04.x)
-  seg08.c:278: divide: (int16_t), overflow: dx * 12
-  seg08.c:279: divide: (int16_t), overflow: dy * 12
-  seg08.c:345: compare: (int16_t), overflow: s.x / 2 + m
-  seg08.c:350: compare: (int16_t), overflow: s.y / 2 + m
-  seg08.c:360: compare: (int16_t), overflow: w.y - s.y / 2 - m
-  seg08.c:375: compare: (int16_t), overflow: w.x - s.x / 2 - m
-  seg08.c:380: compare: (int16_t), overflow: s.y / 2 + m
-  seg08.c:390: compare: (int16_t), overflow: w.y - s.y / 2 - m
-  seg08.c:405: compare: (int16_t), overflow: s.y / 2 + m
-  seg08.c:413: compare: (int16_t), overflow: w.y - s.y / 2 - m
-  seg08.c:501: divide: (int16_t), overflow: (object_records[g_9324][a].f_20                            - (int16_t)(g_96d2[g_7090[a].f_04e].f_3c * g_88cc / g_88c0.x))
-  seg08.c:512: modulo: (int16_t), overflow: (dir + 4)
-  seg08.c:513: modulo: (int16_t), overflow: (dir + 4)
-  seg08.c:515: modulo: (int16_t), overflow: (dir + 12)
-  seg08.c:516: modulo: (int16_t), overflow: (dir + 12)
-  seg08.c:518: modulo: (int16_t), overflow: (dir + 4)
-  seg08.c:519: modulo: (int16_t), overflow: (dir + 4)
-  seg08.c:522: compare: (int16_t), overflow: p.x - sz / 2
-  seg08.c:524: compare: (int16_t), overflow: p.y - sz / 2
-  seg08.c:525: compare: (int16_t), overflow: sz / 2 - p.x
-  seg08.c:526: compare: (int16_t), overflow: sz / 2 - p.y
-  seg08.c:552: widen to long: (int16_t), overflow: (q.x - z.x)
-  seg08.c:553: widen to long: (int16_t), overflow: (q.y - z.y)
-  seg08.c:594: compare: (int16_t), overflow: -v
-  seg08.c:596: compare: (int16_t), overflow: -v
-  seg08.c:692: compare: (int16_t), overflow: (LO16(g_05a0)) * 8
-  seg08.c:696: compare: (int16_t), overflow: HI16(g_05a0) * 8
-  seg08.c:774: compare: (int16_t), overflow: heavy * 100 + 350
-  seg08.c:794: (long) cast: (int16_t), overflow: (dv.x * dv.x + dv.y * dv.y)
-  seg08.c:795: (long) cast: (int16_t), overflow: (fn_09_88ba(dv.x) + fn_09_88ba(dv.y))
-  seg08.c:804: compare: (int16_t), overflow: dist - rest
-  seg08.c:838: divide: (int16_t), overflow: (px << 3)
-  seg08.c:839: divide: (int16_t), overflow: (py << 3)
-  seg08.c:841: divide: (int16_t), overflow: (px << 3)
-  seg08.c:842: divide: (int16_t), overflow: (py << 3)
-  seg08.c:1114: shift right: (int16_t), overflow: object_records[g_9324][main_ship].f_0c << t1
-  seg08.c:1115: shift right: (int16_t), overflow: object_records[g_9324][main_ship].f_0e << t1
-  seg08.c:1230: compare: (int16_t), overflow: (LO16(g_05a0)) * 4
-  seg08.c:1232: widen to long: (int16_t), overflow: (LO16(g_05a0)) * 8
-  seg08.c:1232: widen to long: (int16_t), overflow: (LO16(g_05a0)) * 8
-  seg08.c:1235: widen to long: (int16_t), overflow: HI16(g_05a0) * 4
-  seg08.c:1237: widen to long: (int16_t), overflow: HI16(g_05a0) * 8
-  seg08.c:1237: widen to long: (int16_t), overflow: HI16(g_05a0) * 8
-  seg08.c:1309: widen to long: (int16_t), overflow: (LO16(g_05a0)) * 8
-  seg08.c:1310: widen to long: (int16_t), overflow: (LO16(g_05a0)) * 8
-  seg08.c:1311: widen to long: (int16_t), overflow: HI16(g_05a0) * 8
-  seg08.c:1312: widen to long: (int16_t), overflow: HI16(g_05a0) * 8
+  seg07b.c:845: divide: (int16_t), overflow: (object_records[8][r * 2 + 1].f_04.x - object_records[8][r * 2].f_04.x)
+  seg08.c:286: divide: (int16_t), overflow: dx * 12
+  seg08.c:287: divide: (int16_t), overflow: dy * 12
+  seg08.c:353: compare: (int16_t), overflow: s.x / 2 + m
+  seg08.c:358: compare: (int16_t), overflow: s.y / 2 + m
+  seg08.c:368: compare: (int16_t), overflow: w.y - s.y / 2 - m
+  seg08.c:383: compare: (int16_t), overflow: w.x - s.x / 2 - m
+  seg08.c:388: compare: (int16_t), overflow: s.y / 2 + m
+  seg08.c:398: compare: (int16_t), overflow: w.y - s.y / 2 - m
+  seg08.c:413: compare: (int16_t), overflow: s.y / 2 + m
+  seg08.c:421: compare: (int16_t), overflow: w.y - s.y / 2 - m
+  seg08.c:509: divide: (int16_t), overflow: (object_records[g_9324][a].f_20                            - (int16_t)(g_96d2[g_7090[a].f_04e].f_3c * g_88cc / g_88c0.x))
+  seg08.c:520: modulo: (int16_t), overflow: (dir + 4)
+  seg08.c:521: modulo: (int16_t), overflow: (dir + 4)
+  seg08.c:523: modulo: (int16_t), overflow: (dir + 12)
+  seg08.c:524: modulo: (int16_t), overflow: (dir + 12)
+  seg08.c:526: modulo: (int16_t), overflow: (dir + 4)
+  seg08.c:527: modulo: (int16_t), overflow: (dir + 4)
+  seg08.c:530: compare: (int16_t), overflow: p.x - sz / 2
+  seg08.c:532: compare: (int16_t), overflow: p.y - sz / 2
+  seg08.c:533: compare: (int16_t), overflow: sz / 2 - p.x
+  seg08.c:534: compare: (int16_t), overflow: sz / 2 - p.y
+  seg08.c:560: widen to long: (int16_t), overflow: (q.x - z.x)
+  seg08.c:561: widen to long: (int16_t), overflow: (q.y - z.y)
+  seg08.c:602: compare: (int16_t), overflow: -v
+  seg08.c:604: compare: (int16_t), overflow: -v
+  seg08.c:700: compare: (int16_t), overflow: (LO16(g_05a0)) * 8
+  seg08.c:704: compare: (int16_t), overflow: HI16(g_05a0) * 8
+  seg08.c:782: compare: (int16_t), overflow: heavy * 100 + 350
+  seg08.c:802: (long) cast: (int16_t), overflow: (dv.x * dv.x + dv.y * dv.y)
+  seg08.c:803: (long) cast: (int16_t), overflow: (fn_09_88ba(dv.x) + fn_09_88ba(dv.y))
+  seg08.c:812: compare: (int16_t), overflow: dist - rest
+  seg08.c:846: divide: (int16_t), overflow: (px << 3)
+  seg08.c:847: divide: (int16_t), overflow: (py << 3)
+  seg08.c:849: divide: (int16_t), overflow: (px << 3)
+  seg08.c:850: divide: (int16_t), overflow: (py << 3)
+  seg08.c:1122: shift right: (int16_t), overflow: object_records[g_9324][main_ship].f_0c << t1
+  seg08.c:1123: shift right: (int16_t), overflow: object_records[g_9324][main_ship].f_0e << t1
+  seg08.c:1239: compare: (int16_t), overflow: (LO16(g_05a0)) * 4
+  seg08.c:1241: widen to long: (int16_t), overflow: (LO16(g_05a0)) * 8
+  seg08.c:1241: widen to long: (int16_t), overflow: (LO16(g_05a0)) * 8
+  seg08.c:1244: widen to long: (int16_t), overflow: HI16(g_05a0) * 4
+  seg08.c:1246: widen to long: (int16_t), overflow: HI16(g_05a0) * 8
+  seg08.c:1246: widen to long: (int16_t), overflow: HI16(g_05a0) * 8
+  seg08.c:1318: widen to long: (int16_t), overflow: (LO16(g_05a0)) * 8
+  seg08.c:1319: widen to long: (int16_t), overflow: (LO16(g_05a0)) * 8
+  seg08.c:1320: widen to long: (int16_t), overflow: HI16(g_05a0) * 8
+  seg08.c:1321: widen to long: (int16_t), overflow: HI16(g_05a0) * 8
   seg08b.c:304: divide: (int16_t), overflow: dx * 15
   seg08b.c:305: divide: (int16_t), overflow: dy * 15
   seg08b.c:316: divide: (int16_t), overflow: vx * 100

@@ -86,6 +86,12 @@ Checks that need a person, real hardware or the original game. Items move to
       keys; hold a moved key while a dialog opens, then release; Ctrl/Shift;
       1994 keys resets.
 
+- [ ] Smooth motion (Alt+P, experimental, off by default): in waves, ships
+      and stars glide between steps. Check: does the ~28 ms lag (shots
+      appear a step ahead of their ship) bother you; uneven spacing;
+      crowded waves and explosions over ships (only a quiet opening was
+      checked). Off in races and the Inner Demon.
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).

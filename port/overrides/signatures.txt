@@ -228,3 +228,19 @@ fix seg06c.c fn_06_12b6: LoadCursor(NULL, IDC_ARROW) => LoadCursor(0, IDC_ARROW)
 decl seg09.c: int port_defenders_per_icon(int count, int wave);
 fix seg09.c fn_09_5cca: g_0992 += n * g_932e * 4; => g_932e = port_defenders_per_icon(g_932e, g_91f8 + 1);
     g_0992 += n * g_932e * 4;
+
+# --- Smooth motion ([Port] Interpolate, port/src/win/tween.c): a wave's
+# step, the object sprites and the stars as drawn are recorded for the
+# pictures between steps.  Nothing the game does changes.
+decl seg07b.c: void tween_step(void);
+fix seg07b.c fn_07_0000: fn_08_158a(0); => tween_step();
+    fn_08_158a(0);
+decl seg08.c: void tween_sprite_begin(void);
+decl seg08.c: void tween_sprite(int ref, int mode);
+decl seg08.c: void tween_stars(int maxsz);
+fix seg08.c fn_08_0b76: draw = 1; => draw = 1;
+    tween_sprite_begin();
+fix seg08.c fn_08_0b76: done: => done:
+    tween_sprite(ref, mode);
+fix seg08.c fn_08_158a: if (g_9154 != g_9152) => tween_stars(maxsz);
+    if (g_9154 != g_9152)

@@ -97,6 +97,10 @@ Command line:
 - `--present-dump FILE.bmp`: save the window's last picture as shown
   (scaled and filtered, at the window's size), for checking the display
   settings ("Display"); `--dump` stays the framebuffer (640x480, or `[Port] Screen`).
+- `--present-frames FRAME:DIR`: from frame FRAME on, save every picture
+  presented as `DIR/NNNNN-tween.ppm` (between the game's steps, smooth
+  motion) or `NNNNN-shown.ppm`, and the framebuffer as `NNNNN-step.ppm`
+  when a new one is first shown; for checking `Interpolate`.
 - `--audio-dump FILE.wav`: also write everything played (the sound
   device's mix of effects and SoundFont music, 16-bit, at the device's
   rate) to FILE.wav. Without a sound device run with
@@ -224,6 +228,12 @@ game, on the settings screen ("Settings screen").
   plays none (NOTES-port.md "Music").
 - `Window=`, `Scale=`, `Filter=`, `WindowPos=`, `WindowSize=`, `Screen=`: the
   host window and how the picture is scaled ("Display").
+- `Interpolate=1` (experimental; Smooth motion on the settings screen,
+  default off): in a wave, pictures between the game's steps (about 28
+  ms apart) at the display's refresh, with the ships, the other object
+  sprites and the stars at places between their last two; shots,
+  explosions and the rest stay as the game drew them. Everything is
+  shown one step later than without it (NOTES-port.md "Smooth motion").
 - `DefendersFrom=<wave>`: changes 1994 play. Icons create no defenders
   before that wave; from it on, 1994's rules (more defenders at higher
   waves, the Detail and Complex limits). `Never` (or 0): no defenders at
@@ -256,8 +266,9 @@ time counts in the game. On it:
   or pick one of the .sf2 files in the game folder from the list), the
   look (`Theme`: Modern or Windows 3.1; on OK every window and dialog on
   the screen is drawn again in it), the window (`Window`), the scaling
-  (`Scale`) and the filter (`Filter`) of "Display", applied on OK, and the
-  screen size (`Screen`, from the next start).
+  (`Scale`) and the filter (`Filter`) of "Display", applied on OK, the
+  screen size (`Screen`, from the next start) and Smooth motion
+  (`Interpolate`, experimental: Off or On).
 - Gameplay (changes 1994 play; from the next wave): Defenders
   (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never; a wave
   set in INSPACE.INI that is not in the list is kept and shown.

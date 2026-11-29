@@ -41,6 +41,10 @@ void video_frame_stats(void);
 int  video_save_ppm(const char *path);
 /* The window's picture as presented (scaled and filtered), as a BMP. */
 int  video_save_presented(const char *path);
+/* --present-frames: each picture presented from now on, as DIR/NNNNN-KIND.ppm
+ * (KIND: tween between steps, shown otherwise; step: the framebuffer when
+ * first shown). */
+void video_present_frames(const char *dir);
 
 /* How the host window shows the picture (port/README.md "Display"):
  * options with named choices, set by their INI values. */

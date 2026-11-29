@@ -11,6 +11,7 @@
 
 #include "video.h"
 #include "theme.h"
+#include "tween.h"
 #include "user.h"
 
 #define INI "INSPACE.INI"
@@ -101,6 +102,7 @@ static const Chooser SCREENS = {list_choice, LIST_SCREENS, NULL};
 static const Chooser WINDOW = {video_choice, VIDEO_WINDOW, video_set};
 static const Chooser SCALE = {video_choice, VIDEO_SCALE, video_set};
 static const Chooser FILTER = {video_choice, VIDEO_FILTER, video_set};
+static const Chooser SMOOTH = {tween_choice, 0, tween_set};
 static const Chooser PAD_KEYS = {pad_choice, 0, NULL};
 static const Chooser KEYBOARD_KEYS = {keyboard_choice, 0, NULL};
 
@@ -131,6 +133,7 @@ static const struct {
     {"Scale", "Scaling:", &CHOICE, &SCALE, DEFAULT_SCALE, 0, PORT_OPTIONS},
     {"Filter", "Filter:", &CHOICE, &FILTER, "Sharp", 0, PORT_OPTIONS},
     {"Screen", "Screen:", &CHOICE, &SCREENS, "640x480", 1, PORT_OPTIONS},
+    {"Interpolate", "Smooth motion:", &CHOICE, &SMOOTH, "0", 0, PORT_OPTIONS},
     {"DefendersFrom", "Defenders:", &WAVES, NULL, "", 0, GAMEPLAY},
 };
 

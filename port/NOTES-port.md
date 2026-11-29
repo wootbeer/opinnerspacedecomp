@@ -2275,3 +2275,52 @@ belong.
   6:1c72 defaults), and the panel over the view (11:0afe draws it at
   g_8e5a = height - 85; drawn over a view that reaches the bottom, with
   the view not cleared under it).
+
+## Smooth motion (`[Port] Interpolate=1`, experimental; port/src/win/tween.c)
+
+The game draws each step (7:0000, about 28 ms apart at 36 fps) straight
+on the screen: no back buffer, objects erased by black strips of their
+old place or by the black margin of their sprite cell. With Interpolate
+on, a wave's play view is shown between steps with things at places
+between their last two, as a picture of its own; the game, its
+framebuffer and `--dump` are unchanged.
+
+- Recording (hooks in port/overrides/signatures.txt): 7:0000 starts a
+  step before the stars (`tween_step`; not in races, g_9320 6, nor while
+  the Inner Demon's g_913a/g_913c are set); the sprite routine 8:0b76 marks its start and,
+  at its end, if it drew on the screen (gdi_screen_drawn counts the
+  screen's drawing), reads back the cell it drew at f_00 (f_22 square, a
+  3x3 dot in mode 7) from the framebuffer, pixels outside the clip left
+  out. That covers every ROP (SRCCOPY, the brush's MERGECOPY, mode 6's
+  OR, the player's PatBlt 0xa000c9) and frame or bitmap changes: the
+  pixels are the newest. The stars (8:158a, every second step) are read
+  back the same way after they are drawn. Two steps of sprites and two
+  star drawings are kept.
+- The picture (`tween_picture`, from video.c's upload at each
+  presentation): t = time since the latest step / the step's averaged
+  length. In the play view (g_1d30): black, the stars at places between
+  their last two drawings over two steps, then the sprites in the order
+  drawn, each at the place between its place in the step before and the
+  latest (matched by type << 8 | idx and the how-many-th drawing of it in
+  the step; only in the latest step: at its place; more than 64 pixels
+  apart: no motion). The camera needs nothing of its own: the places are
+  on the screen. Then every non-black pixel of the real picture that the
+  recorded drawing does not explain (not drawn by it, or drawn over
+  after) is put back on top: shots, lines, debris, explosions, messages
+  in the view, objects not drawn this step. Outside the view: the real
+  picture.
+- video_show presents once a refresh while t < 1, besides new
+  pictures; vsync stays off. Without steps for 3 step lengths (pause,
+  dialogs, other screens) the framebuffer is shown as before.
+- Cost: 0.25 ms a picture (Release, 640x480, 2.3 GHz Xeon; 0.5 ms
+  unoptimised), mostly three passes over the view.
+- Limits: everything recorded lags one step (stars two) behind the
+  game's picture, while shots and effects do not: a shot leaves a ship
+  a step ahead of it. Sprites cut by the view's edge lose the cut part
+  while they move. A sprite drawn twice in a step (a repaint between
+  steps) is drawn once moving and once still. The view is assumed black
+  (palette index 0). Checked: a wave's opening (moving ambulance, stars,
+  turning and thrusting with the gun): no ghosts or flicker of sprites
+  or margins in --present-frames sequences; one ASan+UBSan run through a
+  wave with nothing in the new code.
+
