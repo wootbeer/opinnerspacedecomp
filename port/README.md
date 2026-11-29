@@ -28,8 +28,13 @@ can work on.
   module per area, each doing only what this game needs; status in
   `RUNTIME.md`.
 - `third_party/` – code and data from elsewhere, each with its licence:
-  - `stb/stb_truetype.h` (v1.28, public domain or MIT, licence at its end):
-    the TrueType rasteriser for text.
+  - `freetype/` (FreeType 2.13.3, FreeType License `FTL.TXT`, with credit:
+    "Portions of this software are copyright (C) 2024 The FreeType
+    Project (www.freetype.org). All rights reserved."; source and the
+    port's changes in `PROVENANCE`): the TrueType driver with its bytecode
+    interpreter, sfnt and the monochrome rasteriser, about 3.4 MB of
+    source, built as a static library with its own `ftmodule.h` and
+    `ftoption.h` (`third_party/freetype/CMakeLists.txt`).
   - `liberation/` (Liberation Fonts 2.1.5, SIL Open Font License 1.1,
     `LICENSE`): Sans Regular, Bold, Bold Italic and Serif Italic. The game
     asks for Windows' Arial and Times New Roman; Liberation Sans and Serif
@@ -44,8 +49,9 @@ can work on.
 The game draws all its text with TrueType fonts made by `CreateFont` at
 many heights and widths. `src/win/text.c` maps Arial (and any other face)
 to Liberation Sans and Times New Roman to Liberation Serif, picks bold for
-weights above 550, and rasterises each size on first use, one bit per pixel
-as Windows 3.1 drew it. The build copies the font files to `fonts/` next
+weights above 550, and rasterises each size on first use with FreeType,
+hinted by the fonts' own TrueType instructions, one bit per pixel as
+Windows 3.1 drew it. The build copies the font files to `fonts/` next
 to the executable, where the game loads them at start (a missing style
 falls back to the family's regular one). Windows 3.1's bitmap faces that
 the dialogs and captions name (Helv / MS Sans Serif, System) are drawn
@@ -54,7 +60,7 @@ from Liberation Sans too, with those fonts' VGA metrics (NOTES-port.md
 
 ## Building
 
-Needs CMake and SDL3.
+Needs CMake and SDL3 (FreeType is vendored and built with the game).
 
     cmake -S port -B build -DCMAKE_PREFIX_PATH=<SDL3 install>
     cmake --build build

@@ -15,12 +15,13 @@ list(REMOVE_ITEM WIN_SOURCES ${PORT}/src/win/msgbox.c)
 set(PLATFORM_SOURCES ${PORT}/src/platform/platform_sdl.c ${PORT}/src/platform/platform_music.c
     ${PORT}/src/platform/music_seq.c ${PORT}/src/platform/music_tsf.c ${PORT}/src/platform/platform_pad.c)
 add_executable(port_calls port_calls.c ${PORT}/src/video.c ${PLATFORM_SOURCES}
-    ${WIN_SOURCES} ${GAME_SOURCES} ${PORT}/third_party/stb/stb_truetype.c ${PORT}/third_party/tsf/tsf.c)
+    ${WIN_SOURCES} ${GAME_SOURCES} ${PORT}/third_party/tsf/tsf.c)
 target_include_directories(port_calls PRIVATE ${PORT}/src ${PORT}/src/game ${PORT}/src/win
     ${PORT}/third_party)
 target_include_directories(port_calls SYSTEM PRIVATE ${PORT}/third_party/tsf)
-target_link_libraries(port_calls PRIVATE SDL3::SDL3 m)
+add_subdirectory(${PORT}/third_party/freetype freetype)
+target_link_libraries(port_calls PRIVATE SDL3::SDL3 inspace_freetype m)
 target_compile_options(port_calls PRIVATE -Wall -Wextra -pedantic -fsigned-char -fwrapv
     -fno-strict-aliasing)
-set_source_files_properties(${GAME_SOURCES} ${PORT}/third_party/stb/stb_truetype.c
+set_source_files_properties(${GAME_SOURCES}
     ${PORT}/third_party/tsf/tsf.c PROPERTIES COMPILE_OPTIONS "-w")

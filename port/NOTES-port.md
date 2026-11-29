@@ -755,19 +755,25 @@ in ispace_room.h.
   definition (weighted a-z and space): Liberation's own xAvgCharWidth is
   computed over all glyphs (1187 units against Arial's 904); the weighted
   one gives 904 for Sans, 980 for Sans Bold (Arial Bold: 983). Advances are
-  the unhinted widths rounded; `GetTextExtent` and drawing use the same
-  ones. No kerning (Windows 3.1 had none).
-- **Scan conversion** as the TrueType rasteriser did it: a pixel is on
-  when its centre is inside the outline (sampled from an outline drawn 8
-  times finer), with dropout control (Arial's prep turns SCANCTRL on at
-  these sizes): along each row and column through pixel centres, a piece
-  of the outline holding no centre turns on its middle pixel. Without
-  it, thin stems vanished: the desk monitor's text (seg15b, Arial 12x4
-  at 640 wide: (screen width - 63) / 15 high, 8/21 of that wide) lost
-  most of its horizontal bars and N/T/U strokes.
-- **Uncertain, not pixel-exact:** Windows 3.1 hinted Arial and used its
-  hdmx widths; the port rasterises unhinted outlines, so glyph shapes and
-  some advances differ by a pixel from the original. tmFirstChar/LastChar/DefaultChar are guesses (the game
+  the hinted ones, whole pixels (Windows took Arial's from its hdmx
+  table; Liberation has none, so FreeType's hinted widths stand in); `GetTextExtent` and drawing use the same ones. No
+  kerning (Windows 3.1 had none).
+- **Glyphs** come from FreeType 2.13.3 (third_party/freetype) as Windows
+  3.1's TrueType rasteriser drew them: each size on its own FT_Size at
+  the scale above, which FreeType (like Windows) rounds to integer pixels
+  per em on each axis (Arial 12x4 of the desk monitor, seg15b: 9 x 11
+  ppem); the outline hinted by the font's bytecode (Liberation 2.1.5
+  carries fpgm/prep/cvt hints) with the v35 interpreter for a monochrome
+  target (FT_LOAD_TARGET_MONO; the subpixel-era v40 one is not built),
+  and scan-converted one bit per pixel by FreeType's raster module with
+  the font's dropout control (Arial's prep turns SCANCTRL on at these
+  sizes). The earlier unhinted rendering (stb_truetype, centre sampling
+  with hand-written dropout control) gave uneven stems and letter widths
+  at these sizes; with hinted advances the desk monitor's text is about
+  a pixel wider per letter and wraps earlier.
+- **Uncertain, not pixel-exact:** Liberation's hints are not Arial's, so
+  glyph shapes and some advances may still differ by a pixel from the
+  original. tmFirstChar/LastChar/DefaultChar are guesses (the game
   reads only tmHeight and tmExternalLeading).
 
 ## Windows, input and dialogs (port/src/win/user.c, input.c, dialog.c, controls.c)

@@ -1,0 +1,18 @@
+FreeType 2.13.3, from the release tarball
+https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz
+(sha256 0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289).
+Used under the FreeType License (FTL.TXT; LICENSE.TXT explains the dual
+licence, the GPL option is not used).
+
+Kept, unmodified: include/ (without include/dlg), src/truetype, src/sfnt,
+src/raster, and of src/base the files ftbase.c includes plus ftinit.c,
+ftsystem.c, ftdebug.c, ftbitmap.c and md5.c/h. Build files (rules.mk,
+module.mk) are dropped.
+
+The port's own files: CMakeLists.txt, this file, and
+config/freetype/config/ftmodule.h (truetype, sfnt, raster1 only) and
+config/freetype/config/ftoption.h (the stock one with these options off:
+ENVIRONMENT_PROPERTIES, USE_LZW, USE_ZLIB, POSTSCRIPT_NAMES,
+ADOBE_GLYPH_LIST, MAC_FONTS, GUESSING_EMBEDDED_RFORK, INCREMENTAL, SVG,
+TT EMBEDDED_BITMAPS, COLOR_LAYERS, POSTSCRIPT_NAMES, SUBPIXEL_HINTING
+(so only the v35 bytecode interpreter), GX_VAR_SUPPORT, BDF).

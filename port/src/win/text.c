@@ -1,9 +1,9 @@
 /* Fonts and text output.  The game asks for Windows' TrueType fonts
  * (Arial, Times New Roman); the metric-compatible Liberation fonts stand
  * in for them (port/third_party/liberation, loaded from fonts/ next to
- * the executable).  Glyphs are one bit per pixel, scan-converted as
- * Windows 3.1 drew TrueType text: a pixel is on when its centre is inside
- * the outline, with dropout control (see dropouts()). */
+ * the executable).  Glyphs come from FreeType as Windows 3.1 drew
+ * TrueType text: hinted by the font's own bytecode (the v35 interpreter)
+ * at integer pixels per em, one bit per pixel. */
 #include <SDL3/SDL_stdinc.h>
 #include <math.h>
 #include <stdio.h>
@@ -12,17 +12,16 @@
 
 #include "gdi.h"
 #include "platform/platform.h"
-#include "stb/stb_truetype.h"
+#include <ft2build.h>
+#include FT_FREETYPE_H
+#include FT_ADVANCES_H
+#include FT_SIZES_H
+#include FT_TRUETYPE_TABLES_H
 
 #define TA_RIGHT_CENTER 0x0006
 #define TA_BOTTOM 0x0008
 #define TA_BASELINE 0x0018
 #define ETO_OPAQUE 0x0002
-
-/* Glyphs are sampled from an outline rendered OVER times finer; a sample
- * is inside the outline from coverage INK (0-255). */
-#define OVER 8
-#define INK 128
 
 /* Font files by family (0 sans, 1 serif) * 4 + bold * 2 + italic.  Only
  * the styles the game uses are shipped; the others fall back to the
@@ -36,7 +35,7 @@ static const char *const file_names[8] = {
 
 typedef struct {
     int tried, ok;
-    stbtt_fontinfo info;
+    FT_Face face;
     int avg_width;          /* in font units */
 } Ttf;
 
@@ -73,11 +72,13 @@ typedef struct {
     int embolden;           /* a raster size made bold by GDI */
     int16_t height, width;  /* as asked for */
     float sx, sy;
+    FT_Size size;           /* the face's file at sx, sy */
     TEXTMETRIC tm;
     Glyph glyph[256];
 } Face;
 
 #define FACES 16
+static FT_Library library;
 static Ttf ttfs[8];
 static Face faces[FACES];
 static int next_face;
@@ -98,7 +99,7 @@ static int unicode_of(uint8_t c)
 /* The average character width as Arial's OS/2 table gives it (the
  * weighted average of a-z and space); Liberation's own field is computed
  * over all glyphs and is wider. */
-static int average_width(const stbtt_fontinfo *f)
+static int average_width(FT_Face f)
 {
     static const char letters[] = "abcdefghijklmnopqrstuvwxyz ";
     static const uint8_t weight[] = {
@@ -106,12 +107,12 @@ static int average_width(const stbtt_fontinfo *f)
         56, 56, 17, 4, 49, 56, 71, 31, 10, 18, 3, 18, 2, 166,
     };
     long sum = 0;
-    int i, adv, lsb;
+    FT_Fixed adv;
+    int i;
 
-    for (i = 0; letters[i]; i++) {
-        stbtt_GetCodepointHMetrics(f, letters[i], &adv, &lsb);
-        sum += (long)adv * weight[i];
-    }
+    for (i = 0; letters[i]; i++)
+        if (!FT_Get_Advance(f, FT_Get_Char_Index(f, (FT_ULong)letters[i]), FT_LOAD_NO_SCALE, &adv))
+            sum += (long)adv * weight[i];
     return (int)(sum / 1000);
 }
 
@@ -127,9 +128,10 @@ static int load_ttf(int i)
     t->tried = 1;
     snprintf(name, sizeof name, "fonts/%s", file_names[i]);
     data = platform_asset(name, &size);
-    t->ok = data && stbtt_InitFont(&t->info, data, 0);
+    t->ok = data && (library || !FT_Init_FreeType(&library))
+            && !FT_New_Memory_Face(library, data, (FT_Long)size, 0, &t->face);
     if (t->ok)
-        t->avg_width = average_width(&t->info);
+        t->avg_width = average_width(t->face);
     return t->ok;
 }
 
@@ -160,13 +162,17 @@ static void set_metrics(Face *f, int bold, int italic, int family)
     const Raster *r = f->raster;
     TEXTMETRIC *tm = &f->tm;
     int asc = 1854, desc = -434, gap = 67, upm = 2048, avg = 904;
-    int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    int x0 = 0, x1 = 0;
 
     if (f->file >= 0) {
-        const stbtt_fontinfo *info = &ttfs[f->file].info;
-        stbtt_GetFontVMetrics(info, &asc, &desc, &gap);
-        stbtt_GetFontBoundingBox(info, &x0, &y0, &x1, &y1);
-        upm = iround(1 / stbtt_ScaleForMappingEmToPixels(info, 1));
+        FT_Face face = ttfs[f->file].face;
+        const TT_HoriHeader *hhea = FT_Get_Sfnt_Table(face, FT_SFNT_HHEA);
+        asc = hhea->Ascender;
+        desc = hhea->Descender;
+        gap = hhea->Line_Gap;
+        x0 = face->bbox.xMin;
+        x1 = face->bbox.xMax;
+        upm = face->units_per_EM;
         avg = ttfs[f->file].avg_width;
     }
     if (r)
@@ -223,7 +229,20 @@ static void free_face(Face *f)
 
     for (i = 0; i < 256; i++)
         free(f->glyph[i].bits);
+    if (f->size)
+        FT_Done_Size(f->size);
     memset(f, 0, sizeof *f);
+}
+
+/* The face's file at its scale: FreeType rounds a TrueType font's size
+ * to integer pixels per em, as Windows did, and hints at that. */
+static void open_size(Face *f, FT_Face face)
+{
+    FT_F26Dot6 w = (FT_F26Dot6)iround(64 * f->sx * face->units_per_EM);
+    FT_F26Dot6 h = (FT_F26Dot6)iround(64 * f->sy * face->units_per_EM);
+
+    if (FT_New_Size(face, &f->size) || FT_Activate_Size(f->size) || FT_Set_Char_Size(face, w, h, 72, 72))
+        f->file = -1;
 }
 
 /* The realised face of a font; the game creates its fonts for each
@@ -256,6 +275,8 @@ static Face *face_of(const Font *font)
     f->raster = raster;
     f->embolden = embolden;
     set_metrics(f, bold, italic, family);
+    if (file >= 0)
+        open_size(f, ttfs[file].face);
     return f;
 }
 
@@ -266,77 +287,38 @@ static Face *dc_face(const Dc *d)
     return font ? face_of(font) : NULL;
 }
 
-/* TrueType's scan conversion with dropout control, as Windows' rasteriser
- * did it for Arial (its prep turns SCANCTRL on at every size the game
- * uses): along each scanline through pixel centres (rows of a w * h
- * glyph, or columns with transpose), a stretch of the outline that holds
- * no pixel centre turns on the pixel at its middle, so stems and bars
- * thinner than a pixel are not lost.  cov is the glyph OVER times finer. */
-static void dropouts(uint8_t *bits, const uint8_t *cov, int w, int h, int transpose)
-{
-    int lines = transpose ? w : h, len = OVER * (transpose ? h : w), stride = OVER * w, j, t;
-
-    for (j = 0; j < lines; j++) {
-        int line = OVER * j + OVER / 2, start = -1, centred = 0;
-        for (t = 0; t <= len; t++) {
-            int inside = t < len && cov[transpose ? t * stride + line : line * stride + t] >= INK;
-            if (inside && start < 0) {
-                start = t;
-                centred = 0;
-            }
-            centred |= inside && t % OVER == OVER / 2;
-            if (!inside && start >= 0 && !centred) {
-                int mid = (start + t) / 2 / OVER;
-                bits[transpose ? mid * w + j : j * w + mid] = 1;
-            }
-            if (!inside)
-                start = -1;
-        }
-    }
-}
-
+/* A glyph as Windows 3.1's rasteriser drew it: the outline hinted for a
+ * monochrome device and scan-converted with the font's dropout control,
+ * with its hinted advance. */
 static const Glyph *glyph(Face *f, uint8_t c)
 {
     Glyph *g = &f->glyph[c];
-    const stbtt_fontinfo *info;
-    int cp = unicode_of(c), adv, lsb, x0, y0, x1, y1, fx0, fy0, fx1, fy1, w, i, j;
-    uint8_t *cov;
+    FT_Face face;
+    const FT_Bitmap *bm;
+    int w, i, j;
 
     if (g->ready)
         return g;
     g->ready = 1;
-    if (f->file < 0) {
-        g->advance = f->tm.tmAveCharWidth;
+    g->advance = f->tm.tmAveCharWidth;
+    if (f->file < 0)
         return g;
-    }
-    info = &ttfs[f->file].info;
-    stbtt_GetCodepointHMetrics(info, cp, &adv, &lsb);
-    g->advance = iround(adv * f->sx) + f->embolden;
-    stbtt_GetCodepointBitmapBox(info, cp, f->sx, f->sy, &x0, &y0, &x1, &y1);
-    if (x1 <= x0 || y1 <= y0)
+    face = ttfs[f->file].face;
+    if (FT_Activate_Size(f->size)
+        || FT_Load_Char(face, (FT_ULong)unicode_of(c), FT_LOAD_RENDER | FT_LOAD_TARGET_MONO))
         return g;
-    w = x1 - x0;
-    g->bits = calloc((size_t)(w + f->embolden) * (y1 - y0), 1);
-    cov = calloc((size_t)OVER * w * OVER * (y1 - y0), 1);
-    if (!g->bits || !cov) {
-        free(cov);
+    g->advance = (int)((face->glyph->advance.x + 32) >> 6) + f->embolden;
+    bm = &face->glyph->bitmap;
+    w = (int)bm->width;
+    if (!w || !bm->rows || !(g->bits = calloc((size_t)(w + f->embolden) * bm->rows, 1)))
         return g;
-    }
-    g->x = x0;
-    g->y = f->tm.tmAscent + y0;
+    g->x = face->glyph->bitmap_left;
+    g->y = f->tm.tmAscent - face->glyph->bitmap_top;
     g->w = w + f->embolden;
-    g->h = y1 - y0;
-    stbtt_GetCodepointBitmapBox(info, cp, OVER * f->sx, OVER * f->sy, &fx0, &fy0, &fx1, &fy1);
-    fx0 -= OVER * x0;
-    fy0 -= OVER * y0;
-    stbtt_MakeCodepointBitmap(info, cov + fy0 * OVER * w + fx0, OVER * w - fx0, OVER * g->h - fy0, OVER * w,
-                              OVER * f->sx, OVER * f->sy, cp);
+    g->h = (int)bm->rows;
     for (j = 0; j < g->h; j++)
         for (i = 0; i < w; i++)
-            g->bits[j * w + i] = cov[(OVER * j + OVER / 2) * OVER * w + OVER * i + OVER / 2] >= INK;
-    dropouts(g->bits, cov, w, g->h, 0);
-    dropouts(g->bits, cov, w, g->h, 1);
-    free(cov);
+            g->bits[j * w + i] = bm->buffer[j * bm->pitch + i / 8] >> (7 - i % 8) & 1;
     for (j = g->h - 1; f->embolden && j >= 0; j--)
         for (i = w; i >= 0; i--)
             g->bits[j * g->w + i] = (i < w && g->bits[j * w + i]) | (i > 0 && g->bits[j * w + i - 1]);

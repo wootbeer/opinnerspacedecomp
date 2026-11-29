@@ -78,13 +78,13 @@ target_sources(inspace PRIVATE
     src/win/user.c
     src/win/wavemix.c
     ${GAME_SOURCES}
-    third_party/stb/stb_truetype.c
     third_party/tsf/tsf.c
 )
 target_include_directories(inspace PRIVATE src src/game src/win third_party)
 # TinyMidiLoader's message type is a C11 anonymous union: a system header.
 target_include_directories(inspace SYSTEM PRIVATE third_party/tsf)
-target_link_libraries(inspace PRIVATE SDL3::SDL3)
+add_subdirectory(third_party/freetype)
+target_link_libraries(inspace PRIVATE SDL3::SDL3 inspace_freetype)
 if(WIN32)
     # The system's MIDI synthesizer (music_win.c).
     target_sources(inspace PRIVATE src/platform/music_win.c)
@@ -105,7 +105,7 @@ endif()
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(inspace PRIVATE -Wall -Wextra -pedantic -fsigned-char -fwrapv -fno-strict-aliasing)
     # The generated game code still has the warnings listed in NOTES-port.md.
-    set_source_files_properties(${GAME_SOURCES} third_party/stb/stb_truetype.c third_party/tsf/tsf.c
+    set_source_files_properties(${GAME_SOURCES} third_party/tsf/tsf.c
                                 PROPERTIES COMPILE_OPTIONS "-w")
 elseif(MSVC)
     target_compile_options(inspace PRIVATE /W4 /J-)
