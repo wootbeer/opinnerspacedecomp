@@ -1,0 +1,320 @@
+/* The two looks (theme.h): Windows 3.1's, as the port drew it before
+ * themes, and Modern, flat, in the 20 static colours that every game
+ * palette keeps (port/NOTES-port.md "Themes"). */
+#include <SDL3/SDL_stdinc.h>
+
+#include "theme.h"
+#include "user.h"
+
+/* Static colours (gdi.c's system palette). */
+#define BLACK RGB(0, 0, 0)
+#define WHITE RGB(255, 255, 255)
+#define NAVY RGB(0, 0, 128)
+#define TEAL RGB(0, 128, 128)
+#define SKY RGB(166, 202, 240)
+#define CREAM RGB(255, 251, 240)
+#define SILVER RGB(192, 192, 192)
+#define MID_GRAY RGB(160, 160, 164)
+#define GRAY RGB(128, 128, 128)
+#define RED RGB(255, 0, 0)
+#define YELLOW RGB(255, 255, 0)
+#define BLUE RGB(0, 0, 255)
+
+static void fill(HDC dc, int l, int t, int r, int b, int role)
+{
+    ctl_fill(dc, l, t, r, b, theme_color(role));
+}
+
+static void outline(HDC dc, int l, int t, int r, int b, COLORREF c)
+{
+    ctl_fill(dc, l, t, r, t + 1, c);
+    ctl_fill(dc, l, b - 1, r, b, c);
+    ctl_fill(dc, l, t + 1, l + 1, b - 1, c);
+    ctl_fill(dc, r - 1, t + 1, r, b - 1, c);
+}
+
+/* Windows 3.1. */
+
+/* A raised 3-D face: highlight on the top and left, two lines of
+ * shadow on the bottom and right (one when thin). */
+static void bevel(HDC dc, int l, int t, int r, int b, int thin)
+{
+    fill(dc, l, t, r, b, COLOR_BTNFACE);
+    fill(dc, l, t, r - 1, t + 1, COLOR_BTNHIGHLIGHT);
+    fill(dc, l, t, l + 1, b - 1, COLOR_BTNHIGHLIGHT);
+    fill(dc, l, b - 1, r, b, COLOR_BTNSHADOW);
+    fill(dc, r - 1, t, r, b, COLOR_BTNSHADOW);
+    if (!thin) {
+        fill(dc, l + 1, b - 2, r - 1, b - 1, COLOR_BTNSHADOW);
+        fill(dc, r - 2, t + 1, r - 1, b - 1, COLOR_BTNSHADOW);
+    }
+}
+
+/* A black outline; a sizing border (border colour, a mark across it
+ * notch pixels in from each corner) or a dialog frame (caption colour)
+ * with a black line inside. */
+static void w31_frame(HDC dc, int wd, int ht, int b, int notch, int sizing, int on)
+{
+    COLORREF c = GetSysColor(sizing ? (on ? COLOR_ACTIVEBORDER : COLOR_INACTIVEBORDER)
+                                    : (on ? COLOR_ACTIVECAPTION : COLOR_INACTIVECAPTION));
+    COLORREF black = GetSysColor(COLOR_WINDOWFRAME);
+
+    if (b > 1) {
+        ctl_fill(dc, 0, 0, wd, b, c);
+        ctl_fill(dc, 0, ht - b, wd, ht, c);
+        ctl_fill(dc, 0, b, b, ht - b, c);
+        ctl_fill(dc, wd - b, b, wd, ht - b, c);
+        if (sizing) {
+            ctl_fill(dc, notch, 0, notch + 1, b, black);
+            ctl_fill(dc, wd - 1 - notch, 0, wd - notch, b, black);
+            ctl_fill(dc, notch, ht - b, notch + 1, ht, black);
+            ctl_fill(dc, wd - 1 - notch, ht - b, wd - notch, ht, black);
+            ctl_fill(dc, 0, notch, b, notch + 1, black);
+            ctl_fill(dc, 0, ht - 1 - notch, b, ht - notch, black);
+            ctl_fill(dc, wd - b, notch, wd, notch + 1, black);
+            ctl_fill(dc, wd - b, ht - 1 - notch, wd, ht - notch, black);
+        }
+        outline(dc, b - 1, b - 1, wd - b + 1, ht - b + 1, black);
+    }
+    if (b > 0)
+        outline(dc, 0, 0, wd, ht, black);
+}
+
+static void caption_band(HDC dc, const RECT *r, int on)
+{
+    fill(dc, r->left, r->top, r->right, r->bottom, on ? COLOR_ACTIVECAPTION : COLOR_INACTIVECAPTION);
+}
+
+static void w31_caption(HDC dc, const RECT *r, int on)
+{
+    caption_band(dc, r, on);
+    fill(dc, r->left - 1, r->bottom, r->right + 1, r->bottom + 1, COLOR_WINDOWFRAME);
+}
+
+static void w31_title(HDC dc, const RECT *r, int left, const char *s, int on)
+{
+    SetTextColor(dc, GetSysColor(on ? COLOR_CAPTIONTEXT : COLOR_INACTIVECAPTIONTEXT));
+    SetTextAlign(dc, TA_CENTER);
+    TextOut(dc, (int16_t)((left + r->right) / 2), (int16_t)(r->top + 2), s, (int16_t)SDL_strlen(s));
+    SetTextAlign(dc, TA_LEFT);
+}
+
+/* A gray square with a bar like a space bar, a black line on its right;
+ * inverted while its menu is selected [uncertain: the bar's pixels]. */
+static void w31_sysbox(HDC dc, int l, int t, int w, int b, int on, int pressed)
+{
+    (void)on;
+    fill(dc, l, t, l + w, b, COLOR_BTNFACE);
+    fill(dc, l + w, t, l + w + 1, b, COLOR_WINDOWFRAME);
+    fill(dc, l + 3, t + 7, l + 15, t + 11, COLOR_WINDOWFRAME);
+    fill(dc, l + 4, t + 8, l + 14, t + 10, COLOR_BTNHIGHLIGHT);
+    fill(dc, l + 4, t + 11, l + 16, t + 12, COLOR_BTNSHADOW);
+    fill(dc, l + 15, t + 8, l + 16, t + 11, COLOR_BTNSHADOW);
+    if (pressed)
+        PatBlt(dc, (int16_t)l, (int16_t)t, (int16_t)w, (int16_t)(b - t), DSTINVERT);
+}
+
+/* A push button's outline: a rectangle without its corners. */
+static void rim(HDC dc, int wd, int ht, COLORREF c)
+{
+    ctl_fill(dc, 1, 0, wd - 1, 1, c);
+    ctl_fill(dc, 1, ht - 1, wd - 1, ht, c);
+    ctl_fill(dc, 0, 1, 1, ht - 1, c);
+    ctl_fill(dc, wd - 1, 1, wd, ht - 1, c);
+}
+
+/* A black outline without its corners (two lines for the default
+ * button), a raised face (pressed: flat, shadow on the top and left). */
+static void w31_button(HDC dc, int wd, int ht, int state)
+{
+    int d = (state & TS_DEFAULT) != 0;
+
+    rim(dc, wd, ht, 0);
+    if (d)
+        outline(dc, 1, 1, wd - 1, ht - 1, 0);
+    if (state & TS_PRESSED) {
+        fill(dc, 1 + d, 1 + d, wd - 1 - d, ht - 1 - d, COLOR_BTNFACE);
+        fill(dc, 1 + d, 1 + d, wd - 1 - d, 2 + d, COLOR_BTNSHADOW);
+        fill(dc, 1 + d, 1 + d, 2 + d, ht - 1 - d, COLOR_BTNSHADOW);
+    } else {
+        bevel(dc, 1 + d, 1 + d, wd - 1 - d, ht - 1 - d, 0);
+    }
+}
+
+/* A black frame (two while pressed), white inside, a cross when checked. */
+static void w31_check(HDC dc, int y, int size, int state)
+{
+    int k = state & TS_PRESSED ? 2 : 1;
+
+    fill(dc, 0, y, size, y + size, COLOR_WINDOWFRAME);
+    fill(dc, k, y + k, size - k, y + size - k, COLOR_WINDOW);
+    if (state & TS_CHECKED)
+        for (k = 2; k < size - 2; k++) {
+            fill(dc, k, y + k, k + 1, y + k + 1, COLOR_WINDOWFRAME);
+            fill(dc, size - 1 - k, y + k, size - k, y + k + 1, COLOR_WINDOWFRAME);
+        }
+}
+
+static void w31_bar_button(HDC dc, int l, int t, int r, int b, int pressed)
+{
+    if (pressed) {
+        fill(dc, l, t, r, b, COLOR_BTNFACE);
+        fill(dc, l, t, r, t + 1, COLOR_BTNSHADOW);
+        fill(dc, l, t, l + 1, b, COLOR_BTNSHADOW);
+    } else {
+        bevel(dc, l, t, r, b, 1);
+    }
+}
+
+static void w31_thumb(HDC dc, int l, int t, int r, int b)
+{
+    bevel(dc, l, t, r, b, 1);
+}
+
+/* Modern: flat faces, 1-pixel gray lines, the sky blue static colour as
+ * the accent (caption, selection, hover), navy for focus and checks. */
+
+static void modern_frame(HDC dc, int wd, int ht, int b, int notch, int sizing, int on)
+{
+    (void)notch;
+    if (b > 1) {
+        COLORREF c = GetSysColor(sizing ? (on ? COLOR_ACTIVEBORDER : COLOR_INACTIVEBORDER)
+                                        : (on ? COLOR_ACTIVECAPTION : COLOR_INACTIVECAPTION));
+        ctl_fill(dc, 0, 0, wd, b, c);
+        ctl_fill(dc, 0, ht - b, wd, ht, c);
+        ctl_fill(dc, 0, b, b, ht - b, c);
+        ctl_fill(dc, wd - b, b, wd, ht - b, c);
+    }
+    if (b > 0)
+        outline(dc, 0, 0, wd, ht, theme_color(TC_LINE));
+}
+
+/* The band and the line under it in the caption colour. */
+static void modern_caption(HDC dc, const RECT *r, int on)
+{
+    fill(dc, r->left - 1, r->top, r->right + 1, r->bottom + 1, on ? COLOR_ACTIVECAPTION : COLOR_INACTIVECAPTION);
+}
+
+static void modern_title(HDC dc, const RECT *r, int left, const char *s, int on)
+{
+    SetTextColor(dc, GetSysColor(on ? COLOR_CAPTIONTEXT : COLOR_INACTIVECAPTIONTEXT));
+    TextOut(dc, (int16_t)(left + 4), (int16_t)(r->top + 2), s, (int16_t)SDL_strlen(s));
+}
+
+/* Three short lines on the caption (gray while its menu is open). */
+static void modern_sysbox(HDC dc, int l, int t, int w, int b, int on, int pressed)
+{
+    int y;
+
+    fill(dc, l, t, l + w + 1, b, pressed ? COLOR_BTNSHADOW : on ? COLOR_ACTIVECAPTION : COLOR_INACTIVECAPTION);
+    for (y = t + 5; y < t + 14; y += 4)
+        fill(dc, l + 4, y, l + w - 3, y + 1, COLOR_BTNTEXT);
+}
+
+/* A 1-pixel outline without its corners (navy for the default button,
+ * two navy lines for the focused one), white face; sky blue under the
+ * mouse and while pressed. */
+static void modern_button(HDC dc, int wd, int ht, int state)
+{
+    COLORREF line = state & (TS_DEFAULT | TS_FOCUS | TS_PRESSED) ? NAVY : theme_color(TC_LINE);
+
+    fill(dc, 1, 1, wd - 1, ht - 1, state & (TS_HOT | TS_PRESSED) ? COLOR_HIGHLIGHT : COLOR_WINDOW);
+    rim(dc, wd, ht, line);
+    if (state & TS_FOCUS)
+        outline(dc, 1, 1, wd - 1, ht - 1, line);
+}
+
+/* A gray square (navy when focused), white inside, sky blue while
+ * pressed; checked: navy with a white check mark. */
+static void modern_check(HDC dc, int y, int size, int state)
+{
+    static const int8_t mark[][2] = {{3, 6}, {4, 7}, {5, 8}, {6, 7}, {7, 6}, {8, 5}, {9, 4}};
+    size_t i;
+
+    outline(dc, 0, y, size, y + size, state & (TS_FOCUS | TS_CHECKED) ? NAVY : theme_color(TC_LINE));
+    ctl_fill(dc, 1, y + 1, size - 1, y + size - 1,
+             state & TS_CHECKED ? NAVY : state & TS_PRESSED ? SKY : WHITE);
+    if (state & TS_CHECKED)
+        for (i = 0; i < SDL_arraysize(mark); i++)
+            ctl_fill(dc, mark[i][0], y + mark[i][1], mark[i][0] + 1, y + mark[i][1] + 2, WHITE);
+}
+
+static void modern_bar_button(HDC dc, int l, int t, int r, int b, int pressed)
+{
+    fill(dc, l, t, r, b, pressed ? COLOR_HIGHLIGHT : COLOR_SCROLLBAR);
+}
+
+static void modern_thumb(HDC dc, int l, int t, int r, int b)
+{
+    fill(dc, l, t, r, b, COLOR_BTNSHADOW);
+}
+
+/* Focus shows in the control itself (borders, the selection colour). */
+static void modern_focus(HDC dc, const RECT *r)
+{
+    (void)dc;
+    (void)r;
+}
+
+static const Theme win31 = {
+    "Win31",
+    {
+        SILVER, TEAL, NAVY, WHITE, WHITE, WHITE, BLACK, BLACK, BLACK, WHITE, SILVER, SILVER, WHITE, NAVY, WHITE,
+        SILVER, GRAY, GRAY, BLACK, BLACK, WHITE,
+        WHITE, BLACK, BLACK, BLACK,
+    },
+    0, 1,
+    {{0}, {RED, WHITE, BLACK}, {WHITE, BLACK, BLACK}, {WHITE, BLACK, BLACK}, {WHITE, BLUE, BLACK}},
+    w31_frame, w31_caption, w31_title, w31_sysbox, w31_button, w31_check, w31_bar_button, w31_thumb,
+    DrawFocusRect,
+};
+
+static const Theme modern = {
+    "Modern",
+    {
+        WHITE, TEAL, SKY, CREAM, WHITE, WHITE, MID_GRAY, BLACK, BLACK, BLACK, SKY, CREAM, WHITE, SKY, BLACK,
+        CREAM, MID_GRAY, GRAY, BLACK, GRAY, WHITE,
+        CREAM, MID_GRAY, MID_GRAY, GRAY,
+    },
+    1, 0,
+    {{0}, {RED, WHITE, RED}, {NAVY, WHITE, NAVY}, {YELLOW, BLACK, YELLOW}, {NAVY, WHITE, NAVY}},
+    modern_frame, modern_caption, modern_title, modern_sysbox, modern_button, modern_check, modern_bar_button,
+    modern_thumb, modern_focus,
+};
+
+static const Theme *current;
+
+int theme_load(void)
+{
+    char value[16] = "";
+    const Theme *was = current;
+
+    port_setting("Theme", value, sizeof value);
+    current = SDL_strcasecmp(value, win31.name) ? &modern : &win31;
+    return was != current;
+}
+
+const Theme *theme(void)
+{
+    if (!current)
+        theme_load();
+    return current;
+}
+
+COLORREF theme_color(int role)
+{
+    return role >= 0 && role < TC_COUNT ? theme()->color[role] : BLACK;
+}
+
+HBRUSH theme_brush(int role)
+{
+    static HBRUSH made[2][TC_COUNT];
+    HBRUSH *b;
+
+    if (role < 0 || role >= TC_COUNT)
+        return GetStockObject(BLACK_BRUSH);
+    b = &made[theme() == &modern][role];
+    if (!*b)
+        *b = CreateSolidBrush(theme_color(role));
+    return *b;
+}

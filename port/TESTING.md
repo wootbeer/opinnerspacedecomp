@@ -62,6 +62,11 @@ Checks that need a person, real hardware or the original game. Items move to
       wave). Capturing an icon still gives you its defenders. Only checked
       by forcing values in a debugger, not in real play.
 
+- [ ] Theme (Alt+P, Look: Modern or Windows 3.1; Modern by default):
+      hover on buttons, the menu bar in windowed mode, the system menu box,
+      game pictures on the cream background, focus shown only as a navy
+      border or the selection colour. Do the colours suit?
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).

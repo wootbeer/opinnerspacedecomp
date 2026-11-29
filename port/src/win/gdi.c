@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "gdi.h"
+#include "theme.h"
 #include "user.h"
 #include "video.h"
 
@@ -804,17 +805,8 @@ DWORD GetWindowOrg(HDC h)
     return d ? MAKELONG(d->org.x, d->org.y) : 0;
 }
 
-/* Windows 3.1's default colour scheme. */
+/* The theme's colour scheme (Windows 3.1's default one in Win31). */
 COLORREF GetSysColor(int16_t i)
 {
-    static const COLORREF colors[21] = {
-        RGB(192, 192, 192), RGB(0, 128, 128), RGB(0, 0, 128), RGB(255, 255, 255),
-        RGB(255, 255, 255), RGB(255, 255, 255), RGB(0, 0, 0), RGB(0, 0, 0),
-        RGB(0, 0, 0), RGB(255, 255, 255), RGB(192, 192, 192), RGB(192, 192, 192),
-        RGB(255, 255, 255), RGB(0, 0, 128), RGB(255, 255, 255), RGB(192, 192, 192),
-        RGB(128, 128, 128), RGB(128, 128, 128), RGB(0, 0, 0), RGB(0, 0, 0),
-        RGB(255, 255, 255),
-    };
-
-    return i >= 0 && i < 21 ? colors[i] : RGB(0, 0, 0);
+    return i >= 0 && i <= COLOR_BTNHIGHLIGHT ? theme_color(i) : RGB(0, 0, 0);
 }

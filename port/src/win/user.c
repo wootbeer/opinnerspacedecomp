@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "theme.h"
 #include "user.h"
 #include "video.h"
 #include "platform/platform.h"
@@ -24,6 +25,12 @@
 #define MINTRACK_X 100      /* SM_CXMINTRACK, SM_CYMINTRACK [uncertain] */
 #define MINTRACK_Y 28
 #define CTLCOLOR_SCROLLBAR 5
+#define CTLCOLOR_COUNT 7
+
+/* DefWindowProc's WM_CTLCOLOR background by CTLCOLOR_ type: message
+ * box, edit, list box, button, dialog, scroll bar, static. */
+static const int ctlcolor_role[CTLCOLOR_COUNT] = {TC_DIALOG, COLOR_WINDOW, COLOR_WINDOW, TC_DIALOG, TC_DIALOG,
+                                                  COLOR_SCROLLBAR, TC_DIALOG};
 
 static struct {
     char name[32];
@@ -270,6 +277,8 @@ static void save_under(Wnd *w)
                (size_t)cw);
 }
 
+static void repaint_themed(const Wnd *except, const RECT *area);
+
 static int restore_under(Wnd *w)
 {
     Framebuffer *fb = video_framebuffer();
@@ -283,6 +292,9 @@ static int restore_under(Wnd *w)
     fb->drawn = 1;
     free(w->saved);
     w->saved = NULL;
+    if (w->saved_stale)
+        repaint_themed(w, &w->rect);
+    w->saved_stale = 0;
     return 1;
 }
 
@@ -940,42 +952,16 @@ HFONT wnd_system_font(void)
     return font;
 }
 
-/* The band of a sizing border (border colour, a mark across it SYSBOX
- * pixels in from each corner) or of a dialog frame (caption colour). */
-static void paint_band(Wnd *w, HDC dc, int wd, int ht, int b, int on)
-{
-    int sizing = w->style & WS_THICKFRAME && !(dialog_is(w->hwnd) && w->style & DS_MODALFRAME);
-    COLORREF c = GetSysColor(sizing ? (on ? COLOR_ACTIVEBORDER : COLOR_INACTIVEBORDER)
-                                    : (on ? COLOR_ACTIVECAPTION : COLOR_INACTIVECAPTION));
-    COLORREF black = GetSysColor(COLOR_WINDOWFRAME);
-
-    ctl_fill(dc, 0, 0, wd, b, c);
-    ctl_fill(dc, 0, ht - b, wd, ht, c);
-    ctl_fill(dc, 0, b, b, ht - b, c);
-    ctl_fill(dc, wd - b, b, wd, ht - b, c);
-    if (!sizing)
-        return;
-    ctl_fill(dc, NOTCH, 0, NOTCH + 1, b, black);
-    ctl_fill(dc, wd - 1 - NOTCH, 0, wd - NOTCH, b, black);
-    ctl_fill(dc, NOTCH, ht - b, NOTCH + 1, ht, black);
-    ctl_fill(dc, wd - 1 - NOTCH, ht - b, wd - NOTCH, ht, black);
-    ctl_fill(dc, 0, NOTCH, b, NOTCH + 1, black);
-    ctl_fill(dc, 0, ht - 1 - NOTCH, b, ht - NOTCH, black);
-    ctl_fill(dc, wd - b, NOTCH, wd, NOTCH + 1, black);
-    ctl_fill(dc, wd - b, ht - 1 - NOTCH, wd, ht - NOTCH, black);
-}
-
-/* The caption: active or inactive colour, a black line under it, the
- * system menu box on the left, the title centred in the rest. */
+/* The caption: its band, the system menu box on the left, the title. */
 static void paint_caption(Wnd *w, HDC dc, int on)
 {
+    const Theme *t = theme();
     HFONT old;
     RECT r;
     int left;
 
     wnd_caption_rect(w, &r);
-    ctl_fill(dc, r.left, r.top, r.right, r.bottom, GetSysColor(on ? COLOR_ACTIVECAPTION : COLOR_INACTIVECAPTION));
-    ctl_fill(dc, r.left - 1, r.bottom, r.right + 1, r.bottom + 1, GetSysColor(COLOR_WINDOWFRAME));
+    t->caption(dc, &r, on);
     left = r.left;
     if (w->style & WS_SYSMENU) {
         menu_paint_sysbox(w, dc, 0);
@@ -983,36 +969,23 @@ static void paint_caption(Wnd *w, HDC dc, int on)
     }
     old = SelectObject(dc, wnd_system_font());
     SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, GetSysColor(on ? COLOR_CAPTIONTEXT : COLOR_INACTIVECAPTIONTEXT));
-    SetTextAlign(dc, TA_CENTER);
-    TextOut(dc, (int16_t)((left + r.right) / 2), (int16_t)(r.top + 2), w->text, (int16_t)SDL_strlen(w->text));
-    SetTextAlign(dc, TA_LEFT);
+    t->title(dc, &r, left, w->text, on);
     SelectObject(dc, old);
 }
 
-/* The frame of a window: Windows 3.1's look (black outline, sizing
- * border or dialog frame, caption, menu bar). */
+/* The frame of a window in the theme's look: border or dialog frame,
+ * caption, menu bar. */
 static void paint_frame(Wnd *w)
 {
     HDC dc = GetWindowDC(w->hwnd);
     int wd = w->rect.right - w->rect.left, ht = w->rect.bottom - w->rect.top;
     int b = w->client.left - w->rect.left, on = w->hwnd == active;
-    HBRUSH frame = CreateSolidBrush(GetSysColor(COLOR_WINDOWFRAME));
-    RECT r;
+    int sizing = w->style & WS_THICKFRAME && !(dialog_is(w->hwnd) && w->style & DS_MODALFRAME);
 
-    if (b > 1) {
-        paint_band(w, dc, wd, ht, b, on);
-        SetRect(&r, (int16_t)(b - 1), (int16_t)(b - 1), (int16_t)(wd - b + 1), (int16_t)(ht - b + 1));
-        FrameRect(dc, &r, frame);
-    }
-    if (b > 0) {
-        SetRect(&r, 0, 0, (int16_t)wd, (int16_t)ht);
-        FrameRect(dc, &r, frame);
-    }
+    theme()->frame(dc, wd, ht, b, NOTCH, sizing, on);
     if (has_caption(w))
         paint_caption(w, dc, on);
     menu_paint_bar(w, dc);
-    DeleteObject(frame);
     ReleaseDC(w->hwnd, dc);
 }
 
@@ -1045,14 +1018,49 @@ void wnd_reframe(HWND h)
         SendMessage(h, WM_NCPAINT, 0, 0);
 }
 
-/* The brush of a system colour, made once. */
-static HBRUSH sys_brush(int i)
+static int is_control_class(const Wnd *w)
 {
-    static HBRUSH made[32];
+    static const char *const classes[] = {"Button", "Static", "Edit", "ListBox", "ComboBox", "ComboLBox", "ScrollBar"};
+    size_t i;
 
-    if (!made[i & 31])
-        made[i & 31] = CreateSolidBrush(GetSysColor((int16_t)i));
-    return made[i & 31];
+    for (i = 0; i < SDL_arraysize(classes); i++)
+        if (!SDL_strcasecmp(w->cls, classes[i]))
+            return 1;
+    return 0;
+}
+
+/* What the theme draws in area (screen; NULL: everywhere) is drawn
+ * again: frames, dialogs, the help viewer, controls.  The game's own
+ * windows keep their pictures. */
+static void repaint_themed(const Wnd *except, const RECT *area)
+{
+    RECT r;
+    int i;
+
+    for (i = 0; i < MAX_WINDOWS; i++) {
+        Wnd *w = wnd_get(windows[i]);
+        if (!w || w == except || !wnd_visible(w) || (area && !IntersectRect(&r, &w->rect, area)))
+            continue;
+        if (has_frame(w))
+            SendMessage(w->hwnd, WM_NCPAINT, 0, 0);
+        if (dialog_is(top_level(w)->hwnd) || w->inst == WINHELP_INSTANCE || is_control_class(w))
+            InvalidateRect(w->hwnd, NULL, 1);
+    }
+}
+
+/* Screens kept under dialogs were drawn in the old theme: they are
+ * still put back (the game's pictures), and what the theme draws in them
+ * is drawn again. */
+void wnd_repaint_all(void)
+{
+    int i;
+
+    for (i = 0; i < MAX_WINDOWS; i++) {
+        Wnd *w = wnd_get(windows[i]);
+        if (w && w->saved)
+            w->saved_stale = 1;
+    }
+    repaint_themed(NULL, NULL);
 }
 
 /* System commands: Move, Minimize, Maximize, Restore. */
@@ -1289,10 +1297,10 @@ LRESULT DefWindowProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         return 0;
     case WM_CTLCOLOR:
         if (HIWORD(lp) == CTLCOLOR_SCROLLBAR)
-            return sys_brush(COLOR_SCROLLBAR);
+            return theme_brush(COLOR_SCROLLBAR);
         SetTextColor(wp, GetSysColor(COLOR_WINDOWTEXT));
-        SetBkColor(wp, GetSysColor(COLOR_WINDOW));
-        return sys_brush(COLOR_WINDOW);
+        SetBkColor(wp, theme_color(ctlcolor_role[HIWORD(lp) % CTLCOLOR_COUNT]));
+        return theme_brush(ctlcolor_role[HIWORD(lp) % CTLCOLOR_COUNT]);
     case WM_ERASEBKGND:
         if (!w || !w->background)
             return 0;

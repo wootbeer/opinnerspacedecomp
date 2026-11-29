@@ -8,6 +8,7 @@
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_stdinc.h>
 
+#include "theme.h"
 #include "user.h"
 
 #define INI "INSPACE.INI"
@@ -69,11 +70,14 @@ static void path_show(HWND c, const char *value);
 static void text_read(HWND c, char *out, int size);
 static void waves_show(HWND c, const char *value);
 static void waves_read(HWND c, char *out, int size);
+static void theme_show(HWND c, const char *value);
+static void theme_read(HWND c, char *out, int size);
 
 static const Kind CHECK = {COLUMNS, 0, CLASS_BUTTON, BS_AUTOCHECKBOX, FIELD_H, check_show, check_read};
 static const Kind KEYS = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
 static const Kind SOUNDFONT = {COLUMNS, 1, CLASS_COMBO, CBS_DROPDOWN | WS_VSCROLL, DROP_H, path_show, text_read};
 static const Kind WAVES = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, waves_show, waves_read};
+static const Kind THEME = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, theme_show, theme_read};
 
 #define PORT_OPTIONS "Port options"
 #define GAMEPLAY "Gameplay (changes 1994 play; from the next wave)"
@@ -91,6 +95,7 @@ static const struct {
     {"CopyCheck", "1994 copy check (limited copy without the key)", &CHECK, "0", 1, PORT_OPTIONS},
     {"HelpMissing", "1994 \"Cannot find the file\" box for the dialogs' Help", &CHECK, "0", 0, PORT_OPTIONS},
     {"SoundFont", "SoundFont:", &SOUNDFONT, "", 1, PORT_OPTIONS},
+    {"Theme", "Look:", &THEME, "Modern", 0, PORT_OPTIONS},
     {"DefendersFrom", "Defenders:", &WAVES, "", 0, GAMEPLAY},
 };
 
@@ -234,6 +239,33 @@ static void waves_read(HWND c, char *out, int size)
     else if (!SDL_strcmp(item, "Never"))
         value = item;
     SDL_strlcpy(out, value, (size_t)size);
+}
+
+/* Theme: the INI values and what the list shows for them. */
+static const char *const themes[][2] = {{"Modern", "Modern"}, {"Win31", "Windows 3.1"}};
+
+static void theme_show(HWND c, const char *value)
+{
+    size_t i, pick = 0;
+
+    for (i = 0; i < SDL_arraysize(themes); i++) {
+        SendMessage(c, CB_ADDSTRING, 0, (LPARAM)themes[i][1]);
+        if (!SDL_strcasecmp(value, themes[i][0]))
+            pick = i;
+    }
+    SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, themes[pick][1]), 0);
+}
+
+static void theme_read(HWND c, char *out, int size)
+{
+    char item[VALUE_LEN];
+    size_t i;
+
+    list_read(c, item, sizeof item);
+    SDL_strlcpy(out, themes[0][0], (size_t)size);
+    for (i = 0; i < SDL_arraysize(themes); i++)
+        if (!SDL_strcmp(item, themes[i][1]))
+            SDL_strlcpy(out, themes[i][0], (size_t)size);
 }
 
 /* The dialog template, written as Windows 3.1's DIALOG resources are. */
@@ -424,6 +456,8 @@ void settings_open(HWND owner)
     game_clock_hold(1);
     dialog_box_indirect(t.b, make_template(&t), owner, settings_proc, 0);
     game_clock_hold(0);
+    if (theme_load())
+        wnd_repaint_all();
     for (i = 0; i < SDL_arraysize(closing_keys); i++)
         if (GetKeyState(closing_keys[i]) < 0)
             input_eat_key_up(closing_keys[i]);

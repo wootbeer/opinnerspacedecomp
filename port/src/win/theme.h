@@ -1,0 +1,61 @@
+/* The look of windows, dialogs and controls (theme.c): Windows 3.1's
+ * (1994's) or Modern, INI [Port] Theme=.  A theme is a table of colours
+ * (GetSysColor's 21 and the roles below) and a few drawing functions for
+ * the parts whose shape differs; the controls keep their 1994 sizes and
+ * ask the theme how to draw them. */
+#ifndef THEME_H
+#define THEME_H
+
+#include "winrt.h"
+
+/* Colour roles after GetSysColor's 0..20. */
+enum {
+    TC_DIALOG = 21,     /* dialog and static backgrounds (DefWindowProc's WM_CTLCOLOR) */
+    TC_LINE,            /* control outlines: buttons, combo and check boxes, groups, borders, popups */
+    TC_BAR_LINE,        /* scroll bar outlines */
+    TC_GLYPH,           /* arrows on scroll bars and combo boxes */
+    TC_COUNT
+};
+
+/* Push button and check box states. */
+#define TS_DEFAULT 1
+#define TS_PRESSED 2
+#define TS_FOCUS 4
+#define TS_HOT 8        /* under the mouse */
+#define TS_CHECKED 16
+
+typedef struct {
+    COLORREF disc, glyph, outline;
+} ThemeIcon;
+
+typedef struct {
+    const char *name;               /* INI value */
+    COLORREF color[TC_COUNT];
+    int hover;                      /* push buttons show the mouse over them */
+    int press_shift;                /* a pressed button's label moves right and down */
+    ThemeIcon icon[5];              /* message box icons by MB_ICON >> 4 */
+    /* A window's border b pixels wide (1: WS_BORDER), notch: the sizing
+     * border's marks from each corner. */
+    void (*frame)(HDC dc, int wd, int ht, int b, int notch, int sizing, int on);
+    /* The caption band r and the line under it; the title, from left. */
+    void (*caption)(HDC dc, const RECT *r, int on);
+    void (*title)(HDC dc, const RECT *r, int left, const char *s, int on);
+    void (*sysbox)(HDC dc, int l, int t, int w, int b, int on, int pressed);
+    /* A push button's outline and face, wd x ht. */
+    void (*button)(HDC dc, int wd, int ht, int state);
+    /* A check box's square at (0, y), size pixels. */
+    void (*check)(HDC dc, int y, int size, int state);
+    /* Scroll bar and combo box arrow buttons, and thumbs. */
+    void (*bar_button)(HDC dc, int l, int t, int r, int b, int pressed);
+    void (*thumb)(HDC dc, int l, int t, int r, int b);
+    /* The focus around a label or a list item. */
+    void (*focus)(HDC dc, const RECT *r);
+} Theme;
+
+const Theme *theme(void);
+COLORREF theme_color(int role);
+HBRUSH theme_brush(int role);       /* made once per theme, not to delete */
+/* Reads INI [Port] Theme (Modern unless Win31); 1 when it changed. */
+int theme_load(void);
+
+#endif

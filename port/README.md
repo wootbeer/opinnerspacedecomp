@@ -225,18 +225,33 @@ game, on the settings screen ("Settings screen").
   all. Empty or absent: 1994 (defenders from wave 3 on Normal). Read as
   each wave is set up, so a change counts from the next wave; a wave in
   progress or restored from a saved game keeps the defenders it has.
+- `Theme=Modern` (the default) or `Theme=Win31`: the look of every
+  window and dialog the port draws, the game's own (Game Settings and its
+  Audio, Display and Joystick dialogs, Save, Restore and New Game,
+  Navigation, message boxes, menus) and the port's (this settings
+  screen, the help viewer). Win31 is Windows 3.1's, as in 1994: navy
+  captions, black outlines, 3-D gray buttons and scroll bars. Modern is
+  flat: a light background, buttons with a thin border (sky blue under
+  the mouse and while pressed, a navy border for the default and the
+  focused one), a sky blue caption and frame with the title on the left,
+  gray scroll bar thumbs, navy check boxes with a check mark, sky blue
+  selection. Only the drawing changes: every control keeps its 1994 place,
+  size, text and keys. Both looks use only the 20 colours Windows kept
+  for itself, so the game's pictures are unchanged.
 
 ## Settings screen
 
 Alt+P (in the game's windows and dialogs: the title, the Navigation
 window, a wave, Game Settings; not while a menu is open) or Back + Start on a gamepad opens "Port Settings", a
-dialog in the look of the game's own. The game stops while it is open, as
+dialog in the look of the game's own (in the chosen theme). The game stops while it is open, as
 it did while another program was active (music too), and none of that
 time counts in the game. On it:
 
 - Port options: the 1994 copy check (`CopyCheck`), the 1994 "Cannot find
   the file" box (`HelpMissing`), the SoundFont (`SoundFont`: type a path,
-  or pick one of the .sf2 files in the game folder from the list).
+  or pick one of the .sf2 files in the game folder from the list), the
+  look (`Theme`: Modern or Windows 3.1; on OK every window and dialog on
+  the screen is drawn again in it).
 - Gameplay (changes 1994 play; from the next wave): Defenders
   (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never; a wave
   set in INSPACE.INI that is not in the list is kept and shown.

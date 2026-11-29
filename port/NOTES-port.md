@@ -812,7 +812,7 @@ in ispace_room.h.
   (56) and Save (219); the Restore Game preview (4-100) clears the
   details (107); the New Game TEAM text ends at the preview (242).
   At 6 x 12 (the port's before) or 6 x 13 each of these overlapped.
-- **Dialog look** (Windows 3.1 default colours; sizes partly
+- **Dialog look** (Windows 3.1 default colours, theme Win31; sizes partly
   [uncertain]): Frame 4 pixels, caption 19 (title in the System font,
   above). Static text is DrawText's DT_WORDBREAK: whole words per line,
   left, centred or right; a word wider than the control stays whole and
@@ -2005,11 +2005,55 @@ setting the function's count to 2 and its wave to 5 or 7): 1994 and
 spawn ticks of 8:9464; `Never` and `DefendersFrom=7` at wave 5 give 0
 records and no ticks.
 
+## Themes (port/src/win/theme.c)
+
+- **Not 1994's:** INI `[Port] Theme` chooses the look of everything the
+  port draws for Windows: frames, captions, the system menu box, menu
+  bars and popups, dialogs, push buttons, check boxes, group boxes,
+  edit/list/combo borders, scroll bars, focus, message box icons, the
+  help viewer. `Win31` is the look described in "Dialog look" (Windows
+  3.1's default scheme), pixel for pixel as before themes; `Modern`
+  (the default) is flat. Layout, sizes, fonts and behaviour are 1994's
+  in both; only colours and shapes inside the same rectangles change.
+- **One table per theme:** GetSysColor's 21 colours plus roles
+  (`TC_DIALOG` DefWindowProc's WM_CTLCOLOR background for dialogs,
+  statics and buttons; `TC_LINE` control outlines; `TC_BAR_LINE` scroll
+  bar outlines; `TC_GLYPH` arrows), and functions for the parts whose
+  shape differs (frame, caption band, title, system menu box, push
+  button, check box, arrow button, thumb, focus). Controls pass a state
+  (default, pressed, focused, under the mouse, checked) and draw their
+  labels themselves, so text and its place are the same in both.
+  GetSysColor answers from the theme, as a Windows colour scheme did, so
+  the game's owner-drawn lists (Navigation, Restore Game: COLOR_WINDOW,
+  COLOR_HIGHLIGHT, COLOR_HIGHLIGHTTEXT) follow it too.
+- **Colours:** Modern uses only the 20 static colours of the system
+  palette (gdi.c), which every game palette keeps (ISPACE.DLL ordinal 0
+  makes its palettes from the system's first and last 10 entries, game
+  colours in 10-245; RealizePalette maps logical to screen indices one to
+  one). Sky blue (166, 202, 240; entry 9) is the accent (active caption
+  and frame, selection, hover), cream (255, 251, 240; entry 246) the
+  dialog background, white the fields and button faces, gray (160, 160,
+  164; entry 247) the lines and thumbs, navy (entry 4) focus, default
+  button and check marks. No entry is reserved beyond Windows' own.
+- **Hover:** the window under the mouse is followed (input.c, on every
+  mouse move) and a push button repaints when the mouse comes or goes,
+  only in themes that show it (Modern), so Win31 sends no extra
+  messages.
+- **Switching:** OK on the settings screen re-reads the theme; when it
+  changed, every window frame is repainted (WM_NCPAINT) and dialogs,
+  their controls, built-in controls elsewhere and the help viewer are
+  invalidated. The game's own windows (desk, wave) keep their pictures.
+- **Fonts:** both themes keep the 1994 fonts (the template's Helv 8
+  made bold, the System font), so every text fits its control as in 1994.
+- **Oracle:** tools/dll_oracle/oracle.py pins `Theme=Win31` for the
+  port side, as it pins other 1994 behaviours, since the emulator models
+  Windows 3.1's look.
+
 ## Settings screen (port/src/win/settings.c)
 
 - **Not 1994's:** the port's own dialog for INSPACE.INI `[Port]`, in the
   look of the game's (DS_SETFONT Helv 8, as ENG_LANG.DLL's templates 100,
-  666 and 999; Windows 3.1 controls). Its template is written in memory
+  666 and 999; the controls in the chosen theme, "Themes"). Its template is written in memory
   from a table: `options[]` (key, label, control kind, default, needs a
   restart) followed by pad.c's bindings (`pad_binding`). A control kind
   (check box, list of keys, path with a list of .sf2 files) is a struct

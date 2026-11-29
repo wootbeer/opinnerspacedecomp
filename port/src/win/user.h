@@ -147,6 +147,7 @@ typedef struct {
     char text[WND_TEXT];
     void *data;             /* state of a built-in control (controls.c) */
     uint8_t *saved;         /* the screen under a CS_SAVEBITS window while it is shown */
+    int saved_stale;        /* saved in another theme: what it uncovers is drawn again */
     RECT normal;            /* where a maximized window is restored to */
     HMENU sysmenu;          /* the window's own copy of the system menu (menu.c) */
     WORD words[8];
@@ -187,12 +188,14 @@ HFONT wnd_system_font(void);
 HWND wnd_capture(void);
 
 /* Built-in window classes (controls.c, edit.c, listbox.c), registered
- * at start-up, and the 3-D drawing they share (controls.c). */
+ * at start-up, and the drawing they share (controls.c). */
 void controls_register(void);
 LRESULT edit_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp);
 LRESULT listbox_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp);
 void ctl_fill(HDC dc, int l, int t, int r, int b, COLORREF c);
-void ctl_bevel(HDC dc, int l, int t, int r, int b, int thin);   /* raised face */
+/* The mouse moved over window h: push buttons under it are shown so
+ * when the theme does. */
+void controls_hover(HWND h);
 /* Text with '&' prefixes (unless noprefix): the next character is
  * underlined.  Returns the width; draws only when draw is set. */
 int ctl_label(HDC dc, int x, int y, const char *s, int n, int noprefix, int draw);
@@ -250,6 +253,8 @@ void pad_reload(void);          /* after the INI's Pad<name> changed */
 #define SETTINGS_KEYS "Alt+P"
 #define PORT_INSTANCE 0xfffd
 void settings_open(HWND owner);
+/* The theme changed: frames, dialogs and controls are drawn again. */
+void wnd_repaint_all(void);
 /* GetCurrentTime and timeGetTime stand still while on (user.c). */
 void game_clock_hold(int on);
 

@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "theme.h"
 #include "user.h"
 
 #define LBS_NOTIFY 0x0001
@@ -309,7 +310,7 @@ static void draw_item(HWND h, HDC dc, const RECT *r, int i, int focus)
         return;
     }
     if (i < 0) {
-        DrawFocusRect(dc, r);
+        theme()->focus(dc, r);
         return;
     }
     ctl_fill(dc, r->left, r->top, r->right, r->bottom, GetSysColor(state & ODS_SELECTED ? COLOR_HIGHLIGHT : COLOR_WINDOW));
@@ -317,7 +318,7 @@ static void draw_item(HWND h, HDC dc, const RECT *r, int i, int focus)
     SetBkMode(dc, TRANSPARENT);
     TextOut(dc, (int16_t)(r->left + 2), r->top, l->v[i].s, lstrlen(l->v[i].s));
     if (focus)
-        DrawFocusRect(dc, r);
+        theme()->focus(dc, r);
 }
 
 static void arrow(HDC dc, int l, int t, int dir)
@@ -327,9 +328,9 @@ static void arrow(HDC dc, int l, int t, int dir)
     for (i = 0; i < 4; i++) {
         int k = dir == 0 || dir == 2 ? 6 + i : 9 - i;
         if (dir < 2)                                    /* 0 up, 1 down */
-            ctl_fill(dc, l + 8 - i, t + k, l + 9 + i, t + k + 1, 0);
+            ctl_fill(dc, l + 8 - i, t + k, l + 9 + i, t + k + 1, theme_color(TC_GLYPH));
         else                                            /* 2 left, 3 right */
-            ctl_fill(dc, l + k, t + 8 - i, l + k + 1, t + 9 + i, 0);
+            ctl_fill(dc, l + k, t + 8 - i, l + k + 1, t + 9 + i, theme_color(TC_GLYPH));
     }
 }
 
@@ -337,22 +338,23 @@ static void arrow(HDC dc, int l, int t, int dir)
  * thumb at pos of range. */
 static void bar(HDC dc, int x, int y, int len, int vertical, int pos, int range)
 {
+    const Theme *th = theme();
     int t = BAR + (len - 3 * BAR) * pos / (range > 0 ? range : 1);
 
     if (vertical) {
         ctl_fill(dc, x, y, x + BAR, y + len, GetSysColor(COLOR_SCROLLBAR));
-        ctl_bevel(dc, x, y, x + BAR, y + BAR, 1);
+        th->bar_button(dc, x, y, x + BAR, y + BAR, 0);
         arrow(dc, x - 1, y, 0);
-        ctl_bevel(dc, x, y + len - BAR, x + BAR, y + len, 1);
+        th->bar_button(dc, x, y + len - BAR, x + BAR, y + len, 0);
         arrow(dc, x - 1, y + len - BAR, 1);
-        ctl_bevel(dc, x, y + t, x + BAR, y + t + BAR, 1);
+        th->thumb(dc, x, y + t, x + BAR, y + t + BAR);
     } else {
         ctl_fill(dc, x, y, x + len, y + BAR, GetSysColor(COLOR_SCROLLBAR));
-        ctl_bevel(dc, x, y, x + BAR, y + BAR, 1);
+        th->bar_button(dc, x, y, x + BAR, y + BAR, 0);
         arrow(dc, x, y - 1, 2);
-        ctl_bevel(dc, x + len - BAR, y, x + len, y + BAR, 1);
+        th->bar_button(dc, x + len - BAR, y, x + len, y + BAR, 0);
         arrow(dc, x + len - BAR, y - 1, 3);
-        ctl_bevel(dc, x + t, y, x + t + BAR, y + BAR, 1);
+        th->thumb(dc, x + t, y, x + t + BAR, y + BAR);
     }
 }
 

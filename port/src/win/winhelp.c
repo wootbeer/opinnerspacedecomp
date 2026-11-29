@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "theme.h"
 #include "user.h"
 #include "winhelp.h"
 
@@ -551,7 +552,7 @@ static void paint(HDC dc)
     GetClientRect(view.hwnd, &client);
     text_area(&area);
     ctl_fill(dc, 0, 0, client.right, BAR_H - 1, GetSysColor(COLOR_BTNFACE));
-    ctl_fill(dc, 0, BAR_H - 1, client.right, BAR_H, RGB(0, 0, 0));
+    ctl_fill(dc, 0, BAR_H - 1, client.right, BAR_H, theme_color(TC_LINE));
     clip = CreateRectRgn(area.left, area.top, area.right, area.bottom);
     SelectClipRgn(dc, clip);
     ctl_fill(dc, area.left, area.top, area.right, area.bottom, TEXT_BACK);

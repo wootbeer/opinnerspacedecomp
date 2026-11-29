@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "theme.h"
 #include "user.h"
 
 #define RT_MENU_ 4
@@ -405,34 +406,23 @@ void menu_paint_bar(Wnd *w, HDC dc)
     SetBkMode(dc, TRANSPARENT);
     layout_bar(mn, dc, &bar);
     ctl_fill(dc, bar.left, bar.top, bar.right, bar.bottom - 1, GetSysColor(COLOR_MENU));
-    ctl_fill(dc, bar.left, bar.bottom - 1, bar.right, bar.bottom, GetSysColor(COLOR_WINDOWFRAME));
+    ctl_fill(dc, bar.left, bar.bottom - 1, bar.right, bar.bottom, theme_color(TC_LINE));
     for (i = 0; i < mn->n; i++)
         draw_bar_item(dc, &mn->item[i], t.running && t.owner == w->hwnd && t.bar_sel == i);
     SelectObject(dc, old);
 }
 
-/* The system menu box: a gray square with a bar like a space bar, a
- * black line on its right; inverted while its menu is selected
- * [uncertain: the bar's pixels]. */
+/* The system menu box at the caption's left, pressed while its menu is
+ * selected. */
 void menu_paint_sysbox(Wnd *w, HDC dc, int pressed)
 {
     RECT r;
-    int l, top;
 
     wnd_caption_rect(w, &r);
-    l = r.left;
-    top = r.top;
-    ctl_fill(dc, l, top, l + SYSBOX, r.bottom, GetSysColor(COLOR_BTNFACE));
-    ctl_fill(dc, l + SYSBOX, top, l + SYSBOX + 1, r.bottom, GetSysColor(COLOR_WINDOWFRAME));
-    ctl_fill(dc, l + 3, top + 7, l + 15, top + 11, GetSysColor(COLOR_WINDOWFRAME));
-    ctl_fill(dc, l + 4, top + 8, l + 14, top + 10, GetSysColor(COLOR_BTNHIGHLIGHT));
-    ctl_fill(dc, l + 4, top + 11, l + 16, top + 12, GetSysColor(COLOR_BTNSHADOW));
-    ctl_fill(dc, l + 15, top + 8, l + 16, top + 11, GetSysColor(COLOR_BTNSHADOW));
-    if (pressed)
-        PatBlt(dc, (int16_t)l, (int16_t)top, SYSBOX, (int16_t)(r.bottom - top), DSTINVERT);
+    theme()->sysbox(dc, r.left, r.top, SYSBOX, r.bottom, GetActiveWindow() == w->hwnd, pressed);
 }
 
-/* A popup: a black border, items ITEM_H high with a check mark column on
+/* A popup: a border, items ITEM_H high with a check mark column on
  * the left, accelerator texts (after a tab) in a column of their own. */
 static void layout_popup(Menu *mn, HDC dc)
 {
@@ -472,7 +462,7 @@ static void draw_popup_item(HDC dc, const Menu *mn, int i, int hot)
 
     ctl_fill(dc, r->left, r->top, r->right, r->bottom, GetSysColor(hot ? COLOR_HIGHLIGHT : COLOR_MENU));
     if (it->flags & MF_SEPARATOR) {
-        ctl_fill(dc, r->left, r->top + SEP_H / 2, r->right, r->top + SEP_H / 2 + 1, GetSysColor(COLOR_MENUTEXT));
+        ctl_fill(dc, r->left, r->top + SEP_H / 2, r->right, r->top + SEP_H / 2 + 1, theme_color(TC_LINE));
         return;
     }
     item_colours(dc, it, hot);
@@ -500,7 +490,7 @@ static LRESULT popup_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             return 0;
         dc = menu_dc(h, 0, &old);
         GetClientRect(h, &r);
-        FrameRect(dc, &r, GetStockObject(BLACK_BRUSH));
+        FrameRect(dc, &r, theme_brush(TC_LINE));
         for (i = 0; i < mn->n; i++)
             draw_popup_item(dc, mn, i, i == t.sel);
         release_dc(h, dc, old);

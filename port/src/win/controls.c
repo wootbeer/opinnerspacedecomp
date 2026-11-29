@@ -1,13 +1,14 @@
 /* The built-in control classes dialogs use: Button (push buttons, check
  * boxes, group boxes), Static (text, icons) and ComboBox (drop-down list,
- * and drop-down with an edit field; Edit is in edit.c), drawn in Windows
- * 3.1's look into the screen.  Colours come from the parent's
+ * and drop-down with an edit field; Edit is in edit.c), drawn into the
+ * screen in the theme's look (theme.c).  Colours come from the parent's
  * WM_CTLCOLOR as in Windows; sizes Windows 3.1 derived from its own
  * fonts and bitmaps are approximations (port/NOTES-port.md). */
 #include <SDL3/SDL_stdinc.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "theme.h"
 #include "user.h"
 
 #define BS_TYPE 0x0f
@@ -110,21 +111,6 @@ void ctl_fill(HDC dc, int l, int t, int r, int b, COLORREF c)
     SetRect(&rc, (int16_t)l, (int16_t)t, (int16_t)r, (int16_t)b);
     FillRect(dc, &rc, br);
     DeleteObject(br);
-}
-
-/* A raised 3-D face: highlight on the top and left, two lines of
- * shadow on the bottom and right (one when thin). */
-void ctl_bevel(HDC dc, int l, int t, int r, int b, int thin)
-{
-    ctl_fill(dc, l, t, r, b, GetSysColor(COLOR_BTNFACE));
-    ctl_fill(dc, l, t, r - 1, t + 1, GetSysColor(COLOR_BTNHIGHLIGHT));
-    ctl_fill(dc, l, t, l + 1, b - 1, GetSysColor(COLOR_BTNHIGHLIGHT));
-    ctl_fill(dc, l, b - 1, r, b, GetSysColor(COLOR_BTNSHADOW));
-    ctl_fill(dc, r - 1, t, r, b, GetSysColor(COLOR_BTNSHADOW));
-    if (!thin) {
-        ctl_fill(dc, l + 1, b - 2, r - 1, b - 1, GetSysColor(COLOR_BTNSHADOW));
-        ctl_fill(dc, r - 2, t + 1, r - 1, b - 1, GetSysColor(COLOR_BTNSHADOW));
-    }
 }
 
 int ctl_label(HDC dc, int x, int y, const char *s, int n, int noprefix, int draw)
@@ -230,6 +216,28 @@ static LRESULT common(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 }
 
 /* Push buttons. */
+static HWND hot;                /* the window under the mouse, for themes that show it */
+
+static int is_push_button(HWND h)
+{
+    Wnd *w = wnd_get(h);
+
+    return w && !SDL_strcasecmp(w->cls, "Button") && (w->style & BS_TYPE) <= BS_DEFPUSHBUTTON;
+}
+
+void controls_hover(HWND h)
+{
+    HWND was = hot;
+
+    if (h == hot || !theme()->hover)
+        return;
+    hot = h;
+    if (is_push_button(was))
+        InvalidateRect(was, NULL, 0);
+    if (is_push_button(h))
+        InvalidateRect(h, NULL, 0);
+}
+
 static void button_paint(HWND h)
 {
     Wnd *w = wnd_get(h);
@@ -237,7 +245,8 @@ static void button_paint(HWND h)
     HFONT old;
     HDC dc = ctl_dc(h, &old);
     RECT r;
-    int def = (w->style & BS_TYPE) == BS_DEFPUSHBUTTON, wd, ht, tw, tx, ty;
+    const Theme *t = theme();
+    int def = (w->style & BS_TYPE) == BS_DEFPUSHBUTTON, wd, ht, tw, tx, ty, shift = c->pressed * t->press_shift;
     TEXTMETRIC tm;
     HBRUSH bg = ctl_color(h, dc, CTLCOLOR_BTN);
 
@@ -246,33 +255,18 @@ static void button_paint(HWND h)
     ht = r.bottom;
     if (bg)
         FillRect(dc, &r, bg);
-    ctl_fill(dc, 1, 0, wd - 1, 1, 0);
-    ctl_fill(dc, 1, ht - 1, wd - 1, ht, 0);
-    ctl_fill(dc, 0, 1, 1, ht - 1, 0);
-    ctl_fill(dc, wd - 1, 1, wd, ht - 1, 0);
-    if (def) {
-        ctl_fill(dc, 1, 1, wd - 1, 2, 0);
-        ctl_fill(dc, 1, ht - 2, wd - 1, ht - 1, 0);
-        ctl_fill(dc, 1, 1, 2, ht - 1, 0);
-        ctl_fill(dc, wd - 2, 1, wd - 1, ht - 1, 0);
-    }
-    if (c->pressed) {
-        ctl_fill(dc, 1 + def, 1 + def, wd - 1 - def, ht - 1 - def, GetSysColor(COLOR_BTNFACE));
-        ctl_fill(dc, 1 + def, 1 + def, wd - 1 - def, 2 + def, GetSysColor(COLOR_BTNSHADOW));
-        ctl_fill(dc, 1 + def, 1 + def, 2 + def, ht - 1 - def, GetSysColor(COLOR_BTNSHADOW));
-    } else {
-        ctl_bevel(dc, 1 + def, 1 + def, wd - 1 - def, ht - 1 - def, 0);
-    }
+    t->button(dc, wd, ht, (def ? TS_DEFAULT : 0) | (c->pressed ? TS_PRESSED : 0) | (GetFocus() == h ? TS_FOCUS : 0) |
+                              (hot == h && t->hover ? TS_HOT : 0));
     GetTextMetrics(dc, &tm);
     SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, IsWindowEnabled(h) ? GetSysColor(COLOR_BTNTEXT) : GetSysColor(17));
     tw = ctl_label(dc, 0, 0, w->text, (int)SDL_strlen(w->text), 0, 0);
-    tx = (wd - tw) / 2 + c->pressed;
-    ty = (ht - tm.tmHeight) / 2 + c->pressed;
+    tx = (wd - tw) / 2 + shift;
+    ty = (ht - tm.tmHeight) / 2 + shift;
     ctl_label(dc, tx, ty, w->text, (int)SDL_strlen(w->text), 0, 1);
     if (GetFocus() == h) {
         SetRect(&r, (int16_t)(tx - 2), (int16_t)ty, (int16_t)(tx + tw + 2), (int16_t)(ty + tm.tmHeight));
-        DrawFocusRect(dc, &r);
+        t->focus(dc, &r);
     }
     ctl_release(h, dc, old);
 }
@@ -285,7 +279,7 @@ static void group_paint(HWND h)
     HFONT old;
     HDC dc = ctl_dc(h, &old);
     HBRUSH bg = ctl_color(h, dc, CTLCOLOR_BTN);
-    COLORREF frame = GetSysColor(COLOR_WINDOWFRAME);
+    COLORREF frame = theme_color(TC_LINE);
     TEXTMETRIC tm;
     RECT r;
     int y, tw;
@@ -322,23 +316,16 @@ static void check_paint(HWND h)
     HFONT old;
     HDC dc = ctl_dc(h, &old);
     HBRUSH bg = ctl_color(h, dc, CTLCOLOR_BTN);
-    COLORREF frame = GetSysColor(COLOR_WINDOWFRAME);
     TEXTMETRIC tm;
     RECT r;
-    int y, k, tw, tx, ty;
+    int y, tw, tx, ty;
 
     GetClientRect(h, &r);
     if (bg)
         FillRect(dc, &r, bg);
     y = (r.bottom - CHECK_BOX) / 2;
-    ctl_fill(dc, 0, y, CHECK_BOX, y + CHECK_BOX, frame);
-    k = c->pressed ? 2 : 1;
-    ctl_fill(dc, k, y + k, CHECK_BOX - k, y + CHECK_BOX - k, GetSysColor(COLOR_WINDOW));
-    if (c->checked)
-        for (k = 2; k < CHECK_BOX - 2; k++) {
-            ctl_fill(dc, k, y + k, k + 1, y + k + 1, frame);
-            ctl_fill(dc, CHECK_BOX - 1 - k, y + k, CHECK_BOX - k, y + k + 1, frame);
-        }
+    theme()->check(dc, y, CHECK_BOX, (c->checked ? TS_CHECKED : 0) | (c->pressed ? TS_PRESSED : 0) |
+                                         (GetFocus() == h ? TS_FOCUS : 0));
     GetTextMetrics(dc, &tm);
     SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, GetSysColor(IsWindowEnabled(h) ? COLOR_WINDOWTEXT : COLOR_GRAYTEXT));
@@ -348,7 +335,7 @@ static void check_paint(HWND h)
     ctl_label(dc, tx, ty, w->text, (int)SDL_strlen(w->text), 0, 1);
     if (GetFocus() == h) {
         SetRect(&r, (int16_t)(tx - 1), (int16_t)ty, (int16_t)(tx + tw + 1), (int16_t)(ty + tm.tmHeight));
-        DrawFocusRect(dc, &r);
+        theme()->focus(dc, &r);
     }
     ctl_release(h, dc, old);
 }
@@ -538,6 +525,7 @@ static void combo_paint(HWND h)
     HFONT old;
     HDC dc = ctl_dc(h, &old);
     RECT r;
+    COLORREF glyph;
     int wd, ht, ax, i;
 
     GetClientRect(h, &r);
@@ -545,7 +533,7 @@ static void combo_paint(HWND h)
     ht = r.bottom;
     ax = wd - ARROW_W;
     ctl_color(h, dc, CTLCOLOR_EDIT);
-    ctl_fill(dc, 0, 0, wd, ht, 0);
+    ctl_fill(dc, 0, 0, wd, ht, theme_color(TC_LINE));
     ctl_fill(dc, 1, 1, ax, ht - 1, GetSysColor(COLOR_WINDOW));
     SetBkMode(dc, TRANSPARENT);
     if (GetFocus() == h && !c->list) {
@@ -556,12 +544,13 @@ static void combo_paint(HWND h)
         ctl_label(dc, 4, (ht - combo_item_h(h)) / 2, c->items[c->sel], (int)SDL_strlen(c->items[c->sel]), 1, 1);
     if (GetFocus() == h && !c->list) {
         SetRect(&r, 3, 3, (int16_t)(ax - 2), (int16_t)(ht - 3));
-        DrawFocusRect(dc, &r);
+        theme()->focus(dc, &r);
     }
-    ctl_bevel(dc, ax + 1, 1, wd - 1, ht - 1, 1);
+    theme()->bar_button(dc, ax + 1, 1, wd - 1, ht - 1, 0);
+    glyph = theme_color(IsWindowEnabled(h) ? TC_GLYPH : COLOR_BTNSHADOW);
     for (i = 0; i < 4; i++)
-        ctl_fill(dc, ax + 5 + i, ht / 2 - 3 + i, wd - 5 - i, ht / 2 - 2 + i, IsWindowEnabled(h) ? 0 : GetSysColor(COLOR_BTNSHADOW));
-    ctl_fill(dc, ax + 5, ht / 2 + 2, wd - 5, ht / 2 + 3, 0);
+        ctl_fill(dc, ax + 5 + i, ht / 2 - 3 + i, wd - 5 - i, ht / 2 - 2 + i, glyph);
+    ctl_fill(dc, ax + 5, ht / 2 + 2, wd - 5, ht / 2 + 3, theme_color(TC_GLYPH));
     ctl_release(h, dc, old);
     if (c->edit)
         InvalidateRect(c->edit, NULL, 0);       /* painted over: the field again */
@@ -719,7 +708,7 @@ static void arrow(HDC dc, int l, int t, int up)
 
     for (i = 0; i < 4; i++) {
         int y = up ? t + 6 + i : t + 9 - i;
-        ctl_fill(dc, l + 8 - i, y, l + 9 + i, y + 1, 0);
+        ctl_fill(dc, l + 8 - i, y, l + 9 + i, y + 1, theme_color(TC_GLYPH));
     }
 }
 
@@ -736,12 +725,12 @@ static void list_bar(HWND combo, HDC dc, const RECT *r)
     int x = r->right - ARROW_W, t = thumb_top(combo, r->bottom);
 
     ctl_fill(dc, x, 0, r->right, r->bottom, GetSysColor(COLOR_SCROLLBAR));
-    ctl_fill(dc, x, 0, x + 1, r->bottom, 0);
-    ctl_bevel(dc, x + 1, 0, r->right, ARROW_W, 1);
+    ctl_fill(dc, x, 0, x + 1, r->bottom, theme_color(TC_BAR_LINE));
+    theme()->bar_button(dc, x + 1, 0, r->right, ARROW_W, 0);
     arrow(dc, x, 0, 1);
-    ctl_bevel(dc, x + 1, r->bottom - ARROW_W, r->right, r->bottom, 1);
+    theme()->bar_button(dc, x + 1, r->bottom - ARROW_W, r->right, r->bottom, 0);
     arrow(dc, x, r->bottom - ARROW_W, 0);
-    ctl_bevel(dc, x + 1, t, r->right, t + ARROW_W, 1);
+    theme()->thumb(dc, x + 1, t, r->right, t + ARROW_W);
 }
 
 /* A click on the scroll bar at y: a line or a page up or down. */

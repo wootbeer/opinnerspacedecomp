@@ -9,6 +9,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include <stdlib.h>
 
+#include "theme.h"
 #include "user.h"
 
 #define SB_LINEUP 0
@@ -123,36 +124,31 @@ static void fill(HDC dc, const RECT *r, COLORREF c)
 }
 
 /* An arrow button from a to b along the bar, pointing to its end of the
- * bar (first: up or left): black outline, raised face (pressed: flat,
- * shadow on the top and left, the arrow a pixel down and right). */
+ * bar (first: up or left): the bar's outline, the theme's face (Windows
+ * 3.1 pressed: the arrow a pixel down and right). */
 static void draw_arrow(HDC dc, const Geo *g, int a, int b, int first, int pressed)
 {
     RECT r;
-    int cx, cy, i;
+    int cx, cy, shift, i;
 
     span(g, a, b, 0, &r);
-    fill(dc, &r, GetSysColor(COLOR_WINDOWFRAME));
-    cx = (r.left + r.right) / 2 + pressed;
-    cy = (r.top + r.bottom) / 2 + pressed;
+    fill(dc, &r, theme_color(TC_BAR_LINE));
+    shift = pressed * theme()->press_shift;
+    cx = (r.left + r.right) / 2 + shift;
+    cy = (r.top + r.bottom) / 2 + shift;
     shrink(&r);
-    if (pressed) {
-        fill(dc, &r, GetSysColor(COLOR_BTNFACE));
-        ctl_fill(dc, r.left, r.top, r.right, r.top + 1, GetSysColor(COLOR_BTNSHADOW));
-        ctl_fill(dc, r.left, r.top, r.left + 1, r.bottom, GetSysColor(COLOR_BTNSHADOW));
-    } else {
-        ctl_bevel(dc, r.left, r.top, r.right, r.bottom, 1);
-    }
+    theme()->bar_button(dc, r.left, r.top, r.right, r.bottom, pressed);
     for (i = 0; i < 4; i++) {
         int k = first ? -2 + i : 1 - i;         /* rows (columns) from the tip */
         if (g->vert)
-            ctl_fill(dc, cx - i, cy + k, cx + i + 1, cy + k + 1, GetSysColor(COLOR_BTNTEXT));
+            ctl_fill(dc, cx - i, cy + k, cx + i + 1, cy + k + 1, theme_color(TC_GLYPH));
         else
-            ctl_fill(dc, cx + k, cy - i, cx + k + 1, cy + i + 1, GetSysColor(COLOR_BTNTEXT));
+            ctl_fill(dc, cx + k, cy - i, cx + k + 1, cy + i + 1, theme_color(TC_GLYPH));
     }
 }
 
-/* The shaft in the parent's WM_CTLCOLOR brush between black sides, the
- * arrows, the thumb (a raised face between black lines); a page area
+/* The shaft in the parent's WM_CTLCOLOR brush between the bar's sides,
+ * the arrows, the thumb between lines of the bar's outline; a page area
  * held is inverted [uncertain], as is the focused thumb when it blinks. */
 static void paint(HWND h)
 {
@@ -168,16 +164,16 @@ static void paint(HWND h)
     geometry(h, b, &g);
     below = g.top + ARROW;
     span(&g, 0, g.len, 0, &r);
-    fill(dc, &r, GetSysColor(COLOR_WINDOWFRAME));
+    fill(dc, &r, theme_color(TC_BAR_LINE));
     span(&g, g.arrow, g.len - g.arrow, 1, &r);
     FillRect(dc, &r, (HBRUSH)SendMessage(GetParent(h), WM_CTLCOLOR, dc, MAKELONG(h, CTLCOLOR_SCROLLBAR)));
     draw_arrow(dc, &g, 0, g.arrow, 1, b->pressed == SB_LINEUP);
     draw_arrow(dc, &g, g.len - g.arrow, g.len, 0, b->pressed == SB_LINEDOWN);
     if (g.travel >= 0) {
         span(&g, g.top, below, 0, &r);
-        fill(dc, &r, GetSysColor(COLOR_WINDOWFRAME));
+        fill(dc, &r, theme_color(TC_BAR_LINE));
         shrink(&r);
-        ctl_bevel(dc, r.left, r.top, r.right, r.bottom, 1);
+        theme()->thumb(dc, r.left, r.top, r.right, r.bottom);
         if (b->blink && GetFocus() == h)
             PatBlt(dc, r.left, r.top, (int16_t)(r.right - r.left), (int16_t)(r.bottom - r.top), DSTINVERT);
     }

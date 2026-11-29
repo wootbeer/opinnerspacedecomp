@@ -145,6 +145,8 @@ static void on_mouse(UINT msg, float wx, float wy)
     if (keys[VK_CONTROL] & 0x80)
         wp |= MK_CONTROL;
     h = wnd_at(x, y);
+    if (msg == WM_MOUSEMOVE)
+        controls_hover(h);
     wnd_send_click(h, msg, x, y, wp);
 }
 

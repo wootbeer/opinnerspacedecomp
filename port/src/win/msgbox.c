@@ -4,6 +4,7 @@
  * stand-ins for USER.EXE's (port/NOTES-port.md "Message boxes"). */
 #include <SDL3/SDL_log.h>
 
+#include "theme.h"
 #include "user.h"
 
 #define MB_TYPEMASK 0x000f
@@ -74,37 +75,37 @@ static void add(HWND control)
     SendMessage(control, WM_SETFONT, wnd_system_font(), 0);
 }
 
-/* The icons, drawn: a red stop disc with a white X, and a white disc with
- * a black "?" or "!" or a blue "i". */
-static const struct {
-    COLORREF disc, glyph;
-    char text[2];
-} icons[] = {{0}, {RGB(255, 0, 0), RGB(255, 255, 255), "X"}, {RGB(255, 255, 255), RGB(0, 0, 0), "?"},
-             {RGB(255, 255, 255), RGB(0, 0, 0), "!"}, {RGB(255, 255, 255), RGB(0, 0, 255), "i"}};
+/* The icons, drawn: discs with "X", "?", "!" or "i", coloured by the
+ * theme (Windows 3.1: a red stop disc with a white X, and a white disc
+ * with a black "?" or "!" or a blue "i"). */
+static const char icon_text[][2] = {"", "X", "?", "!", "i"};
 
 static int icon_of(UINT type)
 {
     unsigned i = (type & MB_ICONMASK) >> 4;
 
-    return i < SDL_arraysize(icons) ? (int)i : 0;
+    return i < SDL_arraysize(icon_text) ? (int)i : 0;
 }
 
 static void paint_icon(HDC dc, int kind, int x, int y)
 {
-    HBRUSH disc = CreateSolidBrush(icons[kind].disc);
-    HGDIOBJ old_brush = SelectObject(dc, disc), old_pen = SelectObject(dc, GetStockObject(BLACK_PEN));
+    const ThemeIcon *icon = &theme()->icon[kind];
+    HBRUSH disc = CreateSolidBrush(icon->disc);
+    HPEN pen = CreatePen(PS_SOLID, 1, icon->outline);
+    HGDIOBJ old_brush = SelectObject(dc, disc), old_pen = SelectObject(dc, pen);
     HFONT old_font = SelectObject(dc, wnd_system_font());
-    DWORD ext = GetTextExtent(dc, icons[kind].text, 1);
+    DWORD ext = GetTextExtent(dc, icon_text[kind], 1);
 
     Ellipse(dc, (int16_t)x, (int16_t)y, (int16_t)(x + ICON_SIZE), (int16_t)(y + ICON_SIZE));
     SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, icons[kind].glyph);
+    SetTextColor(dc, icon->glyph);
     TextOut(dc, (int16_t)(x + (ICON_SIZE - LOWORD(ext)) / 2), (int16_t)(y + (ICON_SIZE - HIWORD(ext)) / 2),
-            icons[kind].text, 1);
+            icon_text[kind], 1);
     SelectObject(dc, old_font);
     SelectObject(dc, old_pen);
     SelectObject(dc, old_brush);
     DeleteObject(disc);
+    DeleteObject(pen);
 }
 
 static void lay_out(HWND h, const Box *box)
