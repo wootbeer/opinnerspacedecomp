@@ -11,6 +11,10 @@ int win_init(void)
     char exe[1024];
 
     install_from_disks();
+    if (!install_check_files()) {
+        SDL_SetError("stopped: game files of another version");
+        return 0;
+    }
     profile_first_start();
     if (!settings_screen())
         return 0;

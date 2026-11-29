@@ -191,6 +191,13 @@ The game can be run straight from its master disks' files, without the
 
 What it did is in the log (PORT.LOG in the game folder on Android).
 
+The port's game logic is that of Operation: Inner Space Plus Edition
+v1.29.08 (Aug 9 2000), and it reads INSPACE.EXE's, ISPACE.DLL's and
+ENG_LANG.DLL's data at that version's places. At start it checks those
+three files' size and fingerprint; if one differs, a box names it and
+offers Play anyway (remembered for those files: `[Port] AcceptedFiles=`)
+or Quit, and the log has the same lines to report.
+
 On the first start, with no INSPACE.INI in the game folder or only the
 disks' one (no `Path`), the port writes, keeping what is already there,
 the settings the 1994 installer wrote (all parts in `C:\SPACE\`, Normal

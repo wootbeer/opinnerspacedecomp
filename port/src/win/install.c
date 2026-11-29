@@ -14,6 +14,7 @@
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_log.h>
+#include <SDL3/SDL_messagebox.h>
 #include <SDL3/SDL_stdinc.h>
 #include <ctype.h>
 #include <stdio.h>
@@ -166,4 +167,88 @@ void install_from_disks(void)
     if (!SDL_EnumerateDirectory(platform_data_dir(), visit, &top))
         SDL_Log("install: cannot list %s: %s", platform_data_dir(), SDL_GetError());
     lay_out(platform_data_dir());
+}
+
+/* The files the port was made from (INSPACE.EXE v1.29.08 Plus Edition,
+ * Aug 9 2000): its game logic is theirs, and it reads their data at fixed
+ * places, so another version may misbehave. Size and 64-bit FNV-1a. */
+static const struct {
+    const char *name;
+    long size;
+    uint64_t fnv;
+} known[] = {
+    {"INSPACE.EXE", 310112, 0x2e985cede4aeb41aULL},
+    {"ISPACE.DLL", 108064, 0xa8d478625e9563d2ULL},
+    {"ENG_LANG.DLL", 64944, 0x7de92309023f244bULL},
+};
+
+/* A file's size and fingerprint in the form the log and INI use; 0 when
+ * it can't be read. */
+static int fingerprint(const char *name, long *size, uint64_t *fnv)
+{
+    char dos[64], path[1024];
+    unsigned char buf[65536];
+    size_t n;
+    FILE *f;
+
+    SDL_snprintf(dos, sizeof dos, "%s%s", GAME_DIR, name);
+    if (!dos_to_host(dos, path, sizeof path) || !(f = fopen(path, "rb")))
+        return 0;
+    *size = 0;
+    *fnv = 0xcbf29ce484222325ULL;
+    while ((n = fread(buf, 1, sizeof buf, f)) > 0) {
+        size_t i;
+        for (i = 0; i < n; i++)
+            *fnv = (*fnv ^ buf[i]) * 0x100000001b3ULL;
+        *size += (long)n;
+    }
+    fclose(f);
+    return 1;
+}
+
+/* Warns once about game files of another version: 1 to go on, 0 to quit.
+ * "Play anyway" is remembered for these files ([Port] AcceptedFiles). */
+int install_check_files(void)
+{
+    char seen[256] = "", accepted[256], text[1024];
+    size_t i;
+    int differ = 0;
+
+    SDL_strlcpy(text, "These game files are not the version this port was made from "
+                      "(Operation: Inner Space Plus Edition v1.29.08):\n\n", sizeof text);
+    for (i = 0; i < SDL_arraysize(known); i++) {
+        long size;
+        uint64_t fnv;
+        char line[128];
+
+        if (!fingerprint(known[i].name, &size, &fnv) || (size == known[i].size && fnv == known[i].fnv))
+            continue;
+        differ = 1;
+        SDL_snprintf(line, sizeof line, "%s: %ld bytes, %016llx\n", known[i].name, size, (unsigned long long)fnv);
+        SDL_strlcat(text, line, sizeof text);
+        SDL_strlcat(seen, line, sizeof seen);
+    }
+    if (!differ)
+        return 1;
+    SDL_Log("%s", text);
+    for (i = 0; seen[i]; i++)
+        seen[i] = seen[i] == '\n' ? ';' : seen[i];
+    if (port_setting("AcceptedFiles", accepted, sizeof accepted) && !strcmp(accepted, seen))
+        return 1;
+    SDL_strlcat(text, "\nThe game may misbehave or crash. Please report these lines "
+                      "so this version can be supported.", sizeof text);
+    {
+        static const SDL_MessageBoxButtonData buttons[] = {
+            {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Play anyway"},
+            {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Quit"},
+        };
+        const SDL_MessageBoxData box = {SDL_MESSAGEBOX_WARNING, NULL, "Inner Space", text,
+                                        (int)SDL_arraysize(buttons), buttons, NULL};
+        int choice = 1;
+
+        if (SDL_ShowMessageBox(&box, &choice) && !choice)
+            return 0;
+    }
+    WritePrivateProfileString("Port", "AcceptedFiles", seen, "INSPACE.INI");
+    return 1;
 }

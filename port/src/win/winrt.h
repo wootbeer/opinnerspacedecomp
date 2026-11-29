@@ -64,6 +64,7 @@ int port_defenders_per_icon(int count, int wave);
 /* Writes the installer's INSPACE.INI when there is none. */
 void profile_first_start(void);
 void install_from_disks(void);
+int install_check_files(void);
 
 /* Modules and resources (module.c).  A resource name or type is a
  * string or MAKEINTRESOURCE(n). */
