@@ -1,6 +1,7 @@
 /* Keyboard and mouse: SDL events become Windows 3.1 input messages
  * (US keyboard layout), the key state table and the cursor position. */
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_stdinc.h>
 #include <string.h>
 
@@ -17,6 +18,72 @@ static int alt_alone;           /* Alt or F10 pressed with no other key since */
 static int menu_key_tapped;     /* ... and released */
 static int eaten_key;           /* a held key whose release the menu loop took */
 static int host_key;            /* Return of Alt+Enter while held: the host's, not the game's */
+
+/* The game's controls in play, by the keys 1994 reads for them (the main
+ * window's WM_KEYDOWN/UP, seg11c.c 11:6b64; the ship's GetAsyncKeyState
+ * polls, seg11.c and seg13.c), named as the help file names them; a
+ * letter's Ctrl combination (the orders to other ships) goes with it.
+ * U and V target objects the help file does not tell apart. */
+static const KeyControl controls[] = {
+    {"Thrust", "Thrust", "Up"},
+    {"Brake", "Brake", "Down"},
+    {"TurnLeft", "Turn left", "Left"},
+    {"TurnRight", "Turn right", "Right"},
+    {"OverThruster", "OverThruster", "Ctrl"},
+    {"Shoot", "Shoot", "Space"},
+    {"Shoot2", "Shoot, 2nd key", "Shift"},
+    {"FireWeapon", "Fire Weapon", "Z"},
+    {"FireWeapon2", "Fire Weapon, 2nd key", "Return"},
+    {"ChangeWeapon", "Change Weapon", "Tab"},
+    {"Ambulance", "Call Ambulance", "H"},
+    {"Cloak", "Cloak / Shield", "CapsLock"},
+    {"Perspective", "Perspective Shifting", "P"},
+    {"Target", "Change Target", "T"},
+    {"ShipTarget", "Ship target", "R"},
+    {"IconTarget", "Icon target", "I"},
+    {"VirusTarget", "Virus target", "Y"},
+    {"TargetU", "U target", "U"},
+    {"TargetV", "V target", "V"},
+    {"Messages", "Messages", "M"},
+    {"Watch", "Watch ships", "W"},
+    {"Strategy", "Strategy mode", "F12"},
+    {"Attack", "Attack my target", "A"},
+    {"Capture", "Capture my target", "C"},
+    {"Defend", "Defend my target", "D"},
+    {"Refuel", "Refuel", "G"},
+    {"SelfPreserve", "Self-preserve", "S"},
+    {"Exit", "Exit the wave", "E"},
+    {"Fight", "Challenge to a fight", "F"},
+};
+
+/* The keys a control can be put on (a run of key codes, or one key
+ * under a name of its own), and None. */
+static const struct {
+    SDL_Keycode first;
+    int count;
+    const char *name;
+} offered[] = {
+    {SDLK_UP, 1, NULL},      {SDLK_DOWN, 1, NULL},     {SDLK_LEFT, 1, NULL},     {SDLK_RIGHT, 1, NULL},
+    {SDLK_SPACE, 1, NULL},   {SDLK_RETURN, 1, NULL},   {SDLK_TAB, 1, NULL},      {SDLK_LSHIFT, 1, "Shift"},
+    {SDLK_LCTRL, 1, "Ctrl"}, {SDLK_CAPSLOCK, 1, NULL}, {SDLK_BACKSPACE, 1, NULL}, {SDLK_INSERT, 1, NULL},
+    {SDLK_DELETE, 1, NULL},  {SDLK_HOME, 1, NULL},     {SDLK_END, 1, NULL},      {SDLK_PAGEUP, 1, NULL},
+    {SDLK_PAGEDOWN, 1, NULL}, {SDLK_A, 26, NULL},      {SDLK_0, 10, NULL},       {SDLK_F1, 12, NULL},
+    {SDLK_KP_0, 1, NULL},    {SDLK_KP_1, 9, NULL},     {SDLK_SEMICOLON, 1, NULL}, {SDLK_EQUALS, 1, NULL},
+    {SDLK_COMMA, 1, NULL},   {SDLK_MINUS, 1, NULL},    {SDLK_PERIOD, 1, NULL},   {SDLK_SLASH, 1, NULL},
+    {SDLK_GRAVE, 1, NULL},   {SDLK_LEFTBRACKET, 1, NULL}, {SDLK_BACKSLASH, 1, NULL},
+    {SDLK_RIGHTBRACKET, 1, NULL}, {SDLK_APOSTROPHE, 1, NULL}, {SDLK_UNKNOWN, 1, "None"},
+};
+
+/* In play each keyboard key sends map[its key]: [Port] Key<name>= puts
+ * a control on another key, which then sends the control's 1994 key,
+ * and frees the 1994 key (it sends nothing, unless another control is
+ * put on it: two controls swap so).  sent[vk]: what the key's down sent,
+ * which its up sends too. */
+static struct {
+    int loaded;
+    uint8_t map[256];
+    uint8_t sent[256];
+} remap;
 
 /* SDL key to virtual-key code. */
 static const struct {
@@ -73,6 +140,86 @@ static int vk_of(SDL_Keycode k)
     return 0;
 }
 
+/* The key a name (SDL's, or Ctrl, Shift) is; 0 for None or no key. */
+static int vk_named(const char *name)
+{
+    uint32_t k[WIN_KEYS];
+
+    return win_key_names(name, k) == 1 ? vk_of((SDL_Keycode)k[0]) : 0;
+}
+
+static void load_map(void)
+{
+    char key[32], spec[64];
+    int to[SDL_arraysize(controls)], from[SDL_arraysize(controls)];
+    size_t i;
+    int vk;
+
+    for (vk = 0; vk < 256; vk++)
+        remap.map[vk] = (uint8_t)vk;
+    for (i = 0; i < SDL_arraysize(controls); i++) {
+        SDL_snprintf(key, sizeof key, "Key%s", controls[i].name);
+        from[i] = vk_named(controls[i].key);
+        to[i] = port_setting(key, spec, sizeof spec) && (vk_named(spec) || !SDL_strcasecmp(spec, "None"))
+                    ? vk_named(spec) : from[i];
+        if (to[i] != from[i])
+            remap.map[from[i]] = 0;
+    }
+    for (i = 0; i < SDL_arraysize(controls); i++)
+        if (to[i] != from[i] && to[i])
+            remap.map[to[i]] = (uint8_t)from[i];
+    remap.loaded = 1;
+}
+
+/* In play: keys go to the game's main window (the top-level window of
+ * the game's that has no owner, unlike its dialogs, Navigation, Watch and
+ * help windows), no menu is open and Alt is not held (Alt combinations
+ * are the menus' and the accelerators', as in 1994). */
+static int in_play(void)
+{
+    Wnd *w = wnd_get(user_key_target());
+
+    while (w && wnd_is_child(w))
+        w = wnd_get(w->parent);
+    return w && !w->parent && !dialog_is(w->hwnd) && w->inst != PORT_INSTANCE && w->inst != WINHELP_INSTANCE &&
+           !menu_running() && !(keys[VK_MENU] & 0x80);
+}
+
+/* The game's key for keyboard key vk (own: a key the game already knows,
+ * the pad's), the one its down sent for its up and repeats. */
+static int played(int vk, int down, int repeat, int own)
+{
+    if (own)
+        return vk;
+    if (down && !repeat) {
+        if (!remap.loaded)
+            load_map();
+        remap.sent[vk] = in_play() ? remap.map[vk] : (uint8_t)vk;
+    }
+    return remap.sent[vk];
+}
+
+const KeyControl *input_control(int i)
+{
+    return i >= 0 && i < (int)SDL_arraysize(controls) ? &controls[i] : NULL;
+}
+
+/* Valid until the next call. */
+const char *input_key_choice(int i)
+{
+    size_t r;
+
+    for (r = 0; r < SDL_arraysize(offered); i -= offered[r++].count)
+        if (i >= 0 && i < offered[r].count)
+            return offered[r].name ? offered[r].name : SDL_GetKeyName(offered[r].first + (SDL_Keycode)i);
+    return NULL;
+}
+
+void input_reload(void)
+{
+    remap.loaded = 0;
+}
+
 /* The character a key types with the current shift state, or 0. */
 static int char_of(int vk)
 {
@@ -103,7 +250,7 @@ static void post_key(int vk, int down, int repeat)
         PostMessage(target, msg, (WPARAM)vk, lp);
 }
 
-static void on_key(SDL_Keycode key, int down, int repeat)
+static void on_key(SDL_Keycode key, int down, int repeat, int own)
 {
     int vk = vk_of(key);
 
@@ -119,6 +266,8 @@ static void on_key(SDL_Keycode key, int down, int repeat)
         host_key = down ? vk : 0;
         return;
     }
+    if (!(vk = played(vk, down, repeat, own)))
+        return;
     if (down) {
         if (!(keys[vk] & 0x80))
             keys[vk] ^= 1;
@@ -193,7 +342,7 @@ void win_pump(void)
             break;
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP:
-            on_key(ev.key.key, ev.key.down, ev.key.repeat);
+            on_key(ev.key.key, ev.key.down, ev.key.repeat, 0);
             break;
         case SDL_EVENT_MOUSE_MOTION:
             on_mouse(WM_MOUSEMOVE, ev.motion.x, ev.motion.y);
@@ -226,7 +375,7 @@ void win_pump(void)
 
 void input_key(uint32_t key, int down)
 {
-    on_key((SDL_Keycode)key, down, 0);
+    on_key((SDL_Keycode)key, down, 0, 1);
 }
 
 int win_key_names(const char *spec, uint32_t out[WIN_KEYS])

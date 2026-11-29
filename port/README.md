@@ -214,6 +214,8 @@ game, on the settings screen ("Settings screen").
   that drive, an absolute path in the host's form. It replaces the
   platform's choice for that letter ("Drives and file names").
 - `Pad<button>=<keys>`: the keys a gamepad button sends (see "Gamepad").
+- `Key<control>=<key>`: the key of one of the game's controls (see
+  "Keyboard").
 - `SoundFont=<file>`: a SoundFont (.sf2, General MIDI, e.g. FluidR3_GM or
   GeneralUser GS; none comes with the port), an absolute path in the
   host's form. The music (the game's MAIN.MID, RACE.MID, ANTHEM.MID and
@@ -262,6 +264,11 @@ time counts in the game. On it:
 - Gamepad buttons send: each button's keys (`Pad<button>`), chosen from
   the keys of the table in "Gamepad" and None; a value set in INSPACE.INI
   that is not in the list is kept and shown.
+- Keyboard... opens a second dialog, "Port Settings: Keyboard": a list
+  of keys for each of the game's controls (`Key<control>`, see
+  "Keyboard"), and 1994 keys, which puts every list back on 1994's key.
+  Its OK writes its lists at once, whatever the first dialog's OK or
+  Cancel then does.
 
 OK writes what was changed to INSPACE.INI `[Port]`; Cancel (or Escape)
 changes nothing. Settings marked * take effect the next time the game
@@ -360,7 +367,7 @@ needed. It does two things:
 | B (right) | Escape | leave the wave | cancel, intro: the New/Restore dialog |
 | X (left) | Space | fire gun | press the button that has the focus, tick a box |
 | Y (top) | Tab | change weapon | next control |
-| Start | P | pause | |
+| Start | P | Perspective Shifting | |
 | Back / View | Escape | leave the wave | cancel |
 | Left stick button | Return | fire weapon | OK (also while A is the joystick's) |
 | Right stick button | Alt+G | Game Settings | Game Settings |
@@ -382,6 +389,53 @@ INSPACE.INI `[Port]`: `PadA=`, `PadB=`, `PadX=`, `PadY=`, `PadBack=`,
 modifiers before it as in `--keys` (`PadStart=Alt+G`), or `None`. The game
 has a large dead zone of its own (the stick's middle three fifths do
 nothing), so the port adds none.
+
+## Keyboard
+
+The game's controls can be put on other keys: on the settings screen
+(Keyboard...) or in INSPACE.INI `[Port]` as `Key<control>=<key>`, an SDL
+key name (`KeyShoot=F`, `KeyBrake=Keypad 5`), `Ctrl`, `Shift`, or `None`
+(the control has no key). Unset, every control is on its 1994 key.
+
+A control put on another key: that key sends the control's 1994 key (the
+game sees its own keys, also in its key-state reads), and the 1994 key
+is freed: it does nothing, unless another control is put on it, so two
+controls swap by putting each on the other's key. A key chosen for a
+control no longer does what it did, unless that control is moved too.
+A letter's Ctrl combination (the orders to other ships) moves with it.
+
+This holds in the game's main window (the intro, the waves) while no
+menu is open and Alt is not held. Dialogs, message boxes, menus,
+Navigation, the Watch and help windows, the settings screen and every
+Alt combination (the game's accelerators, Alt+P, Alt+Enter) always get
+the keyboard's own keys; so do the gamepad's buttons (their keys are the
+game's, see "Gamepad").
+
+| Control | INI key | 1994 key |
+|---|---|---|
+| Thrust | `KeyThrust` | Up |
+| Brake | `KeyBrake` | Down |
+| Turn left, right | `KeyTurnLeft`, `KeyTurnRight` | Left, Right |
+| OverThruster (with Up; also Ctrl+letter orders) | `KeyOverThruster` | Ctrl |
+| Shoot (the gun) | `KeyShoot`, `KeyShoot2` | Space, Shift |
+| Fire Weapon | `KeyFireWeapon`, `KeyFireWeapon2` | Z, Return |
+| Change Weapon | `KeyChangeWeapon` | Tab |
+| Call Ambulance (Ctrl: Help me) | `KeyAmbulance` | H |
+| Cloak / Shield | `KeyCloak` | Caps Lock |
+| Perspective Shifting | `KeyPerspective` | P |
+| Change Target | `KeyTarget` | T |
+| Ship, Icon, Virus target | `KeyShipTarget`, `KeyIconTarget`, `KeyVirusTarget` | R, I, Y |
+| U target, V target (hazard and defender targets; the help does not say which is which) | `KeyTargetU`, `KeyTargetV` | U, V |
+| Messages | `KeyMessages` | M |
+| Watch ships | `KeyWatch` | W |
+| Strategy mode | `KeyStrategy` | F12 |
+| Attack, Capture, Defend my target | `KeyAttack`, `KeyCapture`, `KeyDefend` | A, C, D |
+| Refuel, Self-preserve, Exit the wave | `KeyRefuel`, `KeySelfPreserve`, `KeyExit` | G, S, E |
+| Challenge to a fight (Ctrl-F) | `KeyFight` | F |
+
+The other keys the game reads in a wave are not in the table and stay
+where they were: Escape (leave the wave), F1 (help), B, + and -, Delete,
+the digits and F3-F9, and the Alt combinations.
 
 ## Game speed
 

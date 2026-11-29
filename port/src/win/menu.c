@@ -73,6 +73,11 @@ static Menu *menu_get(HMENU m)
     return handle_get(m, H_MENU);
 }
 
+int menu_running(void)
+{
+    return t.running;
+}
+
 int menu_is(HMENU m)
 {
     return menu_get(m) != NULL;

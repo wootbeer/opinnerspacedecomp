@@ -2117,13 +2117,50 @@ records and no ticks.
   open (user.c `game_clock_hold`), so race times and timers count none
   of it, and the key-up of the Return or Escape that closed it is not
   posted (the game acts on Escape's key-up).
+- **Keyboard page:** the keyboard's 29 controls do not fit beside the
+  other rows within 480 lines, so they are a second dialog of the same
+  machinery (a Page of rows; `run_page`), opened by Keyboard... and
+  modal over the first; it writes its own rows on its OK. Its rows are
+  input.c's table (`input_control`), each a list of input.c's keys
+  (`input_key_choice`, SDL's key names, Ctrl, Shift, None); 1994 keys
+  selects every row's default. The label column is wider there (a
+  kind's `label_w`). At 640x480 it is 640x430 or so in Modern.
 - **Checked:** ASan/UBSan run in a wave: opened with Alt+P, changed with
   Space, Tab, Down and Return; opened with Back + Start, changed with X,
   Y and A; reopened and cancelled by Escape and by B. INI as expected, no
   findings in port/src/win (UBSan's misaligned and out-of-bounds reports
   are the generated game code's, as before).
 
-## Display (port/src/video.c; `[Port] Window`, `Scale`, `Filter`)
+## Keyboard controls (port/src/win/input.c; `[Port] Key<control>`)
+
+The controls table is the keys the game reads in play: the main window's
+key handler 11:6b64 (seg11c.c: WM_KEYUP Escape, R, P, F12, Caps Lock,
+Return/Z, digits and F3-F9; WM_KEYDOWN Delete, A C D E F G H S T I Y U V
+R M B W X Tab, + and -, Ctrl and Alt read with GetKeyState), the ship's
+GetAsyncKeyState polls (seg11.c: Up, Down, Left, Right, Alt, Shift and
+Space for the gun, Ctrl for the OverThruster; seg13.c: Return and Z) and
+the joystick buttons' keys (11:7588). Names are the help file's
+(`data/strings/help.txt`: Thrust, OverThruster, Shoot, Fire Weapon,
+Perspective Shifting, the orders and Strategy mode commands); U and V
+target a hazard and a defender (help lists "Hazard Target", "Defender
+Target" without the letters; fn_11_772e's indices 4 and 5), so they are
+named by their letter. B, + and -, Delete and the digits are left out:
+their use is not certain.
+
+Remapping is at the input layer: on_key turns a physical key into the
+game's virtual key (`played`) before the key-state table, WM_KEYDOWN/UP
+and so WM_CHAR, GetKeyState and GetAsyncKeyState see it; the game code
+is untouched. What a key's down sent is kept so its up and repeats send
+the same, whatever changed meanwhile (a dialog opening while it is
+held). The map applies only while keys go to the game's main window: the
+top-level window of the game's instance with no owner (Navigation, the
+Watch and help windows and every dialog have the main window as owner),
+with no menu loop (menu_running) and Alt up, so dialogs, menus and
+accelerators keep 1994's keys. The pad's keys (input_key) are never
+mapped. The table is read again on the next key-down after the settings
+screen's OK (input_reload).
+
+ `[Port] Window`, `Scale`, `Filter`)
 
 - **Not 1994's:** how the host window shows the 640x480 framebuffer. The
   game's `Full` (Display Options) is its main window covering the Win16

@@ -54,8 +54,9 @@ Checks that need a person, real hardware or the original game. Items move to
       time doesn't jump); OK saves, Cancel doesn't. Mouse in the drop-down
       lists. Pick a SoundFont, restart, music plays.
 - [ ] Pad: Back and Start now send their keys when released (so Back +
-      Start can open the settings): does the slight delay on Start's pause
-      feel all right?
+      Start can open the settings): does the slight delay feel all right?
+      Note Start sends P, which is Perspective Shifting, not pause (the
+      game has no pause key); pick another key for Start if you like.
 
 - [ ] Defenders (Alt+P, Gameplay): default 1994 shows them from wave 3 on
       Normal; "Never" and "From wave N" stop them before N (from the next
@@ -79,6 +80,11 @@ Checks that need a person, real hardware or the original game. Items move to
       other tints drawn with plain RGB brushes (green, cyan) now dither
       too. A screenshot from the original at 256 colours would let us match
       the dither exactly.
+
+- [ ] Keyboard (Alt+P, Keyboard...): move a control (e.g. Shoot to F), it
+      works on the new key and not the old; dialogs and menus keep their
+      keys; hold a moved key while a dialog opens, then release; Ctrl/Shift;
+      1994 keys resets.
 
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,

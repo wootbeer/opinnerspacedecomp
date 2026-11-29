@@ -226,8 +226,20 @@ int input_menu_key_tapped(void);
 /* The menu loop ended on vk's key-down: its key-up is not posted
  * (Windows 3.1's menu loop took it). */
 void input_eat_key_up(int vk);
-/* A key (an SDL key code) pressed or released as on the keyboard. */
+/* A key (an SDL key code) pressed or released as on the keyboard, the
+ * game's own key: the keyboard's controls table does not move it. */
 void input_key(uint32_t key, int down);
+/* The keyboard's controls: control i of the table (until NULL), the keys
+ * the settings screen offers for them (until NULL), and reading the
+ * INI's Key<name> again after it changed. */
+typedef struct {
+    const char *name;           /* INI [Port] Key<name> */
+    const char *label;          /* on the settings screen */
+    const char *key;            /* 1994's */
+} KeyControl;
+const KeyControl *input_control(int i);
+const char *input_key_choice(int i);
+void input_reload(void);
 
 /* The game controller (pad.c).  pad_game_port: what the 1994 game port
  * loop (ISPACE.DLL 9:3ffe) reads, the loop counts of joystick A's x and
@@ -272,6 +284,7 @@ void game_clock_hold(int on);
  * in Windows. */
 #define MENU_BAR_H 18       /* SM_CYMENU */
 int menu_is(HMENU m);
+int menu_running(void);         /* a menu is open (its loop runs) */
 void menu_paint_bar(Wnd *w, HDC dc);
 void menu_paint_sysbox(Wnd *w, HDC dc, int pressed);
 /* WM_SYSCOMMAND SC_KEYMENU and SC_MOUSEMENU: the menu loop. */

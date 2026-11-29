@@ -1,7 +1,8 @@
 /* The port's settings screen: its own INSPACE.INI [Port] options and the
  * gamepad's keys in one dialog in the look of the game's (Helv 8, Windows
- * 3.1 controls), built from the table below; OK writes what changed,
- * Cancel nothing (port/README.md "Settings screen").  It is a modal
+ * 3.1 controls), built from the table below, and the keyboard's controls
+ * in a second one that its Keyboard... button opens; OK writes what
+ * changed, Cancel nothing (port/README.md "Settings screen").  It is a modal
  * dialog of another task, as WinHelp was: the game's idle check (2:11f8)
  * sees another task's window active and stops the game (and its music),
  * and starts it again when the dialog has gone. */
@@ -34,10 +35,13 @@
 #define LINE_H 13
 #define FIELD_H 12
 #define LABEL_W 56
+#define KEY_LABEL_W 82          /* the keyboard's controls' longer names */
 #define GROUP_TOP 11
 #define GROUP_BOTTOM 4
 #define DROP_H 80               /* a combo box with its list */
 #define BUTTON_W 50
+#define ID_KEYBOARD 3           /* the Keyboard... button */
+#define ID_1994 4               /* the 1994 keys button */
 #define BUTTON_H 14
 #define DIALOG_W (4 * MARGIN + COLUMNS * COLUMN_W + (COLUMNS - 1) * MARGIN) /* columns inside group boxes */
 
@@ -64,7 +68,7 @@ typedef struct {
  * reads one back. */
 struct Kind {
     int columns;
-    int labelled;               /* a static label left of the control */
+    int label_w;                /* of a static label left of the control (0: none) */
     uint8_t cls;
     DWORD style;
     int height;
@@ -81,19 +85,24 @@ static void waves_read(const Row *row, HWND c, char *out, int size);
 static void choice_show(const Row *row, HWND c, const char *value);
 static void choice_read(const Row *row, HWND c, char *out, int size);
 static int list_choice(int which, int i, const char **value, const char **label);
+static int pad_choice(int which, int i, const char **value, const char **label);
+static int keyboard_choice(int which, int i, const char **value, const char **label);
 
 enum { LIST_THEMES, LIST_SCREENS };
 
-static const Kind KEYS = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
-static const Kind SOUNDFONT = {COLUMNS, 1, CLASS_COMBO, CBS_DROPDOWN | WS_VSCROLL, DROP_H, path_show, text_read};
-static const Kind WAVES = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, waves_show, waves_read};
-static const Kind CHOICE = {1, 1, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, choice_show, choice_read};
+static const Kind KEYS = {1, LABEL_W, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
+static const Kind KEY = {1, KEY_LABEL_W, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
+static const Kind SOUNDFONT = {COLUMNS, LABEL_W, CLASS_COMBO, CBS_DROPDOWN | WS_VSCROLL, DROP_H, path_show, text_read};
+static const Kind WAVES = {1, LABEL_W, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, waves_show, waves_read};
+static const Kind CHOICE = {1, LABEL_W, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, choice_show, choice_read};
 
 static const Chooser THEMES = {list_choice, LIST_THEMES, NULL};
 static const Chooser SCREENS = {list_choice, LIST_SCREENS, NULL};
 static const Chooser WINDOW = {video_choice, VIDEO_WINDOW, video_set};
 static const Chooser SCALE = {video_choice, VIDEO_SCALE, video_set};
 static const Chooser FILTER = {video_choice, VIDEO_FILTER, video_set};
+static const Chooser PAD_KEYS = {pad_choice, 0, NULL};
+static const Chooser KEYBOARD_KEYS = {keyboard_choice, 0, NULL};
 
 /* Phones and tablets fit the picture to the screen, as before. */
 #ifdef SDL_PLATFORM_ANDROID
@@ -129,22 +138,48 @@ static const struct {
 static const char *const pad_keys[] = {"Return", "Escape", "Space", "Tab", "P", "Alt+G", SETTINGS_KEYS, "H", "R",
                                        "Up", "Down", "Left", "Right", "Ctrl", "CapsLock", "None"};
 
-static struct {
+enum { PAGE_PORT, PAGE_KEYBOARD, PAGES };
+
+/* A dialog's rows and their values when it opened. */
+typedef struct {
     Row rows[MAX_ROWS];
     int n;
     char was[MAX_ROWS][VALUE_LEN];
+} Page;
+
+static struct {
+    Page pages[PAGES];
+    Page *page;                 /* the open dialog's */
     int open;
 } set;
 
-static void build_rows(void)
+static void build_keyboard(Page *p)
+{
+    const KeyControl *k;
+    Row *r;
+    int i;
+
+    p->n = 0;
+    for (i = 0; (k = input_control(i)) && p->n < MAX_ROWS; i++) {
+        r = &p->rows[p->n++];
+        SDL_snprintf(r->key, sizeof r->key, "Key%s", k->name);
+        SDL_snprintf(r->label, sizeof r->label, "%s:", k->label);
+        r->kind = &KEY;
+        r->chooser = &KEYBOARD_KEYS;
+        r->def = k->key;
+        r->section = "Keyboard: the keys of the game's controls (in its main window, Alt not held)";
+    }
+}
+
+static void build_port(Page *p)
 {
     const PadBinding *b;
     Row *r;
     size_t i;
 
-    set.n = 0;
+    p->n = 0;
     for (i = 0; i < SDL_arraysize(options); i++) {
-        r = &set.rows[set.n++];
+        r = &p->rows[p->n++];
         SDL_strlcpy(r->key, options[i].key, sizeof r->key);
         SDL_snprintf(r->label, sizeof r->label, "%s%s", options[i].label, options[i].restart ? " *" : "");
         r->kind = options[i].kind;
@@ -152,12 +187,12 @@ static void build_rows(void)
         r->def = options[i].def;
         r->section = options[i].section;
     }
-    for (i = 0; (b = pad_binding((int)i)) && set.n < MAX_ROWS; i++) {
-        r = &set.rows[set.n++];
+    for (i = 0; (b = pad_binding((int)i)) && p->n < MAX_ROWS; i++) {
+        r = &p->rows[p->n++];
         SDL_snprintf(r->key, sizeof r->key, "Pad%s", b->name);
         SDL_snprintf(r->label, sizeof r->label, "%s:", b->label);
         r->kind = &KEYS;
-        r->chooser = NULL;
+        r->chooser = &PAD_KEYS;
         r->def = b->keys;
         r->section = "Gamepad buttons send";
     }
@@ -175,13 +210,29 @@ static int item_of(HWND c, const char *value)
     return (int)SendMessage(c, CB_ADDSTRING, 0, (LPARAM)value);
 }
 
+/* Keys: their names are the values. */
+static int pad_choice(int which, int i, const char **value, const char **label)
+{
+    (void)which;
+    if (i < 0 || i >= (int)SDL_arraysize(pad_keys))
+        return 0;
+    *value = *label = pad_keys[i];
+    return 1;
+}
+
+static int keyboard_choice(int which, int i, const char **value, const char **label)
+{
+    (void)which;
+    return (*value = *label = input_key_choice(i)) != NULL;
+}
+
 static void keys_show(const Row *row, HWND c, const char *value)
 {
-    (void)row;
-    size_t i;
+    const char *v, *label;
+    int i;
 
-    for (i = 0; i < SDL_arraysize(pad_keys); i++)
-        SendMessage(c, CB_ADDSTRING, 0, (LPARAM)pad_keys[i]);
+    for (i = 0; row->chooser->choice(row->chooser->which, i, &v, &label); i++)
+        SendMessage(c, CB_ADDSTRING, 0, (LPARAM)label);
     SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, value), 0);
 }
 
@@ -369,7 +420,7 @@ static void put_control(Tpl *t, int x, int y, int w, int h, unsigned id, DWORD s
 static void put_row(Tpl *t, const Row *row, int id, int x, int y)
 {
     int w = row->kind->columns * COLUMN_W + (row->kind->columns - 1) * MARGIN;
-    int label_w = row->kind->labelled ? LABEL_W : 0;
+    int label_w = row->kind->label_w;
 
     if (label_w)
         put_control(t, x, y + 2, label_w - 3, FIELD_H - 2, NO_ID, SS_RIGHT, CLASS_STATIC, row->label);
@@ -379,22 +430,22 @@ static void put_row(Tpl *t, const Row *row, int id, int x, int y)
 
 /* Rows flow through COLUMNS columns, a row of more columns on a line of
  * its own; each section in a group box. */
-static int put_rows(Tpl *t)
+static int put_rows(Tpl *t, const Page *p)
 {
     int i = 0, y = MARGIN;
 
-    while (i < set.n) {
-        const char *section = set.rows[i].section;
+    while (i < p->n) {
+        const char *section = p->rows[i].section;
         int top = y, col = 0;
 
         y += GROUP_TOP;
-        for (; i < set.n && !SDL_strcmp(set.rows[i].section, section); i++) {
-            int cols = set.rows[i].kind->columns;
+        for (; i < p->n && !SDL_strcmp(p->rows[i].section, section); i++) {
+            int cols = p->rows[i].kind->columns;
             if (col + cols > COLUMNS) {
                 col = 0;
                 y += LINE_H;
             }
-            put_row(t, &set.rows[i], FIRST_ID + i, 2 * MARGIN + col * (COLUMN_W + MARGIN), y);
+            put_row(t, &p->rows[i], FIRST_ID + i, 2 * MARGIN + col * (COLUMN_W + MARGIN), y);
             col += cols;
         }
         y += LINE_H + GROUP_BOTTOM;
@@ -404,14 +455,20 @@ static int put_rows(Tpl *t)
     return y;
 }
 
-static uint32_t make_template(Tpl *t)
+/* Below the rows: on the first page the Keyboard... button and the note
+ * on *, on the keyboard's the 1994 keys button; then OK and Cancel. */
+static uint32_t make_template(Tpl *t, const Page *p, const char *title)
 {
     static const DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_MODALFRAME | DS_SETFONT;
     Tpl body = {{0}, 0, 0};
-    int y = put_rows(&body);
+    int y = put_rows(&body, p);
+    int keyboard = p == &set.pages[PAGE_KEYBOARD];
 
-    put_control(&body, MARGIN, y + 3, DIALOG_W - 3 * MARGIN - 2 * BUTTON_W - 4, FIELD_H, NO_ID, 0, CLASS_STATIC,
-                "* Takes effect the next time the game starts.");
+    put_control(&body, MARGIN, y, BUTTON_W, BUTTON_H, keyboard ? ID_1994 : ID_KEYBOARD, WS_TABSTOP, CLASS_BUTTON,
+                keyboard ? "1994 keys" : "Keyboard...");
+    if (!keyboard)
+        put_control(&body, 2 * MARGIN + BUTTON_W, y + 3, DIALOG_W - 4 * MARGIN - 3 * BUTTON_W - 4, FIELD_H, NO_ID, 0,
+                    CLASS_STATIC, "* From the next start of the game.");
     put_control(&body, DIALOG_W - MARGIN - 2 * BUTTON_W - 4, y, BUTTON_W, BUTTON_H, IDOK,
                 BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, CLASS_BUTTON, "OK");
     put_control(&body, DIALOG_W - MARGIN - BUTTON_W, y, BUTTON_W, BUTTON_H, IDCANCEL, WS_TABSTOP, CLASS_BUTTON,
@@ -426,7 +483,7 @@ static uint32_t make_template(Tpl *t)
     put_word(t, (unsigned)y);
     put_bytes(t, "", 1);        /* no menu */
     put_bytes(t, "", 1);        /* the dialog class */
-    put_string(t, "Port Settings");
+    put_string(t, title);
     put_word(t, 8);
     put_string(t, "Helv");
     put_bytes(t, body.b, body.n);
@@ -449,46 +506,77 @@ static void centre(HWND h)
                (int16_t)(r.bottom - r.top), 0);
 }
 
-static void init(HWND h)
+static void init(HWND h, Page *p)
 {
     int i;
 
     wnd_get(h)->inst = PORT_INSTANCE;
-    for (i = 0; i < set.n; i++) {
-        value_of(&set.rows[i], set.was[i], VALUE_LEN);
-        set.rows[i].kind->show(&set.rows[i], GetDlgItem(h, (int16_t)(FIRST_ID + i)), set.was[i]);
+    for (i = 0; i < p->n; i++) {
+        value_of(&p->rows[i], p->was[i], VALUE_LEN);
+        p->rows[i].kind->show(&p->rows[i], GetDlgItem(h, (int16_t)(FIRST_ID + i)), p->was[i]);
     }
     centre(h);
 }
 
-static void save(HWND h)
+static void save(HWND h, const Page *p)
 {
     char now[VALUE_LEN];
     int i;
 
-    for (i = 0; i < set.n; i++) {
-        set.rows[i].kind->read(&set.rows[i], GetDlgItem(h, (int16_t)(FIRST_ID + i)), now, sizeof now);
-        if (SDL_strcmp(now, set.was[i]))
-            WritePrivateProfileString("Port", set.rows[i].key, now, INI);
+    for (i = 0; i < p->n; i++) {
+        p->rows[i].kind->read(&p->rows[i], GetDlgItem(h, (int16_t)(FIRST_ID + i)), now, sizeof now);
+        if (SDL_strcmp(now, p->was[i]))
+            WritePrivateProfileString("Port", p->rows[i].key, now, INI);
     }
     pad_reload();
+    input_reload();
 }
+
+/* Every row's list back on its default (the keyboard's: 1994's keys). */
+static void defaults(HWND h, const Page *p)
+{
+    int i;
+
+    for (i = 0; i < p->n; i++) {
+        HWND c = GetDlgItem(h, (int16_t)(FIRST_ID + i));
+        SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, p->rows[i].def), 0);
+    }
+}
+
+static void run_page(HWND owner, int page);
 
 static BOOL settings_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
-    (void)lp;
     switch (msg) {
     case WM_INITDIALOG:
-        init(h);
+        set.page = &set.pages[lp];
+        init(h, set.page);
         return 1;
     case WM_COMMAND:
         if (wp == IDOK)
-            save(h);
+            save(h, set.page);
         if (wp == IDOK || wp == IDCANCEL)
             EndDialog(h, (int16_t)wp);
+        if (wp == ID_KEYBOARD)
+            run_page(h, PAGE_KEYBOARD);
+        if (wp == ID_1994)
+            defaults(h, set.page);
         return 1;
     }
     return 0;
+}
+
+/* A page's dialog, modal; the page before is the open one again after. */
+static void run_page(HWND owner, int page)
+{
+    static const char *const titles[PAGES] = {"Port Settings", "Port Settings: Keyboard"};
+    static Tpl t[PAGES];
+    Page *before = set.page;
+
+    (page == PAGE_KEYBOARD ? build_keyboard : build_port)(&set.pages[page]);
+    dialog_box_indirect(t[page].b, make_template(&t[page], &set.pages[page], titles[page]), owner, settings_proc,
+                        page);
+    set.page = before;
 }
 
 /* The game's clock stands still meanwhile, and the key that closed the
@@ -496,15 +584,13 @@ static BOOL settings_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 void settings_open(HWND owner)
 {
     static const int closing_keys[] = {VK_RETURN, VK_ESCAPE};
-    static Tpl t;
     size_t i;
 
     if (set.open)
         return;
     set.open = 1;
-    build_rows();
     game_clock_hold(1);
-    dialog_box_indirect(t.b, make_template(&t), owner, settings_proc, 0);
+    run_page(owner, PAGE_PORT);
     game_clock_hold(0);
     if (theme_load())
         wnd_repaint_all();
