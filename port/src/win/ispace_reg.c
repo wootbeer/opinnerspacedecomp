@@ -71,8 +71,9 @@ static int16_t pdev_less_vidsp(void)
 }
 
 /* 10:4f9c (mode 0): 0 when the key matches the disk; 1, 2, 3 or 1000
- * otherwise.  The port answers 0 (registered) unless the setting
- * CopyCheck is on (port/README.md). */
+ * otherwise.  The port answers 0 (registered).  INSPACE.INI [Port]
+ * CopyCheck=1 runs the 1994 check, for the oracle's tests of the
+ * unregistered paths (tools/README.md); it is not a player setting. */
 static int16_t check_key(void)
 {
     uint8_t key[10] = {0};

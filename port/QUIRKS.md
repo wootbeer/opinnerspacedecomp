@@ -10,8 +10,11 @@ INSPACE.INI in the game folder, section `[Port]`. Off unless set to 1.
 
 | Key | Off (the port's default) | On: as in 1994 |
 |---|---|---|
-| `CopyCheck` | The copy counts as registered: the full title, all ships in New Game. | The copy check (ISPACE.DLL ordinal 24, mode 2) compares the key in INSPACE.EXE with the disk serial number or WIN.INI `PDev`. Copies made from the disks fail it: the title shows "limited inner space" and New Game offers only TRANSFORMER and fewer ships. ("ISPACE.DLL dialogs", Registration) |
 | `HelpMissing` | Help in Game Settings, Display Options and Joystick opens its topic in the game's help file, C:\SPACE\ENG_HELP.HLP. | Those buttons look for INSPACE.HLP in the sounds folder, where no help file is, and show "Cannot find the file". ("Help") |
+
+The copy is always treated as registered (the 1994 copy check failed
+for copies made from the disks); `[Port] CopyCheck=1` still runs the
+check, for testing only.
 
 `DefendersFrom` changes 1994 play rather than restoring it: empty or
 absent (the default) icons get defenders by 1994's rules (from wave 3 on

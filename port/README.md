@@ -203,13 +203,6 @@ Port options live in INSPACE.INI (the game folder) under `[Port]`;
 the switches are off unless set to 1. Most of them can be set in the
 game, on the settings screen ("Settings screen").
 
-- `CopyCheck=1`: the original copy check (ISPACE.DLL ordinal 24, mode 2).
-  Off, the port reports a registered copy. On, it checks the key in
-  INSPACE.EXE against the disk serial number or WIN.INI `PDev` as the
-  original did, which the user's files normally fail: the title shows
-  "limited inner space" and the New Game dialog offers only TRANSFORMER
-  and fewer ships. Off by default so that no files in the Windows folder
-  are needed (Android has none).
 - `HelpMissing=1`: Game Settings', Display Options' and Joystick's Help
   show 1994's "Cannot find the file" box (they look under SOUNDS\, where
   no help file is). Off: they open their topics in the game's own help
@@ -254,7 +247,7 @@ dialog in the look of the game's own (in the chosen theme). The game stops while
 it did while another program was active (music too), and none of that
 time counts in the game. On it:
 
-- Port options: the 1994 copy check (`CopyCheck`), the 1994 "Cannot find
+- Port options: the 1994 "Cannot find
   the file" box (`HelpMissing`), the SoundFont (`SoundFont`: type a path,
   or pick one of the .sf2 files in the game folder from the list), the
   look (`Theme`: Modern or Windows 3.1; on OK every window and dialog on

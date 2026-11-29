@@ -259,7 +259,6 @@ static const struct {
     {"Inner Space", "Full", "1"},
     {"Inner Space", "Complex", "2"},
     {"Inner Space", "FrameRateSet", "36"},
-    {"Port", ";CopyCheck", "1"},
     {"Port", ";SoundFont", ""},
     {"Port", ";DriveD", ""},
 };

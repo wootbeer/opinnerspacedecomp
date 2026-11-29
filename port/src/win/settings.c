@@ -116,7 +116,6 @@ static const struct {
     int restart;
     const char *section;
 } options[] = {
-    {"CopyCheck", "1994 copy check (limited copy without the key)", &CHECK, NULL, "0", 1, PORT_OPTIONS},
     {"HelpMissing", "1994 \"Cannot find the file\" box for the dialogs' Help", &CHECK, NULL, "0", 0, PORT_OPTIONS},
     {"SoundFont", "SoundFont:", &SOUNDFONT, NULL, "", 1, PORT_OPTIONS},
     {"Theme", "Look:", &CHOICE, &THEMES, "Modern", 0, PORT_OPTIONS},
