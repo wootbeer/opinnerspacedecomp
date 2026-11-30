@@ -1703,8 +1703,8 @@ def emit_game_h(mg, path):
     w('/* Low and high halves of a 32-bit variable seen as 16-bit words, and a')
     w(' * typed view of a record at a byte offset from a field (little endian,')
     w(' * as the original). */')
-    w('#define LO16(v) (((int16_t *)&(v))[0])')
-    w('#define HI16(v) (((int16_t *)&(v))[1])')
+    w('#define LO16(v) (((int16_t_u *)&(v))[0])')
+    w('#define HI16(v) (((int16_t_u *)&(v))[1])')
     w('#define LO8(v) (((char *)&(v))[0])')
     w('#define HI8(v) (((char *)&(v))[1])')
     w('#define VIEW(T, field, off) (*(T *)((uint8_t *)&(field) + (off)))')
@@ -1780,16 +1780,26 @@ def emit_game_h(mg, path):
     w(' * (globals.c).  The image starts as the data segment of INSPACE.EXE. */')
     w('extern uint8_t dgroup[0x10000];')
     w('#define DGROUP_AT(T, off) (*(T)(dgroup + (off)))')
+    w('/* 1994 data is packed: its views are read through T_u, T with the')
+    w(' * alignment of a byte. */')
+    unaligned = set()
+    for name in VIEW_TYPES:
+        w(unaligned_typedef(name, unaligned))
     for a, g, t, kind in global_layout(mg):
         cm = ' /* DS:%04x */' % a
         if a in INFERRED_DS:
             cm = ' /* DS:%04x %s [inferred] */' % (a, INFERRED_DS[a])
-        d = sp.decl(g.type if kind == 'image' else t, '(*)')
+        d = sp.decl(unbounded(g.type) if kind == 'image' else t, '(*)')
         if '{' in d:
             # an anonymous struct type gets a name
             w('typedef %s;' % sp.decl(t, anon_type_name(a)))
             d = '%s (*)' % anon_type_name(a)
         if kind == 'image':
+            m = re.match(r'(\w+) (\(\*\).*)$', d)
+            if m and m.group(1) not in BYTE_TYPES:
+                if m.group(1) not in unaligned:
+                    w(unaligned_typedef(m.group(1), unaligned))
+                d = '%s_u %s' % m.groups()
             w('#define %s DGROUP_AT(%s, 0x%04x)%s' % (g.name, d, a, cm))
         else:
             w('extern %s;%s' % (sp.decl(t, g.name), cm))
@@ -1804,6 +1814,27 @@ def emit_game_h(mg, path):
     w('#endif')
     with open(path, 'w') as f:
         f.write(apply_names('\n'.join(out) + '\n'))
+
+
+# Types the translator's VIEW and VIEWP read through T_u (unaligned()).
+VIEW_TYPES = ('int16_t', 'uint16_t', 'int32_t', 'uint32_t', 'POINT', 'RECT')
+BYTE_TYPES = {'char', 'uint8_t', 'int8_t', 'BYTE'}
+
+
+def unaligned_typedef(name, done):
+    done.add(name)
+    return 'typedef %s __attribute__((aligned(1))) %s_u;' % (name, name)
+
+
+def unaligned(name):
+    """The view type name of name in packed 1994 data."""
+    return name + '_u' if name in VIEW_TYPES else name
+
+
+def unbounded(t):
+    """An image array's view has no outer length: an index past the end
+    (or a negative one) reads the neighbouring DGROUP bytes, as in 1994."""
+    return Arr(t.of, None) if isinstance(t, Arr) else t
 
 
 def anon_type_name(addr):

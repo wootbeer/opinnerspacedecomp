@@ -1250,7 +1250,7 @@ void fn_13_4ba0(int16_t a, int16_t i, int16_t b)
     object_records[11][i].f_04.y += g_1050[(object_records[g_9324][a].f_28 + 8) & 0xf].y
         * object_records[g_9324][a].f_20 / 16 % (HI16(g_05a0) * 8);
     object_records[11][i].f_04.y %= (int16_t)(HI16(g_05a0) * 8);
-    VIEW(int32_t, object_records[11][i].f_0c, 0) = VIEW(int32_t, object_records[g_9324][a].f_0c, 0);
+    VIEW(int32_t_u, object_records[11][i].f_0c, 0) = VIEW(int32_t_u, object_records[g_9324][a].f_0c, 0);
     object_records[11][i].f_0c += g_1050[(object_records[14][a].f_28 + 8) & 0xf].x * 5;
     object_records[11][i].f_0e += g_1050[(object_records[14][a].f_28 + 8) & 0xf].y * 5;
     object_records[11][i].f_44 = 0x65;

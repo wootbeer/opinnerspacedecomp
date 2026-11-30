@@ -363,7 +363,7 @@ void fn_18_591c(void)
             g_2392 >>= 1;
         }
     } else {
-        VIEW(int32_t, g_2390, 0) = 0;   /* clears g_2390 and g_2392 in one dword store */
+        VIEW(int32_t_u, g_2390, 0) = 0;   /* clears g_2390 and g_2392 in one dword store */
     }
 }
 
@@ -1196,7 +1196,7 @@ void fn_18_08bc(int16_t big)
     }
     /* two int stores through one view: CL merges them into one immediate
      * dword store instead of sharing a zeroed eax with g_88d4 */
-    g_a1d1 = VIEW(int16_t, g_a1d1, 2) = 0;
+    g_a1d1 = VIEW(int16_t_u, g_a1d1, 2) = 0;
     g_88d4 = 0;
     g_9324 = 0x14;
     g_9326 = 0xf;
@@ -2166,8 +2166,8 @@ int16_t fn_18_2c1e(int16_t type, int16_t idx)
                     g_52dc.x = g_6098[idx].z[1][2] * 5;
                     g_52dc.y = g_6098[idx].z[1][3] * 5;
                 } else
-                    g_52dc = VIEW(POINT, object_records[type][idx].f_0c, 0);
-                VIEW(int32_t, g_52e0, 0) = 0;
+                    g_52dc = VIEW(POINT_u, object_records[type][idx].f_0c, 0);
+                VIEW(int32_t_u, g_52e0, 0) = 0;
                 g_52e8 = pos;
                 g_52e4 = g_8ce4[i * 3 + j];
                 object_sizes[0] = g_8d1c[i * 3 + j] + 2;
@@ -2431,7 +2431,7 @@ void fn_18_49d8(int16_t n, int16_t m)
                 g_a17f[n] = 0;
                 g_a199[n].x = s.x;
                 g_a199[n].y = s.y;
-                VIEW(POINT, g_a1c9, 0) = fn_08_29ea(s);
+                VIEW(POINT_u, g_a1c9, 0) = fn_08_29ea(s);
                 MoveTo(main_dc, g_a1c9, g_a1cb);
                 g_a1a9[n].x = (int32_t)d.x * speed / dist;
                 g_a1a9[n].y = (int32_t)d.y * speed / dist;

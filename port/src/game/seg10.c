@@ -437,7 +437,7 @@ void fn_10_754a(int16_t a, int16_t b, int16_t c, int16_t d)
     }
     q.l = 0x10001L;
     if (subgame_active)
-        pos = VIEW(int32_t, g_88c0, 0);
+        pos = VIEW(int32_t_u, g_88c0, 0);
     else
         pos = g_90ea;
     if (g_fp_3c5c(a, p, r, q.l, pos, now_ms, "")) {

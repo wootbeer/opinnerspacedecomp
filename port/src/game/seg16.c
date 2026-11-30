@@ -60,15 +60,15 @@ void fn_16_00a2(void)
     else
         g_111e = 0;
     if (g_9e49 == 0)
-        VIEWP(int16_t *, g_9e41.f_00, 0)[3] = 0;
-    if (VIEWP(int16_t *, g_9e41.f_00, 0)[3] && object_records[7]->f_2e == 0) {
-        VIEWP(int16_t *, g_9e41.f_00, 0)[2] = min(VIEWP(int16_t *, g_9e41.f_00, 0)[3] / 5, 3) + 10;
-        VIEWP(int16_t *, g_9e41.f_00, 0)[3] += VIEWP(int16_t *, g_9e41.f_00, 0)[0];
-        if (VIEWP(int16_t *, g_9e41.f_00, 0)[3] > 15) {
-            VIEWP(int16_t *, g_9e41.f_00, 0)[0] = 0;
-            VIEWP(int16_t *, g_9e41.f_00, 0)[3] = 15;
-        } else if (VIEWP(int16_t *, g_9e41.f_00, 0)[3] <= 0) {
-            VIEWP(int16_t *, g_9e41.f_00, 0)[3] = VIEWP(int16_t *, g_9e41.f_00, 0)[0] = 0;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = 0;
+    if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] && object_records[7]->f_2e == 0) {
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = min(VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] / 5, 3) + 10;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] += VIEWP(int16_t_u *, g_9e41.f_00, 0)[0];
+        if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] > 15) {
+            VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = 0;
+            VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = 15;
+        } else if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] <= 0) {
+            VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = 0;
             if (g_9e49 == 8) {
                 g_9e49 = 9;
                 object_records[g_9324][g_952e].f_54 = 0;
@@ -77,14 +77,14 @@ void fn_16_00a2(void)
         }
     } else {
         if (g_9e49 == 4)
-            VIEWP(int16_t *, g_9e41.f_00, 0)[1] = 50;
-        if (VIEWP(int16_t *, g_9e41.f_00, 0)[1] < 99)
-            VIEWP(int16_t *, g_9e41.f_00, 0)[2] = VIEWP(int16_t *, g_9e41.f_00, 0)[1] / 10;
+            VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 50;
+        if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] < 99)
+            VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] / 10;
         else
-            VIEWP(int16_t *, g_9e41.f_00, 0)[2] = 0;
+            VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 0;
     }
-    if ((g_9e49 != 3 && (g_9e49 != 6 || VIEWP(int16_t *, g_9e41.f_00, 0)[3] != 15)) || object_records[7]->f_2e != 0) {
-        object_records[7]->f_10 = (s24 + s22) * VIEWP(int16_t *, g_9e41.f_00, 0)[2] + s24;
+    if ((g_9e49 != 3 && (g_9e49 != 6 || VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] != 15)) || object_records[7]->f_2e != 0) {
+        object_records[7]->f_10 = (s24 + s22) * VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] + s24;
         fn_08_0b76(0x700, 1, g_39f2, 0);
     }
     g_9e4f = object_records[7]->f_0c / 8;
@@ -92,15 +92,15 @@ void fn_16_00a2(void)
         g_9e4f = 1;
     else if (g_9e4f > 7)
         g_9e4f = 7;
-    VIEWP(int16_t *, g_9e41.f_00, 0)[1] += g_9e4f;
-    if (VIEWP(int16_t *, g_9e41.f_00, 0)[1] > 130)
-        VIEWP(int16_t *, g_9e41.f_00, 0)[1] = 0;
-    else if (VIEWP(int16_t *, g_9e41.f_00, 0)[1] < 0)
-        VIEWP(int16_t *, g_9e41.f_00, 0)[1] = 130;
+    VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] += g_9e4f;
+    if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] > 130)
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 0;
+    else if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] < 0)
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 130;
     if (g_9e49 != 9 && g_952e >= 0
         && (object_records[g_9324][g_952e].f_18 != 0 || object_records[g_9324][g_952e].f_2e == 1)) {
-        VIEWP(int16_t *, g_9e41.f_00, 0)[4] = 9;     /* g_9e49, g_9e4b: one dword store */
-        VIEWP(int16_t *, g_9e41.f_00, 0)[5] = 1200;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[4] = 9;     /* g_9e49, g_9e4b: one dword store */
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[5] = 1200;
     }
     switch (g_9e49) {
     case 0:
@@ -112,17 +112,17 @@ void fn_16_00a2(void)
                 object_records[7]->f_0c = object_records[7]->f_0e;
                 object_records[g_9324][g_952e].f_54 = 1;
                 object_records[7]->f_44 = 100;
-                VIEWP(int16_t *, g_9e41.f_00, 0)[2] = 5;
+                VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 5;
                 g_9e4f = 0;
                 g_9e49 = 1;
                 g_1c42 = -1;
             }
         }
-        if (g_9e4b < 250 && VIEWP(int16_t *, g_9e41.f_00, 0)[2] == 5)
+        if (g_9e4b < 250 && VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] == 5)
             g_9e4f = 0;
         break;
     case 1:
-        if (VIEWP(int16_t *, g_9e41.f_00, 0)[2] == 5)
+        if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] == 5)
             g_9e4f = 0;
         g_111e = 1;
         fn_11_6874(g_952e);
@@ -137,11 +137,11 @@ void fn_16_00a2(void)
                     2, g_952e, -1, -1, 0);
             }
             if ((object_records[g_9324][g_952e].f_28 == g_1c42 || !g_7090[g_952e].flag)
-                && VIEWP(int16_t *, g_9e41.f_00, 0)[3] == 0) {
+                && VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] == 0) {
                 g_9e4f = 0;
-                VIEWP(int16_t *, g_9e41.f_00, 0)[1] = 50;
-                VIEWP(int16_t *, g_9e41.f_00, 0)[2] = 5;
-                VIEWP(int16_t *, g_9e41.f_00, 0)[0] = VIEWP(int16_t *, g_9e41.f_00, 0)[3] = 1;
+                VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 50;
+                VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 5;
+                VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = 1;
                 g_9e5b = g_7090[g_952e].flag;
                 g_7090[g_952e].flag = g_7090[g_952e].f_147 = 1;
                 if (g_952e == main_ship)
@@ -168,7 +168,7 @@ void fn_16_00a2(void)
         break;
     case 3:
     case 4:
-        if (VIEWP(int16_t *, g_9e41.f_00, 0)[3] == 0 && g_6e10 < now_ms) {
+        if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] == 0 && g_6e10 < now_ms) {
             if (object_records[7]->f_2e == 0) {
                 fn_12_2556(7, 0);
                 fn_07_13b2(1, 7, 0);
@@ -192,9 +192,9 @@ void fn_16_00a2(void)
         break;
     }
     if (g_9e49 < 3 && g_9e4b > 140 && g_9e49 != 0) {
-        VIEWP(int16_t *, g_9e41.f_00, 0)[0] = -1;
-        VIEWP(int16_t *, g_9e41.f_00, 0)[1] = 50;
-        VIEWP(int16_t *, g_9e41.f_00, 0)[2] = 5;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = -1;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 50;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 5;
         g_9e49 = g_111e = 0;
     }
     seg = g_9324;
@@ -208,7 +208,7 @@ void fn_16_00a2(void)
     case 9:
         if (g_9e4d == 0 && g_9e51 < 2) {
             idx = fn_08_2658(7, 0, seg, obj);
-            v = VIEW(POINT, (*object_records[7]).f_0c, 0);
+            v = VIEW(POINT_u, (*object_records[7]).f_0c, 0);
             dd.x = (g_1050[idx].x * 500 - v.x * 40) / object_records[7]->f_44;
             dd.y = (g_1050[idx].y * 500 - v.y * 40) / object_records[7]->f_44;
             object_records[7]->f_0c += dd.x;
@@ -234,7 +234,7 @@ void fn_16_00a2(void)
         g_9e4b = fn_08_285a(&a, &b, object_records[7]->f_04, object_records[seg][obj].f_04);
         break;
     }
-    if (VIEWP(int16_t *, g_9e41.f_00, 0)[3] == 0)
+    if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] == 0)
         fn_08_1b54(0x700, 1);
     if (g_9e4d)
         g_9e4d--;
@@ -269,7 +269,7 @@ void fn_16_08a0(void)
 {
     fn_12_2556(7, 0);
     fn_07_13b2(1, 7, 0);
-    VIEWP(int16_t *, g_9e41.f_00, 0)[4] = 10;
+    VIEWP(int16_t_u *, g_9e41.f_00, 0)[4] = 10;
     g_952e = -1;
     g_111e = 0;
     g_6da8 = 0;
@@ -377,18 +377,18 @@ int16_t fn_16_3730(int16_t i, int16_t j)
 /* 16:32a0 */
 void fn_16_32a0(void)
 {
-    VIEWP(int16_t *, g_9e41.f_00, 0)[0] = -1;
-    VIEWP(int16_t *, g_9e41.f_00, 0)[1] = 50;
-    VIEWP(int16_t *, g_9e41.f_00, 0)[2] = 5;
-    VIEWP(int16_t *, g_9e41.f_00, 0)[3] = 15;
+    VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = -1;
+    VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 50;
+    VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 5;
+    VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = 15;
     fn_16_0872();
     object_records[7]->f_18 = 0;
     if (object_records[7]->f_2e == -1) {
         fn_12_2556(7, 0);
         fn_07_13b2(2, 7, 0);
-        VIEWP(int16_t *, g_9e41.f_00, 0)[0] = 1;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = 1;
     }
-    VIEWP(int16_t *, g_9e41.f_00, 0)[4] = 6;
+    VIEWP(int16_t_u *, g_9e41.f_00, 0)[4] = 6;
     g_111e = 0;
 }
 
@@ -458,10 +458,10 @@ void fn_16_3306(void)
     if (object_records[7]->f_2e == -1) {
         fn_12_2556(7, 0);
         fn_07_13b2(2, 7, 0);
-        VIEWP(int16_t *, g_9e41.f_00, 0)[3] = VIEWP(int16_t *, g_9e41.f_00, 0)[0] = 1;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = 1;
         object_records[7]->f_44 = 800;
     }
-    VIEWP(int16_t *, g_9e41.f_00, 0)[4] = 6;
+    VIEWP(int16_t_u *, g_9e41.f_00, 0)[4] = 6;
 }
 
 /* 16:3f88 */
@@ -1159,7 +1159,7 @@ int16_t fn_16_3468(int16_t idx, int16_t j)
     int16_t b1;
     char name[20];
 
-    if (g_9563 == 0 && VIEWP(int16_t *, g_96d2[g_7090[idx].f_04e].f_22, 0)[j] == -1
+    if (g_9563 == 0 && VIEWP(int16_t_u *, g_96d2[g_7090[idx].f_04e].f_22, 0)[j] == -1
         && (j != 3 || g_3a38[idx] != 0))
         return 0;
     if (j == 0 && g_7090[idx].f_026[0] < 40)
@@ -1400,7 +1400,7 @@ void fn_16_3784(int16_t idx, int16_t flag)
     for (j = 0; j <= 5; j++)
         g_955d[j] = 0;
     g_9563 = 0;
-    VIEW(int32_t, g_9e5b, 0) = 1;
+    VIEW(int32_t_u, g_9e5b, 0) = 1;
 }
 
 /* Dialog procedure [inferred]. */
@@ -1682,10 +1682,10 @@ void fn_16_0cfe(int16_t a)
         break;
     case 10:
         fn_10_744c(0x6e);
-        VIEWP(int16_t *, g_9e41.f_00, 0)[0] = -1;
-        VIEWP(int16_t *, g_9e41.f_00, 0)[1] = 0x32;
-        VIEWP(int16_t *, g_9e41.f_00, 0)[2] = 5;
-        VIEWP(int16_t *, g_9e41.f_00, 0)[3] = 0xf;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = -1;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 0x32;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 5;
+        VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = 0xf;
         g_111e = 0;
         g_1c44 = now_ms + 2500;
         g_958e = g_7090[g_952e].cnt;
@@ -1747,7 +1747,7 @@ void fn_16_0cfe(int16_t a)
                 g_9563 = 1;
                 g_9e55 = 600;
                 for (i = 0; i < 4; i++)
-                    if (VIEWP(int16_t *, g_96d2[g_7090[g_952e].f_04e].f_22, 0)[i] != -1)
+                    if (VIEWP(int16_t_u *, g_96d2[g_7090[g_952e].f_04e].f_22, 0)[i] != -1)
                         fn_10_6d52(main_dc, g_3d48 + 0x3b,
                                    i * 25 + g_3d4a + g_3ca8.bottom + 0x16,
                                    g_3ca8.right - 0x50, 10,
@@ -1783,7 +1783,7 @@ void fn_16_0cfe(int16_t a)
             flag = 1;
             for (i = 0; i < 3; i++)
                 if (g_7090[g_952e].f_026[i] < 100
-                    && VIEWP(int16_t *, g_96d2[g_7090[g_952e].f_04e].f_22, 0)[i] != -1) {
+                    && VIEWP(int16_t_u *, g_96d2[g_7090[g_952e].f_04e].f_22, 0)[i] != -1) {
                     if (g_7090[g_952e].f_026[i]++ <= 100)
                         g_7090[g_952e].f_026[i]++;
                     else
@@ -1834,7 +1834,7 @@ void fn_16_0cfe(int16_t a)
             flag = 1;
             i = 3;
             if (g_7090[g_952e].f_026[i] < 100
-                && VIEWP(int16_t *, g_96d2[g_7090[g_952e].f_04e].f_22, 0)[i] != -1) {
+                && VIEWP(int16_t_u *, g_96d2[g_7090[g_952e].f_04e].f_22, 0)[i] != -1) {
                 if (g_7090[g_952e].f_026[i]++ <= 100)
                     g_7090[g_952e].f_026[i]++;
                 else
@@ -2373,15 +2373,15 @@ void fn_16_2144(void)
             else if (g_7090[main_ship].f_0e7)
                 v = 4;
             else
-                v = VIEWP(int16_t *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i];
-            if (VIEWP(int16_t *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i] == -1)
+                v = VIEWP(int16_t_u *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i];
+            if (VIEWP(int16_t_u *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i] == -1)
                 sy = 0;
             else
                 sy = (v + 1) * 11;
         } else if (i == 4) {
             sy = v = 0;
         } else {
-            v = VIEWP(int16_t *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i];
+            v = VIEWP(int16_t_u *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i];
             sy = (v + 1) * 11;
         }
         if (i != 3 || sy != 0) {
@@ -2812,7 +2812,7 @@ void fn_16_4bd8(HWND hDlg)
         else
             k = 0;
         i = 3;
-        if (VIEWP(int16_t *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i] != -1)
+        if (VIEWP(int16_t_u *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i] != -1)
             v = 100 - g_7090[main_ship].f_026[i];
         if (g_7090[main_ship].f_0e9) {
             kind = 5;
@@ -2821,10 +2821,10 @@ void fn_16_4bd8(HWND hDlg)
             kind = 4;
             v += 100 - g_7090[main_ship].f_026[i];
         } else
-            kind = VIEWP(int16_t *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i];
+            kind = VIEWP(int16_t_u *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i];
         if ((flow_interactive || v > 50 || k) && kind != -1) {
             lstrcpy(buf, "");
-            if (VIEWP(int16_t *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i] != -1) {
+            if (VIEWP(int16_t_u *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i] != -1) {
                 fn_09_9580(0x480, buf);
                 if (kind == 5 || kind == 4)
                     lstrcat(buf, "\\");

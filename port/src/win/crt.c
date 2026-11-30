@@ -251,3 +251,9 @@ int16_t utime(const char *path, struct utimbuf *t)
     STUB();
     return 0;
 }
+
+long msc_lshr(long x, int n)
+{
+    n &= 0xff;
+    return n < 32 ? (long)((int32_t)x >> n) : (int32_t)x < 0 ? -1 : 0;
+}

@@ -1081,7 +1081,7 @@ int16_t fn_17_2c5a(int16_t a, int16_t b)
         g_0ba2 = 0;
         g_1912 = 0;
         g_1914 = 0;
-        g_190a = VIEW(POINT, g_5000, 0);
+        g_190a = VIEW(POINT_u, g_5000, 0);
         g_1916 = now_ms + 500;
         g_191a = 0;
         if (!b)
@@ -1707,7 +1707,7 @@ void fn_17_0000(int16_t a, int16_t b)
     if (b) {
         if (g_9460)
             return;
-        VIEW(int32_t, g_608c, 0) = g_90ea;
+        VIEW(int32_t_u, g_608c, 0) = g_90ea;
         if (!f) {
             fn_09_8d18(1, a);
             if (g_93aa)

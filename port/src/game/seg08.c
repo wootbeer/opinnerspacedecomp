@@ -18,11 +18,11 @@ void fn_08_0764(int16_t a, int16_t b)
     POINT pt;
 
     for (i = 0; i < g_6098[a].count; i++) {
-        pt.x = g_6098[a].f_30[i][b];
-        pt.y = g_6098[a].f_48[i][b];
+        pt.x = (&g_6098[a].f_30[i][0])[b];
+        pt.y = (&g_6098[a].f_48[i][0])[b];
         pt = fn_08_29ea(pt);
-        g_6098[a].x[i][b] = pt.x;
-        g_6098[a].y[i][b] = pt.y;
+        (&g_6098[a].x[i][0])[b] = pt.x;
+        (&g_6098[a].y[i][0])[b] = pt.y;
     }
 }
 
@@ -333,7 +333,7 @@ void fn_08_0000(void)
             fn_07_1208();
         }
     } else {
-        VIEW(int32_t, g_2390, 0) = 0;   /* g_2390 = g_2392 = 0 as one dword store */
+        VIEW(int32_t_u, g_2390, 0) = 0;   /* g_2390 = g_2392 = 0 as one dword store */
     }
     g_2404 = s.x + g_2400;
     g_2406 = s.y + g_2402;
@@ -516,7 +516,7 @@ void fn_08_2cd8(int16_t a, int16_t b)
                 g_915c[i].f_04.x = -1000;
                 g_915c[i].f_04.y = -1000;
                 dir = object_records[g_9324][a].f_28;
-                g_915c[i].f_08 = VIEW(POINT, object_records[g_9324][a].f_0c, 0);   /* velocity */
+                g_915c[i].f_08 = VIEW(POINT_u, object_records[g_9324][a].f_0c, 0);   /* velocity */
                 g_915c[i].f_08.x += g_1050[(int16_t)(dir + 4) % 16].x / 2;
                 g_915c[i].f_08.y += g_1050[(int16_t)(dir + 4) % 16].y / 2;
                 if (flag) {

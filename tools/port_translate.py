@@ -434,8 +434,10 @@ class FileTranslator:
                 return ('', path, '')
         self.counts['VIEW'] += 1
         if isinstance(vt, Arr):
-            return ('VIEWP(%s, ' % self.sp.typename(Ptr(vt.of, True)), path, ', %d)' % off)
-        return ('VIEW(%s, ' % self.sp.typename(self.port_vt(vt)), path, ', %d)' % off)
+            el = self.sp.typename(vt.of)
+            pt = '%s *' % pm.unaligned(el) if pm.unaligned(el) != el else self.sp.typename(Ptr(vt.of, True))
+            return ('VIEWP(%s, ' % pt, path, ', %d)' % off)
+        return ('VIEW(%s, ' % pm.unaligned(self.sp.typename(self.port_vt(vt))), path, ', %d)' % off)
 
     def port_vt(self, vt):
         return vt

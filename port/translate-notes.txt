@@ -577,7 +577,8 @@ signedness view: 664
   DS+9e90: DWORD[], ulong[] -> DWORD[]
   DS+9f40: POINT[0x28][0x3], struct PAIR[0x28][0x3] -> struct PAIR[0x28][0x3]
   DS+a198: char, schar -> char
-== api calls not found in the headers (5)
+== api calls not found in the headers (6)
+  msc_lshr
   port_defenders_per_icon
   tween_sprite
   tween_sprite_begin
@@ -696,24 +697,24 @@ signedness view: 664
   seg06.c:21: divide: (int16_t), overflow: GetSystemMetrics(SM_CYSCREEN) * 4
   seg06.c:22: divide: (int16_t), overflow: (GetSystemMetrics(SM_CXSCREEN) - w)
   seg06.c:23: divide: (int16_t), overflow: (GetSystemMetrics(SM_CYSCREEN) - h)
-  seg06b.c:39: modulo: (int16_t), overflow: (deg + 360)
-  seg06b.c:55: modulo: (int16_t), overflow: (deg + 360)
-  seg06b.c:939: compare: (int16_t), overflow: last - col - 1
-  seg06b.c:939: compare: (int16_t), overflow: last - row - 1
-  seg06b.c:1002: divide: (int16_t), overflow: HI16(g_90ea) * 3
-  seg06b.c:1115: divide: (int16_t), overflow: (w - 33) * 2
-  seg06b.c:1135: divide: (int16_t), overflow: i * -255
-  seg06b.c:1322: divide: (int16_t), overflow: i * 180
-  seg06b.c:1322: divide: (int16_t), overflow: (((REC_FX *)g_6b0c)[k].f_002 - 1)
-  seg06b.c:1323: divide: (int16_t), overflow: j * 90
-  seg06b.c:1323: divide: (int16_t), overflow: (((REC_FX *)g_6b0c)[k].f_002 - 1)
-  seg06b.c:1324: widen to long: (int16_t), overflow: vx << 8
-  seg06b.c:1326: divide: (int16_t), overflow: j * 180
-  seg06b.c:1326: divide: (int16_t), overflow: (((REC_FX *)g_6b0c)[k].f_002 - 1)
-  seg06b.c:1327: divide: (int16_t), overflow: i * 90
-  seg06b.c:1327: divide: (int16_t), overflow: (((REC_FX *)g_6b0c)[k].f_002 - 1)
-  seg06b.c:1328: widen to long: (int16_t), overflow: vy << 8
-  seg06b.c:1482: (long) cast: (int16_t), overflow: (p->f_034 + 1)
+  seg06b.c:41: modulo: (int16_t), overflow: (deg + 360)
+  seg06b.c:57: modulo: (int16_t), overflow: (deg + 360)
+  seg06b.c:941: compare: (int16_t), overflow: last - col - 1
+  seg06b.c:941: compare: (int16_t), overflow: last - row - 1
+  seg06b.c:1004: divide: (int16_t), overflow: HI16(g_90ea) * 3
+  seg06b.c:1117: divide: (int16_t), overflow: (w - 33) * 2
+  seg06b.c:1137: divide: (int16_t), overflow: i * -255
+  seg06b.c:1324: divide: (int16_t), overflow: i * 180
+  seg06b.c:1324: divide: (int16_t), overflow: (((REC_FX *)g_6b0c)[k].f_002 - 1)
+  seg06b.c:1325: divide: (int16_t), overflow: j * 90
+  seg06b.c:1325: divide: (int16_t), overflow: (((REC_FX *)g_6b0c)[k].f_002 - 1)
+  seg06b.c:1326: widen to long: (int16_t), overflow: vx << 8
+  seg06b.c:1328: divide: (int16_t), overflow: j * 180
+  seg06b.c:1328: divide: (int16_t), overflow: (((REC_FX *)g_6b0c)[k].f_002 - 1)
+  seg06b.c:1329: divide: (int16_t), overflow: i * 90
+  seg06b.c:1329: divide: (int16_t), overflow: (((REC_FX *)g_6b0c)[k].f_002 - 1)
+  seg06b.c:1330: widen to long: (int16_t), overflow: vy << 8
+  seg06b.c:1484: (long) cast: (int16_t), overflow: (p->f_034 + 1)
   seg06d.c:791: compare: (uint16_t), unsigned: count - 1
   seg06d.c:906: compare: constant -> 0xffff
   seg06d.c:1073: compare: (int16_t), overflow: depth - dd

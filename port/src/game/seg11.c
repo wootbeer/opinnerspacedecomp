@@ -35,7 +35,7 @@ void fn_11_05fe(int16_t a)
     else
         said = 0;
     for (i = 0; i < 4; i++) {
-        if (VIEWP(int16_t *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i] == -1)
+        if (VIEWP(int16_t_u *, g_96d2[g_7090[main_ship].f_04e].f_22, 0)[i] == -1)
             st = 42;
         else if (g_7090[main_ship].f_026[i] > 75)
             st = 0;
@@ -202,8 +202,8 @@ void fn_11_4e0a(int16_t n)
             k = g_6098[i].f_80 = g_6098[i].f_7e = g_6098[i].z[1][5] = 0;
             for (; k < g_0594; k++)
                 for (j = 0; j < g_7090[n].f_024; j++) {
-                    g_6098[i].f_30[j][k] = -100;
-                    g_6098[i].f_48[j][k] = -100;
+                    (&g_6098[i].f_30[j][0])[k] = -100;
+                    (&g_6098[i].f_48[j][0])[k] = -100;
                     fn_08_0764(i, k);
                 }
             g_6098[i].f_30[0][0] = g_6098[i].f_30[1][0] = object_records[g_9324][n].f_04.x;
@@ -211,8 +211,8 @@ void fn_11_4e0a(int16_t n)
             g_6098[i].f_7a = g_9324;
             g_6098[i].f_7c = n;
             g_6098[i].count = g_7090[n].f_024;
-            VIEWP(int16_t *, g_6098[i].f_84, 0)[0] = g_7090[n].f_0e0;
-            VIEWP(int16_t *, g_6098[i].f_84, 0)[1] = g_7090[n].f_0e1;
+            VIEWP(int16_t_u *, g_6098[i].f_84, 0)[0] = g_7090[n].f_0e0;
+            VIEWP(int16_t_u *, g_6098[i].f_84, 0)[1] = g_7090[n].f_0e1;
             g_6098[i].z[1][2] = g_1050[object_records[g_9324][n].f_28].x * 3;
             g_6098[i].z[1][3] = g_1050[object_records[g_9324][n].f_28].y * 3;
             g_6098[i].z[1][2] += object_records[g_9324][n].f_0c / 10 * 10 / g_9006;
@@ -1444,7 +1444,7 @@ void fn_11_1d7c(void)
             if (g_96d2[g_7090[i].f_04e].f_4c != 0 && (i == main_ship || subgame_active == 0)
                 && g_7090[i].f_01e > 0x5a) {
                 for (j = 0; j < 4; j++) {
-                    if (VIEWP(int16_t *, g_96d2[g_7090[i].f_04e].f_22, 0)[j] != -1
+                    if (VIEWP(int16_t_u *, g_96d2[g_7090[i].f_04e].f_22, 0)[j] != -1
                         && g_7090[i].f_026[j] < 0x52
                         && (j != 3 || g_7090[i].f_026[j] != 0 && g_7090[i].f_026[j] != 0x32)) {
                         if (i != main_ship || j == 3)
@@ -1644,9 +1644,9 @@ void fn_11_3cc2(int16_t n)
             else if (g_7090[n].f_0e7)
                 k = 4;
             else
-                k = VIEWP(int16_t *, g_96d2[g_7090[n].f_04e].f_22, 0)[i];
+                k = VIEWP(int16_t_u *, g_96d2[g_7090[n].f_04e].f_22, 0)[i];
         } else
-            k = VIEWP(int16_t *, g_96d2[g_7090[n].f_04e].f_22, 0)[i];
+            k = VIEWP(int16_t_u *, g_96d2[g_7090[n].f_04e].f_22, 0)[i];
         if (k == -1) {
             oldbrush = SelectObject(dc2, GetStockObject(LTGRAY_BRUSH));
             PatBlt(dc2, 0x29, i * 14 + 5, 0x20, 0xb, PATCOPY);
@@ -2085,7 +2085,7 @@ void fn_11_9daa(int16_t type, int16_t n)
     if (type == g_9324 && g_7090[n].f_01e < 250)
         return;
     g_2408 = now_ms + 2000;
-    VIEW(int32_t, g_238c, 0) = 0x60009L;    /* g_238c = 9, g_238e = 6 */
+    VIEW(int32_t_u, g_238c, 0) = 0x60009L;    /* g_238c = 9, g_238e = 6 */
     for (i = 0; i <= g_9316; i++) {
         if (i == n && type == g_9324)
             continue;
@@ -3404,7 +3404,7 @@ void fn_11_63b4(int16_t n, int16_t a)
         if (s < 1)
             s = 1;
         t = g_7090[n].f_00e;
-        v = VIEW(POINT, object_records[g_9324][n].f_0c, 0);
+        v = VIEW(POINT_u, object_records[g_9324][n].f_0c, 0);
         dv.x = (g_1050[e].x * s * p - t * v.x) / m;
         dv.y = (g_1050[e].y * s * p - t * v.y) / m;
         object_records[g_9324][n].f_0c += dv.x;
@@ -3681,7 +3681,7 @@ void fn_11_947a(int16_t type, int16_t n, int16_t k)
         object_records[type][n].f_31 = slot;
         if (tt != -1 && g_92e8 == 0) {
             object_records[10][slot].f_04 = object_records[type][n].f_04;
-            VIEW(int32_t, object_records[10][slot].f_0c, 0) = VIEW(int32_t, object_records[type][n].f_0c, 0);
+            VIEW(int32_t_u, object_records[10][slot].f_0c, 0) = VIEW(int32_t_u, object_records[type][n].f_0c, 0);
             if (type == g_9324) {
                 object_records[10][slot].f_04.x += g_7b60[g_7090[n].f_04e][object_records[10][slot].f_28].x * 4 / 3 << 3;
                 object_records[10][slot].f_04.y += g_7b60[g_7090[n].f_04e][object_records[10][slot].f_28].y * 4 / 3 << 3;

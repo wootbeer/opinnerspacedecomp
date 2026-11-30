@@ -370,8 +370,8 @@ void fn_10_1502(int16_t i)
 
     w = g_96d2[i].f_2a;
     for (j = 0; j < 2; j++) {
-        rx[j] = VIEWP(POINT *, g_96d2[i].f_68, 0)[j].x;
-        ry[j] = VIEWP(POINT *, g_96d2[i].f_68, 0)[j].y;
+        rx[j] = VIEWP(POINT_u *, g_96d2[i].f_68, 0)[j].x;
+        ry[j] = VIEWP(POINT_u *, g_96d2[i].f_68, 0)[j].y;
     }
     for (k = 0; k < 2; k++) {
         for (ang = j = 0; j < 16; j++, ang += j % 2 + 22) {

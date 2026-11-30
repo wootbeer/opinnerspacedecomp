@@ -387,7 +387,7 @@ void fn_09_2828(void)
             if (g_7090[n].f_0d6 == -1)
                 continue;
             for (k = 0; k <= g_9316; k++)
-                g_6e24[g_7090[n].f_0d6].f_3c[g_7090[k].f_0d6] = g_7090[n].f_062[k] / 10;
+                if (g_7090[k].f_0d6 != -1) g_6e24[g_7090[n].f_0d6].f_3c[g_7090[k].f_0d6] = g_7090[n].f_062[k] / 10;
             for (k = 0; k < 4; k++)
                 g_6e24[g_7090[n].f_0d6].f_38[k] = g_7090[n].f_026[k];
             if (g_7090[n].flag == 0)
@@ -1624,8 +1624,8 @@ out:
             }
         } while (!ok2);
         /* POINT views: CL zeroes each pair with one dword store [layout] */
-        VIEW(POINT, g_4ee0, 0).x = VIEW(POINT, g_4ee0, 0).y = 0;
-        VIEW(POINT, g_4ee0, 4).x = VIEW(POINT, g_4ee0, 4).y = 0;
+        VIEW(POINT_u, g_4ee0, 0).x = VIEW(POINT_u, g_4ee0, 0).y = 0;
+        VIEW(POINT_u, g_4ee0, 4).x = VIEW(POINT_u, g_4ee0, 4).y = 0;
         if (g_9320 == 6) {
             for (i = 0; i <= 4; i++)
                 (&g_933a[0])[i] = 0;

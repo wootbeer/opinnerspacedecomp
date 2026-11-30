@@ -395,7 +395,7 @@ void fn_08_8256(void)
         if (g_52ec[j].f_12 == 15) {
             if (g_92ec[g_52ec[j].f_1c.a] < g_52ec[j].f_1c.b) {
                 g_9498++;
-                VIEW(int32_t, g_52ec[j].f_1c.a, 0) = 0x1000c;
+                VIEW(int32_t_u, g_52ec[j].f_1c.a, 0) = 0x1000c;
             }
             if (object_records[g_52ec[j].f_1c.a][g_52ec[j].f_1c.b].f_18) {
                 g_52ec[j].f_1c.a = 12;
@@ -479,7 +479,7 @@ void fn_08_8256(void)
         } else if (flag) {
             if (object_records[g_52ec[j].f_18.a][g_52ec[j].f_18.b].f_18) {
                 g_52ec[j].f_12 = 15;
-                VIEW(int32_t, g_52ec[j].f_1c.a, 0) = 0x1000c;
+                VIEW(int32_t_u, g_52ec[j].f_1c.a, 0) = 0x1000c;
             }
             if (g_57a0 && g_57a0 < now_ms) {
                 l1 = VIEW(union {

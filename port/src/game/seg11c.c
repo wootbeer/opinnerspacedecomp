@@ -60,7 +60,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                 fn_12_3e98(i);
             for (i = 0; i <= g_9316; i++) {
                 g_7090[i].f_148 = 0xfe;
-                VIEW(int32_t, g_7090[i].f_032.a, 0) = 12;
+                VIEW(int32_t_u, g_7090[i].f_032.a, 0) = 12;
                 g_7090[i].f_03a = g_7090[i].f_036 = 2;
                 object_records[14][i].f_51 = 1;
             }

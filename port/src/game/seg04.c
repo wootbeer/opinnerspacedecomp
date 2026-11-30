@@ -439,7 +439,7 @@ void fn_04_144c(int16_t n, int16_t flag)
         prev = fn_08_29ea(object_records[8][g_7090[n].f_148 + g_9318 * 2 - 1].f_04);
     else
         prev = fn_08_29ea(object_records[8][g_9318 * 2 + g_9ea2 - 1].f_04);
-    vel = VIEW(POINT, object_records[14][n].f_0c, 0);
+    vel = VIEW(POINT_u, object_records[14][n].f_0c, 0);
     g_8e48[n] = dist = fn_08_35d0(d1.x = (pos.x - wp.x) * 2 >> g_9156,
                                   d1.y = (pos.y - wp.y) * 2 >> g_9156);
     spd = fn_08_35d0(vel.x, vel.y);
@@ -1420,7 +1420,7 @@ void fn_04_277a(void)
         g_1cf2 = fn_08_29ea(object_records[8][g_7090[main_ship].f_148 + g_9318 * 2 - 1].f_04);
     else
         g_1cf2 = fn_08_29ea(object_records[8][g_9318 * 2 + g_9ea2 - 1].f_04);
-    vel = VIEW(POINT, object_records[14][main_ship].f_0c, 0);
+    vel = VIEW(POINT_u, object_records[14][main_ship].f_0c, 0);
     g_8e48[main_ship] = dist = fn_08_35d0(d1.x = (pos.x - g_1cea.x) * 2 >> g_9156,
                                        d1.y = (pos.y - g_1cea.y) * 2 >> g_9156);
     if (dist < 350 || rand() % 5 == 0) {

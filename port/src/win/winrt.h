@@ -59,6 +59,9 @@ int dos_match(const char *name, const char *pattern);
  * value and its length (0: not set). */
 int port_option(const char *name);
 int port_setting(const char *name, char *buf, int size);
+/* The 1994 runtime's long right shift (__aFlshr): a count of 32 or more
+ * leaves the sign. */
+long msc_lshr(long x, int n);
 /* The defenders per icon of wave (DefendersFrom; 1994: count). */
 int port_defenders_per_icon(int count, int wave);
 /* Writes the installer's INSPACE.INI when there is none. */

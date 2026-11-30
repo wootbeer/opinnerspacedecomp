@@ -423,6 +423,38 @@ the overrides; `src/inspace/` is unchanged.
 - **Command Mode question (10:a96c).** Its text overflowed the 200-byte
   buffer it was joined in: harmless in the 1994 frame, garbled natively;
   the buffer is 400 bytes ("Message boxes").
+- **Indexes past a DGROUP table (UBSan).** The image views had an outer
+  length (the decomp's, or the gap to the next global), and 1994 indexes
+  past it: 9:484c reads g_09bc[0..11] over the strings at 09d6/09ee (its
+  12 entries), g_57a8[7] (an 8th ship) ends inside g_58bc, 7:5090 reads
+  g_9406[30] (DS:9442), 8:5df2, 12:0000 and 12:274a read g_2f4c[-1]
+  (DS:2efc, in g_2f04), 13:6716 writes g_7090[-1].f_156 (DS:708c,
+  unused), 15:482e and 15:4a2e use 4 points of the 3-point g_3c8c.
+  The bytes are the DGROUP image's, as in 1994; only the C was undefined.
+  The views now have no outer length (tools/port_merge.py, `unbounded`).
+- **Motion trails (8:0764, 11:4e0a)** run their column to g_0594 - 1 = 6
+  in rows of 6 words, so column 6 is the next row's first word (row 1:
+  the next table's), in 1994 as here. Written as a row pointer
+  (`(&x1[i][0])[b]`), the same bytes.
+- **Pilot rivalries (9:2828)**: a ship without a pilot record (fd6 -1)
+  wrote f3c[-1], which is f38[3], and the next loop overwrites f38[3]; the
+  port skips that write.
+- **New ship (14:1430)** reads bytes 0xa4-0xa5 of the ship type record,
+  which the decomp wrote as f_06c[0x20 + i] of its view at +0x18 and the
+  merge as f_84[0x20 + i] of a 15-byte field; it is a byte view of the
+  record at 0xa4 now.
+- **Debris drift (6:7c14)** shifts longs by a per-debris count, 32 for
+  some: the 1994 runtime's __aFlshr (5:0346) shifts one bit at a time and
+  leaves only the sign; natively a shift by 32 is undefined (x86 shifts by
+  0, so that debris doubled its speed each step). The port calls
+  `msc_lshr` (crt.c), the runtime's rule.
+- **Misaligned views (UBSan).** 1994 data is packed (words at odd
+  offsets, longs at offsets of 2): the DGROUP views, VIEW/VIEWP and
+  LO16/HI16 read it through `T_u`, T with byte alignment
+  (`__attribute__((aligned(1)))` typedefs in game.h, tools/port_merge.py),
+  so the compiler never assumes an alignment the data lacks (GCC, MinGW,
+  clang; on x86 and arm64 the same loads as before). Fields of the packed
+  records were already known unaligned.
 
 ## Far pointers and save files
 

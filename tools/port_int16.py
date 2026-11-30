@@ -178,7 +178,7 @@ def strip_pp(text):
             out.append(' ' * len(ln))
         else:
             out.append(ln)
-    text = '\n'.join(out)
+    text = re.sub(r'__attribute__\(\(\w+\(\d+\)\)\)', lambda m: ' ' * len(m.group()), '\n'.join(out))
     return COMMENT.sub(lambda m: m.group() if m.group(1) is None else re.sub(r'[^\n]', ' ', m.group()), text)
 
 

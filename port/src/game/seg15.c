@@ -506,7 +506,7 @@ void fn_15_7cda(void)
         else
             g_95da += 4;
         if (!(g_95da & 1))
-            fn_10_754a(0x14, LOWORD(VIEW(int32_t, g_3b98, 0)), HIWORD(VIEW(int32_t, g_3b98, 0)), 4);
+            fn_10_754a(0x14, LOWORD(VIEW(int32_t_u, g_3b98, 0)), HIWORD(VIEW(int32_t_u, g_3b98, 0)), 4);
         return;
     }
     if (g_6e2c >= now_ms)
@@ -520,7 +520,7 @@ void fn_15_7cda(void)
         n = 4;
     for (i = 0; i < n; i++) {
         fn_15_80b0(p1, (POINT){rand() % 300 + LO16(g_90ea) / 2 - 150, y2});
-        fn_10_754a(0x22, LOWORD(VIEW(int32_t, g_3b98, 0)), HIWORD(VIEW(int32_t, g_3b98, 0)), 4);
+        fn_10_754a(0x22, LOWORD(VIEW(int32_t_u, g_3b98, 0)), HIWORD(VIEW(int32_t_u, g_3b98, 0)), 4);
         t = GetCurrentTime() + 40;
         do
             ;
@@ -537,7 +537,7 @@ void fn_15_7cda(void)
     y2 = g_0010 / 2 + 100;
     for (i = 0; i < n; i++) {
         fn_15_80b0(p1, (POINT){rand() % 300 + LO16(g_90ea) / 2 - 150, y2});
-        fn_10_754a(0x22, LOWORD(VIEW(int32_t, g_3b98, 0)), HIWORD(VIEW(int32_t, g_3b98, 0)), 4);
+        fn_10_754a(0x22, LOWORD(VIEW(int32_t_u, g_3b98, 0)), HIWORD(VIEW(int32_t_u, g_3b98, 0)), 4);
         t = GetCurrentTime() + 40;
         do
             ;

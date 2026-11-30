@@ -254,3 +254,32 @@ fix seg17.c fn_17_5782: case 105: => case IDOK: case IDCANCEL: case 105:
 # 9:0278 builds a program name in char name[12]; a full 8.3 name
 # (IGRAPHIC.DLL) plus its 0 is 13 bytes and ran into ext[] (ASan).
 fix seg09a.c fn_09_0278: char name[12]; => char name[13];
+
+# Long right shifts by a variable count (6:7c14, the debris drift): the
+# 1994 runtime's __aFlshr (5:0346) shifts one bit at a time, so the count
+# 32 some debris is given leaves only the sign; a native shift by 32 is
+# undefined (x86 shifts by 0).
+decl seg06b.c: long msc_lshr(long x, int n);
+fix seg06b.c fn_06_7c14: (g_6b08[i].f1b >> g_6b08[i].f0b) => msc_lshr(g_6b08[i].f1b, g_6b08[i].f0b)
+fix seg06b.c fn_06_7c14: (g_6b08[i].f1b >> g_6b08[i].f0d) => msc_lshr(g_6b08[i].f1b, g_6b08[i].f0d)
+fix seg06b.c fn_06_7c14: (g_6b08[i].f1f >> g_6b08[i].f0b) => msc_lshr(g_6b08[i].f1f, g_6b08[i].f0b)
+fix seg06b.c fn_06_7c14: (g_6b08[i].f1f >> g_6b08[i].f0d) => msc_lshr(g_6b08[i].f1f, g_6b08[i].f0d)
+
+# Motion trails (8:0764, 11:4e0a): the column runs to g_0594 - 1 = 6 in
+# rows of 6, so column 6 is the next row's first word (row 1: the next
+# table's), in 1994 as here; written as a row pointer, not an index past
+# the row.
+fix seg08.c fn_08_0764: pt.x = g_6098[a].x1[i][b]; => pt.x = (&g_6098[a].x1[i][0])[b];
+fix seg08.c fn_08_0764: pt.y = g_6098[a].y1[i][b]; => pt.y = (&g_6098[a].y1[i][0])[b];
+fix seg08.c fn_08_0764: g_6098[a].x0[i][b] = pt.x; => (&g_6098[a].x0[i][0])[b] = pt.x;
+fix seg08.c fn_08_0764: g_6098[a].y0[i][b] = pt.y; => (&g_6098[a].y0[i][0])[b] = pt.y;
+fix seg11.c fn_11_4e0a: g_6098[i].x1[j][k] = -100; => (&g_6098[i].x1[j][0])[k] = -100;
+fix seg11.c fn_11_4e0a: g_6098[i].y1[j][k] = -100; => (&g_6098[i].y1[j][0])[k] = -100;
+
+# Pilot rivalries (9:2828): a ship without a pilot record (fd6 -1) wrote
+# its score into f3c[-1], f38[3], which the next loop overwrites.
+fix seg09b.c fn_09_2828: g_6e24[g_7090[n].fd6].f3c[g_7090[k].fd6] = => if (g_7090[k].fd6 != -1) g_6e24[g_7090[n].fd6].f3c[g_7090[k].fd6] =
+
+# New ship (14:1430): bytes 0xa4-0xa5 of the ship type record, which the
+# decomp reached as f_06c[0x20 + i] of its view at +0x18.
+fix seg14.c fn_14_1430: g_96ea[c].f_06c[0x20 + i] => ((char far *)&g_96d2[c])[0xa4 + i]

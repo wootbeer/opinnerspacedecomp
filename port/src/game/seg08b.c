@@ -734,7 +734,7 @@ int16_t fn_08_3aec(int16_t n, int16_t s)
             g_6098[n].z[1][5] = -1;
             for (m = sz; m > -1; m--)
                 for (j = 0; j < g_6098[n].count; j++)
-                    if (VIEWP(int16_t *, g_6098[n].f_84, 0)[j] != 0)
+                    if (VIEWP(int16_t_u *, g_6098[n].f_84, 0)[j] != 0)
                         PatBlt(main_dc, g_6098[n].x[j][m], g_6098[n].y[j][m], w, w,
                                BLACKNESS);
             return 1;
@@ -756,7 +756,7 @@ int16_t fn_08_3aec(int16_t n, int16_t s)
         else
             SelectObject(main_dc, g_3b4c[v + 10]);
         for (j = 0; j < g_6098[n].count; j++) {
-            if (VIEWP(int16_t *, g_6098[n].f_84, 0)[j] != 0) {
+            if (VIEWP(int16_t_u *, g_6098[n].f_84, 0)[j] != 0) {
                 g_6098[n].x[j][0] += (int16_t)(object_records[g_6098[n].f_7a][g_6098[n].f_7c].f_0c * s) / -50;
                 g_6098[n].y[j][0] += (int16_t)(object_records[g_6098[n].f_7a][g_6098[n].f_7c].f_0e * s) / -50;
                 if (g_6098[n].x[j][0] > 0 && g_6098[n].x[j][0] < LO16(g_90ea)
@@ -767,7 +767,7 @@ int16_t fn_08_3aec(int16_t n, int16_t s)
         }
         if (g_6098[n].x[0][3] != -100)
             for (j = 0; j < g_6098[n].count; j++)
-                if (VIEWP(int16_t *, g_6098[n].f_84, 0)[j] != 0)
+                if (VIEWP(int16_t_u *, g_6098[n].f_84, 0)[j] != 0)
                     PatBlt(main_dc, g_6098[n].x[j][sz], g_6098[n].y[j][sz], w, w,
                            BLACKNESS);
         g_6098[n].z[1][5]++;
@@ -777,7 +777,7 @@ int16_t fn_08_3aec(int16_t n, int16_t s)
                 g_6098[n].y[j][m] = g_6098[n].y[j][m - 1];
             }
         for (j = 0; j < g_6098[n].count; j++) {
-            if (VIEWP(int16_t *, g_6098[n].f_84, 0)[j] != 0) {
+            if (VIEWP(int16_t_u *, g_6098[n].f_84, 0)[j] != 0) {
                 g_6098[n].f_30[j][0] += g_6098[n].z[1][2];
                 if (subgame_active == 0) {
                     if (g_6098[n].f_30[j][0] > LO16(g_05a0) * 8)
@@ -1041,7 +1041,7 @@ int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg)
         fn_10_7944(g_96d2[cls].f_2e, g_9324, i, 1, g_96d2[cls].f_93);
     if (sz == 2) {
         for (k = 0; k < 4; k++) {
-            dmg = object_records[g_9324][i].f_1e / VIEWP(int16_t *, g_96d2[cls].f_08, 0)[k];
+            dmg = object_records[g_9324][i].f_1e / VIEWP(int16_t_u *, g_96d2[cls].f_08, 0)[k];
             if (g_7090[i].f_0d6 != -1)
                 dmg = (int16_t)(dmg * (10 - (g_6e24[g_7090[i].f_0d6].f_28 + 8)[k + 4])) / 10;
             dmg = max(dmg, 1);
@@ -1049,7 +1049,7 @@ int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg)
         }
     } else {
         for (k = 0; k < 4; k++) {
-            dmg = object_records[g_9324][i].f_1e / VIEWP(int16_t *, g_96d2[cls].f_10, 0)[k];
+            dmg = object_records[g_9324][i].f_1e / VIEWP(int16_t_u *, g_96d2[cls].f_10, 0)[k];
             if (g_7090[i].f_0d6 != -1)
                 dmg = (int16_t)(dmg * (20 - (g_6e24[g_7090[i].f_0d6].f_28 + 8)[k + 4] * 3)) / 20;
             dmg = max(dmg, 1);
@@ -1158,8 +1158,8 @@ int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
             return -1;
     }
     if (t == g_944a && n == g_944e) {
-        g_52dc = VIEW(POINT, object_records[g_944c][g_9450].f_0c, 0);
-        g_52e0 = VIEW(POINT, object_records[g_944a][g_944e].f_0c, 0);
+        g_52dc = VIEW(POINT_u, object_records[g_944c][g_9450].f_0c, 0);
+        g_52e0 = VIEW(POINT_u, object_records[g_944a][g_944e].f_0c, 0);
         if (object_records[g_944c][g_9450].f_1a != 0)
             g_52e8 = object_records[g_944c][g_9450].f_00;
         else
@@ -1198,8 +1198,8 @@ int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
         fn_08_698a(1);
         return g_9436;
     } else {
-        g_52dc = VIEW(POINT, object_records[g_944c][g_9450].f_0c, 0);
-        g_52e0 = VIEW(POINT, object_records[g_944a][g_944e].f_0c, 0);
+        g_52dc = VIEW(POINT_u, object_records[g_944c][g_9450].f_0c, 0);
+        g_52e0 = VIEW(POINT_u, object_records[g_944a][g_944e].f_0c, 0);
         if (object_records[g_944a][g_944e].f_1a != 0)
             g_52e4 = object_records[g_944a][g_944e].f_00;
         else
@@ -1535,7 +1535,7 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
         return 0;
     pos = fn_08_29ea(object_records[t][i].f_04);
     for (j = 0; j < g_6098[n].count; j++) {
-        if (VIEWP(int16_t *, g_6098[n].f_84, 0)[j]) {
+        if (VIEWP(int16_t_u *, g_6098[n].f_84, 0)[j]) {
             d.x = g_5168[j].x - pos.x;
             d.y = g_5168[j].y - pos.y;
             if (object_records[t][i].f_22 > d.x && d.x > -1 && object_records[t][i].f_22 > d.y && d.y > -1)
@@ -1598,7 +1598,7 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                     else if (g_6098[n].f_48[j][0] > 5000 && object_records[t][i].f_04.y < 1000)
                         g_6098[n].f_48[j][0] -= HI16(g_05a0) * 8;
                 }
-                vel = VIEW(POINT, object_records[t][i].f_0c, 0);
+                vel = VIEW(POINT_u, object_records[t][i].f_0c, 0);
                 ok = fn_10_7dd4(&c.x, &c.y, &object_records[t][i].f_0c, &object_records[t][i].f_0e,
                     &g_6098[n].f_30[j][0], &g_6098[n].f_48[j][0], &object_records[t][i].f_04.x, &object_records[t][i].f_04.y,
                     30, object_records[t][i].f_20 + 8, k, object_records[t][i].f_44, &g_9436, &g_9438);

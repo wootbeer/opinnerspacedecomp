@@ -104,7 +104,7 @@ int16_t fn_11_aece(void)
     g_1e80 = g_1e84 = 0;
     g_9134 = 1;
     if (g_951a == 0)
-        VIEW(int32_t, g_6b50, 0) = VIEW(int32_t, object_records[g_9324][start].f_04, 0);
+        VIEW(int32_t_u, g_6b50, 0) = VIEW(int32_t_u, object_records[g_9324][start].f_04, 0);
     g_951a = 1;
     fn_11_3cc2(main_ship);
     fn_11_ae94();

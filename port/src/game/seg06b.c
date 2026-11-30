@@ -2,6 +2,8 @@
  * (6:5d58 onwards has no 32-bit instructions). */
 #include "game.h"
 
+long msc_lshr(long x, int n);
+
                                  
 
 /* 6:626c */
@@ -1022,10 +1024,10 @@ int16_t fn_06_7c14(void)
                 } else {
                     g_6b08[i].f_013 += g_6b08[i].f_01b;
                     g_6b08[i].f_017 += g_6b08[i].f_01f;
-                    g_6b08[i].f_01b += (g_6b08[i].f_01b >> g_6b08[i].f_00b)
-                                   - (g_6b08[i].f_01b >> g_6b08[i].f_00d);
-                    g_6b08[i].f_01f += (g_6b08[i].f_01f >> g_6b08[i].f_00b)
-                                   - (g_6b08[i].f_01f >> g_6b08[i].f_00d) + g_6b08[i].f_00f;
+                    g_6b08[i].f_01b += msc_lshr(g_6b08[i].f_01b, g_6b08[i].f_00b)
+                                   - msc_lshr(g_6b08[i].f_01b, g_6b08[i].f_00d);
+                    g_6b08[i].f_01f += msc_lshr(g_6b08[i].f_01f, g_6b08[i].f_00b)
+                                   - msc_lshr(g_6b08[i].f_01f, g_6b08[i].f_00d) + g_6b08[i].f_00f;
                 }
             }
             if (g_6b08[i].f_005 <= 0) {

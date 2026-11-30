@@ -156,7 +156,7 @@ void fn_07_2e02(int16_t type, int16_t idx)
                             g_1e90[j].f_10 = g_1e90[i].f_10;
                             g_1e90[j].f_0a = g_1e90[i].f_0a;
                             g_5170[j] = g_5170[i];
-                            VIEWP(int32_t *, g_5224[0], 0)[j] = VIEWP(int32_t *, g_5224[0], 0)[i];
+                            VIEWP(int32_t_u *, g_5224[0], 0)[j] = VIEWP(int32_t_u *, g_5224[0], 0)[i];
                             g_1e90[j].f_0c = g_1e90[i].f_0c;
                             g_1e90[j].f_0e = g_1e90[i].f_0e;
                             break;
@@ -173,7 +173,7 @@ void fn_07_2e02(int16_t type, int16_t idx)
                 g_1e90[i].f_06 = type;
                 g_1e90[i].f_08 = idx;
                 g_5170[i] = object_records[type][idx].f_00;
-                VIEWP(int32_t *, g_5224[0], 0)[i] = VIEW(int32_t, object_records[type][idx].f_04, 0);
+                VIEWP(int32_t_u *, g_5224[0], 0)[i] = VIEW(int32_t_u, object_records[type][idx].f_04, 0);
                 break;
             }
         }
@@ -1370,7 +1370,7 @@ int16_t fn_07_570a(int16_t type, int16_t idx, int16_t amount)
         g_5a4c[idx].f_12 = 1;
         g_5a4c[idx].f_02 = 16;
     } else {
-        VIEW(POINT, object_records[type][idx].f_0c, 0) = VIEW(POINT, g_5a4c[idx].f_0c, 0);
+        VIEW(POINT_u, object_records[type][idx].f_0c, 0) = VIEW(POINT_u, g_5a4c[idx].f_0c, 0);
     }
     return 0;
 }
@@ -1559,7 +1559,7 @@ void fn_07_40c4(void)
                        g_5eac[n][16 - j] + 2, g_5eac[n][16 - j] + 2, 0xa000c9L);
                 SelectObject(main_dc, old);
             }
-            VIEW(POINT, g_5a4c[n].f_0c, 0) = VIEW(POINT, object_records[g_9328][n].f_0c, 0);
+            VIEW(POINT_u, g_5a4c[n].f_0c, 0) = VIEW(POINT_u, object_records[g_9328][n].f_0c, 0);
             fn_08_1b54((char)n | g_9328 << 8, 1);
             if (object_records[g_9328][n].f_1a != 0 || g_9320 == 6) {
                 g_943c = n;
