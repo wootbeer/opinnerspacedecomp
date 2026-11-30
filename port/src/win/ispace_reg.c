@@ -15,6 +15,7 @@
 #define NAME_TYPE 5000          /* 5000/143: the registered name, coded */
 #define NAME_ID 143
 #define NAME_SIZE 50
+#define NO_NAME " - "             /* what the installer leaves without a name */
 
 /* <LocalPath>\INSPACE.EXE (DS:2056).  An empty LocalPath gives
  * \INSPACE.EXE. */
@@ -99,10 +100,23 @@ static int16_t check_key(void)
     return diff == (int16_t)((uint16_t)stored % 0x28d + 0x28e) ? 0 : 1000;  /* 10:51b6 */
 }
 
+/* Whether s (up to its 0 within n bytes) is plain text. */
+static int readable(const char *s, int n)
+{
+    int i;
+
+    for (i = 0; i < n && s[i]; i++)
+        if (s[i] < 0x20 || s[i] > 0x7e)
+            return 0;
+    return i < n;
+}
+
 /* 10:4c68 (reading): the registered name into name (50 bytes), decoded
  * as 10:4dba does: each byte xor "*2-" in turn, negative ones 0.  1 when
  * the resource is there and the first three characters are not 0 (then
- * the name moves three bytes down). */
+ * the name moves three bytes down).  The disks' INSPACE.EX_, never
+ * personalised by the installer, holds no coded name and decodes to
+ * garbage: that shows as an installed copy without a name does. */
 static int16_t read_name(char *name)
 {
     static const char key[3] = {'*', '2', '-'};
@@ -118,6 +132,8 @@ static int16_t read_name(char *name)
         memmove(name, name + 3, NAME_SIZE - 3);
         r = 0;
     }
+    if (!readable(name, NAME_SIZE))
+        SDL_strlcpy(name, NO_NAME, NAME_SIZE);
     return r;
 }
 

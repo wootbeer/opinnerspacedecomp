@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "ne.h"
 #include "winrt.h"
 #include "platform/platform.h"
 
@@ -177,32 +178,44 @@ static const struct {
     long size;
     uint64_t fnv;
 } known[] = {
-    {"INSPACE.EXE", 310112, 0x2e985cede4aeb41aULL},
+    {"INSPACE.EXE", 310112, 0xb14d79a27a441616ULL},
     {"ISPACE.DLL", 108064, 0xa8d478625e9563d2ULL},
     {"ENG_LANG.DLL", 64944, 0x7de92309023f244bULL},
 };
 
-/* A file's size and fingerprint in the form the log and INI use; 0 when
- * it can't be read. */
+/* What the installer wrote into INSPACE.EXE (its "personalize" step):
+ * the registered name and the key, left out of the fingerprint so a
+ * personalised copy and the disks' own file both match. */
+static const struct {
+    const char *file;
+    uint16_t type, id;
+} personal[] = {
+    {"INSPACE.EXE", 5000, 143},
+    {"INSPACE.EXE", 5500, 110},
+};
+
+/* A file's size and fingerprint (FNV-1a of its bytes, the personalised
+ * resources as zeros); 0 when it can't be read. */
 static int fingerprint(const char *name, long *size, uint64_t *fnv)
 {
     char dos[64], path[1024];
-    unsigned char buf[65536];
-    size_t n;
-    FILE *f;
+    NeFile f;
+    size_t i;
 
     SDL_snprintf(dos, sizeof dos, "%s%s", GAME_DIR, name);
-    if (!dos_to_host(dos, path, sizeof path) || !(f = fopen(path, "rb")))
+    if (!dos_to_host(dos, path, sizeof path) || !ne_open(&f, path))
         return 0;
-    *size = 0;
-    *fnv = 0xcbf29ce484222325ULL;
-    while ((n = fread(buf, 1, sizeof buf, f)) > 0) {
-        size_t i;
-        for (i = 0; i < n; i++)
-            *fnv = (*fnv ^ buf[i]) * 0x100000001b3ULL;
-        *size += (long)n;
+    for (i = 0; i < SDL_arraysize(personal); i++) {
+        uint32_t n;
+        const uint8_t *r = ne_resource(&f, personal[i].type, NULL, personal[i].id, NULL, &n);
+        if (r && !SDL_strcasecmp(personal[i].file, name))
+            memset(f.data + (r - f.data), 0, n);
     }
-    fclose(f);
+    *size = (long)f.size;
+    *fnv = 0xcbf29ce484222325ULL;
+    for (i = 0; i < f.size; i++)
+        *fnv = (*fnv ^ f.data[i]) * 0x100000001b3ULL;
+    ne_close(&f);
     return 1;
 }
 
