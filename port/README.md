@@ -60,7 +60,13 @@ from Liberation Sans too, with those fonts' VGA metrics (NOTES-port.md
 
 ## Building
 
-Needs CMake and SDL3 (FreeType is vendored and built with the game).
+Needs CMake and SDL3 (FreeType is vendored and built with the game):
+SDL 3.4 (built and tested with 3.4.20, libsdl.org release tarball) for
+the GPU effects ("Effects"), which also need glslc (Shaderc; Debian and
+Ubuntu package `glslc`) to compile the shaders at build time; with SDL
+3.2 or without glslc the port builds without them (`-- GPU effects:` in
+CMake's output says which). Windows builds take the same SPIR-V shaders
+(Vulkan only, no Direct3D 12 shaders).
 
     cmake -S port -B build -DCMAKE_PREFIX_PATH=<SDL3 install>
     cmake --build build
@@ -344,6 +350,21 @@ SDL's renderer (Direct3D, OpenGL, OpenGL ES, Vulkan or Metal), a few
 quads a picture; on SDL's software renderer (no graphics driver)
 Scanlines and CRT cost 10-20 ms a picture at 1920x1080 and can slow the
 game (NOTES-port.md "Display").
+
+### Effects
+
+GPU effects are shaders, each with its own switch (section Effects of
+the settings screen), off by default. They need a build with them
+("Building") and a Vulkan driver: with an effect on at start, the port
+makes its window for Vulkan and uses SDL's GPU renderer instead of
+SDL's default one (the log says `video: gpu renderer with effects`).
+Without Vulkan the Effects section is not shown and the display is as
+without effects; Android builds have none.
+
+- `Bloom=Off` (the default), `Light` or `Strong`: a soft glow around the
+  picture's bright pixels (shots, explosions, lit text), after the filter.
+  On the game's white dialogs it softens dark text. Read at start; while
+  the GPU renderer is in use (Bloom on at start) it changes at once.
 
 ## Help
 

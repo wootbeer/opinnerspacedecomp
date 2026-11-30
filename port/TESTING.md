@@ -96,6 +96,11 @@ Checks that need a person, real hardware or the original game. Items move to
       instead of being cut short; mix denser); Reverb Light/Medium (short
       room tail on effects, effects a little quieter, no crackle).
 
+- [ ] Bloom (Alt+P, needs Vulkan; from the next start): Light/Strong glow
+      on bright pixels; check it runs on your GPU (the row is hidden where
+      Vulkan isn't available), the cost, and that dialog text stays sharp
+      enough. The Windows build now ships SDL 3.4's SDL3.dll.
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).

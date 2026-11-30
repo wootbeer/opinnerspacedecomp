@@ -84,6 +84,29 @@ target_sources(inspace PRIVATE
     third_party/tsf/tsf.c
 )
 target_include_directories(inspace PRIVATE src src/game src/win third_party)
+
+# GPU effects (src/effects.c, README.md "Effects"): the shaders in
+# src/shaders compiled to SPIR-V words by glslc, for SDL 3.4's GPU renderer.
+# Without glslc or SDL 3.4, and on Android (OpenGL ES), effects_none.c: the
+# display without effects.
+find_program(GLSLC glslc)
+if(NOT ANDROID AND GLSLC AND SDL3_VERSION VERSION_GREATER_EQUAL 3.4)
+    file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/shaders)
+    foreach(shader bright blur)
+        set(out ${CMAKE_CURRENT_BINARY_DIR}/shaders/${shader}.frag.h)
+        add_custom_command(OUTPUT ${out}
+            COMMAND ${GLSLC} -fshader-stage=frag --target-env=vulkan1.0 -mfmt=num -o ${out}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/src/shaders/${shader}.frag
+            DEPENDS src/shaders/${shader}.frag)
+        target_sources(inspace PRIVATE ${out})
+    endforeach()
+    target_sources(inspace PRIVATE src/effects.c)
+    target_include_directories(inspace PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/shaders)
+    message(STATUS "GPU effects: SPIR-V by ${GLSLC}")
+else()
+    target_sources(inspace PRIVATE src/effects_none.c)
+    message(STATUS "GPU effects: none (needs glslc and SDL 3.4)")
+endif()
 # TinyMidiLoader's message type is a C11 anonymous union: a system header.
 target_include_directories(inspace SYSTEM PRIVATE third_party/tsf)
 add_subdirectory(third_party/freetype)

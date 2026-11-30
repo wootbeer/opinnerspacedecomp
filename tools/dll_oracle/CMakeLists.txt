@@ -14,7 +14,7 @@ file(GLOB WIN_SOURCES ${PORT}/src/win/*.c)
 list(REMOVE_ITEM WIN_SOURCES ${PORT}/src/win/msgbox.c)
 set(PLATFORM_SOURCES ${PORT}/src/platform/platform_sdl.c ${PORT}/src/platform/platform_music.c
     ${PORT}/src/platform/music_seq.c ${PORT}/src/platform/music_tsf.c ${PORT}/src/platform/platform_pad.c)
-add_executable(port_calls port_calls.c ${PORT}/src/video.c ${PLATFORM_SOURCES}
+add_executable(port_calls port_calls.c ${PORT}/src/video.c ${PORT}/src/effects_none.c ${PLATFORM_SOURCES}
     ${WIN_SOURCES} ${GAME_SOURCES} ${PORT}/third_party/tsf/tsf.c)
 target_include_directories(port_calls PRIVATE ${PORT}/src ${PORT}/src/game ${PORT}/src/win
     ${PORT}/third_party)

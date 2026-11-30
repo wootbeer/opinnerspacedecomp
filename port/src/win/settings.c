@@ -104,6 +104,7 @@ static const Chooser SCREENS = {list_choice, LIST_SCREENS, NULL};
 static const Chooser WINDOW = {video_choice, VIDEO_WINDOW, video_set};
 static const Chooser SCALE = {video_choice, VIDEO_SCALE, video_set};
 static const Chooser FILTER = {video_choice, VIDEO_FILTER, video_set};
+static const Chooser BLOOM = {video_choice, VIDEO_BLOOM, video_set};
 static const Chooser SMOOTH = {tween_choice, 0, tween_set};
 static const Chooser PAD_KEYS = {pad_choice, 0, NULL};
 static const Chooser KEYBOARD_KEYS = {keyboard_choice, 0, NULL};
@@ -136,6 +137,7 @@ static const struct {
     {"Window", "Window:", &CHOICE, &WINDOW, "Windowed", 0, PORT_OPTIONS},
     {"Scale", "Scaling:", &CHOICE, &SCALE, DEFAULT_SCALE, 0, PORT_OPTIONS},
     {"Filter", "Filter:", &CHOICE, &FILTER, "Sharp", 0, PORT_OPTIONS},
+    {"Bloom", "Bloom:", &CHOICE, &BLOOM, "Off", 1, PORT_OPTIONS},
     {"Screen", "Screen:", &CHOICE, &SCREENS, "640x480", 1, PORT_OPTIONS},
     {"Interpolate", "Smooth motion:", &CHOICE, &SMOOTH, "0", 0, PORT_OPTIONS},
     {"MixChannels", "Mix channels:", &CHOICE, &MIX, "", 0, PORT_OPTIONS},
@@ -180,6 +182,14 @@ static void build_keyboard(Page *p)
     }
 }
 
+/* A list with one choice has nothing to choose: not shown. */
+static int offered(const Chooser *c)
+{
+    const char *value, *label;
+
+    return !c || c->choice(c->which, 1, &value, &label);
+}
+
 static void build_port(Page *p)
 {
     const PadBinding *b;
@@ -188,6 +198,8 @@ static void build_port(Page *p)
 
     p->n = 0;
     for (i = 0; i < SDL_arraysize(options); i++) {
+        if (!offered(options[i].chooser))
+            continue;
         r = &p->rows[p->n++];
         SDL_strlcpy(r->key, options[i].key, sizeof r->key);
         SDL_snprintf(r->label, sizeof r->label, "%s%s", options[i].label, options[i].restart ? " *" : "");

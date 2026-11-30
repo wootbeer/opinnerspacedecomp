@@ -18,7 +18,7 @@ typedef struct {
     int drawn;                /* pixels or palette changed since video_show() */
 } Framebuffer;
 
-int  video_open(const char *title, int width, int height);
+int  video_open(const char *name, int width, int height);
 void video_close(void);
 /* The game's screen ([Port] Screen=WxH): a new, black framebuffer of
  * that size, before anything draws. */
@@ -48,8 +48,9 @@ void video_present_frames(const char *dir);
 
 /* How the host window shows the picture (port/README.md "Display"):
  * options with named choices, set by their INI values. */
-enum { VIDEO_WINDOW, VIDEO_SCALE, VIDEO_FILTER, VIDEO_OPTIONS };
-/* Choice i of an option: its INI value and label; 0 past the last. */
+enum { VIDEO_WINDOW, VIDEO_SCALE, VIDEO_FILTER, VIDEO_BLOOM, VIDEO_OPTIONS };
+/* Choice i of an option: its INI value and label; 0 past the last (and
+ * past the first when the others cannot be had: Bloom without GPU effects). */
 int  video_choice(int option, int i, const char **value, const char **label);
 /* Takes effect at once; an unknown value is the first choice. */
 void video_set(int option, const char *value);

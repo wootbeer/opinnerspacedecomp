@@ -1,4 +1,5 @@
 #include "video.h"
+#include "effects.h"
 #include "platform/platform.h"
 #include "win/tween.h"
 
@@ -6,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+static const char *title;
 static SDL_Window *window;
 static SDL_Renderer *renderer;
 static SDL_Texture *texture;
@@ -75,16 +77,34 @@ static const struct Filter {
     {{"CRT", "CRT"}, 1, SDL_SCALEMODE_LINEAR, 0.45f, 0.3f, 0.35f},
 };
 
+/* Bloom: a glow added around the picture's bright pixels, strength
+ * times its blurred bright pass (GPU effects only, effects.h). */
+static const struct Bloom {
+    Named name;
+    float strength;
+} blooms[] = {
+    {{"Off", "Off"}, 0},
+    {{"Light", "Light"}, 0.35f},
+    {{"Strong", "Strong"}, 0.7f},
+};
+
 static int chosen[VIDEO_OPTIONS];
+
+static void apply_window(void);
+static void apply_effects(void);
+static int always(void);
 
 static const struct {
     const void *table;
     size_t size;                /* of an entry, whose first member is its Named */
     int count;
+    int (*offered)(void);       /* choices past the first can be had */
+    void (*apply)(void);        /* on a change, or NULL */
 } options[VIDEO_OPTIONS] = {
-    [VIDEO_WINDOW] = {windows, sizeof windows[0], SDL_arraysize(windows)},
-    [VIDEO_SCALE] = {scales, sizeof scales[0], SDL_arraysize(scales)},
-    [VIDEO_FILTER] = {filters, sizeof filters[0], SDL_arraysize(filters)},
+    [VIDEO_WINDOW] = {windows, sizeof windows[0], SDL_arraysize(windows), always, apply_window},
+    [VIDEO_SCALE] = {scales, sizeof scales[0], SDL_arraysize(scales), always, NULL},
+    [VIDEO_FILTER] = {filters, sizeof filters[0], SDL_arraysize(filters), always, NULL},
+    [VIDEO_BLOOM] = {blooms, sizeof blooms[0], SDL_arraysize(blooms), effects_possible, apply_effects},
 };
 
 /* Textures made for the current place: the sharp upscale, the scanlines
@@ -97,28 +117,67 @@ static struct {
 
 static VideoRect windowed, first;
 static int settled;             /* first is known */
+static int effects;             /* the renderer is effects_open's */
 
-int video_open(const char *title, int width, int height)
+/* The hidden window and its renderer, SDL's choice or the GPU effects'. */
+static int open_window(int with_effects)
 {
-    window = SDL_CreateWindow(title, width, height,
-                              SDL_WINDOW_HIDDEN | (platform_full_screen() ? SDL_WINDOW_FULLSCREEN : SDL_WINDOW_RESIZABLE));
+    SDL_WindowFlags flags = SDL_WINDOW_HIDDEN | (platform_full_screen() ? SDL_WINDOW_FULLSCREEN : SDL_WINDOW_RESIZABLE);
+
+    window = SDL_CreateWindow(title, windowed.w, windowed.h, flags | (with_effects ? SDL_WINDOW_VULKAN : 0));
     if (!window)
         return 0;
-    renderer = SDL_CreateRenderer(window, NULL);
-    if (!renderer)
+    renderer = with_effects ? effects_open(window) : SDL_CreateRenderer(window, NULL);
+    if (!renderer) {
+        SDL_DestroyWindow(window);
         return 0;
+    }
+    effects = with_effects;
     /* A present waiting for the display's refresh would hold up the
      * game, whose pace is its own (NOTES-port.md "Game speed"). */
     SDL_SetRenderVSync(renderer, 0);
-    SDL_Log("video: %s renderer", SDL_GetRendererName(renderer));
+    SDL_Log("video: %s renderer%s", SDL_GetRendererName(renderer), effects ? " with effects" : "");
+    return 1;
+}
+
+int video_open(const char *name, int width, int height)
+{
+    title = name;
     windowed = (VideoRect){VIDEO_NOWHERE, VIDEO_NOWHERE, width, height};
-    return video_set_screen(width, height);
+    return open_window(0) && video_set_screen(width, height);
+}
+
+static SDL_Texture *screen_texture(int width, int height)
+{
+    return SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
+}
+
+/* A bloom chosen before the window is first shown (INSPACE.INI at start)
+ * makes the window again for the GPU effects; later, it waits for the next
+ * start unless they are on.  Without them the window stays as it is. */
+static void apply_effects(void)
+{
+    SDL_Window *old_window = window;
+    SDL_Renderer *old_renderer = renderer;
+
+    if (effects || blooms[chosen[VIDEO_BLOOM]].strength <= 0 || !(SDL_GetWindowFlags(window) & SDL_WINDOW_HIDDEN))
+        return;
+    if (!open_window(1)) {
+        window = old_window;
+        renderer = old_renderer;
+        return;
+    }
+    SDL_zero(made);
+    SDL_DestroyRenderer(old_renderer); /* and its textures */
+    SDL_DestroyWindow(old_window);
+    texture = screen_texture(fb.width, fb.height);
+    apply_window();
 }
 
 int video_set_screen(int width, int height)
 {
     uint8_t *pixels = calloc((size_t)width * height, 1);
-    SDL_Texture *t = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
+    SDL_Texture *t = screen_texture(width, height);
 
     if (!pixels || !t) {
         free(pixels);
@@ -162,6 +221,11 @@ static void stretch(float best, float rx, float ry, float *sx, float *sy)
     *sy = ry;
 }
 
+static int always(void)
+{
+    return 1;
+}
+
 static const Named *named(int option, int i)
 {
     return (const Named *)((const char *)options[option].table + (size_t)i * options[option].size);
@@ -169,7 +233,8 @@ static const Named *named(int option, int i)
 
 int video_choice(int option, int i, const char **value, const char **label)
 {
-    if (option < 0 || option >= VIDEO_OPTIONS || i < 0 || i >= options[option].count)
+    if (option < 0 || option >= VIDEO_OPTIONS || i < 0 || i >= options[option].count ||
+        (i > 0 && !options[option].offered()))
         return 0;
     *value = named(option, i)->value;
     *label = named(option, i)->label;
@@ -204,8 +269,8 @@ void video_set(int option, const char *value)
     for (i = 0; i < options[option].count; i++)
         if (value && !SDL_strcasecmp(value, named(option, i)->value))
             chosen[option] = i;
-    if (option == VIDEO_WINDOW)
-        apply_window();
+    if (options[option].apply)
+        options[option].apply();
     pending = 1;
 }
 
@@ -306,6 +371,7 @@ void video_close(void)
     SDL_DestroyTexture(made.scan);
     SDL_DestroyTexture(made.mask);
     SDL_DestroyTexture(texture);
+    effects_close();
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
 }
@@ -511,6 +577,7 @@ static void draw(void)
         SDL_SetTextureBlendMode(pic, SDL_BLENDMODE_NONE);
         SDL_SetTextureColorModFloat(pic, 1, 1, 1);
     }
+    effects_bloom(texture, &dst, blooms[chosen[VIDEO_BLOOM]].strength);
 }
 
 static void present(void)

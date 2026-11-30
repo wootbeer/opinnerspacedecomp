@@ -2206,7 +2206,7 @@ accelerators keep 1994's keys. The pad's keys (input_key) are never
 mapped. The table is read again on the next key-down after the settings
 screen's OK (input_reload).
 
- `[Port] Window`, `Scale`, `Filter`)
+ `[Port] Window`, `Scale`, `Filter`, `Bloom`)
 
 - **Not 1994's:** how the host window shows the 640x480 framebuffer. The
   game's `Full` (Display Options) is its main window covering the Win16
@@ -2234,12 +2234,43 @@ screen's OK (input_reload).
   are remade only when the picture's size changes. Everything is
   SDL_Renderer API, so it works on every backend (Direct3D 11/12, OpenGL,
   OpenGL ES 2 on Android, Vulkan, Metal, software).
-- **Shaders, not used:** SDL 3.2's renderer has no custom shaders; the
-  GPU API (SDL_gpu) would need the presentation rewritten on it and each
-  shader compiled for SPIR-V, DXIL/DXBC and MSL (SDL_shadercross, a new
-  build dependency), and does not run on OpenGL ES (older Android). The
-  blend-mode passes give scanlines and a mask, not curvature, convergence
-  or a phosphor blur; those would need the GPU API.
+- **Shaders (GPU effects, `[Port] Bloom`; src/effects.c):** SDL 3.4's
+  2D renderer takes custom fragment shaders (SDL_CreateGPURenderState),
+  but only its "gpu" backend (SDL_gpu on Vulkan, Direct3D 12 or Metal),
+  and each backend wants its own format (SPIR-V, DXIL, MSL). The port
+  ships SPIR-V only: GLSL in src/shaders, compiled by glslc at build time
+  into `<build>/shaders/*.frag.h` (words included by effects.c; nothing
+  binary in the repository). So effects run where SDL_gpu runs on Vulkan
+  (Linux, Windows with a Vulkan driver, Steam Deck); DXIL (dxc) and MSL
+  (SDL_shadercross or spirv-cross) would add Direct3D 12 and Metal.
+  Without glslc or SDL 3.4, and on Android (OpenGL ES; SDL's Vulkan GPU
+  renderer there is left for later), effects_none.c is built instead and
+  nothing changes (checked: SDL 3.2.26 builds without warnings).
+  The renderer is chosen with the window: SDL's default (OpenGL, Direct3D
+  11, ...) as before, and a window can't move between graphics APIs, so
+  a Bloom other than Off in INSPACE.INI, applied before the window is
+  first shown (settings_start), makes a second hidden window with
+  SDL_WINDOW_VULKAN and a "gpu" renderer whose device must take SPIR-V
+  (SDL_PROP_RENDERER_CREATE_GPU_SHADERS_SPIRV_BOOLEAN), then drops the
+  first (and its textures) and remakes the framebuffer texture; if that
+  fails the first stays. Later changes apply at once on the GPU renderer
+  and at the next start otherwise. The settings screen hides a list with
+  one choice: video_choice offers Bloom's Light and Strong only when
+  SDL_GPUSupportsShaderFormats(SPIRV, "vulkan") (checked once).
+- **Bloom:** after the filter, from the framebuffer texture (not the
+  filtered picture, so it is the same for every filter and window size):
+  a bright pass (each pixel times smoothstep(0.6, 1.0) of its largest
+  channel) into a target of half the picture's size (linear, so 2x2
+  averaged), a 9-tap Gaussian (sigma about 2 texels, five linear
+  fetches) across and then down between two such targets, and the result
+  drawn over the picture's place with SDL_BLENDMODE_ADD and colour mod
+  0.35 (Light) or 0.7 (Strong). Glow reaches about 8 framebuffer pixels.
+  Vsync stays off and pacing is unchanged. Cost (present time per picture,
+  `--frame-stats`, title screen, 1280x960 window, Xvfb; the only Vulkan
+  here is Mesa's lavapipe, a CPU rasteriser, so relative only): OpenGL
+  (llvmpipe) Sharp 4.7 ms, GPU renderer without bloom (SDL_RENDER_DRIVER=gpu)
+  7.1, with Light 11.9, Strong 12.5-13; CRT 9.3, CRT and Strong 16-17. On
+  a real GPU the passes are four small quads and one window-sized one.
 - **Cost:** CPU work per picture is the 640x480 conversion, as before,
   plus a few draw calls. Measured with `--frame-stats` (present time per
   picture, title screen, 1920x1080 window, SDL's software renderer, the
