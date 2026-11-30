@@ -122,6 +122,11 @@ elseif(ANDROID)
 elseif(NOT MSVC)
     target_link_libraries(inspace PRIVATE m)
 endif()
+# The Linux package (README.md "Linux and Steam Deck") has libSDL3.so.0
+# next to the program; it comes before the build's own SDL3.
+if(UNIX AND NOT APPLE AND NOT ANDROID)
+    set_target_properties(inspace PROPERTIES BUILD_RPATH "$ORIGIN")
+endif()
 
 # The game's arithmetic follows the 1994 compiler: 16-bit int arithmetic is
 # made explicit with casts (tools/port_int16.py), and 32-bit (long)

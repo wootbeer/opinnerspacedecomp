@@ -108,6 +108,13 @@ Checks that need a person, real hardware or the original game. Items move to
       "1/2x Scale" (INI VScale/SScale still work). Should Modern be the
       default?
 
+- [ ] Linux / Steam Deck package (innerspace-linux-*.tar.gz): runs on the
+      Deck in Desktop and Game Mode (Add a Non-Steam Game), controls as a
+      gamepad (choose a Gamepad layout in Steam if they act as a mouse),
+      PipeWire sound, a .sf2 picked in Alt+P for music, Bloom on the Deck's
+      Vulkan. Needs glibc 2.38 (current SteamOS); Wayland and gamescope
+      untested.
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).

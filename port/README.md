@@ -138,6 +138,46 @@ user's folders: see "Drives and file names".
 Windows: `cmake -S port -B build-win -DCMAKE_TOOLCHAIN_FILE=<mingw.cmake>
 -DCMAKE_PREFIX_PATH=<SDL3 Windows install>`.
 
+## Linux and Steam Deck
+
+Experimental. The Linux x86_64 package (`innerspace-linux-<commit>.tar.gz`)
+holds `innerspace`, `libSDL3.so.0`, `fonts/`, the licences and
+READ-ME-FIRST.txt. On Linux the program looks for `libSDL3.so.0` in its
+own folder first (RUNPATH `$ORIGIN`, CMakeLists.txt), then the system's,
+so no launcher script is needed.
+
+Building it (Ubuntu 24.04 here, which makes it need glibc 2.38, as SDL
+built there does: current SteamOS and distributions from late 2023 on;
+older SteamOS 3 releases may lack it):
+
+- SDL 3.4 with the Deck's backends: the SDL configure finds them from the
+  dev packages (Debian/Ubuntu: `libwayland-dev libxkbcommon-dev
+  libdecor-0-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev
+  libxi-dev libxss-dev libxtst-dev libpipewire-0.3-dev libpulse-dev
+  libasound2-dev libudev-dev libusb-1.0-0-dev libdbus-1-dev
+  libvulkan-dev libegl-dev libgles-dev libdrm-dev libgbm-dev`); all are
+  loaded at run time, so a missing one only turns its backend off. Check
+  CMake's summary for Wayland, X11, PipeWire, PulseAudio, ALSA, Vulkan,
+  HIDAPI and libudev.
+- `cmake -S port -B build -DCMAKE_BUILD_TYPE=Release
+  -DCMAKE_PREFIX_PATH=<SDL3 install>`, `cmake --build build`.
+- Package: `innerspace`, `fonts/` (both from `build/`), the SDL
+  install's `lib/libSDL3.so.0.*` renamed `libSDL3.so.0`, `strip
+  --strip-unneeded` on both, `third_party/liberation/LICENSE` as
+  `fonts/LICENSE`, `third_party/freetype/FTL.TXT` and SDL's LICENSE.txt.
+- `objdump -T innerspace libSDL3.so.0 | grep -o 'GLIBC_[0-9.]*' | sort -uV
+  | tail -1` is the oldest glibc it runs on.
+
+On the Steam Deck: copy the files into the game folder in Desktop Mode,
+add `innerspace` to Steam (Games, Add a Non-Steam Game), and start it from
+Game Mode. Steam Input gives the game the Deck's controls as a gamepad
+("Gamepad"); Back + Start (View + Menu) opens the settings screen. Music
+needs a SoundFont: put a .sf2 in the game folder and pick it there. Bloom
+needs Vulkan (the Deck has it). Under gamescope, if the picture
+misbehaves, the launch option `SDL_VIDEO_DRIVER=x11 %command%` makes SDL
+use XWayland. Only tested headless and under Xvfb (X11, Mesa lavapipe
+Vulkan); Wayland, gamescope and the Deck itself are untested.
+
 ## Android
 
 `android/` is a Gradle project (SDL3's android-project layout): the app
