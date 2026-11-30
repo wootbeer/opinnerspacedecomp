@@ -1769,6 +1769,42 @@ FreeWave, Pump, CloseChannel, CloseSession).
 - **Not ported:** the joystick (ordinal 41, the NotifyClass timer, its
   dialog 9:40da), the never-read DS:227c (the MIDI device's
   capabilities) and DS:0cf6.
+- **Channels in 1994.** WAVEMIX.DLL mixed at most 8 channels; the game's
+  Mix Channels (1-8, INI MixChannels, 4 when absent) is how many the DLL
+  opens, its table (DS:1760) holds 8.  A sound starts at once on the
+  channel 9:11f4 picks; with every channel busy that is the one playing
+  longest (not the followed sound nor a voice in view), whose sound is
+  cut off.  Sounds are dropped only by 9:10ae's rules and the quiet
+  times, never for want of a channel.  The mix is mono: Stereo Effect
+  and the 3-D Dynamic system only set the device's left and right volume
+  from the followed sound (ordinal 8), for everything playing; the port
+  does the same, so there is no stereo to add.
+- **Port: more channels** (`[Port] MixChannels=16` or `32`, default
+  empty: the game's count).  With the game on WaveMix (Mix Channels 2 or
+  more) the DLL's table and WaveMix open that many channels instead;
+  9:11f4's rules are unchanged, they only find a free channel more often,
+  so fewer sounds cut off another (shots, hits and explosions overlap
+  instead of the oldest stopping short).  One channel (sndPlaySound)
+  stays one.  The Audio Options dialog still shows and writes the game's
+  count.  Changed on the settings screen it applies at once (what is
+  playing stops; the channels are reopened).  The log's last lines give
+  `sound: N started on C channels, K cutting off one playing`.  In a
+  run of heavy firing (--audio-dump, the same keys): 6 channels
+  (the game folder's INI) 103 started, 36 cut off; 16 and 32 channels
+  113 started, none cut off.
+- **Port: reverb** (`[Port] Reverb=Light` or `Medium`, default off;
+  reverb.c): a small Freeverb-style reverberator (per side 8 damped
+  combs in parallel, then 4 allpasses; Freeverb's delays at a quarter
+  for the effects stream's 11025 Hz, the right side's 6 samples longer)
+  on the effects after the device volume, in wavemix.c's mixing; the
+  music is not touched.  The dry sound is lowered (0.85, 0.75) to leave
+  room for the tail (0.2, 0.3), so the mix does not clip: on a dump of
+  heavy firing, peaks 31128 (off), 30603 (Light), 31529 (Medium), no
+  sample clipped; the RMS falls about 12% and 17%.  It costs about 17-23
+  us per 512-frame buffer (46 ms of sound), under 0.1% of a core.  A
+  tiny constant on the input keeps the dying tail out of denormal floats
+  (without it 0.3-0.5 ms per buffer).  It starts from silence when its
+  strength changes; applied at once.
 
 ### Music
 

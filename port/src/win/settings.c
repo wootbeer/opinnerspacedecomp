@@ -13,6 +13,8 @@
 #include "theme.h"
 #include "tween.h"
 #include "user.h"
+#include "ispace.h"
+#include "reverb.h"
 
 #define INI "INSPACE.INI"
 #define CB_GETCOUNT (WM_USER + 6)
@@ -105,6 +107,8 @@ static const Chooser FILTER = {video_choice, VIDEO_FILTER, video_set};
 static const Chooser SMOOTH = {tween_choice, 0, tween_set};
 static const Chooser PAD_KEYS = {pad_choice, 0, NULL};
 static const Chooser KEYBOARD_KEYS = {keyboard_choice, 0, NULL};
+static const Chooser MIX = {ispace_sound_mix_choice, 0, ispace_sound_mix_set};
+static const Chooser REVERB = {reverb_choice, 0, reverb_set};
 
 /* Phones and tablets fit the picture to the screen, as before. */
 #ifdef SDL_PLATFORM_ANDROID
@@ -134,6 +138,8 @@ static const struct {
     {"Filter", "Filter:", &CHOICE, &FILTER, "Sharp", 0, PORT_OPTIONS},
     {"Screen", "Screen:", &CHOICE, &SCREENS, "640x480", 1, PORT_OPTIONS},
     {"Interpolate", "Smooth motion:", &CHOICE, &SMOOTH, "0", 0, PORT_OPTIONS},
+    {"MixChannels", "Mix channels:", &CHOICE, &MIX, "", 0, PORT_OPTIONS},
+    {"Reverb", "Reverb:", &CHOICE, &REVERB, "", 0, PORT_OPTIONS},
     {"DefendersFrom", "Defenders:", &WAVES, NULL, "", 0, GAMEPLAY},
 };
 

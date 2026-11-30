@@ -27,6 +27,12 @@ rules from it on; `Never` or 0 gives none at all. It applies from the
 next wave set up; a wave in progress or restored keeps its defenders.
 (NOTES-port.md "Icons' defenders")
 
+`MixChannels` (16 or 32) and `Reverb` change the 1994 sound: with more
+channels than the game's Mix Channels (at most 8 in 1994) a new sound
+cuts off a playing one less often; the reverb adds a tail to the effects
+and lowers them a little. Empty or absent (the default) both are 1994's
+mix. (NOTES-port.md "Sound and music")
+
 The other `[Port]` keys only connect the game to the machine and change
 nothing in play: `Drive<letter>` (a host folder as a DOS drive),
 `Pad<button>` (keys a gamepad button sends) and `SoundFont` (music on a

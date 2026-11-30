@@ -270,6 +270,11 @@ void ispace_sound_path(char *path, size_t size);    /* INI SndPath with its '\' 
 void ispace_sound_read_settings(void);       /* 9:22ca */
 void ispace_sound_mix_volumes(void);         /* 9:0a9e */
 int16_t ispace_sound_channels(void);         /* DS:219e MixChannels */
+/* [Port] MixChannels: the settings screen's choices and their effect;
+ * the log's line on the sounds started and cut off (at exit). */
+int ispace_sound_mix_choice(int which, int i, const char **value, const char **label);
+void ispace_sound_mix_set(int which, const char *value);
+void ispace_sound_log(void);
 HINSTANCE ispace_sound_library(int n);       /* DS:068c: SND_FX.DLL (0), <Language>_FX.DLL (1) */
 /* 9:331a after the Audio Options dialog's INI writes: the sound DLLs and
  * the mixer as the new settings and channel count say. */

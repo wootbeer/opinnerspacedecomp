@@ -10,7 +10,9 @@
  * each channel plays and follows one sound: ordinal 8 sets the wave
  * device's left and right volume, for everything playing, from where
  * that sound is.  The DLL looked for WAVEMIX.DLL in the Windows folder;
- * the port's is always there. */
+ * the port's is always there.  [Port] MixChannels (16 or 32) opens more
+ * WaveMix channels than the game's count, the table growing with them. */
+#include <SDL3/SDL_log.h>
 #include <SDL3/SDL_stdinc.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,8 +23,9 @@
 #define INI "INSPACE.INI"
 #define APP "Inner Space"
 #define SOUNDS 0x52             /* ids 0-0x51 */
-#define MAX_CHANNELS 8
-#define NO_CHANNEL MAX_CHANNELS /* DS:21a2 following nothing: a ninth slot */
+#define GAME_CHANNELS 8         /* the DLL's table */
+#define MAX_CHANNELS 32         /* the port's, for [Port] MixChannels */
+#define NO_CHANNEL MAX_CHANNELS /* DS:21a2 following nothing: a slot past the last */
 #define RES_TYPE 100            /* the sounds' resource type; id 100 + sound */
 #define FAR_X -6000             /* a position for sounds from nowhere: full volume */
 #define PRELOAD_X -11111        /* load the sound, do not play it */
@@ -71,6 +74,9 @@ static struct {
     HINSTANCE lib[2];           /* DS:068c: SND_FX.DLL, <Language>_FX.DLL */
     int16_t lib_refs[2];        /* DS:19d8 */
     int16_t channels;           /* DS:219e MixChannels */
+    int16_t open;               /* the channels in the table: channels, or [Port] MixChannels */
+    int16_t port_channels;      /* [Port] MixChannels (0: the game's) */
+    long started, cut;          /* sounds started; of them, on a busy channel */
     int16_t opened;             /* DS:219c */
     HANDLE session;             /* DS:21aa */
     int16_t active;             /* DS:2222 */
@@ -289,7 +295,7 @@ static void stop_all(void)
     if (snd.session && snd.active)
         WaveMixFlushChannel(snd.session, 0, WMIX_ALL);
     snd.busy = snd.on_screen_count = 0;
-    for (i = 0; i < snd.channels; i++)
+    for (i = 0; i < snd.open; i++)
         memset(&snd.ch[i], 0, sizeof snd.ch[i]);
     if (snd.channels == 1)
         sndPlaySound(NULL, 0);
@@ -320,7 +326,7 @@ static LRESULT notify_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     }
     memset(&snd.ch[c], 0, sizeof snd.ch[c]);
     snd.on_screen_count = 0;
-    for (i = 0; i < snd.channels; i++)
+    for (i = 0; i < snd.open; i++)
         if (snd.ch[i].on_screen)
             snd.on_screen_count++;
     snd.busy--;
@@ -365,6 +371,12 @@ static void close_mixer(int force)
     snd.active = 0;
 }
 
+/* The channels WaveMix mixes: the game's, or [Port] MixChannels' more. */
+static int16_t table_size(void)
+{
+    return snd.channels > 1 && snd.port_channels > snd.channels ? snd.port_channels : snd.channels;
+}
+
 /* 9:04e0: MixChannels channels of WaveMix, or sndPlaySound for one.
  * restart closes it first (the Audio Options dialog's new channel
  * count); one_channel forces sndPlaySound (mode 0's negative width).
@@ -373,8 +385,8 @@ static void close_mixer(int force)
 static void open_mixer(int restart, int one_channel)
 {
     snd.channels = GetPrivateProfileInt(APP, "MixChannels", 4, INI);
-    if (snd.channels > MAX_CHANNELS)
-        snd.channels = MAX_CHANNELS;
+    if (snd.channels > GAME_CHANNELS)
+        snd.channels = GAME_CHANNELS;
     if (one_channel)
         snd.channels = 1;
     if (restart) {
@@ -388,12 +400,13 @@ static void open_mixer(int restart, int one_channel)
         snd.notify = CreateWindow(NOTIFY_CLASS, NULL, WS_OVERLAPPEDWINDOW, 0, 0, 0, 0, 0, 0,
                                   ispace_module(), NULL);
     stop_all();
+    snd.open = table_size();
     if (snd.channels == 1) {
         snd.session = 0;
         return;
     }
     snd.session = WaveMixConfigureInit();
-    if (!snd.session || WaveMixOpenChannel(snd.session, snd.channels, WMIX_OPENCOUNT))
+    if (!snd.session || WaveMixOpenChannel(snd.session, snd.open, WMIX_OPENCOUNT))
         return;
     WaveMixActivate(snd.session, 1);
     snd.active = 1;
@@ -469,6 +482,43 @@ void ispace_sound_apply(int16_t channels)
     if (reload)
         for (i = 0; i < SOUNDS; i++)
             load_wave(i, 0);
+}
+
+/* [Port] MixChannels: the choices, and the table regrown at once
+ * (everything playing stopped). */
+int ispace_sound_mix_choice(int which, int i, const char **value, const char **label)
+{
+    static const char *const choices[][2] = {{"", "1994 (Mix Channels)"}, {"16", "16"}, {"32", "32"}};
+
+    (void)which;
+    if (i < 0 || i >= (int)SDL_arraysize(choices))
+        return 0;
+    *value = choices[i][0];
+    *label = choices[i][1];
+    return 1;
+}
+
+void ispace_sound_mix_set(int which, const char *value)
+{
+    int16_t n = (int16_t)SDL_clamp(SDL_atoi(value), 0, MAX_CHANNELS);
+
+    (void)which;
+    if (n == snd.port_channels)
+        return;
+    snd.port_channels = n;
+    if (!snd.session)
+        return;
+    stop_all();
+    snd.open = table_size();
+    WaveMixOpenChannel(snd.session, snd.open, WMIX_OPENCOUNT);
+}
+
+/* The log's line on the sounds started and those that cut one off. */
+void ispace_sound_log(void)
+{
+    if (snd.started)
+        SDL_Log("sound: %ld started on %d channels, %ld cutting off one playing", snd.started, snd.open,
+                snd.cut);
 }
 
 int16_t ispace_sound_channels(void)
@@ -728,14 +778,14 @@ static int16_t pick_channel(int16_t a)
     int16_t i, pick = 0;
 
     if (a != 0x2b && a != 0x27 && a != 8 && a != 0x14)
-        for (i = 0; i < snd.channels; i++)
+        for (i = 0; i < snd.open; i++)
             if (snd.ch[i].id == a && snd.ch[i].start + 80 > GetCurrentTime())
                 return i;
-    for (i = 0; i < snd.channels; i++)
+    for (i = 0; i < snd.open; i++)
         if (!snd.ch[i].id)
             return i;
     oldest = GetCurrentTime() + 500;
-    for (i = 0; i < snd.channels; i++)
+    for (i = 0; i < snd.open; i++)
         if (snd.ch[i].start < oldest && i != snd.followed_ch && (!snd.ch[i].voice || !snd.ch[i].on_screen)) {
             pick = i;
             oldest = snd.ch[i].start;
@@ -773,6 +823,8 @@ static int start_sound(int16_t a, const char *path, int16_t loops, int16_t take,
     }
     if (!ok)
         return 0;
+    snd.started++;
+    snd.cut += ch->id != 0;
     if (!ch->id)
         snd.busy++;
     if (r && !ch->on_screen)

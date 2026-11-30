@@ -234,6 +234,14 @@ game, on the settings screen ("Settings screen").
   sprites and the stars at places between their last two; shots,
   explosions and the rest stay as the game drew them. Everything is
   shown one step later than without it (NOTES-port.md "Smooth motion").
+- `MixChannels=16` or `32` (Mix channels on the settings screen; empty, the
+  default, is the game's own Mix Channels, 1-8 in Game Settings, Audio):
+  with the game's sound on WaveMix (Mix Channels 2 or more), that many
+  channels instead, so a new sound cuts off a playing one less often in
+  busy fights. Applies at once (what is playing stops).
+- `Reverb=Light` or `Reverb=Medium` (default off): a light reverb on the
+  sound effects (not the music), the effects a little quieter to leave
+  room for it. Applies at once (NOTES-port.md "Sound and music").
 - `DefendersFrom=<wave>`: changes 1994 play. Icons create no defenders
   before that wave; from it on, 1994's rules (more defenders at higher
   waves, the Detail and Complex limits). `Never` (or 0): no defenders at
@@ -268,7 +276,10 @@ time counts in the game. On it:
   the screen is drawn again in it), the window (`Window`), the scaling
   (`Scale`) and the filter (`Filter`) of "Display", applied on OK, the
   screen size (`Screen`, from the next start) and Smooth motion
-  (`Interpolate`, experimental: Off or On).
+  (`Interpolate`, experimental: Off or On), the sound's Mix channels
+  (`MixChannels`: 1994, the game's own count, 16 or 32) and Reverb
+  (`Reverb`: Off, Light or Medium), applied on OK. The game's own sound
+  settings are in Game Settings, Audio.
 - Gameplay (changes 1994 play; from the next wave): Defenders
   (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never; a wave
   set in INSPACE.INI that is not in the list is kept and shown.

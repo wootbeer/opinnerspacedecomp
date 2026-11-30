@@ -92,6 +92,10 @@ Checks that need a person, real hardware or the original game. Items move to
       crowded waves and explosions over ships (only a quiet opening was
       checked). Off in races and the Inner Demon.
 
+- [ ] Sound (Alt+P): Mix channels 16/32 in a big fight (sounds overlap
+      instead of being cut short; mix denser); Reverb Light/Medium (short
+      room tail on effects, effects a little quieter, no crackle).
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).

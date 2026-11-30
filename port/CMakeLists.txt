@@ -71,6 +71,7 @@ target_sources(inspace PRIVATE
     src/win/ne.c
     src/win/pad.c
     src/win/profile.c
+    src/win/reverb.c
     src/win/scrollbar.c
     src/win/settings.c
     src/win/startup.c

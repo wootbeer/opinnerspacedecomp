@@ -5,6 +5,7 @@
 #include "user.h"
 #include "win.h"
 #include "globals.h"
+#include "ispace.h"
 
 int win_init(void)
 {
@@ -33,6 +34,7 @@ int win_init(void)
 void win_exit(void)
 {
     settings_exit();
+    ispace_sound_log();
 }
 
 int win_run(const char *cmdline)

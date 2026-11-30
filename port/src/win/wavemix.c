@@ -4,7 +4,7 @@
  * WaveMix kept them for a mono session (the game's are all so); every
  * sample frame the playing waves are added, clipped to 8 bits as WaveMix
  * did, and sent to both sides at the device's left and right volume
- * (waveOutSetVolume).  Mixing runs on the platform's audio thread; the
+ * (waveOutSetVolume), then [Port] Reverb's tail (reverb.c).  Mixing runs on the platform's audio thread; the
  * state it reads is changed only under platform_audio_lock. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,9 +12,10 @@
 
 #include "user.h"
 #include "platform/platform.h"
+#include "reverb.h"
 
 #define RATE 11025
-#define CHANNELS 8              /* WaveMix's most */
+#define CHANNELS 32             /* WaveMix's most was 8; more for [Port] MixChannels */
 #define SESSION 1               /* the one session */
 
 struct MixWave {
@@ -72,6 +73,7 @@ static void mix_frames(int16_t *out, int count, void *user)
         out[2 * i] = (int16_t)(s * 256 * (long)mix.vol_left / 0xffff);
         out[2 * i + 1] = (int16_t)(s * 256 * (long)mix.vol_right / 0xffff);
     }
+    reverb_process(out, count);
 }
 
 /* The output device, opened on first use; 0 when there is none. */
