@@ -1,7 +1,7 @@
-/* The port's settings screen: its own INSPACE.INI [Port] options and the
- * gamepad's keys in one dialog in the look of the game's (Helv 8, Windows
- * 3.1 controls), built from the table below, and the keyboard's controls
- * in a second one that its Keyboard... button opens; OK writes what
+/* The port's settings screen: its own INSPACE.INI [Port] options in one
+ * dialog in the look of the game's (Helv 8, Windows 3.1 controls), built
+ * from the table below, and the keyboard's controls and the gamepad's
+ * keys in two more that its Keyboard... and Gamepad... buttons open; OK writes what
  * changed, Cancel nothing (port/README.md "Settings screen").  It is a modal
  * dialog of another task, as WinHelp was: the game's idle check (2:11f8)
  * sees another task's window active and stops the game (and its music),
@@ -44,7 +44,8 @@
 #define DROP_H 80               /* a combo box with its list */
 #define BUTTON_W 50
 #define ID_KEYBOARD 3           /* the Keyboard... button */
-#define ID_1994 4               /* the 1994 keys button */
+#define ID_DEFAULTS 4           /* a page's button that puts every row back */
+#define ID_GAMEPAD 5            /* the Gamepad... button */
 #define BUTTON_H 14
 #define DIALOG_W (4 * MARGIN + COLUMNS * COLUMN_W + (COLUMNS - 1) * MARGIN) /* columns inside group boxes */
 
@@ -152,7 +153,7 @@ static const struct {
 static const char *const pad_keys[] = {"Return", "Escape", "Space", "Tab", "P", "Alt+G", SETTINGS_KEYS, "H", "R",
                                        "Up", "Down", "Left", "Right", "Ctrl", "CapsLock", "None"};
 
-enum { PAGE_PORT, PAGE_KEYBOARD, PAGES };
+enum { PAGE_PORT, PAGE_KEYBOARD, PAGE_GAMEPAD, PAGES };
 
 /* A dialog's rows and their values when it opened. */
 typedef struct {
@@ -195,7 +196,6 @@ static int offered(const Chooser *c)
 
 static void build_port(Page *p)
 {
-    const PadBinding *b;
     Row *r;
     size_t i;
 
@@ -211,7 +211,16 @@ static void build_port(Page *p)
         r->def = options[i].def;
         r->section = options[i].section;
     }
-    for (i = 0; (b = pad_binding((int)i)) && p->n < MAX_ROWS; i++) {
+}
+
+static void build_gamepad(Page *p)
+{
+    const PadBinding *b;
+    Row *r;
+    int i;
+
+    p->n = 0;
+    for (i = 0; (b = pad_binding(i)) && p->n < MAX_ROWS; i++) {
         r = &p->rows[p->n++];
         SDL_snprintf(r->key, sizeof r->key, "Pad%s", b->name);
         SDL_snprintf(r->label, sizeof r->label, "%s:", b->label);
@@ -487,20 +496,40 @@ static int put_rows(Tpl *t, const Page *p)
     return y;
 }
 
-/* Below the rows: on the first page the Keyboard... button and the note
- * on *, on the keyboard's the 1994 keys button; then OK and Cancel. */
-static uint32_t make_template(Tpl *t, const Page *p, const char *title)
+/* Each page: its title, its rows, the buttons left of OK and Cancel
+ * (the first page's open the other pages; the others' put their rows
+ * back), and a note after them. */
+typedef struct {
+    int id;
+    const char *label;
+} Button;
+
+static const struct {
+    const char *title;
+    void (*build)(Page *p);
+    Button buttons[2];
+    const char *note;
+} pages[PAGES] = {
+    [PAGE_PORT] = {"Port Settings", build_port, {{ID_KEYBOARD, "Keyboard..."}, {ID_GAMEPAD, "Gamepad..."}},
+                   "* At the next start."},
+    [PAGE_KEYBOARD] = {"Port Settings: Keyboard", build_keyboard, {{ID_DEFAULTS, "1994 keys"}, {0, NULL}}, NULL},
+    [PAGE_GAMEPAD] = {"Port Settings: Gamepad", build_gamepad, {{ID_DEFAULTS, "Defaults"}, {0, NULL}}, NULL},
+};
+
+static uint32_t make_template(Tpl *t, int page)
 {
     static const DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_MODALFRAME | DS_SETFONT;
     Tpl body = {{0}, 0, 0};
-    int y = put_rows(&body, p);
-    int keyboard = p == &set.pages[PAGE_KEYBOARD];
+    const Page *p = &set.pages[page];
+    int y = put_rows(&body, p), x = MARGIN;
+    size_t i;
 
-    put_control(&body, MARGIN, y, BUTTON_W, BUTTON_H, keyboard ? ID_1994 : ID_KEYBOARD, WS_TABSTOP, CLASS_BUTTON,
-                keyboard ? "1994 keys" : "Keyboard...");
-    if (!keyboard)
-        put_control(&body, 2 * MARGIN + BUTTON_W, y + 3, DIALOG_W - 4 * MARGIN - 3 * BUTTON_W - 4, FIELD_H, NO_ID, 0,
-                    CLASS_STATIC, "* From the next start of the game.");
+    for (i = 0; i < SDL_arraysize(pages[page].buttons) && pages[page].buttons[i].label; i++, x += BUTTON_W + MARGIN)
+        put_control(&body, x, y, BUTTON_W, BUTTON_H, pages[page].buttons[i].id, WS_TABSTOP, CLASS_BUTTON,
+                    pages[page].buttons[i].label);
+    if (pages[page].note)
+        put_control(&body, x, y + 3, DIALOG_W - x - 2 * BUTTON_W - 2 * MARGIN - 4, FIELD_H, NO_ID, 0, CLASS_STATIC,
+                    pages[page].note);
     put_control(&body, DIALOG_W - MARGIN - 2 * BUTTON_W - 4, y, BUTTON_W, BUTTON_H, IDOK,
                 BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, CLASS_BUTTON, "OK");
     put_control(&body, DIALOG_W - MARGIN - BUTTON_W, y, BUTTON_W, BUTTON_H, IDCANCEL, WS_TABSTOP, CLASS_BUTTON,
@@ -515,7 +544,7 @@ static uint32_t make_template(Tpl *t, const Page *p, const char *title)
     put_word(t, (unsigned)y);
     put_bytes(t, "", 1);        /* no menu */
     put_bytes(t, "", 1);        /* the dialog class */
-    put_string(t, title);
+    put_string(t, pages[page].title);
     put_word(t, 8);
     put_string(t, "Helv");
     put_bytes(t, body.b, body.n);
@@ -589,9 +618,9 @@ static BOOL settings_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             save(h, set.page);
         if (wp == IDOK || wp == IDCANCEL)
             EndDialog(h, (int16_t)wp);
-        if (wp == ID_KEYBOARD)
-            run_page(h, PAGE_KEYBOARD);
-        if (wp == ID_1994)
+        if (wp == ID_KEYBOARD || wp == ID_GAMEPAD)
+            run_page(h, wp == ID_KEYBOARD ? PAGE_KEYBOARD : PAGE_GAMEPAD);
+        if (wp == ID_DEFAULTS)
             defaults(h, set.page);
         return 1;
     }
@@ -601,13 +630,11 @@ static BOOL settings_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 /* A page's dialog, modal; the page before is the open one again after. */
 static void run_page(HWND owner, int page)
 {
-    static const char *const titles[PAGES] = {"Port Settings", "Port Settings: Keyboard"};
     static Tpl t[PAGES];
     Page *before = set.page;
 
-    (page == PAGE_KEYBOARD ? build_keyboard : build_port)(&set.pages[page]);
-    dialog_box_indirect(t[page].b, make_template(&t[page], &set.pages[page], titles[page]), owner, settings_proc,
-                        page);
+    pages[page].build(&set.pages[page]);
+    dialog_box_indirect(t[page].b, make_template(&t[page], page), owner, settings_proc, page);
     set.page = before;
 }
 

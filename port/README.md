@@ -305,14 +305,15 @@ time counts in the game. On it:
 - Gameplay (changes 1994 play; from the next wave): Defenders
   (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never; a wave
   set in INSPACE.INI that is not in the list is kept and shown.
-- Gamepad buttons send: each button's keys (`Pad<button>`), chosen from
-  the keys of the table in "Gamepad" and None; a value set in INSPACE.INI
-  that is not in the list is kept and shown.
-- Keyboard... opens a second dialog, "Port Settings: Keyboard": a list
-  of keys for each of the game's controls (`Key<control>`, see
-  "Keyboard"), and 1994 keys, which puts every list back on 1994's key.
-  Its OK writes its lists at once, whatever the first dialog's OK or
-  Cancel then does.
+- Keyboard... opens "Port Settings: Keyboard": a list of keys for each
+  of the game's controls (`Key<control>`, see "Keyboard"), and 1994 keys,
+  which puts every list back on 1994's key.
+- Gamepad... opens "Port Settings: Gamepad": each button's keys
+  (`Pad<button>`), chosen from the keys of the table in "Gamepad" and
+  None (a value set in INSPACE.INI that is not in the list is kept and
+  shown), and Defaults, which puts every list back.
+- Those two pages' OK writes their lists at once, whatever the first
+  dialog's OK or Cancel then does.
 
 OK writes what was changed to INSPACE.INI `[Port]`; Cancel (or Escape)
 changes nothing. Settings marked * take effect the next time the game
