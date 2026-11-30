@@ -339,8 +339,10 @@ inside it, and stays as it was.
   when absent, at least 640x480): the size of the Windows screen the game
   sees, as a 1994 player's display setting. The settings screen offers
   640x480, 800x600, 854x480, 1024x576 and 1280x720; any other size can be
-  set here. With the game's own Game Border off (Alt+G, Display) the
-  wide sizes have no frame. The game lays itself out on it: a larger play view (more
+  set here. A wide size turns the game's own Game Border (Alt+G,
+  Display) off at start, as the frame looks wrong tiled across a wide
+  screen; going back to a 4:3 size turns it on again if the port turned
+  it off (`[Port] BorderOffForWide=1` remembers that). The game lays itself out on it: a larger play view (more
   of the world in sight, which changes play), its panel's larger layout
   from 760 wide, the desk drawn larger; the title, briefing and
   Navigation keep their size. `Fit` and `Whole` keep this size's shape

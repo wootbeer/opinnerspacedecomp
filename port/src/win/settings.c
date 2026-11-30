@@ -636,6 +636,24 @@ void settings_apply(void)
         }
 }
 
+/* A wide screen turns the game's own Game Border (INI Border, read at
+ * start by 6:0b3e with the other display settings) off: the frame tiled
+ * across a wide screen looks wrong.  Going back to 4:3 turns it on again
+ * if it was the port that turned it off ([Port] BorderOffForWide). */
+static void border_for_screen(int wide)
+{
+    static const char *const flag = "BorderOffForWide";
+    int on = GetPrivateProfileInt("Inner Space", "Border", 1, "INSPACE.INI") != 0;
+
+    if (wide && on) {
+        WritePrivateProfileString("Inner Space", "Border", "0", "INSPACE.INI");
+        WritePrivateProfileString("Port", flag, "1", "INSPACE.INI");
+    } else if (!wide && port_option(flag)) {
+        WritePrivateProfileString("Inner Space", "Border", "1", "INSPACE.INI");
+        WritePrivateProfileString("Port", flag, NULL, "INSPACE.INI");
+    }
+}
+
 /* [Port] Screen=WxH: the size of the Windows screen the game lays itself
  * out on (640x480, 1994's and the port's tests' size, unless set; the
  * settings screen offers 4:3 and 16:9 sizes).
@@ -647,7 +665,10 @@ int settings_screen(void)
 
     if (port_setting("Screen", value, sizeof value) && SDL_sscanf(value, "%dx%d", &w, &h) != 2)
         w = 640, h = 480;
-    return video_set_screen(SDL_clamp(w, 640, 4096), SDL_clamp(h, 480, 4096));
+    w = SDL_clamp(w, 640, 4096);
+    h = SDL_clamp(h, 480, 4096);
+    border_for_screen(w * 3 > h * 4);
+    return video_set_screen(w, h);
 }
 
 /* The windowed window's place and size: [Port] WindowPos=X,Y and
