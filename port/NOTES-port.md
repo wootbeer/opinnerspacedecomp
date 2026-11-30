@@ -742,6 +742,14 @@ in ispace_room.h.
   The oracle's stand-in (tools/dll_oracle/emu.py) reads the same way.
   [uncertain: whether Windows 3.1's StretchBlt did so too for an
   overlapping stretch, as 7:3a42's shrinking icon has.]
+  Fire shows only on an icon hit by a fire blob (g_9328 with f_44 120,
+  7:4a38 or 7:1590): 7:477e sets g_57a8[n].f_02 = 2 and builds five
+  frames (the icon below its top 12 rows, ANDed with ordinal 6's mask
+  of IGRAPHIC bitmap 230 and ORed with it); 7:309c then draws the icon
+  from that strip. A hot rock (type 3, f_2f > 4) touching an icon only
+  sets g_57a8[n].f_00 = 80 (7:4cc0-4cef): it melts in the icon sheet
+  with the burning sound and no fire, as in 1994. Checked in the port
+  by calling 7:477e from gdb in a C:\SPACE wave: flames on the icon.
 - **Wide pens.** A pen of width w > 1 puts a w x w square, from w / 2
   left of and above each point, at every point of the line, the end
   point included (Windows 3.1 drew wide pens as polygons with round
