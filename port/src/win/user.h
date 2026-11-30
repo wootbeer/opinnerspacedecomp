@@ -183,6 +183,11 @@ void wnd_reframe(HWND h);
  * it has none. */
 void wnd_caption_rect(const Wnd *w, RECT *r);
 void wnd_menu_rect(const Wnd *w, RECT *r);
+/* [Port] Interface (settings.c): Classic (1994's movable windows) or
+ * Modern (on); the frames are repainted when it changes. */
+void wnd_set_interface(int modern);
+/* Whether w shows its system menu (box, Alt+Space) in this interface. */
+int wnd_sysmenu_shown(const Wnd *w);
 /* The System font (Liberation Sans Bold standing in), made once. */
 HFONT wnd_system_font(void);
 HWND wnd_capture(void);

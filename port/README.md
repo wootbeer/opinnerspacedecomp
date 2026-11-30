@@ -269,6 +269,19 @@ game, on the settings screen ("Settings screen").
   selection. Only the drawing changes: every control keeps its 1994 place,
   size, text and keys. Both looks use only the 20 colours Windows kept
   for itself, so the game's pictures are unchanged.
+- `Interface=Classic` (the default) or `Interface=Modern`: how the
+  game's windows behave inside the game screen. Classic is 1994's: the
+  Icon Watch, the ship watches, the Navigation window, the Online Help
+  (F1 in a wave) and the windowed main window are Windows windows with
+  a caption, a system menu box and a sizing border, and can be dragged
+  and minimised. Modern makes the screen one game: those windows are
+  plain panels (a black border with a thin gray outline, the title in
+  the band where the caption was) that stay where the game puts them;
+  dialogs keep their title bar but cannot be dragged; no window has a
+  system menu (Alt+Space beeps, as on a window without one), so the
+  Icon Watch's "1/2x Scale" is not offered (the INI `VScale` and
+  `SScale` still set it). Every window keeps its 1994 place and size,
+  and the game moves and sizes them as before. Applied on OK.
 
 ## Settings screen
 
@@ -281,7 +294,8 @@ time counts in the game. On it:
 - Port options: the SoundFont (`SoundFont`: type a path,
   or pick one of the .sf2 files in the game folder from the list), the
   look (`Theme`: Modern or Windows 3.1; on OK every window and dialog on
-  the screen is drawn again in it), the window (`Window`), the scaling
+  the screen is drawn again in it), the interface (`Interface`: Classic
+  or Modern, applied on OK), the window (`Window`), the scaling
   (`Scale`) and the filter (`Filter`) of "Display", applied on OK, the
   screen size (`Screen`, from the next start) and Smooth motion
   (`Interpolate`, experimental: Off or On), the sound's Mix channels

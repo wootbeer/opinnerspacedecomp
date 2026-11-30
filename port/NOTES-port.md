@@ -328,6 +328,9 @@ dithered the same way. Brushes on a monochrome bitmap stay solid.
 Memory-safety bugs of the 1994 code, fixed where the translator applies
 the overrides; `src/inspace/` is unchanged.
 
+- **Program name buffer (9:0278).** It builds a module name in
+  `char name[12]`; a full 8.3 name such as IGRAPHIC.DLL with its 0 is 13
+  bytes and ran into `ext[]` (ASan). The buffer is 13.
 - **Dissolve pixel maps (7:13b2, 7:158e).** Each of the 4 dissolves at
   DS:221c marks the pixels it has drawn in an 80-byte map (640 pixels),
   but a 30x30 icon at zoom 1x has 900. The extra bits overwrote the
@@ -2120,6 +2123,55 @@ records and no ticks.
 - **Oracle:** tools/dll_oracle/oracle.py pins `Theme=Win31` for the
   port side, as it pins other 1994 behaviours, since the emulator models
   Windows 3.1's look.
+
+## Interface: Classic or Modern (port/src/win/user.c `chromes`)
+
+- **Not 1994's:** INI `[Port] Interface` (default Classic, 1994's).
+  Modern makes the game screen one game instead of a Windows desktop.
+- **The game's windows** (all made with `main_window` as owner, none a
+  child; position INI keys in [Inner Space], written back when moved):
+
+  | Class | Where made | Style | Shows | Game moves/sizes it | INI |
+  |---|---|---|---|---|---|
+  | app (main) | 6:17e0 | WS_POPUP, full screen (`Full`=1) or + WS_OVERLAPPEDWINDOW | desk, title, waves | full-screen toggle (2:1046), SC_MAXIMIZE | ShowLeft/Top/Right/Bottom |
+  | IS_ICON | 7:6184 (Alt+I) | 0x10cc0000 (caption, sysmenu, thick frame) | pilot icons | height from pilots, 1/2x Scale (system menu 0xf0) | IconLeft/Top, IconWnd, VScale |
+  | IS_SMART | 13:613a | 0x10cc0000 | team pilots | as IS_ICON | SmLeft/Top, SmWnd, SScale |
+  | IS_WATCH | 13:5878 (W) | 0x10cc0000, height SM_CYCAPTION + 0x36 | the watched ship ("Ship - Pilot" caption), its compass (13:24aa) | height fixed (WM_GETMINMAXINFO) | WatchLeft/Top |
+  | IS_NAV | 6:1c72 | 0x10cc0000, at least 560x350 | Navigation (folders, programs, buttons: children) | — | NavLeft/Top/Right/Bottom |
+  | IS_HELP | 2:088e (F1) | WS_CAPTION, WS_SYSMENU | in-game Online Help | width from the screen | HelpLeft/Top |
+  | IS_INFO, scrollbar | 11:3845 | WS_CHILD | panel read-outs, radar zoom | — | — |
+
+  Dialogs (Game Settings and its pages, Save/Restore/New Game, message
+  boxes, the port's settings screen) and the port's help viewer are
+  the other captioned windows; menu popups and combo box lists have no
+  caption.
+- **Policy, by role:** a table `chromes[interface][role]` of three
+  flags (draw as panel, system menu, SC_MOVE); the role is dialog (a
+  dialog or the help viewer), panel (any other window with a caption or
+  sizing border) or plain. Classic is all 1994's. Modern: panels are
+  drawn by `theme_panel` (the border and caption band in `TC_PANEL`,
+  black, a 1-pixel outline and the line under the caption in
+  `TC_PANEL_LINE`, the title in `TC_PANEL_TEXT` at the caption's left)
+  and ignore activation; no window shows a system menu (wnd_hit gives
+  HTCAPTION where the box was, menu_syscommand gets none, so Alt+Space
+  beeps as for a window without one); SC_MOVE does nothing (caption
+  drags, the menu's Move). The port has no Size loop or minimise and
+  maximise buttons in either interface; the game's own SC_MINIMIZE and
+  SC_MAXIMIZE (its keys, the host window minimised) still work.
+- **Geometry is 1994's:** window rectangles, client areas,
+  SM_CYCAPTION (the game sizes IS_WATCH, IS_ICON, IS_SMART and IS_HELP
+  from it) and hit-test codes outside the system menu box are the same
+  in both, so the game lays out and draws exactly as in Classic; only
+  what the port paints outside client areas and what the non-client
+  mouse and keys do change. Giving panels no caption would have moved
+  every client area up 19 pixels and made the game's own height sums
+  wrong.
+- **Not offered in Modern:** the system menus' game items (IS_ICON and
+  IS_SMART "1/2x Scale", the windowed main window's "Main Menus"); the
+  INI keys still set them, and the menu bar is also Game Settings,
+  Display, App Menu.
+- **Switching** on OK repaints every frame (`wnd_repaint_all`). The
+  oracle pins `Interface=Classic`.
 
 ## Settings screen (port/src/win/settings.c)
 

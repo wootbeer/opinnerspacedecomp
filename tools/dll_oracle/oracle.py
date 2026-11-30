@@ -189,7 +189,7 @@ def run_port(script, exe, data_dir):
                 os.symlink(os.path.join(os.path.abspath(data_dir), name), os.path.join(game, name))
         with open(os.path.join(game, 'INSPACE.INI'), 'w') as f:
             f.write('[Inner Space]\n' + ''.join('%s=%s\n' % kv for kv in INI.items()))
-            f.write('[Port]\nCopyCheck=1\nHelpMissing=1\nTheme=Win31\n')
+            f.write('[Port]\nCopyCheck=1\nHelpMissing=1\nTheme=Win31\nInterface=Classic\n')
         env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIO_DRIVER='dummy', INSPACE_DATA=game)
         text = subprocess.run([exe, script], env=env, capture_output=True, text=True, check=True).stdout
     out = []

@@ -91,7 +91,7 @@ static int list_choice(int which, int i, const char **value, const char **label)
 static int pad_choice(int which, int i, const char **value, const char **label);
 static int keyboard_choice(int which, int i, const char **value, const char **label);
 
-enum { LIST_THEMES, LIST_SCREENS };
+enum { LIST_THEMES, LIST_INTERFACES, LIST_SCREENS };
 
 static const Kind KEYS = {1, LABEL_W, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
 static const Kind KEY = {1, KEY_LABEL_W, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, keys_show, list_read};
@@ -100,6 +100,8 @@ static const Kind WAVES = {1, LABEL_W, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROL
 static const Kind CHOICE = {1, LABEL_W, CLASS_COMBO, CBS_DROPDOWNLIST | WS_VSCROLL, DROP_H, choice_show, choice_read};
 
 static const Chooser THEMES = {list_choice, LIST_THEMES, NULL};
+static void interface_set(int which, const char *value);
+static const Chooser INTERFACES = {list_choice, LIST_INTERFACES, interface_set};
 static const Chooser SCREENS = {list_choice, LIST_SCREENS, NULL};
 static const Chooser WINDOW = {video_choice, VIDEO_WINDOW, video_set};
 static const Chooser SCALE = {video_choice, VIDEO_SCALE, video_set};
@@ -134,6 +136,7 @@ static const struct {
 } options[] = {
     {"SoundFont", "SoundFont:", &SOUNDFONT, NULL, "", 1, PORT_OPTIONS},
     {"Theme", "Look:", &CHOICE, &THEMES, "Modern", 0, PORT_OPTIONS},
+    {"Interface", "Interface:", &CHOICE, &INTERFACES, "Classic", 0, PORT_OPTIONS},
     {"Window", "Window:", &CHOICE, &WINDOW, "Windowed", 0, PORT_OPTIONS},
     {"Scale", "Scaling:", &CHOICE, &SCALE, DEFAULT_SCALE, 0, PORT_OPTIONS},
     {"Filter", "Filter:", &CHOICE, &FILTER, "Sharp", 0, PORT_OPTIONS},
@@ -337,9 +340,9 @@ static void waves_read(const Row *row, HWND c, char *out, int size)
     SDL_strlcpy(out, value, (size_t)size);
 }
 
-/* Theme: the INI values and what the list shows for them. */
 /* Fixed lists: INI value and label. */
 static const char *const themes[][2] = {{"Modern", "Modern"}, {"Win31", "Windows 3.1"}};
+static const char *const interfaces[][2] = {{"Classic", "Classic (1994)"}, {"Modern", "Modern"}};
 static const char *const screens[][2] = {
     {"640x480", "640x480 (1994)"}, {"800x600", "800x600"},       {"854x480", "854x480 wide"},
     {"1024x576", "1024x576 wide"}, {"1280x720", "1280x720 wide"},
@@ -350,6 +353,7 @@ static const struct {
     int count;
 } lists[] = {
     [LIST_THEMES] = {themes, (int)SDL_arraysize(themes)},
+    [LIST_INTERFACES] = {interfaces, (int)SDL_arraysize(interfaces)},
     [LIST_SCREENS] = {screens, (int)SDL_arraysize(screens)},
 };
 
@@ -360,6 +364,13 @@ static int list_choice(int which, int i, const char **value, const char **label)
     *value = lists[which].items[i][0];
     *label = lists[which].items[i][1];
     return 1;
+}
+
+/* Interface: Classic, the game's windows as 1994's; Modern, fixed panels. */
+static void interface_set(int which, const char *value)
+{
+    (void)which;
+    wnd_set_interface(!SDL_strcasecmp(value, "Modern"));
 }
 
 /* A list of the chooser's labels; a value not among them is the first. */

@@ -261,7 +261,7 @@ static const Theme win31 = {
     {
         SILVER, TEAL, NAVY, WHITE, WHITE, WHITE, BLACK, BLACK, BLACK, WHITE, SILVER, SILVER, WHITE, NAVY, WHITE,
         SILVER, GRAY, GRAY, BLACK, BLACK, WHITE,
-        WHITE, BLACK, BLACK, BLACK,
+        WHITE, BLACK, BLACK, BLACK, BLACK, GRAY, SILVER,
     },
     0, 1,
     {{0}, {RED, WHITE, BLACK}, {WHITE, BLACK, BLACK}, {WHITE, BLACK, BLACK}, {WHITE, BLUE, BLACK}},
@@ -274,13 +274,27 @@ static const Theme modern = {
     {
         WHITE, TEAL, SKY, CREAM, WHITE, WHITE, MID_GRAY, BLACK, BLACK, BLACK, SKY, CREAM, WHITE, SKY, BLACK,
         CREAM, MID_GRAY, GRAY, BLACK, GRAY, WHITE,
-        CREAM, MID_GRAY, MID_GRAY, GRAY,
+        CREAM, MID_GRAY, MID_GRAY, GRAY, BLACK, MID_GRAY, CREAM,
     },
     1, 0,
     {{0}, {RED, WHITE, RED}, {NAVY, WHITE, NAVY}, {YELLOW, BLACK, YELLOW}, {NAVY, WHITE, NAVY}},
     modern_frame, modern_caption, modern_title, modern_sysbox, modern_button, modern_check, modern_bar_button,
     modern_thumb, modern_focus,
 };
+
+void theme_panel(HDC dc, int wd, int ht, const RECT *inside, const RECT *caption, const char *title)
+{
+    fill(dc, 0, 0, wd, inside->top, TC_PANEL);
+    fill(dc, 0, inside->bottom, wd, ht, TC_PANEL);
+    fill(dc, 0, inside->top, inside->left, inside->bottom, TC_PANEL);
+    fill(dc, inside->right, inside->top, wd, inside->bottom, TC_PANEL);
+    outline(dc, 0, 0, wd, ht, theme_color(TC_PANEL_LINE));
+    if (caption->bottom <= caption->top)
+        return;
+    fill(dc, 1, caption->bottom, wd - 1, caption->bottom + 1, TC_PANEL_LINE);
+    SetTextColor(dc, theme_color(TC_PANEL_TEXT));
+    TextOut(dc, (int16_t)(caption->left + 4), (int16_t)(caption->top + 2), title, (int16_t)SDL_strlen(title));
+}
 
 static const Theme *current;
 

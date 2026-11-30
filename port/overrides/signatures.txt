@@ -250,3 +250,7 @@ fix seg08.c fn_08_158a: if (g_9154 != g_9152) => tween_stars(maxsz);
 # IDCANCEL through IsDialogMessage and did nothing, so with a keyboard
 # or a pad the game stayed paused behind it. They now close it like OK.
 fix seg17.c fn_17_5782: case 105: => case IDOK: case IDCANCEL: case 105:
+
+# 9:0278 builds a program name in char name[12]; a full 8.3 name
+# (IGRAPHIC.DLL) plus its 0 is 13 bytes and ran into ext[] (ASan).
+fix seg09a.c fn_09_0278: char name[12]; => char name[13];

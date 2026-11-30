@@ -935,7 +935,7 @@ void menu_syscommand(HWND h, WPARAM cmd, LPARAM lp)
     if (!w || t.running)
         return;
     bar = menu_is(w->id) ? w->id : 0;
-    sys = GetSystemMenu(h, 0);
+    sys = wnd_sysmenu_shown(w) ? GetSystemMenu(h, 0) : 0;
     if ((cmd & 0xfff0) == SC_MOUSEMENU) {
         p.x = (int16_t)LOWORD(lp);
         p.y = (int16_t)HIWORD(lp);

@@ -101,6 +101,13 @@ Checks that need a person, real hardware or the original game. Items move to
       Vulkan isn't available), the cost, and that dialog text stays sharp
       enough. The Windows build now ships SDL 3.4's SDL3.dll.
 
+- [ ] Interface (Alt+P: Classic or Modern; Classic by default): in Modern
+      the game's windows (watches, Icon Watch, Navigation, Online Help)
+      are flat panels without system-menu boxes and can't be dragged;
+      dialogs keep a title but don't move. Lost in Modern: the Icon Watch's
+      "1/2x Scale" (INI VScale/SScale still work). Should Modern be the
+      default?
+
 ## Saves
 - [ ] A save made by the port loads in the original 1994 game (same layout,
       untested because the original can't run here).

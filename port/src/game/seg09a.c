@@ -89,7 +89,7 @@ void fn_09_0278(UINT kind, int16_t slot)
     int16_t h;
     int16_t ok;
     int16_t unused;
-    char name[12];
+    char name[13];
     char ext[6];
 
     w = 32;

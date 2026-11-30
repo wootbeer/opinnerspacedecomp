@@ -187,6 +187,48 @@ static int has_caption(const Wnd *w)
     return (w->style & WS_CAPTION) == WS_CAPTION;
 }
 
+/* [Port] Interface: what the port draws around a window and lets the
+ * player do with it, by interface and the window's role.  Modern keeps
+ * the game's rectangles and client areas; its windows with a caption or
+ * sizing border become fixed panels, and dialogs stay where they open. */
+enum { ROLE_PLAIN, ROLE_PANEL, ROLE_DIALOG, ROLES };
+enum { CLASSIC, MODERN, INTERFACES };
+
+typedef struct {
+    int panel;          /* border and caption drawn as a plain panel */
+    int sysmenu;        /* the system menu box and menu (Alt+Space) */
+    int moves;          /* SC_MOVE: caption drag, the system menu's Move */
+} Chrome;
+
+static const Chrome chromes[INTERFACES][ROLES] = {
+    [CLASSIC] = {[ROLE_PLAIN] = {0, 1, 1}, [ROLE_PANEL] = {0, 1, 1}, [ROLE_DIALOG] = {0, 1, 1}},
+    [MODERN] = {[ROLE_PLAIN] = {0, 0, 0}, [ROLE_PANEL] = {1, 0, 0}, [ROLE_DIALOG] = {0, 0, 0}},
+};
+
+static int interface;
+
+static const Chrome *chrome(const Wnd *w)
+{
+    int role = dialog_is(w->hwnd) || w->inst == WINHELP_INSTANCE ? ROLE_DIALOG
+               : has_caption(w) || w->style & WS_THICKFRAME   ? ROLE_PANEL
+                                                              : ROLE_PLAIN;
+
+    return &chromes[interface][role];
+}
+
+void wnd_set_interface(int modern)
+{
+    if (interface == (modern ? MODERN : CLASSIC))
+        return;
+    interface = modern ? MODERN : CLASSIC;
+    wnd_repaint_all();
+}
+
+int wnd_sysmenu_shown(const Wnd *w)
+{
+    return chrome(w)->sysmenu;
+}
+
 void wnd_caption_rect(const Wnd *w, RECT *r)
 {
     int b = w->client.left - w->rect.left;
@@ -223,7 +265,7 @@ int wnd_hit(const Wnd *w, int x, int y)
         return HTMENU;
     wnd_caption_rect(w, &r);
     if (PtInRect(&r, p))
-        return w->style & WS_SYSMENU && p.x < r.left + SYSBOX ? HTSYSMENU : HTCAPTION;
+        return chrome(w)->sysmenu && w->style & WS_SYSMENU && p.x < r.left + SYSBOX ? HTSYSMENU : HTCAPTION;
     return HTBORDER;
 }
 
@@ -963,7 +1005,7 @@ static void paint_caption(Wnd *w, HDC dc, int on)
     wnd_caption_rect(w, &r);
     t->caption(dc, &r, on);
     left = r.left;
-    if (w->style & WS_SYSMENU) {
+    if (w->style & WS_SYSMENU && chrome(w)->sysmenu) {
         menu_paint_sysbox(w, dc, 0);
         left += SYSBOX + 1;
     }
@@ -973,8 +1015,22 @@ static void paint_caption(Wnd *w, HDC dc, int on)
     SelectObject(dc, old);
 }
 
+/* A panel: the border and caption as one plain band, the title in it. */
+static void paint_panel(Wnd *w, HDC dc)
+{
+    RECT inside = w->client, caption;
+    HFONT old;
+
+    OffsetRect(&inside, (int16_t)-w->rect.left, (int16_t)-w->rect.top);
+    wnd_caption_rect(w, &caption);
+    old = SelectObject(dc, wnd_system_font());
+    SetBkMode(dc, TRANSPARENT);
+    theme_panel(dc, w->rect.right - w->rect.left, w->rect.bottom - w->rect.top, &inside, &caption, w->text);
+    SelectObject(dc, old);
+}
+
 /* The frame of a window in the theme's look: border or dialog frame,
- * caption, menu bar. */
+ * caption, menu bar; or a panel. */
 static void paint_frame(Wnd *w)
 {
     HDC dc = GetWindowDC(w->hwnd);
@@ -982,9 +1038,13 @@ static void paint_frame(Wnd *w)
     int b = w->client.left - w->rect.left, on = w->hwnd == active;
     int sizing = w->style & WS_THICKFRAME && !(dialog_is(w->hwnd) && w->style & DS_MODALFRAME);
 
-    theme()->frame(dc, wd, ht, b, NOTCH, sizing, on);
-    if (has_caption(w))
-        paint_caption(w, dc, on);
+    if (chrome(w)->panel)
+        paint_panel(w, dc);
+    else {
+        theme()->frame(dc, wd, ht, b, NOTCH, sizing, on);
+        if (has_caption(w))
+            paint_caption(w, dc, on);
+    }
     menu_paint_bar(w, dc);
     ReleaseDC(w->hwnd, dc);
 }
@@ -1324,7 +1384,8 @@ LRESULT DefWindowProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             menu_syscommand(top_level(w)->hwnd, wp, lp);
             break;
         case SC_MOVE:
-            move_loop(w, wp, lp);
+            if (chrome(w)->moves)
+                move_loop(w, wp, lp);
             break;
         case SC_MINIMIZE:
             minimize(w);

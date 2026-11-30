@@ -14,6 +14,9 @@ enum {
     TC_LINE,            /* control outlines: buttons, combo and check boxes, groups, borders, popups */
     TC_BAR_LINE,        /* scroll bar outlines */
     TC_GLYPH,           /* arrows on scroll bars and combo boxes */
+    TC_PANEL,           /* a panel's border and caption band (Interface=Modern) */
+    TC_PANEL_LINE,      /* its outline and the line under the caption */
+    TC_PANEL_TEXT,      /* its title */
     TC_COUNT
 };
 
@@ -55,6 +58,10 @@ typedef struct {
 const Theme *theme(void);
 COLORREF theme_color(int role);
 HBRUSH theme_brush(int role);       /* made once per theme, not to delete */
+/* A game window as a panel (Interface=Modern), wd x ht: the band around
+ * inside, an outline, the line under caption and title in it (none when
+ * caption is empty), in the selected font. */
+void theme_panel(HDC dc, int wd, int ht, const RECT *inside, const RECT *caption, const char *title);
 /* Reads INI [Port] Theme (Modern unless Win31); 1 when it changed. */
 int theme_load(void);
 
