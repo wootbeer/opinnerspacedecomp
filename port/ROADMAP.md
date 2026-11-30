@@ -42,8 +42,9 @@ point says otherwise.
 - Widescreen (done): Screen= 800x600 to 1280x720, laid out by the game
   itself; Game Border off drops the frame. The view shows more of the
   world. Not planned for now: a 1994-sized view, the panel as an overlay.
-- GPU effects (SDL 3.4 renderer shaders, Vulkan/SPIR-V; bloom done) such as bloom, lighting, particles and debris, each with its
-  own switch, plus reduced-flash and reduced-motion options.
+- GPU effects (SDL 3.4 renderer shaders, Vulkan/SPIR-V): bloom (done).
+  Others such as lighting, particles and debris, each with its own
+  switch, plus reduced-flash and reduced-motion options, only if wanted.
 
 ## Audio
 - More channels than WaveMix's 8, optional stereo and reverb. The original
@@ -57,3 +58,5 @@ point says otherwise.
 - Right-stick aiming.
 - Achievements (not for now).
 - Online play, online leaderboards.
+- A curved CRT screen or phosphor glow (the flat Scanlines and CRT
+  filters stay).
