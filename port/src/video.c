@@ -85,7 +85,7 @@ static const struct Bloom {
 } blooms[] = {
     {{"Off", "Off"}, 0},
     {{"Light", "Light"}, 0.35f},
-    {{"Strong", "Strong"}, 0.7f},
+    {{"Strong", "Strong"}, 0.5f},
 };
 
 static int chosen[VIDEO_OPTIONS];

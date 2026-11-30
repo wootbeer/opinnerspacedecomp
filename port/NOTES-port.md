@@ -2264,7 +2264,7 @@ screen's OK (input_reload).
   averaged), a 9-tap Gaussian (sigma about 2 texels, five linear
   fetches) across and then down between two such targets, and the result
   drawn over the picture's place with SDL_BLENDMODE_ADD and colour mod
-  0.35 (Light) or 0.7 (Strong). Glow reaches about 8 framebuffer pixels.
+  0.35 (Light) or 0.5 (Strong). Glow reaches about 8 framebuffer pixels.
   Vsync stays off and pacing is unchanged. Cost (present time per picture,
   `--frame-stats`, title screen, 1280x960 window, Xvfb; the only Vulkan
   here is Mesa's lavapipe, a CPU rasteriser, so relative only): OpenGL
