@@ -328,6 +328,13 @@ dithered the same way. Brushes on a monochrome bitmap stay solid.
 Memory-safety bugs of the 1994 code, fixed where the translator applies
 the overrides; `src/inspace/` is unchanged.
 
+- **Pilot relation table (seg 13: 13:8570, 13:7ba2, 13:915c, 13:a6bc,
+  13:6900, 13:ae68).** The pilot records hold a 9 x 9 table at byte 0xf6
+  (the decomp's g_7092[].f_0f4); its last row is also the bytes the
+  merged record (REC_15A) names f_13e[8] and f_146, so the merge kept
+  f_0f6[8][9]. Row 8 was read as f_0f6[8][i], past that array: the right
+  bytes, undefined C. It is read as bytes of the record,
+  ((char *)&g_7090[n])[0x13e + i]: the same bytes, defined.
 - **Program name buffer (9:0278).** It builds a module name in
   `char name[12]`; a full 8.3 name such as IGRAPHIC.DLL with its 0 is 13
   bytes and ran into `ext[]` (ASan). The buffer is 13.

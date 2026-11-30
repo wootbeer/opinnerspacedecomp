@@ -283,3 +283,24 @@ fix seg09b.c fn_09_2828: g_6e24[g_7090[n].fd6].f3c[g_7090[k].fd6] = => if (g_709
 # New ship (14:1430): bytes 0xa4-0xa5 of the ship type record, which the
 # decomp reached as f_06c[0x20 + i] of its view at +0x18.
 fix seg14.c fn_14_1430: g_96ea[c].f_06c[0x20 + i] => ((char far *)&g_96d2[c])[0xa4 + i]
+
+# 13: the pilot records' 9x9 relation table starts at byte 0xf6
+# (decomp g_7092[].f_0f4); its last row is also the bytes the merged
+# record calls f_13e[8] and f_146, so the merge left it as f_0f6[8][9].
+# Row 8 (record bytes 0x13e-0x146) is read as bytes of the record
+# g_7090[] (g_7092 is the same records 2 bytes on), as 1994 did.
+fix seg13b.c fn_13_8570: g_7092[j].f_0f4[8][g_7092[j].f_032] => ((char far *)&g_7090[j])[0x13e + g_7092[j].f_032]
+fix seg13b.c fn_13_7ba2: g_7092[n].f_0f4[8][bestj] => ((char far *)&g_7090[n])[0x13e + bestj]
+fix seg13b.c fn_13_7ba2: g_7092[n].f_0f4[8][bestj] => ((char far *)&g_7090[n])[0x13e + bestj]
+fix seg13b.c fn_13_7ba2: g_7092[n].f_0f4[8][g_7092[n].f_054] => ((char far *)&g_7090[n])[0x13e + g_7092[n].f_054]
+fix seg13b.c fn_13_7ba2: g_7092[n].f_0f4[8][g_7092[n].f_032] => ((char far *)&g_7090[n])[0x13e + g_7092[n].f_032]
+fix seg13b.c fn_13_915c: g_7092[n].f_0f4[8][k] => ((char far *)&g_7090[n])[0x13e + k]
+fix seg13b.c fn_13_915c: g_7092[k].f_0f4[8][n] => ((char far *)&g_7090[k])[0x13e + n]
+fix seg13b.c fn_13_a6bc: g_7092[n].f_0f4[8][k] => ((char far *)&g_7090[n])[0x13e + k]
+fix seg13b.c fn_13_6900: g_7092[n].f_0f4[8][g_7092[n].f_054] => ((char far *)&g_7090[n])[0x13e + g_7092[n].f_054]
+fix seg13b.c fn_13_6900: g_7092[n].f_0f4[8][g_7092[n].f_054] => ((char far *)&g_7090[n])[0x13e + g_7092[n].f_054]
+fix seg13b.c fn_13_6900: g_7092[n].f_0f4[8][g_7092[n].f_054] => ((char far *)&g_7090[n])[0x13e + g_7092[n].f_054]
+fix seg13b.c fn_13_ae68: g_7092[a].f_0f4[8][8] => ((char far *)&g_7090[a])[0x13e + 8]
+fix seg13b.c fn_13_ae68: g_7092[a].f_0f4[8][8] => ((char far *)&g_7090[a])[0x13e + 8]
+fix seg13b.c fn_13_ae68: g_7092[a].f_0f4[8][8] => ((char far *)&g_7090[a])[0x13e + 8]
+fix seg13b.c fn_13_ae68: g_7092[a].f_0f4[8][8] => ((char far *)&g_7090[a])[0x13e + 8]
