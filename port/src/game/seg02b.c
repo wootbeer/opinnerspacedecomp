@@ -33,7 +33,7 @@ int16_t fn_02_1ac8(void)
 /* 2:1b96 */
 void fn_02_1b96(void)
 {
-    HPALETTE old;
+    HPALETTE old = 0;
 
     main_dc = GetDC(main_window);
     if (game_palette) {
@@ -53,7 +53,7 @@ void fn_02_1b96(void)
 /* 2:1c08 */
 void game_frame(void)
 {
-    HPALETTE pal;
+    HPALETTE pal = 0;
     char buf[20];
     HWND hwnd;
 

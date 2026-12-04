@@ -825,7 +825,7 @@ class FileTranslator:
             return
         name, ft, pascal = ct
         line = node.coord.line if node.coord else 0
-        ov = pm.OV.calls.get((self.m.fn, line, name))
+        ov = pm.OV.calls.get((self.m.fn, pm.OV.orig_line(self.m.fn, line), name))
         if ov is not None:
             self.ed.add(self.toks[oi].pos, self.toks[ci].pos + 1, '(' + ov + ')')
             self.counts['call override'] += 1
@@ -965,7 +965,7 @@ class FileTranslator:
             self.note(node, 'call to %s: %s' % (name or 'pointer', c))
             self.counts['call adapted'] += 1
             if c.startswith('dropped'):
-                self.dropped.append('%s:%d %s: %s' % (self.m.fn, line, name or self.src[
+                self.dropped.append('%s:%d %s: %s' % (self.m.fn, pm.OV.orig_line(self.m.fn, line), name or self.src[
                     self.pos(node) or 0:self.toks[oi].pos].strip(), c))
 
     def emit_call(self, node, parent, oi, ci, out, effects):
@@ -1157,7 +1157,7 @@ class FileTranslator:
 
     def note(self, node, msg):
         line = node.coord.line if node is not None and node.coord else 0
-        self.notes.append('%s:%d: %s' % (self.m.fn, line, msg))
+        self.notes.append('%s:%d: %s' % (self.m.fn, pm.OV.orig_line(self.m.fn, line), msg))
 
     def rewrite_global_id(self, node, scope, parent):
         name = node.name

@@ -158,7 +158,7 @@ void fn_12_274a(int16_t type, int16_t idx)
 {
     int16_t k;
     int16_t j;
-    int16_t n;
+    int16_t n = 0;
 
     if (g_9406[type] <= idx) {
         g_9498++;
@@ -340,8 +340,8 @@ void fn_12_129e(int16_t type, int16_t idx)
     int16_t v;
     int16_t w;
     int16_t h;
-    int16_t k;
-    int16_t sx;
+    int16_t k = 0;
+    int16_t sx = 0;
     int16_t flag;
 
     w = object_records[type][idx].f_22;
@@ -433,8 +433,8 @@ void fn_12_1776(int16_t a)
     int16_t ref;
     int16_t k;
     int16_t ref2;
-    int16_t w;
-    int16_t w2;
+    int16_t w = 0;
+    int16_t w2 = 0;
     POINT pt;
     HGDIOBJ old;
     int16_t flag;
@@ -519,7 +519,7 @@ void fn_12_1776(int16_t a)
                 HBITMAP bmp;
                 HGDIOBJ oldbmp;
                 HDC dc;
-                HPALETTE oldpal;
+                HPALETTE oldpal = 0;
 
                 g_1928 = now_ms + 400;
                 g_0d0a = !g_0d0a;
@@ -765,7 +765,7 @@ int16_t fn_12_67e8(POINT a, POINT b, int16_t mode, int16_t cur)
 {
     int16_t dx;
     int16_t dy;
-    int16_t dir;
+    int16_t dir = 0;
     int16_t w;
 
     dx = b.x - a.x;
@@ -1660,7 +1660,7 @@ void fn_12_2b20(int16_t type, int16_t idx)
 {
     int16_t k;
     int16_t j;
-    int16_t n;
+    int16_t n = 0;
 
     if (fn_08_7ba8(fn_08_29ea(object_records[type][idx].f_04)))
         PatBlt(main_dc, object_records[type][idx].f_00.x, object_records[type][idx].f_00.y,

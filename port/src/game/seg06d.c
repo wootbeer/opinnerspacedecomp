@@ -4,8 +4,8 @@
 /* 6:2dba */
 void fn_06_2dba(int16_t mode)
 {
-    int16_t a;
-    int16_t b;
+    int16_t a = 0;
+    int16_t b = 0;
 
     switch (mode) {
     case 0:
@@ -387,7 +387,7 @@ void fn_06_4368(char *dir, char *name)
     HDC saved;
     HDC memdc;
     HGDIOBJ old;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     int16_t rel;
     char path[130];
     int16_t n;
@@ -645,7 +645,7 @@ int16_t fn_06_4748(char *dir)
 void fn_06_5b4c(HDC hdc, int16_t frame)
 {
     int16_t rel;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     RECT rc;
     HDC saved;
     HDC memdc;
@@ -1296,7 +1296,7 @@ LRESULT nav_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         mm->ptMinTrackSize.y = 350;
         break;
     case WM_SIZE:
-        GetWindowRect(nav_window, &nav_window_rect);
+        GetWindowRect(nav_window, (RECT *)&nav_window_rect);
         GetClientRect(nav_window, &rc);
         MoveWindow(GetDlgItem(nav_window, 1), rc.right - 105, 5, 90, 26, TRUE);
         MoveWindow(GetDlgItem(nav_window, 0x70), rc.right - 105, 40, 90, 26, TRUE);
@@ -1314,7 +1314,7 @@ LRESULT nav_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         MoveWindow(GetDlgItem(nav_window, 0x94), rc.right - 99, y + 68, 83, (g_94b8 + 5) * 6, TRUE);
         break;
     case WM_MOVE:
-        GetWindowRect(nav_window, &nav_window_rect);
+        GetWindowRect(nav_window, (RECT *)&nav_window_rect);
         break;
     case WM_PAINT:
         InvalidateRect(hwnd, NULL, TRUE);

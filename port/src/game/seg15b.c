@@ -47,7 +47,7 @@ void fn_15_0760(void)
     g_9296 = SelectObject(g_929a, g_9294);
     if (game_palette)
         g_92a0 = SelectPalette(g_929a, game_palette, 0);
-    SetRect(&g_3ca8, g_3cc0[0].left, g_3cc0[0].top, g_3cc0[0].right, g_3cc0[0].bottom);
+    SetRect((RECT *)&g_3ca8, g_3cc0[0].left, g_3cc0[0].top, g_3cc0[0].right, g_3cc0[0].bottom);
     g_3d48 = g_3ca4 = g_3cc0[0].left;
     g_3d4a = g_3ca6 = g_3cc0[0].top;
     g_92ba = g_3cc0[1].top;
@@ -69,7 +69,7 @@ void fn_15_09e6(void)
 {
     HGDIOBJ oldbmp;
     HDC dc;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     int16_t i;
     int16_t size;
     int16_t dy;
@@ -183,9 +183,9 @@ void fn_15_0cb0(void)
             if (game_palette)
                 g_92a0 = SelectPalette(g_929a, game_palette, 0);
             timeGetTime();
-            SetRect(&g_3ca8, g_3cc0[0].left, g_3cc0[0].top, g_3cc0[0].right, g_3cc0[0].bottom);
-            SetRect(&g_3cb8, g_3cc0[1].left, g_3cc0[1].top, g_3cc0[1].right, g_3cc0[1].bottom);
-            SetRect(&g_3cd4, g_3cc0[4].left, g_3cc0[4].top, g_3cc0[4].right, g_3cc0[4].bottom);
+            SetRect((RECT *)&g_3ca8, g_3cc0[0].left, g_3cc0[0].top, g_3cc0[0].right, g_3cc0[0].bottom);
+            SetRect((RECT *)&g_3cb8, g_3cc0[1].left, g_3cc0[1].top, g_3cc0[1].right, g_3cc0[1].bottom);
+            SetRect((RECT *)&g_3cd4, g_3cc0[4].left, g_3cc0[4].top, g_3cc0[4].right, g_3cc0[4].bottom);
             g_3d48 = g_3ca4 = g_3cc0[0].left;
             g_3d4a = g_3ca6 = g_3cc0[0].top;
             g_92de = max(g_3cc0[2].bottom, g_3cc0[3].bottom);
@@ -224,7 +224,7 @@ void fn_15_0f2e(void)
     HGDIOBJ old2;
     HDC dc1;
     HDC dc2;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
     int16_t id;
 
     g_9214 = 0;
@@ -567,7 +567,7 @@ void fn_15_1eac(void)
 {
     HGDIOBJ old[2];
     HDC dc[2];
-    HPALETTE pal[2];
+    HPALETTE pal[2] = {0};
     int16_t i;
     int16_t size;
     int16_t scale;
@@ -660,15 +660,15 @@ void fn_15_4a2e(void)
 void fn_15_1a42(void)
 {
     HGDIOBJ oldbmp;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
     int16_t i;
-    int16_t a;
+    int16_t a = 0;
     int16_t b;
     int16_t size;
     int16_t mult;
     int16_t sum;
-    int16_t div;
-    int16_t step;
+    int16_t div = 0;
+    int16_t step = 0;
     int16_t k;
 
     if (color_bits < 8)
@@ -942,7 +942,7 @@ int16_t fn_15_2a08(void)
 {
     int16_t i;
     int16_t sz;
-    int16_t off;
+    int16_t off = 0;
     int16_t sc;
     int16_t id;
     int16_t c8;
@@ -958,8 +958,8 @@ int16_t fn_15_2a08(void)
     HGDIOBJ old1[2];
     HBITMAP bmp;
     HGDIOBJ oldm;
-    HPALETTE pal2[2];
-    HPALETTE pal1[2];
+    HPALETTE pal2[2] = {0};
+    HPALETTE pal1[2] = {0};
     POINT pt;
     int16_t c4;
     int16_t c2;
@@ -1106,8 +1106,8 @@ void fn_15_4c76(int16_t a, int16_t b)
     int16_t sc;
     HDC dc[3];
     HDC mdc2;
-    HPALETTE pal[3];
-    HPALETTE pal2;
+    HPALETTE pal[3] = {0};
+    HPALETTE pal2 = 0;
     HGDIOBJ old[3];
     HBITMAP bmp;
     HGDIOBJ oldbrush;
@@ -1637,7 +1637,7 @@ void fn_15_302e(void)
             g_9296 = SelectObject(g_929a, g_9294);
             if (game_palette)
                 g_92a0 = SelectPalette(g_929a, (HPALETTE)game_palette, 0);
-            SetRect(&g_3ca8, g_3cc0->left, g_3cc0->top, g_3cc0->right, g_3cc0->bottom);
+            SetRect((RECT *)&g_3ca8, g_3cc0->left, g_3cc0->top, g_3cc0->right, g_3cc0->bottom);
             g_92de = client_height;
             g_92d6 = g_3ca8.top + 20;
         } else if (game_state == 9) {
@@ -1647,7 +1647,7 @@ void fn_15_302e(void)
                 g_9296 = SelectObject(g_929a, g_9294);
                 if (game_palette)
                     g_92a0 = SelectPalette(g_929a, (HPALETTE)game_palette, 0);
-                SetRect(&g_3ca8, g_3cc0->left, g_3cc0->top, g_3cc0->right, g_3cc0->bottom);
+                SetRect((RECT *)&g_3ca8, g_3cc0->left, g_3cc0->top, g_3cc0->right, g_3cc0->bottom);
                 g_92c0 = g_3cc0[1].top;
                 g_92de = client_height;
             } else if (g_92be == 2) {
@@ -1661,9 +1661,9 @@ void fn_15_302e(void)
                 g_9296 = SelectObject(g_929a, g_9294);
                 if (game_palette)
                     g_92a0 = SelectPalette(g_929a, (HPALETTE)game_palette, 0);
-                SetRect(&g_3ca8, g_3cc0->left, g_3cc0->top, g_3cc0->right, g_3cc0->bottom);
-                SetRect(&g_3cb8, g_3cc0[1].left, g_3cc0[1].top, g_3cc0[1].right, g_3cc0[1].bottom);
-                SetRect(&g_3cd4, g_3cc0[4].left, g_3cc0[4].top, g_3cc0[4].right, g_3cc0[4].bottom);
+                SetRect((RECT *)&g_3ca8, g_3cc0->left, g_3cc0->top, g_3cc0->right, g_3cc0->bottom);
+                SetRect((RECT *)&g_3cb8, g_3cc0[1].left, g_3cc0[1].top, g_3cc0[1].right, g_3cc0[1].bottom);
+                SetRect((RECT *)&g_3cd4, g_3cc0[4].left, g_3cc0[4].top, g_3cc0[4].right, g_3cc0[4].bottom);
                 g_3d48 = g_3ca4 = g_3cc0->left;
                 g_3d4a = g_3ca6 = g_3cc0->top;
                 g_92de = g_3cc0[2].bottom < g_3cc0[3].bottom ? g_3cc0[3].bottom : g_3cc0[2].bottom;
@@ -1880,8 +1880,8 @@ void fn_15_20ca(void)
     HGDIOBJ old1[3];
     HBITMAP bmp;
     HGDIOBJ oldm;
-    HPALETTE pal2[2];
-    HPALETTE pal1[3];
+    HPALETTE pal2[2] = {0};
+    HPALETTE pal1[3] = {0};
     POINT pt;
     int16_t be;
 

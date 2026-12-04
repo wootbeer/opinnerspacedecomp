@@ -27,7 +27,7 @@ void fn_11_05fe(int16_t a)
     HDC dc;
     HBITMAP oldbmp;
     HBRUSH oldbrush;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
     int16_t said;
 
     if (g_934e < 4)
@@ -758,7 +758,7 @@ void fn_11_785e(int16_t msg, int16_t key, int32_t lparam)
 /* 11:170a */
 int16_t fn_11_170a(int16_t reset)
 {
-    int16_t r;
+    int16_t r = 0;
 
     if (reset)
         g_1852 = -1;
@@ -1073,7 +1073,7 @@ void fn_11_0894(void)
 {
     HDC dc;
     HBITMAP oldbmp;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
 
     if (now_ms >= g_5028) {
         g_5028 = now_ms + 300;
@@ -1195,7 +1195,7 @@ void fn_11_367c(void)
     int16_t type;
     int16_t i;
 
-    SetRect(&g_5048, g_5050 - g_0a72 / 2 + 1, g_5052 - g_0a74 / 2 + 1,
+    SetRect((RECT *)&g_5048, g_5050 - g_0a72 / 2 + 1, g_5052 - g_0a74 / 2 + 1,
             g_0a72 / 2 + g_5050 - 1, g_0a74 / 2 + g_5052 - 1);
     g_0a6c = 100;
     old = SelectObject(g_93ce, g_5004[0]);
@@ -1468,7 +1468,7 @@ void fn_11_0978(void)
     HBRUSH oldbrush;
     HDC dc;
     HBITMAP oldbmp;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
 
     v = min(smarts[main_ship].f_01e / (g_96d2[smarts[main_ship].f_04e].f_1e / 60), 59);
     if (v == g_93d4)
@@ -1554,7 +1554,7 @@ void fn_11_2154(int16_t align, int32_t color, int16_t x, int16_t y, LPSTR s)
     HBRUSH oldbrush;
     HDC dc;
     HBITMAP oldbmp;
-    int16_t x0;
+    int16_t x0 = 0;
     int16_t i;
     int16_t w;
     int16_t c;
@@ -1908,6 +1908,7 @@ int16_t handle_cheat_key(int16_t key)
         play_sound_at(0x20, g_9324, main_ship, 1);
         break;
     }
+    return 0;
 }
 
 /* Draw the race clock (minutes and seconds) [inferred]. */
@@ -2173,16 +2174,16 @@ void fn_11_6874(int16_t n)
 HBITMAP fn_11_2ff6(int16_t a)
 {
     HDC dc;
-    HDC sdc;
+    HDC sdc = 0;
     HBITMAP bmp;
-    HBITMAP src;
-    HBITMAP oldsrc;
+    HBITMAP src = 0;
+    HBITMAP oldsrc = 0;
     HBITMAP old;
-    HPALETTE oldpal;
-    HPALETTE oldspal;
+    HPALETTE oldpal = 0;
+    HPALETTE oldspal = 0;
     int16_t kind;
     int16_t h;
-    int16_t w;
+    int16_t w = 0;
     int16_t s;
     int16_t bw;
     int16_t width;
@@ -2333,7 +2334,7 @@ void fn_11_33cc(void)
                        * g_0a6c * g_0a68 / g_5020 + g_5052;
             FrameRect(g_93ce, &r, g_5004[0]);
         }
-        SetRect(&g_5048, g_5050 - g_0a72 / 2 + 1, g_5052 - g_0a74 / 2 + 1,
+        SetRect((RECT *)&g_5048, g_5050 - g_0a72 / 2 + 1, g_5052 - g_0a74 / 2 + 1,
                 g_0a72 / 2 + g_5050 - 1, g_0a74 / 2 + g_5052 - 1);
         old = SelectObject(g_93ce, g_5004[0]);
         for (i = g_9326; i <= g_9324; i++)
@@ -2670,7 +2671,7 @@ void fn_11_9078(int16_t type, int16_t n)
     HDC dc;
     HBITMAP bmp;
     HBITMAP oldbmp;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
     int16_t found;
     int16_t ok;
 
@@ -2773,11 +2774,11 @@ void fn_11_238e(HWND hwnd, HDC dc)
     char tmp[48];
     HDC memdc;
     HBITMAP oldbmp;
-    HPALETTE oldpal2;
-    HPALETTE oldpal;
+    HPALETTE oldpal2 = 0;
+    HPALETTE oldpal = 0;
     RECT rc;
     int16_t id;
-    int16_t rel;
+    int16_t rel = 0;
     int16_t xoff;
     int16_t yoff;
     int16_t type;
@@ -2986,7 +2987,7 @@ void fn_11_238e(HWND hwnd, HDC dc)
 void fn_11_9fdc(int16_t type, int16_t n)
 {
     int16_t bt;
-    int16_t bn;
+    int16_t bn = 0;
     int16_t best;
     int16_t i;
     int16_t j;
@@ -3302,9 +3303,9 @@ void fn_11_63b4(int16_t n, int16_t a)
     int16_t k;
     int16_t key;
     int16_t e;
-    int16_t p;
+    int16_t p = 0;
     int16_t m;
-    int16_t s;
+    int16_t s = 0;
     int16_t t;
     POINT v;
     POINT dv;
@@ -3564,7 +3565,7 @@ void fn_11_947a(int16_t type, int16_t n, int16_t k)
     int16_t t;
     int16_t speed;
     int16_t tt;
-    int16_t tn;
+    int16_t tn = 0;
     int16_t best;
     int16_t j;
     int16_t dx;
@@ -3739,7 +3740,7 @@ void fn_11_0afe(void)
     HPEN oldpen;
     HBITMAP oldbmp;
     HBRUSH oldbrush;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
     int16_t i;
     int16_t h;
     int16_t gotdc;
@@ -4021,7 +4022,7 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
 {
     int16_t s;
     int16_t i;
-    int16_t w;
+    int16_t w = 0;
     int16_t tt;
     int16_t tn;
     int16_t bestd;

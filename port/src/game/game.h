@@ -2709,7 +2709,7 @@ void fn_10_993a(int16_t a, int16_t b);
 void fn_10_9962(int16_t unused, HDC dst, int16_t x, int16_t y, int16_t w, int16_t h, HDC src, int16_t xs, int16_t ys, int16_t ws, int16_t hs, DWORD rop);
 void fn_10_9a2a(int16_t d);
 void fn_10_a118(REC_PILOT *src, LPSTR dst);
-void format_string(LPSTR out, int16_t id, int16_t n, ...);
+void format_string(LPSTR out, int16_t id, int32_t n, ...);
 void sprite_dc_release(void);
 void sprite_dc_restore(void);
 int16_t fn_10_a96c(void);

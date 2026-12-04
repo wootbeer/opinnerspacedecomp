@@ -578,7 +578,7 @@ void fn_18_2fee(int16_t n)
     HBITMAP hbm;
     HBITMAP oldbm;
     HDC hdc;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
     char mode;
     BITMAP bm;
 
@@ -738,8 +738,8 @@ void fn_18_50ac(void)
 void fn_18_5350(int16_t x, int16_t y)
 {
     int16_t k;
-    int16_t sy;
-    int16_t sx;
+    int16_t sy = 0;
+    int16_t sx = 0;
 
     if (g_1318 <= 6) {
         k = 5;
@@ -863,7 +863,7 @@ void fn_18_2272(void)
     HBITMAP hbm;
     HBITMAP oldbm;
     HDC hdc;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
     BITMAP bm;
 
     fn_10_6ee6(0x27, 0x42, "", 1, 0, 1, 1, 1, display_size + 1, 12, 12, 2, 0);
@@ -961,9 +961,9 @@ void fn_18_270e(int16_t w, int16_t h)
     g_88f4[3].x = 0;
     g_88f4[3].y = 0;
     display_size <<= 1;
-    SetRect(&g_8860[0], 0, g_88c0.y - g_9678, SC(5), g_88c0.y + SC(9) - g_9678);
-    SetRect(&g_8860[1], 0, SC(9) - g_9678 + g_88c0.y, SC(14), g_88c0.y);
-    SetRect(&g_8860[2], SC(14), SC(-12) + g_88c0.y, g_9678, SC(-2) + g_88c0.y);
+    SetRect((RECT *)&g_8860[0], 0, g_88c0.y - g_9678, SC(5), g_88c0.y + SC(9) - g_9678);
+    SetRect((RECT *)&g_8860[1], 0, SC(9) - g_9678 + g_88c0.y, SC(14), g_88c0.y);
+    SetRect((RECT *)&g_8860[2], SC(14), SC(-12) + g_88c0.y, g_9678, SC(-2) + g_88c0.y);
     g_8ce4[0].x = SC(-15);
     g_8ce4[0].y = SC(-2) - g_9678 + g_88c0.y;
     g_8d1c[0] = SC(20);
@@ -973,9 +973,9 @@ void fn_18_270e(int16_t w, int16_t h)
     g_8ce4[2].x = SC(14);
     g_8ce4[2].y = SC(14) - g_9678 + g_88c0.y;
     g_8d1c[2] = SC(13);
-    SetRect(&g_8860[3], SC(-5) + g_88c0.x, g_88c0.y - g_9678, g_88c0.x, SC(9) - g_9678 + g_88c0.y);
-    SetRect(&g_8860[4], SC(-14) + g_88c0.x, SC(9) - g_9678 + g_88c0.y, g_88c0.x, g_88c0.y);
-    SetRect(&g_8860[5], g_88c0.x - g_9678, SC(-12) + g_88c0.y, SC(-14) + g_88c0.x, SC(-2) + g_88c0.y);
+    SetRect((RECT *)&g_8860[3], SC(-5) + g_88c0.x, g_88c0.y - g_9678, g_88c0.x, SC(9) - g_9678 + g_88c0.y);
+    SetRect((RECT *)&g_8860[4], SC(-14) + g_88c0.x, SC(9) - g_9678 + g_88c0.y, g_88c0.x, g_88c0.y);
+    SetRect((RECT *)&g_8860[5], g_88c0.x - g_9678, SC(-12) + g_88c0.y, SC(-14) + g_88c0.x, SC(-2) + g_88c0.y);
     g_8ce4[3].x = SC(-5) + g_88c0.x;
     g_8ce4[3].y = SC(-2) - g_9678 + g_88c0.y;
     g_8d1c[3] = SC(20);
@@ -985,9 +985,9 @@ void fn_18_270e(int16_t w, int16_t h)
     g_8ce4[5].x = SC(-27) + g_88c0.x;
     g_8ce4[5].y = SC(15) - g_9678 + g_88c0.y;
     g_8d1c[5] = SC(13);
-    SetRect(&g_8860[6], SC(-5) + g_88c0.x, SC(-9) + g_9678, g_88c0.x, g_9678);
-    SetRect(&g_8860[7], SC(-14) + g_88c0.x, 0, g_88c0.x, SC(-9) + g_9678);
-    SetRect(&g_8860[8], g_88c0.x - g_9678, SC(2), SC(-14) + g_88c0.x, SC(12));
+    SetRect((RECT *)&g_8860[6], SC(-5) + g_88c0.x, SC(-9) + g_9678, g_88c0.x, g_9678);
+    SetRect((RECT *)&g_8860[7], SC(-14) + g_88c0.x, 0, g_88c0.x, SC(-9) + g_9678);
+    SetRect((RECT *)&g_8860[8], g_88c0.x - g_9678, SC(2), SC(-14) + g_88c0.x, SC(12));
     g_8ce4[6].x = SC(-5) + g_88c0.x;
     g_8ce4[6].y = SC(-18) + g_9678;
     g_8d1c[6] = SC(20);
@@ -997,9 +997,9 @@ void fn_18_270e(int16_t w, int16_t h)
     g_8ce4[8].x = SC(-27) + g_88c0.x;
     g_8ce4[8].y = SC(-29) + g_9678;
     g_8d1c[8] = SC(15);
-    SetRect(&g_8860[9], 0, SC(-9) + g_9678, SC(5), g_9678);
-    SetRect(&g_8860[10], 0, 0, SC(14), SC(-9) + g_9678);
-    SetRect(&g_8860[11], SC(14), SC(2), g_9678, SC(12));
+    SetRect((RECT *)&g_8860[9], 0, SC(-9) + g_9678, SC(5), g_9678);
+    SetRect((RECT *)&g_8860[10], 0, 0, SC(14), SC(-9) + g_9678);
+    SetRect((RECT *)&g_8860[11], SC(14), SC(2), g_9678, SC(12));
     g_8ce4[9].x = SC(-15);
     g_8ce4[9].y = SC(-18) + g_9678;
     g_8d1c[9] = SC(20);
@@ -1301,6 +1301,7 @@ int16_t fn_18_5cec(void)
             return 1;
         }
     }
+    return 0;
 }
 
 /* Per-tick update of the Demon sub-game [inferred]. */
@@ -1542,14 +1543,14 @@ void fn_18_0d94(void)
     int16_t b;
     int16_t k;
     int16_t c3;
-    int16_t dist;
+    int16_t dist = 0;
     int16_t cnt;
     int16_t bi;
     int16_t sh;
     int16_t level;
     POINT d;
     HGDIOBJ old;
-    DWORD color;
+    DWORD color = 0;
     int16_t vis;
 
     if (!g_9666)
@@ -2153,7 +2154,7 @@ int16_t fn_18_2c1e(int16_t type, int16_t idx)
                                  &g_52e8.x, &g_52e8.y, &g_52e4.x, &g_52e4.y,
                                  object_sizes[1] + 1, object_sizes[0],
                                  object_masses[1], object_masses[0],
-                                 &g_9436, &g_9438);
+                                 (int16_t *)&g_9436, (int16_t *)&g_9438);
                 g_9438 = g_9438 < 3 ? 3 : g_9438;
                 if (hit) {
                     if (type == 30) {

@@ -164,7 +164,7 @@ void fn_10_1f30(int16_t a, int16_t b)
     HDC dc;
     HBITMAP bm;
     HBITMAP old;
-    HPALETTE pal;
+    HPALETTE pal = 0;
 
     j = b + 40;
     i = a + 40;
@@ -300,7 +300,7 @@ void fn_10_38e0(void)
     int16_t i;
     int16_t j;
     int16_t k;
-    HGLOBAL hg;
+    HGLOBAL hg = 0;
     HRSRC hr;
     int16_t *p;
 
@@ -1624,8 +1624,8 @@ void fn_10_16ba(int16_t i)
     int16_t u2;
     int16_t r;
     int16_t r0;
-    int16_t b;
-    int16_t a;
+    int16_t b = 0;
+    int16_t a = 0;
 
     if (subgame_active)
         w = (int16_t)(g_96d2[i].f_2a * (display_size * 2 + 1)) / 3;
@@ -2043,7 +2043,7 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
     HBITMAP bm1;
     HBITMAP old1;
     HBITMAP bm2;
-    HPALETTE pal0;
+    HPALETTE pal0 = 0;
     int16_t r;
     int16_t ang;
     POINT d;

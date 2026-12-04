@@ -785,7 +785,7 @@ int16_t fn_16_619e(void)
             sz.x = 0xa0;
             sz.y = 0x82;
         }
-        SetRect(&demon_host_rect, LO16(view_size) / 2 - sz.x / 2, client_height / 2 - sz.y / 2,
+        SetRect((RECT *)&demon_host_rect, LO16(view_size) / 2 - sz.x / 2, client_height / 2 - sz.y / 2,
                 LO16(view_size) / 2 + sz.x / 2, client_height / 2 + sz.y / 2);
         g_6da4->f_02 = sz;
         PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
@@ -1018,7 +1018,7 @@ void fn_16_5db0(HWND hDlg)
 void fn_16_64fa(void)
 {
     char buf[110];
-    DWORD org;
+    DWORD org = 0;
     int16_t done;
 
     if (main_dc == 0 && g_9530 == 2) {
@@ -1321,7 +1321,7 @@ void fn_16_3784(int16_t idx, int16_t flag)
     int16_t i;
     int16_t j;
     int16_t k;
-    int32_t saved;
+    int32_t saved = 0;
     int16_t m;
 
     if (flag == 0) {
@@ -1478,7 +1478,7 @@ BOOL ambulance_buy_dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam)
 int16_t fn_16_0b4e(int16_t i)
 {
     int16_t k;
-    int16_t bk;
+    int16_t bk = 0;
     int16_t d;
     int16_t b;
     int16_t a;
@@ -1540,7 +1540,7 @@ void fn_16_0cfe(int16_t a)
     int16_t i;
     int16_t j;
     int16_t n;
-    int16_t s;
+    int16_t s = 0;
     char buf[70];
     int16_t ok;
     int16_t flag;
@@ -1578,7 +1578,7 @@ void fn_16_0cfe(int16_t a)
         HDC dc;
         HBITMAP old;
         int16_t w;
-        HPALETTE pal;
+        HPALETTE pal = 0;
         POINT p;
 
         p.x = LO16(view_size) / 2
@@ -1775,7 +1775,7 @@ void fn_16_0cfe(int16_t a)
     case 24:
         if (g_1c48 < now_ms) {
             for (i = 0; i < 3; i++)
-                VIEWP(signed char *, g_6e24[g_931c].f_32, 0)[i + 6] = 100;
+                ((char *)&g_6e24[g_931c])[0x38 + i] = 100;
             g_1c48 = now_ms + 50;
             flag = 1;
             for (i = 0; i < 3; i++)
@@ -2167,7 +2167,7 @@ void fn_16_1f78(void)
     HDC hdc;
     HBITMAP old;
     int16_t h;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
 
     g_3ca8.top = g_3ca8.left = 0;
     g_3ca8.right = (int16_t)(LO16(view_size) - g_3ce6) / 2 - 20;
@@ -2212,7 +2212,7 @@ void fn_16_27ea(void)
     RECT r;
     int16_t i;
     int16_t t;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
 
     g_6e18.x = 12;
     g_6e18.y = 10;
@@ -2294,7 +2294,7 @@ void fn_16_27ea(void)
     g_9534[0] = CreateRectRgn(g_6e18.x + g_3d48 + 3, g_6e18.y + g_3d4a + 3,
                            g_6e18.x + g_6e14.x + g_3d48 + 3,
                            g_6e18.y + g_6e14.y + g_3d4a + 3);
-    SetRect(&demon_host_rect, g_6db4 + g_6e18.x + 3, g_6e18.y + g_3d4a + 3,
+    SetRect((RECT *)&demon_host_rect, g_6db4 + g_6e18.x + 3, g_6e18.y + g_3d4a + 3,
             g_6db4 + g_6e18.x + g_6e14.x + 3, g_6e18.y + g_6e14.y + g_3d4a + 3);
     g_9534[1] = CreateRectRgn(demon_host_rect.left, demon_host_rect.top, demon_host_rect.right, demon_host_rect.bottom);
     g_9534[2] = CreateRectRgn(0, 0, LO16(view_size), client_height);
@@ -2312,7 +2312,7 @@ void fn_16_2144(void)
     HDC dc2;
     HDC dc;
     HDC hdc;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
     int16_t i;
     int16_t sy;
     int16_t v;
@@ -2568,7 +2568,7 @@ void fn_16_6afe(void)
     int16_t i;
     int16_t cnt;
     int16_t sum1;
-    int16_t r;
+    int16_t r = 0;
     int16_t d;
     int16_t sum2;
     int32_t money;

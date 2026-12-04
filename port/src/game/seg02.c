@@ -11,7 +11,7 @@
 /* 2:0000 */
 int16_t WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmd, int16_t show)
 {
-    WNDCLASS s;
+    WNDCLASS s = {0};
     MSG msg;
     int16_t handled;
     HACCEL acc;
@@ -110,7 +110,7 @@ void main_on_move(void)
 {
     if (!IsIconic(main_window)) {
         if (!full_screen)
-            GetWindowRect(main_window, &main_window_rect);
+            GetWindowRect(main_window, (RECT *)&main_window_rect);
         main_window_moved = 1;
     }
 }
@@ -383,7 +383,7 @@ void fn_02_0ca4(void)
         DeleteObject(g_0012);
         g_0012 = 0;
     }
-    SetRect(&g_1d30, l, t, LO16(view_size) - l, HI16(view_size) - b);
+    SetRect((RECT *)&g_1d30, l, t, LO16(view_size) - l, HI16(view_size) - b);
     g_0012 = CreateRectRgn(g_1d30.left, g_1d30.top, g_1d30.right, g_1d30.bottom);
 }
 
@@ -531,7 +531,7 @@ void main_on_size(UINT type, LPARAM lp)
         g_8f64 = 1;
     if (!full_screen) {
         main_window_moved = 1;
-        GetWindowRect(main_window, &main_window_rect);
+        GetWindowRect(main_window, (RECT *)&main_window_rect);
     }
     if (subgame_active && game_state == 1)
         fn_18_270e(LO16(view_size), client_height);
@@ -622,6 +622,7 @@ int16_t main_on_syscommand(UINT wParam)
         PostMessage(main_window, WM_COMMAND, 0xc0, 0L);
         return 0;
     }
+    return 0;
 }
 
 /* WM_COMMAND handler [inferred]: menu and accelerator ids are mostly
@@ -782,7 +783,7 @@ LONG main_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     int16_t r;
     MINMAXINFO *mm;
-    HPALETTE old;
+    HPALETTE old = 0;
     char buf[30];
     int16_t flag;
 
@@ -877,7 +878,7 @@ LONG main_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     case WM_PALETTECHANGED:
         if (game_palette && wParam != hwnd) {
             HDC hdc;
-            HPALETTE op;
+            HPALETTE op = 0;
 
             hdc = GetDC(hwnd);
             op = SelectPalette(hdc, game_palette, 0);
@@ -892,7 +893,7 @@ LONG main_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     case WM_QUERYNEWPALETTE:
         if (game_palette) {
             HDC hdc;
-            HPALETTE op;
+            HPALETTE op = 0;
 
             hdc = GetDC(hwnd);
             op = SelectPalette(hdc, game_palette, 0);

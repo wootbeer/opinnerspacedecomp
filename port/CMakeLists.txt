@@ -135,8 +135,9 @@ endif()
 # views of one DGROUP image (game.h): -fno-strict-aliasing.
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(inspace PRIVATE -Wall -Wextra -pedantic -fsigned-char -fwrapv -fno-strict-aliasing)
-    # The generated game code still has the warnings listed in NOTES-port.md.
-    set_source_files_properties(${GAME_SOURCES} third_party/tsf/tsf.c
+    # TinySoundFont is third-party code; the generated game code is
+    # warning-clean (NOTES-port.md "Current state").
+    set_source_files_properties(third_party/tsf/tsf.c
                                 PROPERTIES COMPILE_OPTIONS "-w")
 elseif(MSVC)
     target_compile_options(inspace PRIVATE /W4 /J-)

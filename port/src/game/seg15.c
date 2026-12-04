@@ -7,7 +7,7 @@
 int16_t fn_15_5d14(void)
 {
     HFILE hf;
-    int16_t result;
+    int16_t result = 0;
     DWORD size;
     HGLOBAL h;
     int16_t *lp;
@@ -46,7 +46,7 @@ int16_t fn_15_5d14(void)
 /* 15:5786 */
 void fn_15_5786(void)
 {
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
 
     PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
     fn_10_4b2e();
@@ -818,10 +818,10 @@ void fn_15_5e22(int16_t a)
     HGDIOBJ oldpen;
     int16_t i;
     int16_t r;
-    int16_t n;
+    int16_t n = 0;
     int16_t sz;                     /* digit size */
     int16_t m;                      /* digit margin */
-    COLORREF color;
+    COLORREF color = 0;
 
     m = 6;
     sz = 40;
@@ -1141,7 +1141,7 @@ void fn_15_6cdc(void)
                 HDC mdc;
                 HBITMAP bmp;
                 HGDIOBJ oldbmp;
-                HPALETTE oldpal;
+                HPALETTE oldpal = 0;
 
                 bmp = fn_10_6c02(300, 3, -1);
                 mdc = CreateCompatibleDC(main_dc);
@@ -1267,33 +1267,33 @@ void fn_15_8604(void)
     HGDIOBJ oldbmp;
     HDC dc;
     HGDIOBJ old;
-    HPALETTE pal;
+    HPALETTE pal = 0;
 
     g_92d2 = g_3ca8.bottom - g_3ca8.top - 15;
     FillRect(g_929a, &g_3ca8, GetStockObject(LTGRAY_BRUSH));
-    SetRect(&g_6e30, g_3ca8.left + 25, g_3ca8.top + 25, g_3ca8.right - 25,
+    SetRect((RECT *)&g_6e30, g_3ca8.left + 25, g_3ca8.top + 25, g_3ca8.right - 25,
             g_3ca8.top + g_92d2 - 25);
-    SetRect(&g_6084, g_3ca8.left + 25, g_3ca8.top + 25, g_3ca8.right - 25,
+    SetRect((RECT *)&g_6084, g_3ca8.left + 25, g_3ca8.top + 25, g_3ca8.right - 25,
             g_3ca8.top + g_92d2 - 25);
     FillRect(g_929a, &g_6e30, GetStockObject(BLACK_BRUSH));
-    SetRect(&g_6e30, g_3ca8.left + 20, g_3ca8.top + 20, g_3ca8.right - 20, g_3ca8.top + 25);
+    SetRect((RECT *)&g_6e30, g_3ca8.left + 20, g_3ca8.top + 20, g_3ca8.right - 20, g_3ca8.top + 25);
     FillRect(g_929a, &g_6e30, GetStockObject(DKGRAY_BRUSH));
-    SetRect(&g_6e30, g_3ca8.left + 20, g_3ca8.top + g_92d2 - 25, g_3ca8.right - 20,
+    SetRect((RECT *)&g_6e30, g_3ca8.left + 20, g_3ca8.top + g_92d2 - 25, g_3ca8.right - 20,
             g_3ca8.top + g_92d2 - 20);
     FillRect(g_929a, &g_6e30, GetStockObject(WHITE_BRUSH));
-    SetRect(&g_6e30, g_3ca8.right - 25, g_3ca8.top + 20, g_3ca8.right - 20,
+    SetRect((RECT *)&g_6e30, g_3ca8.right - 25, g_3ca8.top + 20, g_3ca8.right - 20,
             g_3ca8.top + g_92d2 - 20);
     FillRect(g_929a, &g_6e30, GetStockObject(WHITE_BRUSH));
-    SetRect(&g_6e30, g_3ca8.left + 20, g_3ca8.top + 20, g_3ca8.left + 25,
+    SetRect((RECT *)&g_6e30, g_3ca8.left + 20, g_3ca8.top + 20, g_3ca8.left + 25,
             g_3ca8.top + g_92d2 - 20);
     FillRect(g_929a, &g_6e30, GetStockObject(DKGRAY_BRUSH));
-    SetRect(&g_6e30, g_3ca8.left, g_3ca8.top, g_3ca8.right, g_3ca8.top + 2);
+    SetRect((RECT *)&g_6e30, g_3ca8.left, g_3ca8.top, g_3ca8.right, g_3ca8.top + 2);
     FillRect(g_929a, &g_6e30, GetStockObject(WHITE_BRUSH));
-    SetRect(&g_6e30, g_3ca8.left, g_3ca8.top, g_3ca8.left + 2, g_3ca8.bottom);
+    SetRect((RECT *)&g_6e30, g_3ca8.left, g_3ca8.top, g_3ca8.left + 2, g_3ca8.bottom);
     FillRect(g_929a, &g_6e30, GetStockObject(WHITE_BRUSH));
-    SetRect(&g_6e30, g_3ca8.right - 2, g_3ca8.top, g_3ca8.right, g_3ca8.bottom);
+    SetRect((RECT *)&g_6e30, g_3ca8.right - 2, g_3ca8.top, g_3ca8.right, g_3ca8.bottom);
     FillRect(g_929a, &g_6e30, GetStockObject(DKGRAY_BRUSH));
-    SetRect(&g_6e30, g_3ca8.left, g_3ca8.bottom - 2, g_3ca8.right, g_3ca8.bottom);
+    SetRect((RECT *)&g_6e30, g_3ca8.left, g_3ca8.bottom - 2, g_3ca8.right, g_3ca8.bottom);
     FillRect(g_929a, &g_6e30, GetStockObject(DKGRAY_BRUSH));
     old = SelectObject(g_929a, GetStockObject(WHITE_PEN));
     MoveTo(g_929a, g_3ca8.left, g_3ca8.top + g_92d2 - 5);
@@ -1341,7 +1341,7 @@ void fn_15_8ae6(void)
     HGDIOBJ oldbmp;
     HDC dc;
     HGDIOBJ oldbr;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     int16_t w;
     int16_t h;
 

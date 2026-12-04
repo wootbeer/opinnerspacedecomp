@@ -68,7 +68,7 @@ void fn_17_14fc(void)
     HDC hdc;
     HBITMAP hbm;
     HBITMAP old;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
     int16_t n;
 
     if (help_window)
@@ -340,7 +340,7 @@ BOOL help_search_dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     int16_t v;
     char buf[110];
-    int16_t idx;
+    int16_t idx = 0;
 
     switch (msg) {
     case WM_INITDIALOG:
@@ -1819,7 +1819,7 @@ int16_t fn_17_8910(int16_t a, HWND hwnd, int16_t b)
     char buf[120];
     int16_t i;
     int16_t k;
-    int16_t count;
+    int16_t count = 0;
     int16_t j;
 
     switch (a) {
@@ -2175,10 +2175,10 @@ void fn_17_7c2a(void)
     HFONT hfont;
     HFONT oldfont;
     DWORD oldbk;
-    DWORD oldtext;
+    DWORD oldtext = 0;
     char line[80];
     char buf[110];
-    HFILE fh;
+    HFILE fh = 0;
     POINT pt;
     DWORD size;
     HGLOBAL h;
@@ -2307,7 +2307,7 @@ void fn_17_7c2a(void)
 /* 17:8270 */
 void fn_17_8270(void)
 {
-    HFILE fh;
+    HFILE fh = 0;
     char path[110];
     DWORD size;
     HGLOBAL h;
@@ -2686,7 +2686,7 @@ void fn_17_30b0(int16_t id, int32_t v)
 void fn_17_76e4(void)
 {
     int16_t i;
-    int16_t j;
+    int16_t j = 0;
     int16_t k;
     int16_t n;
     char buf[200];
@@ -2872,9 +2872,9 @@ void pilot_panel_header(int16_t i)
     HFONT font;
     HFONT old;
     COLORREF oldbk;
-    COLORREF oldtc;
+    COLORREF oldtc = 0;
     char buf[80];
-    int16_t mood;
+    int16_t mood = 0;
     int16_t rel;
     int16_t flag;
 
@@ -3137,8 +3137,8 @@ int16_t fn_17_0600(int16_t reset)
     int16_t org;
     int16_t sz;
     int16_t step;
-    int16_t y;
-    int16_t x;
+    int16_t y = 0;
+    int16_t x = 0;
 
     org = SC(6);
     sz = SC(32);
@@ -3384,11 +3384,11 @@ int16_t fn_17_1b3e(int16_t reset, int16_t kind)
     int16_t sz;
     int16_t org;
     int16_t r;
-    int16_t limit;
-    int16_t frames;
-    int16_t spr;
+    int16_t limit = 0;
+    int16_t frames = 0;
+    int16_t spr = 0;
     int16_t idx;
-    int16_t base;
+    int16_t base = 0;
 
     idx = 0;
     switch (kind) {
@@ -3785,7 +3785,7 @@ int16_t fn_17_16cc(int16_t reset, int16_t n)
     HGDIOBJ old;
     HDC hdc;
     BITMAP bm;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
 
     if (reset) {
         g_18a8 = 0;
@@ -3909,7 +3909,7 @@ void fn_17_6116(void)
     RECT rc;
     char buf[80];
     int16_t i;
-    HPALETTE old;
+    HPALETTE old = 0;
 
     GetClientRect(help_window, &rc);
     g_6084.top = 0;

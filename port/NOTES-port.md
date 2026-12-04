@@ -55,7 +55,7 @@
 ## Current state
 
 - 32 files are translated, with 842 functions and one definition each.
-- All 32 files compile without errors or warnings with the port's flags (`-std=c99 -Wall -Wextra -pedantic -fsigned-char -fwrapv -fno-strict-aliasing`) at `-fsyntax-only` and `-O0` on GCC 13 and MinGW (about 1,070 before tools/port_tidy.py, see 11). Optimised builds and clang still warn (11), so CMakeLists.txt keeps `-w` for the game sources.
+- All 32 files compile without errors or warnings with the port's flags (`-std=c99 -Wall -Wextra -pedantic -fsigned-char -fwrapv -fno-strict-aliasing`) on GCC 13 (`-O0` to `-O3`, `-Os`, `-Og`), MinGW-w64 (`-O2`, `-O3`) and clang 18 (`-O0` to `-O3`, `-Os`), see 11. CMakeLists.txt passes `-w` only to TinySoundFont.
 - 1484 casts for 16-bit arithmetic (see `== 16-bit arithmetic casts by kind`). The check evaluates 21885 conditions and assignments: 817 differed from 1994 natively before the pass, none after.
 
 ## Needs human judgement
@@ -68,7 +68,7 @@
    - `fn_10_94c4` (ordinal 33's thunk) and `g_fp_3c74` take the string as `char *` (the definition passed it on as a long).
    - `fn_15_80b0` takes two POINTs (callers passed POINTs seen as longs, or MAKELONG(x, y)).
    - `fn_13_2206` returns the OBJREF packed in a word, as defined; the two callers that store it into an OBJREF use `objref_of()` (game.h).
-   - WinMain passes an uninitialised 26-byte block as the WNDCLASS of `fn_06_12b6`; the local is now a WNDCLASS (still uninitialised).
+   - WinMain passes an uninitialised 26-byte block as the WNDCLASS of `fn_06_12b6`; the local is now a WNDCLASS, zeroed (the callee sets every field).
 2. **Dropped arguments** (the callee ignores them; they may show a bug or a changed signature in 1994):
    - `fn_07_2080(t)`: 30 callers pass a second value, -1 or the object index (`idx`, `i`, `n`, `g_221c[i].idx`). The function only uses the type.
    - `fn_10_1eb6(a)`: 5 callers (seg14, seg18) pass `(a, x, 1)`, e.g. `g_70ae[main_ship].f30` as the second value.
@@ -94,7 +94,13 @@
 10. **Struct views over plain globals** (`RACEV` at DS:9ea2) are resolved to the individual globals. 8 aliasing casts could not be resolved and are left as they were (`alias kept`).
 11. **Compiler warnings.** tools/port_tidy.py (run by the translator after the int16 pass; counts in translate-notes.txt, `warning clean-up by kind`) removes the classes GCC and MinGW report at `-fsyntax-only`, keeping the semantics: unused locals (frame fillers) dropped; locals only stored to: the stores dropped or reduced to their call, then the declaration (`(void)v;` where a store is the body of an if); `(void)p;` for unused parameters (fixed signatures); unused labels dropped; `(int)` on plain char subscripts (signed, as in 1994); parentheses where GCC/clang ask (`&&` in `||`, + - in shifts and in & | ^ operands, assignment as condition); `{ }` for empty bodies; `(uint32_t)` on the signed side of a comparison with an unsigned long (the 1994 comparison was unsigned too); pointer arguments of another record view cast to the parameter type (`GetCursorPos((POINT *)&g_1d48)`, `fn_06_8eea((REC_SAVE_seg06b *)p)`); GetProcAddress casts through `void (*)(void)`; calls through a cast that only changes integer parameter types or an unused result call directly; constants such as `0xfe` stored to a signed lvalue cast to its type; dead loads dropped; braces for a dangling else; the statements after `if (p.b != 14) return;` in 13:a4f4 dedented (they never were in the if); `/* fall through */` before case labels reached by falling through; `/*` inside comments. Overrides: three `fix` entries (below, "Silent fixes"), `g_fp_3c40` returns HBITMAP, and a `same` entry for `while (GetVersion() < 0)`.
 
-    Still reported (so `-w` stays): with `-O2`, GCC 13 gives 178 `-Wmaybe-uninitialized` (frame values read before any store on some path, as the 1994 code did), 6 `-Wreturn-type` (functions that end without a value: the 1994 result was whatever AX held), 6 `-Warray-bounds` (reads past a field into the next one of the record, e.g. `g_7090[].f_0b8[k + 10]`, `g_4fd0[k][3]`) and 1 `-Wstringop-overflow`; clang 18 (`-fsyntax-only`) gives 59 `-Walign-mismatch` (packed record fields passed by pointer), 38 `-Wsometimes-uninitialized`, 11 `-Wuninitialized`, 6 `-Wreturn-type` and 1 `-Wvarargs`. Each needs a per-case decision on the 1994 value (an uninitialised read or a missing result is a value the port has to choose).
+    Optimised builds and clang reported more (GCC 13 `-O2`: 178 `-Wmaybe-uninitialized`, 6 `-Wreturn-type`, 6 `-Warray-bounds`, 1 `-Wstringop-overflow`; `-O3` one more `-Warray-bounds`; clang 18: 59 `-Walign-mismatch`, 38 `-Wsometimes-uninitialized`, 11 `-Wuninitialized`, 6 `-Wreturn-type`, 1 `-Wvarargs`); none are left:
+    - **Read before set:** port_tidy gives `= 0` (`= {0}` for a struct or array) to every HPALETTE local (a DC's saved palette, restored under the same `game_palette` test; the port's `SelectPalette(dc, 0)` does nothing) and to the locals of its `ZERO_INIT` table (202 declarations in all). The table gives each local's reason: most are never read unset (a mode or type range, the same test around store and read); the 29 that 1994 reads as stack garbage on a reachable path are marked REAL (14 below).
+    - **Return type:** `end` entries in signatures.txt give the 6 functions that fall off their end the 1994 AX (`fn_14_40d8` returns its rating `u2`; `fn_13_adbe` returns `a` or the player's index when b is 4 without music, else the low word of the new `g_2384`) or 0 where it is never read (`fn_08_7d70`, `fn_11_72e0`, `fn_18_5cec`) or harmless (`fn_02_0d78` case 0x60: AX from DrawMenuBar; nonzero only passed the command to DefWindowProc, which ignores it).
+    - **Array bounds:** `fix` entries ("Silent fixes": past-the-end subscripts).
+    - **Alignment:** `&g` of a packed DGROUP view at an even offset passed for a `T *` (`SetRect(&g_6e30, ...)`) is cast to `T *` by port_tidy; `dgroup` is 16-byte aligned (src/win/dgroup.c), so the pointer is aligned.
+    - **va_start:** `format_string`'s last named parameter n (a 0/1/2 mode) is `int32_t`: a promoted type there is undefined.
+    - GCC `-O3` inlines fn_04_5d9c's index test into 4:5e8e and warns about `g_7090[-1]` on a path that never happens (n indexes g_7090 from the start); a `same` entry reads that field through a pointer.
 
 13. **Layout tricks added or resolved to make the code compile** (to revisit with the later steps):
    - A long passed for two int parameters is split with `LO16(x), HI16(x)`: `fn_10_6ee6` (3 callers), `fn_10_7328`, `fn_13_9a18`; the long fields (`g_96d2[].f_a9`, `g_7090[].f_03e`) are probably two ints.
@@ -102,6 +108,7 @@
    - `POINT *` views of `g_1df8` slots (`*g_1e38`, `g_1e38[3].x`) become fields of the record (`g_1df8[16]->f_00`, `->f_0c`).
    - Views a few bytes below a global of the same shape are rewritten onto it with a shifted index (`g_a191[i]` = `g_a193[i - 2]`, `g_9f39` above).
    - seg10.c:1668 passes the record's position, read through a long/POINT union in the decomp, as the POINT (`call` override, written in port terms).
+14. **1994 reads of uninitialised locals** (reachable; the port uses 0 for now, `REAL` in port_tidy's ZERO_INIT): `fn_04_5654 r` (compared with `f_05f`), `fn_04_8d3a found`, `fn_06_62b6 y` (client height below 47), `fn_06_99b6 rank` and `fn_09_2828 rank` (a value of 114 or more has no rank band; stored into the save record), `fn_07_2768 found`, `fn_08_5df2 oidx` (damage from a type above g_9324: fn_04_7636 stores it as the ship's attacker), `fn_08_6f3c wrap` (never set: the map wrap correction), `fn_10_80a8 r` (the R key's retire decision after 20 calls), `fn_11_63b4 p s` (a == 1 sets f_2f from them), `fn_13_498e bi`, `fn_13_a6bc k`, `fn_13_ae68 lvl` (b 0x13 with the player in class 7), `report_crime msg` (types 0 and 7), `fn_14_0000 t2` (arg >= 0 not the player's class: passed to fn_14_0dd6), `fn_14_2300 u10` (never set: `g_95b6 == 4 && u10 < 2` adds 300), `fn_15_5d14 result` (demogame.sav read fails), `fn_15_5e22 n` (BitBlt source in mode 2), `fn_15_2a08 off` (cached bitmap with `be`: PatBlt width), `fn_16_0cfe s` ("WELL DONE" ends in "." or "!"), `fn_16_6afe r` (money 0), `fn_17_0600 x y` (sound pan), `fn_17_76e4 j` (race text uses `g_4ed4[j]`, meant `[0]`), `fn_17_7c2a oldtext` (the text colour restored was never saved: SetTextColor's result is dropped), `help_search_dlg_proc idx`, `fn_18_5350 sx sy`. Each value needs a decision (the stack word 1994 had there is not known).
 
 ## Game speed (Calibrate, frame pacing)
 
@@ -328,6 +335,15 @@ the overrides; `src/inspace/` is unchanged.
   f_0f6[8][9]. Row 8 was read as f_0f6[8][i], past that array: the right
   bytes, undefined C. It is read as bytes of the record,
   ((char *)&g_7090[n])[0x13e + i]: the same bytes, defined.
+- **Past-the-end subscripts.** 4:7636: with all three grudge slots
+  taken, the time and value went to slot 3 of `g_4fd0[k]` and
+  `g_6b10[k]`, which is slot 0 of row k + 1: written
+  `(&g_4fd0[k][0])[i]`, the same word. 4:79ae: with no target (sel -1)
+  the relation test read byte 0x13d of the record: read as
+  `((char *)&g_7090[n])[0x13e + sel]`. Bytes the merged record keeps in
+  other fields: 8:6f3c `f30[2]` (byte 0x32 of the pilot record), 16:0cfe
+  `f32[6 + i]` (0x38-0x3a), 13:8570 `f_0b6[k + 10]` for k 14 (0xd0), read
+  and written as bytes of the record.
 - **Program name buffer (9:0278).** It builds a module name in
   `char name[12]`; a full 8.3 name such as IGRAPHIC.DLL with its 0 is 13
   bytes and ran into `ext[]` (ASan). The buffer is 13.

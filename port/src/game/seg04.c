@@ -1510,7 +1510,7 @@ void fn_04_4fc8(int16_t n)
     int16_t a;
     int16_t b;
     int16_t best;
-    int16_t sel;
+    int16_t sel = 0;
     int16_t i;
     int32_t dx;
     int32_t dy;
@@ -1909,7 +1909,7 @@ int16_t fn_04_702e(int16_t n)
     char name[20];
     int16_t j;
     int16_t k;
-    int16_t age;
+    int16_t age = 0;
     int16_t mode;
     int16_t found;
     int16_t locked;
@@ -2287,7 +2287,7 @@ int16_t fn_04_8d3a(void)
 {
     uint32_t best;
     int16_t i;
-    int16_t found;
+    int16_t found = 0;
 
     best = 1000000;
     for (i = 0; i <= last_smart; i++) {
@@ -2404,7 +2404,7 @@ void fn_04_5e8e(int16_t n, int16_t m, int16_t dmg, int16_t kind)
     if (n == main_ship && (play_mode == 0 || flow_interactive))
         return;
     d = fn_04_5d9c(n, m);
-    if (smarts[n].f_05e > 1 && (d < 15 || d > 700) && cn != 7)
+    if ((&smarts[0] + n)->f_05e > 1 && (d < 15 || d > 700) && cn != 7)
         return;
     if (d < 30 || d > 300)
         c++;
@@ -2583,7 +2583,7 @@ void race_position(void)
 /* 4:5654 */
 int16_t fn_04_5654(int16_t n)
 {
-    int16_t r;
+    int16_t r = 0;
     int16_t dir;
     int16_t c;
     int16_t m;
@@ -2857,22 +2857,22 @@ void fn_04_7636(int16_t n, int16_t type, int16_t idx, int16_t quiet)
             for (i = 0; i < 3; i++) {
                 if (g_4eec[k][i] == -1) {
                     g_4eec[k][i] = smarts[idx].f_0d6;
-                    g_4fd0[k][i] = g_91f8;
+                    (&g_4fd0[k][0])[i] = g_91f8;
                     if (smarts[n].f_0d6 != -1)
-                        g_6b10[k][i] = g_6e24[smarts[n].f_0d6].f_00;
+                        (&g_6b10[k][0])[i] = g_6e24[smarts[n].f_0d6].f_00;
                     else
-                        g_6b10[k][i] = g_4ed8[(int)smarts[n].f_05e];
+                        (&g_6b10[k][0])[i] = g_4ed8[(int)smarts[n].f_05e];
                     found = 1;
                     break;
                 }
             }
             if (!found) {
                 g_4eec[k][0] = smarts[idx].f_0d6;
-                g_4fd0[k][i] = g_91f8;
+                (&g_4fd0[k][0])[i] = g_91f8;
                 if (smarts[n].f_0d6 != -1)
-                    g_6b10[k][i] = g_6e24[smarts[n].f_0d6].f_00;
+                    (&g_6b10[k][0])[i] = g_6e24[smarts[n].f_0d6].f_00;
                 else
-                    g_6b10[k][i] = g_4ed8[(int)smarts[n].f_05e];
+                    (&g_6b10[k][0])[i] = g_4ed8[(int)smarts[n].f_05e];
             }
         }
         if (n == main_ship)
@@ -2968,7 +2968,7 @@ void fn_04_79ae(int16_t n)
         }
         msg2 = 0x412;
     } else if (flag && g_96d2[smarts[n].f_04e].f_38 == 3 && sel == -1 && smarts[n].f_038 == 1
-               && smarts[n].f_032.a == 14 && rand() % 4 <= 2 && smarts[n].f_13e[sel] < 2) {
+               && smarts[n].f_032.a == 14 && rand() % 4 <= 2 && ((char *)&smarts[n])[0x13e + sel] < 2) {
         if (smarts[n].f_0e9) {
             if (fn_11_4b00(n))
                 msg = 0x406;
@@ -3126,13 +3126,13 @@ int16_t fn_04_59bc(void)
     int16_t i;
     int16_t best;
     int16_t flag;
-    int16_t s9686;
-    int16_t s968a;
-    int16_t s9688;
+    int16_t s9686 = 0;
+    int16_t s968a = 0;
+    int16_t s9688 = 0;
     int16_t type;
     int16_t idx;
-    int16_t btype;
-    int16_t bidx;
+    int16_t btype = 0;
+    int16_t bidx = 0;
 
     flag = 1;
     if (smarts[main_ship].f_052 == 1) {

@@ -360,7 +360,7 @@ int16_t steer_toward_direction(int16_t y2, int16_t x2, int16_t y1, int16_t x1, i
                                       int16_t mode, int16_t obj, int16_t a, int16_t b, int16_t c)
 {
     struct { int16_t y, x; } v;
-    int16_t d;
+    int16_t d = 0;
 
     if (obj > -1) {
         if (smarts[obj].f_0eb != 0)
@@ -540,7 +540,7 @@ void fn_13_2dcc(void)
 void fn_13_6450(HDC hdc, int16_t b, int16_t c)
 {
     int16_t i, n, got;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     RECT r;
 
     if (!smart_window)
@@ -817,7 +817,7 @@ void fn_13_50b0(HDC hdc, int16_t b)
 {
     int16_t k, s;
     int16_t got, ok, changed;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     char buf[80];
     char old1[60];
     char old2[60];
@@ -968,7 +968,7 @@ void fn_13_5a6a(HDC hdc, int16_t x, int16_t y, int16_t s, int16_t k, int16_t w, 
 void fn_13_58dc(HDC hdc, int16_t b)
 {
     int16_t k, s, w, got;
-    HPALETTE pal;
+    HPALETTE pal = 0;
 
     if (!info_window_210)
         return;
@@ -1149,7 +1149,7 @@ void fn_13_2f30(int16_t i)
 /* 13:498e */
 void fn_13_498e(int16_t a, int16_t b)
 {
-    int16_t i, best, bi, sel, found;
+    int16_t i, best, bi = 0, sel, found;
 
     found = 0;
     for (i = 0; i < g_92ec[11]; i++) {
@@ -1379,7 +1379,7 @@ void draw_scaled_object(int16_t s, int16_t k, int16_t a, int16_t b, int16_t c,
     HBITMAP bmp, bmp2;
     HGDIOBJ old2, old1;
     HDC memdc, memdc2;
-    HPALETTE oldpal;
+    HPALETTE oldpal = 0;
 
     if (d == 0)
         d = 1;
@@ -1553,7 +1553,7 @@ void fn_13_3b88(void)
 /* 13:5c22 */
 void fn_13_5c22(HDC hdc, int16_t x, int16_t y, int16_t s, int16_t k, int16_t w, int16_t c)
 {
-    int16_t bmi, h, w8, off, sw;
+    int16_t bmi = 0, h, w8, off, sw;
     HGDIOBJ oldbr;
     int32_t rop;
     int16_t flag;
@@ -1562,7 +1562,7 @@ void fn_13_5c22(HDC hdc, int16_t x, int16_t y, int16_t s, int16_t k, int16_t w, 
     int16_t e, i;
     HGDIOBJ oldbmp;
     HDC memdc;
-    int16_t u, t;
+    int16_t u = 0, t = 0;
     (void)w;
 
     w8 = object_records[s][k].f_20 >> 3;
@@ -1755,7 +1755,7 @@ void spawn_gun_shot(int16_t s, int16_t k)
 /* 13:2206 */
 int16_t fn_13_2206(void)
 {
-    int16_t i, j, bs, bk, bd, d, y, x;
+    int16_t i, j, bs, bk = 0, bd, d, y, x;
     int16_t dir2, dir, n;
     int16_t ss[20];
     int16_t kk[20];
@@ -1836,7 +1836,7 @@ int16_t fn_13_2206(void)
 /* 13:24aa */
 void fn_13_24aa(int16_t w)
 {
-    int16_t dx, dy, s, k, d, r;
+    int16_t dx, dy, s = 0, k = 0, d, r;
     POINT pt;
 
     if (w == 0) {
@@ -1888,7 +1888,7 @@ void fn_13_4710(int16_t k)
 {
     HBITMAP bm2, old2, bm1, old1, bm3, old3;
     HDC dc2, dc1, dc3;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     int16_t j, size, w, m, off, h;
 
     play_sound_at(0x6a, g_9324, k, 1);
@@ -1940,7 +1940,7 @@ void fn_13_447a(void)
     int16_t i, s;
     HBITMAP bm2, old2, bm1, old1;
     HDC dc2, dc1;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     POINT p;
     int16_t s2;
 
@@ -2199,7 +2199,7 @@ void fn_13_2714(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f
 /* 13:1076 */
 int16_t fn_13_1076(int16_t type, int16_t n)
 {
-    int16_t bt, bk, best, py, px, d, ex, ey, ek;
+    int16_t bt, bk, best, py, px, d, ex = 0, ey = 0, ek = 0;
     int16_t i;
     int16_t t, k, ok;
     int32_t dx, dy, ly, lx, r;

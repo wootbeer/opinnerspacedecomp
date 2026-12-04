@@ -99,7 +99,7 @@ void fn_10_4672(int16_t a, int16_t b)
     int16_t yd;
     HDC dc;
     HBITMAP ob;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     BITMAP bmp;
 
     GetObject(g_928a, sizeof(BITMAP), &bmp);
@@ -243,7 +243,7 @@ void play_sound(int16_t a)
 /* 10:80a8 */
 int16_t fn_10_80a8(void)
 {
-    int16_t r;
+    int16_t r = 0;
 
     if (g_921e < 20) {
         g_921e++;
@@ -527,7 +527,7 @@ void fn_10_7b48(void)
     POINT p;
     PAIR q;
     POINT dd;
-    int16_t k;
+    int16_t k = 0;
 
     q.a = (int16_t)(VIEW(union {
         int32_t l;
@@ -879,7 +879,7 @@ int32_t fn_10_804c(int16_t a)
 /* 10:94c4 */
 void draw_letters(int16_t a, int16_t b, int32_t c, int16_t d, int16_t e, char *f)
 {
-    int32_t l;
+    int32_t l = 0;
 
     switch (a) {
     case 0:
@@ -963,7 +963,7 @@ void fn_10_7f88(void)
 {
     int16_t old;
     int16_t nw;
-    HPALETTE pal;
+    HPALETTE pal = 0;
 
     old = display_size;
     nw = GetPrivateProfileInt(app_name, "Size", 1, ini_name);
@@ -1036,8 +1036,8 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
     HBITMAP ob2;
     HBITMAP nbm;
     HBITMAP ob1;
-    HPALETTE pal2;
-    HPALETTE pal1;
+    HPALETTE pal2 = 0;
+    HPALETTE pal1 = 0;
     BITMAP bmp;
     int16_t w;
     int16_t h;
@@ -1157,7 +1157,7 @@ int16_t fn_10_5586(int16_t a)
 /* 10:6c02 */
 int16_t fn_10_6c02(int16_t a, int16_t b, int16_t c)
 {
-    HPALETTE old;
+    HPALETTE old = 0;
     int16_t got;
     int16_t r;
 
@@ -1200,7 +1200,7 @@ void fn_10_506c(void)
 /* 10:6c96 */
 int16_t fn_10_6c96(int16_t a, char *b, int16_t c, int16_t d, int16_t e)
 {
-    HPALETTE old;
+    HPALETTE old = 0;
     int16_t got;
     int16_t r;
 
@@ -1324,8 +1324,8 @@ int16_t fn_10_7032(int16_t a, int16_t b, int16_t c)
     HBITMAP ob2;
     HDC dc1;
     HDC dc2;
-    HPALETTE pal1;
-    HPALETTE pal2;
+    HPALETTE pal1 = 0;
+    HPALETTE pal2 = 0;
     int16_t i;
     int16_t j;
     int16_t s;
@@ -1709,10 +1709,10 @@ void fn_10_86e2(int16_t i)
 void fn_10_5102(void)
 {
     int16_t i;
-    int16_t n;
-    int16_t id;
-    int16_t x;
-    int16_t y;
+    int16_t n = 0;
+    int16_t id = 0;
+    int16_t x = 0;
+    int16_t y = 0;
 
     if (!g_39e8[10] || !g_39e8[11]) {
         for (i = 0; i < 2; i++) {
@@ -1758,8 +1758,8 @@ void fn_10_3ea2(void)
     HBITMAP bm2;
     HDC dc1;
     HDC dc2;
-    HPALETTE pal1;
-    HPALETTE pal2;
+    HPALETTE pal1 = 0;
+    HPALETTE pal2 = 0;
     int16_t i;
     int16_t j;
     int16_t w;
@@ -1860,7 +1860,7 @@ void fn_10_58ce(int16_t a)
     int16_t v;
     HBITMAP ob;
     HDC dc;
-    HPALETTE pal;
+    HPALETTE pal = 0;
 
     if (g_39e8[22] && !subgame_active)
         return;
@@ -1921,7 +1921,7 @@ void fn_10_565a(void)
     int16_t k;
     HBITMAP ob;
     HDC dc;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     static int16_t last;    /* DS:17c0 */
 
     if (g_39e8[4]) {
@@ -1999,7 +1999,7 @@ void fn_10_5202(void)
     HBITMAP bm;
     HBITMAP ob;
     HDC dc;
-    HPALETTE pal;
+    HPALETTE pal = 0;
 
     bm = fn_10_6c02(200, 0, -1);
     dc = CreateCompatibleDC(main_dc);
@@ -2035,12 +2035,12 @@ void fn_10_3a2e(void)
     HBRUSH br1;
     HBRUSH br2;
     HBITMAP ob2;
-    HBITMAP ob1;
+    HBITMAP ob1 = 0;
     HBITMAP bm2;
-    HBITMAP bm1;
+    HBITMAP bm1 = 0;
     HDC dc2;
-    HDC dc1;
-    HPALETTE pal1;
+    HDC dc1 = 0;
+    HPALETTE pal1 = 0;
     int16_t i;
     int16_t a;
     int16_t m;
@@ -2129,7 +2129,7 @@ void fn_10_3a2e(void)
 void fn_10_42ee(void)
 {
     HDC dc;
-    HPALETTE old;
+    HPALETTE old = 0;
     HBITMAP bm;
     HBITMAP ob;
     int16_t i;
@@ -2168,7 +2168,7 @@ void race_marker_strip(void)
     HBITMAP bm;
     HBITMAP ob;
     HDC dc;
-    HPALETTE pal;
+    HPALETTE pal = 0;
 
     if (!g_39e8[30]) {
         bm = fn_10_6c02(0x1a4, 0, -1);
@@ -2291,7 +2291,7 @@ void fn_10_a118(REC_PILOT *src, LPSTR dst)
  * two ids, %D fn_03_1542 text, %R random string id, %% percent; ^F ^M
  * ^N ^P markers are skipped. */
 /* 10:a332 */
-void format_string(LPSTR out, int16_t id, int16_t n, ...)
+void format_string(LPSTR out, int16_t id, int32_t n, ...)
 {
     int16_t i;
     int16_t len;
@@ -2626,7 +2626,7 @@ void fn_10_4412(int16_t a, int16_t b, int16_t c, int16_t d)
     HDC dc;
     HBITMAP bm;
     HBITMAP ob;
-    HPALETTE pal;
+    HPALETTE pal = 0;
     int16_t i;
     int16_t w;
     int16_t x;
@@ -3116,8 +3116,8 @@ void fn_10_5d3c(int16_t n)
     HBITMAP old2[2];
     HBITMAP bm3;
     HBITMAP old3;
-    HPALETTE pal2[2];
-    HPALETTE pal1[2];
+    HPALETTE pal2[2] = {0};
+    HPALETTE pal1[2] = {0};
     int16_t v;
     POINT pt;
 
@@ -3230,8 +3230,8 @@ void fn_10_5d3c(int16_t n)
 HBITMAP world_map(int16_t w, int16_t h, int16_t a, int16_t map, int16_t c, int16_t d, int16_t e)
 {
     HDC dc;
-    HBITMAP bm;
-    HPALETTE oldpal;
+    HBITMAP bm = 0;
+    HPALETTE oldpal = 0;
     HGDIOBJ oldpen;
     HGDIOBJ oldbr;
     int16_t y;

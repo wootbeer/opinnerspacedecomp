@@ -25,6 +25,19 @@ that leaves the C semantics unchanged:
                       assignment used as a condition.  They spell the
                       grouping C already gives the expression.
   empty body          `;` as the body of if/while/do/for becomes `{ }`.
+  packed by pointer   `&g` of a DGROUP global (a packed T_u view at an
+                      even offset of the aligned dgroup) for a T *
+                      parameter: `(T *)&g`.
+  read before set     a local the compilers see read on a path that never
+                      set it (-Wmaybe-uninitialized, -Wsometimes-
+                      uninitialized) gets `= 0` (`= {0}`): every HPALETTE local
+                      (the saved palette of a DC, set by SelectPalette and
+                      restored under the same game_palette test; the
+                      port's SelectPalette(dc, 0) does nothing) and the
+                      locals of the table ZERO_INIT below.  Most are never
+                      read unset (the compiler cannot see the invariant);
+                      the ones 1994 reads as stack garbage are marked
+                      REAL there and in NOTES-port.md.
 
 Used by tools/port_translate.py (counts go to port/translate-notes.txt).
 Run alone on the generated files it must find nothing left to do:
@@ -79,6 +92,17 @@ def fn_macros():
 MACROS = fn_macros()
 
 
+def dgroup_views():
+    """name -> (view type, is an array, DGROUP offset) of the globals."""
+    with open(os.path.join(pi.GAME, 'game.h')) as f:
+        t = f.read()
+    return {m.group(1): (m.group(2), bool(m.group(3)), int(m.group(4), 16)) for m in re.finditer(
+        r'^#define\s+(\w+)\s+DGROUP_AT\((\w+) \(\*\)(\[\])?, 0x([0-9a-f]+)\)', t, re.M)}
+
+
+VIEWS = dgroup_views()
+
+
 def walk(n, parent=None):
     yield n, parent
     for _, c in n.children():
@@ -95,6 +119,116 @@ def has_effect(n):
         if isinstance(x, c_ast.UnaryOp) and x.op in ('++', '--', 'p++', 'p--'):
             return True
     return False
+
+# --- read before set ---------------------------------------------------
+# (file, function, local) -> reason.  The value is 0 (`{0}` for a
+# struct).  FP: never read unset; the reason says why the compiler cannot
+# see it.  REAL: 1994 reads stack garbage there on a reachable path; 0 is
+# a provisional value (NOTES-port.md "Needs human judgement").
+_FP = 'FP'
+_REAL = 'REAL'
+ZERO_INIT = {}
+
+
+def _zi(file, func, names, kind, why):
+    for n in names.split():
+        ZERO_INIT[(file, func, n)] = (kind, why)
+
+
+_zi('seg02.c', 'WinMain', 's', _FP, 'every WNDCLASS field is set before RegisterClass')
+_zi('seg03.c', 'fn_03_06ec', 'tt tn', _FP, 'only message type 14 reaches the reads')
+_zi('seg04.c', 'fn_04_4fc8', 'sel', _FP, 'read only after a match set it')
+_zi('seg04.c', 'fn_04_59bc', 'btype bidx s9686 s9688 s968a', _FP,
+    'the unset store to g_9686.. is overwritten by fn_04_8626 before any read')
+_zi('seg04.c', 'fn_04_702e', 'age', _FP, 'the format section is skipped when nothing was found')
+_zi('seg06d.c', 'fn_06_2dba', 'a b', _FP, 'modes 0-2 only')
+_zi('seg07.c', 'fn_07_3bae', 'old', _FP, 'restored under the test that saved it')
+_zi('seg07.c', 'fn_07_40c4', 'dci', _FP, 'f_44 is 120 or 200')
+_zi('seg07.c', 'fn_07_5090', 'd', _FP, 'cnt is 1-3 at the switch')
+_zi('seg07.c', 'fn_07_5b68', 'chance', _FP, 'detail_level 0-3')
+_zi('seg07.c', 'fn_07_5d6a', 'pct', _FP, 'detail_level 0-3')
+_zi('seg07b.c', 'fn_07_13b2', 'r', _FP, 'object types <= 14 and 20-25 only')
+_zi('seg07b.c', 'fn_07_158e', 'n x y', _FP, 'object types <= 14 and 20-25 only')
+_zi('seg08.c', 'fn_08_19b0', 'dir', _FP, 'the ranges cover every direction')
+_zi('seg08.c', 'fn_08_1b54', 'saved', _FP, 'restored under the test that saved it')
+_zi('seg08b.c', 'fn_08_3688', 'k', _FP, 'fn_08_6f3c sets k before use')
+_zi('seg08b.c', 'fn_08_3aec', 'w', _FP, 'read only when set')
+_zi('seg09.c', 'fn_09_6dec', 'r', _FP, 'read only when set')
+_zi('seg09.c', 'fn_09_6fee', 'k3', _FP, 'g_9ea0 is 1, 5 or 10')
+_zi('seg09.c', 'fn_09_6fee', 'strid', _FP, 'relations 0 and 3 are filtered out; 1-8 are cases')
+_zi('seg09b.c', 'fn_09_2828', 'b', _FP, 'g_9ea0 is 1, 5 or 10')
+_zi('seg09b.c', 'fn_09_2828', 'mode', _FP, 'g_964a is never negative')
+_zi('seg09b.c', 'fn_09_4896', 't118', _FP, 'read only when t114 > 0, set with it')
+_zi('seg09b.c', 'fn_09_3202', 'budget', _FP, 'read only when g_94b0 or g_094e (budget 0) is set')
+_zi('seg10.c', 'fn_10_3a2e', 'bm1 dc1 ob1', _FP, 'used under the test that set them')
+_zi('seg10.c', 'fn_10_5102', 'id n x y', _FP, 'read only when set')
+_zi('seg10.c', 'fn_10_7b48', 'k', _FP, 'only a dead k++ reads it unset')
+_zi('seg10.c', 'world_map', 'bm', _FP, 'the result is unused when unset')
+_zi('seg10.c', 'draw_letters', 'l', _FP, 'alignment 0-2 only')
+_zi('seg10b.c', 'fn_10_16ba', 'a b', _FP, 'read only when set')
+_zi('seg10b.c', 'fn_10_38e0', 'hg', _FP, 'read only when set')
+_zi('seg11.c', 'fn_11_170a', 'r', _FP, 'read only when set')
+_zi('seg11.c', 'fn_11_2154', 'x0', _FP, 'alignment 0 or 2 only')
+_zi('seg11.c', 'fn_11_238e', 'rel', _FP, 'read only when set')
+_zi('seg11.c', 'fn_11_2ff6', 'src w sdc oldsrc', _FP, 'read only when set (if (src))')
+_zi('seg11.c', 'fn_11_7c12', 'w', _FP, 'read only when set')
+_zi('seg11.c', 'fn_11_947a', 'tn', _FP, 'read only when tt != -1, which sets it')
+_zi('seg11.c', 'fn_11_9fdc', 'bn', _FP, 'read only when set')
+_zi('seg12.c', 'fn_12_129e', 'k sx', _FP, 'object types 6 and 11 only')
+_zi('seg12.c', 'fn_12_1776', 'w w2', _FP, 'both branches set them for the second ship read')
+_zi('seg12.c', 'fn_12_274a', 'n', _FP, 'detail_level 0-3')
+_zi('seg12.c', 'fn_12_2b20', 'n', _FP, 'detail_level 0-3')
+_zi('seg12.c', 'fn_12_67e8', 'dir', _FP, 'callers pass mode 2 or 5')
+_zi('seg13.c', 'fn_13_1076', 'ex ey ek', _FP, 'object types 6 and 14 only')
+_zi('seg13.c', 'fn_13_2206', 'bk', _FP, 'restored under the test that saved it')
+_zi('seg13.c', 'fn_13_24aa', 's k', _FP, 'w is 0-2')
+_zi('seg13.c', 'fn_13_5c22', 'bmi t u', _FP, 'types filtered by fn_03_0000; 12 returns early')
+_zi('seg13.c', 'steer_toward_direction', 'd', _FP, 'modes 2-5 and 0x1e only')
+_zi('seg13b.c', 'fn_13_6900', 'bi dist', _FP, 'read only when set')
+_zi('seg13b.c', 'fn_13_8570', 'bestj', _FP, 'read only when set')
+_zi('seg13b.c', 'fn_13_ae68', 'cls st', _FP, 'callers pass b 3, 4, 0x13-0x16')
+_zi('seg14.c', 'fn_14_0000', 'c2a c32 n s1c', _FP, 'set and read under the same arg/g_9320 tests')
+_zi('seg14.c', 'fn_14_3274', 'r', _FP, 'never -888 when left over from an earlier pass')
+_zi('seg14.c', 'fn_14_421c', 'flag', _FP, 'the block that reads it unset does nothing')
+_zi('seg15.c', 'fn_15_5e22', 'color', _FP, 'read only when set')
+_zi('seg15b.c', 'fn_15_1a42', 'a step div', _FP, 'detail_level 0-3')
+_zi('seg16.c', 'fn_16_0b4e', 'bk', _FP, 'restored under the test that saved it')
+_zi('seg16.c', 'fn_16_64fa', 'org', _FP, 'restored under the game_state test that saved it')
+_zi('seg16.c', 'fn_16_3784', 'saved', _FP, 'restored under the test that saved it')
+_zi('seg17.c', 'fn_17_1b3e', 'base frames limit spr', _FP, 'kinds 3, 7, 8 and 9 only')
+_zi('seg17.c', 'fn_17_7c2a', 'fh', _FP, 'closed under the test that opened it')
+_zi('seg17.c', 'fn_17_8270', 'fh', _FP, 'closed under the test that opened it')
+_zi('seg17.c', 'fn_17_8910', 'count', _FP, 'read only when set')
+_zi('seg17.c', 'pilot_panel_header', 'mood oldtc', _FP, 'mood is 0-2')
+_zi('seg18.c', 'fn_18_0d94', 'color dist', _FP, 'a runs 0-3 from 0')
+# 1994 reads stack garbage (reachable):
+_zi('seg04.c', 'fn_04_5654', 'r', _REAL, 'compared with f_05f when not aligned')
+_zi('seg04.c', 'fn_04_8d3a', 'found', _REAL, 'no racer qualifies')
+_zi('seg06b.c', 'fn_06_62b6', 'y', _REAL, 'client height below 47')
+_zi('seg06b.c', 'fn_06_99b6', 'rank', _REAL, 'value 114 or more has no rank band')
+_zi('seg07.c', 'fn_07_2768', 'found', _REAL, 'g_92ec[1] == 0')
+_zi('seg08b.c', 'fn_08_5df2', 'oidx', _REAL, 'damage from a type above g_9324: fn_04_7636 stores it')
+_zi('seg08b.c', 'fn_08_6f3c', 'wrap', _REAL, 'never set')
+_zi('seg09b.c', 'fn_09_2828', 'rank', _REAL, 'value 114 or more has no rank band')
+_zi('seg10.c', 'fn_10_80a8', 'r', _REAL, 'after 20 calls (g_921e never goes down)')
+_zi('seg11.c', 'fn_11_63b4', 'p s', _REAL, 'a == 1 sets the ship\'s f_2f from them')
+_zi('seg13.c', 'fn_13_498e', 'bi', _REAL, 'no candidate found')
+_zi('seg13b.c', 'fn_13_a6bc', 'k', _REAL, 'no candidate found')
+_zi('seg13b.c', 'fn_13_ae68', 'lvl', _REAL, 'b 0x13 when the player is in class 7')
+_zi('seg13b.c', 'report_crime', 'msg', _REAL, 'crime types 0 and 7 (the cheat rand() % 10)')
+_zi('seg14.c', 'fn_14_0000', 't2', _REAL, 'arg >= 0 not the player\'s class: passed to fn_14_0dd6')
+_zi('seg14.c', 'fn_14_2300', 'u10', _REAL, 'never set: g_95b6 == 4 && u10 < 2 adds 300')
+_zi('seg15.c', 'fn_15_5d14', 'result', _REAL, 'demogame.sav read fails')
+_zi('seg15.c', 'fn_15_5e22', 'n', _REAL, 'BitBlt source column when g_95cc == 2')
+_zi('seg15b.c', 'fn_15_2a08', 'off', _REAL, 'cached bitmap (g_92b0[0] set) with be: PatBlt width')
+_zi('seg16.c', 'fn_16_0cfe', 's', _REAL, '"WELL DONE" ends with "." or "!"')
+_zi('seg16.c', 'fn_16_6afe', 'r', _REAL, 'money 0 selects the message')
+_zi('seg17.c', 'fn_17_0600', 'x y', _REAL, 'sound pan of an unplaced source')
+_zi('seg17.c', 'fn_17_76e4', 'j', _REAL, 'race text: g_4ed4[j] for g_4ed4[0]')
+_zi('seg17.c', 'fn_17_7c2a', 'oldtext', _REAL, 'restored text colour was never saved')
+_zi('seg17.c', 'help_search_dlg_proc', 'idx', _REAL, 'never set')
+_zi('seg18.c', 'fn_18_5350', 'sx sy', _REAL, 'y == -1 encoding')
+ZERO_VALUE = {('seg02.c', 'WinMain', 's'): '{0}', ('seg07.c', 'fn_07_5090', 'd'): '{0}'}
 
 
 class Tidy(pi.Pass):
@@ -204,9 +338,21 @@ class Tidy(pi.Pass):
                 else:
                     self.voids.setdefault(id(blk), (blk, []))[1].append(d.name)
                     self.counts['local set, never read: (void)'] += 1
+        redone = set()
         for (s, e), ds in stmts.items():
             if any(id(d) in drop for d in ds):
                 self.drop_decls(s, e, ds, drop)
+                redone.update(id(d) for d in ds)
+        for d, blk in decls:
+            # (a declaration rewritten above gets it on the next pass)
+            if d.init is None and id(d) not in redone and not d.storage and \
+                    ((self.fn, fd.decl.name, d.name) in ZERO_INIT or self.palette(d)):
+                _, y = self.declarator(d)
+                v = ZERO_VALUE.get((self.fn, fd.decl.name, d.name), '0')
+                if isinstance(d.type, c_ast.ArrayDecl):
+                    v = '{0}'
+                self.edits.append((self.toks[y][3], 0, 0, ' = ' + v))
+                self.counts['read before set: = 0'] += 1
         # parameters
         for p in params:
             if id(p) not in refs:
@@ -226,6 +372,7 @@ class Tidy(pi.Pass):
                     self.counts['char subscript: (int)'] += 1
             elif isinstance(n, c_ast.FuncCall):
                 self.call_pointers(n)
+                self.packed_args(n)
                 if isinstance(n.name, c_ast.Cast):
                     self.call_cast(n, p)
             elif isinstance(n, c_ast.Cast):
@@ -258,6 +405,14 @@ class Tidy(pi.Pass):
                     assert self.toks[i][1] == ';'
                     self.edits.append((self.toks[i][2], 0, -1, '{ }'))
                     self.counts['empty body: { }'] += 1
+
+    @staticmethod
+    def palette(d):
+        t = d.type
+        while isinstance(t, c_ast.ArrayDecl):
+            t = t.type
+        return isinstance(t, c_ast.TypeDecl) and isinstance(t.type, c_ast.IdentifierType) \
+            and t.type.names == ['HPALETTE']
 
     def resolve(self, n, parent, scopes, refs):
         """Map each identifier of n to the local or parameter it names."""
@@ -322,6 +477,39 @@ class Tidy(pi.Pass):
             s, _ = self.span(a)
             self.edits.append((self.toks[s][2], 60, 0, '(%s)' % text))
             self.counts['pointer argument: cast to the parameter type'] += 1
+
+    # alignment of the types the API and game functions take by pointer
+    ALIGN2 = {'RECT', 'POINT', 'int16_t', 'uint16_t'}
+
+    def packed_args(self, n):
+        """`&g` or `&g[i]` of a DGROUP global, whose view type is the
+        packed T_u, passed for a T * parameter: cast to T * (clang
+        -Walign-mismatch).  The global is at an even offset of dgroup,
+        which is 16-byte aligned (src/win/dgroup.c), so the pointer is."""
+        if not isinstance(n.name, c_ast.ID) or n.name.name not in self.protos or not n.args \
+                or not self.protos[n.name.name].args:
+            return
+        params = [p for p in self.protos[n.name.name].args.params
+                  if isinstance(p, (c_ast.Decl, c_ast.Typename))]
+        for a, p in zip(n.args.exprs, params):
+            if not (isinstance(a, c_ast.UnaryOp) and a.op == '&'):
+                continue
+            e = a.expr
+            arr = isinstance(e, c_ast.ArrayRef)
+            if arr:
+                e = e.name
+            if not isinstance(e, c_ast.ID):
+                continue
+            v = VIEWS.get(e.name)
+            if v is None or not v[0].endswith('_u') or v[1] != arr or v[2] % 2 \
+                    or v[0][:-2] not in self.ALIGN2:
+                continue
+            text = self.type_text(p.type)
+            if text.replace(' ', '') != v[0][:-2] + '*':
+                continue
+            s, _ = self.span(a)
+            self.edits.append((self.toks[s][2], 60, 0, '(%s)' % text))
+            self.counts['packed global by pointer: cast to the parameter type'] += 1
 
     def call_cast(self, n, parent):
         """A call through a cast to a function type that differs from the

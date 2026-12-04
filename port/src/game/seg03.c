@@ -168,8 +168,8 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
     int16_t a;
     int16_t b;
     int16_t c;
-    int16_t tt;
-    int16_t tn;
+    int16_t tt = 0;
+    int16_t tn = 0;
     int16_t s54;
     int16_t s52;
 

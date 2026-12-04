@@ -327,6 +327,7 @@ int16_t fn_08_7d70(int16_t *p8, int16_t *p7, int16_t *p6, int16_t *p5,
     u14 = *p3;
     *p4 += (int16_t)(k * ux) / -100;
     *p3 += (int16_t)(k * uy) / -100;
+    return 0;
 }
 
 /* Blast wave of particle j: push and damage every object near it
@@ -421,10 +422,10 @@ int16_t fn_08_6afa(WORD a, WORD b)
     if (object_records[t1][i1].f_54 != 0 && object_records[t2][i2].f_54 != 0)
         return 0;
     if (object_records[t1][i1].f_18 != 0 || !PtInRect(&g_5148, object_records[t1][i1].f_00)
-        || (SetRect(&g_5150, object_records[t1][i1].f_00.x, object_records[t1][i1].f_00.y,
+        || (SetRect((RECT *)&g_5150, object_records[t1][i1].f_00.x, object_records[t1][i1].f_00.y,
                 object_records[t1][i1].f_00.x + object_records[t1][i1].f_22,
                 object_records[t1][i1].f_00.y + object_records[t1][i1].f_22), 0)
-        || !IntersectRect(&g_5158, &g_5160, &g_5150)
+        || !IntersectRect((RECT *)&g_5158, &g_5160, &g_5150)
         || (t1 == 10 && object_records[t1][i1].f_32 == t2 && object_records[t1][i1].f_34 == i2))
         return 0;
     if (t2 == 10 && object_records[t2][i2].f_32 == t1 && object_records[t2][i2].f_34 == i1)
@@ -506,10 +507,10 @@ int16_t fn_08_50aa(WORD r)
     if (object_records[t][idx].f_1c == 0) {
         if (g_9320 == 6 && object_records[t][idx].f_1a == 0 && detail_level > 1) {
             object_records[t][idx].f_00 = fn_08_29ea(object_records[t][idx].f_04);
-            SetRect(&g_5160, object_records[t][idx].f_00.x, object_records[t][idx].f_00.y,
+            SetRect((RECT *)&g_5160, object_records[t][idx].f_00.x, object_records[t][idx].f_00.y,
                 object_records[t][idx].f_00.x + object_records[t][idx].f_22,
                 object_records[t][idx].f_00.y + object_records[t][idx].f_22);
-            SetRect(&g_5148, object_records[t][idx].f_00.x - SC(70), object_records[t][idx].f_00.y - SC(70),
+            SetRect((RECT *)&g_5148, object_records[t][idx].f_00.x - SC(70), object_records[t][idx].f_00.y - SC(70),
                 object_records[t][idx].f_00.x + object_records[t][idx].f_22 + SC(15),
                 object_records[t][idx].f_00.y + object_records[t][idx].f_22 + SC(15));
             for (i = 0; i <= last_smart; i++) {
@@ -522,10 +523,10 @@ int16_t fn_08_50aa(WORD r)
                 }
             }
         } else {
-            SetRect(&g_5160, object_records[t][idx].f_00.x, object_records[t][idx].f_00.y,
+            SetRect((RECT *)&g_5160, object_records[t][idx].f_00.x, object_records[t][idx].f_00.y,
                 object_records[t][idx].f_00.x + object_records[t][idx].f_22,
                 object_records[t][idx].f_00.y + object_records[t][idx].f_22);
-            SetRect(&g_5148, object_records[t][idx].f_00.x - SC(70), object_records[t][idx].f_00.y - SC(70),
+            SetRect((RECT *)&g_5148, object_records[t][idx].f_00.x - SC(70), object_records[t][idx].f_00.y - SC(70),
                 object_records[t][idx].f_00.x + object_records[t][idx].f_22 + SC(15),
                 object_records[t][idx].f_00.y + object_records[t][idx].f_22 + SC(15));
             for (i = 0; i < g_9146; i++) {
@@ -589,7 +590,7 @@ int16_t fn_08_3688(int16_t n)
 {
     int16_t i;
     int16_t j;
-    int16_t k;
+    int16_t k = 0;
     int16_t res;
 
     for (j = 0; j < g_6098[n].count; j++) {
@@ -673,7 +674,7 @@ int16_t fn_08_3688(int16_t n)
                 a28 = g_6098[n].z[1][3] * 5;
                 ok = fn_10_7dd4(&a2a, &a28, &object_records[16]->f_0c, &object_records[16]->f_0e,
                     &g_6098[n].x[j][0], &g_6098[n].y[j][0], &object_records[16]->f_00.x, &object_records[16]->f_00.y,
-                    2, g_944c = g_943a = 30, k, 20000, &g_9436, &g_9438);
+                    2, g_944c = g_943a = 30, k, 20000, (int16_t *)&g_9436, (int16_t *)&g_9438);
                 if (ok == 0)
                     break;
                 play_sound_at(0x11, 30, n, 2);
@@ -697,7 +698,7 @@ int16_t fn_08_3688(int16_t n)
 int16_t fn_08_3aec(int16_t n, int16_t s)
 {
     int16_t sz;
-    int16_t w;
+    int16_t w = 0;
     int16_t m;
     int16_t j;
     int16_t v;
@@ -1162,7 +1163,7 @@ int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
         if (g_9328 != g_944c && g_9328 != g_944a)
             res = fn_10_7dd4(&g_52dc.x, &g_52dc.y, &g_52e0.x, &g_52e0.y, &g_52e8.x, &g_52e8.y,
                              &g_52e4.x, &g_52e4.y, object_sizes[1], object_sizes[0],
-                             object_masses[1], object_masses[0], &g_9436, &g_9438);
+                             object_masses[1], object_masses[0], (int16_t *)&g_9436, (int16_t *)&g_9438);
         if (res == 0) {
             fn_08_698a(0);
             return -1;
@@ -1199,7 +1200,7 @@ int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
         if (g_9328 != g_944c && g_9328 != g_944a)
             res = fn_10_7dd4(&g_52dc.x, &g_52dc.y, &g_52e0.x, &g_52e0.y, &g_52e8.x, &g_52e8.y,
                              &g_52e4.x, &g_52e4.y, object_sizes[1], object_sizes[0],
-                             object_masses[1], object_masses[0], &g_9436, &g_9438);
+                             object_masses[1], object_masses[0], (int16_t *)&g_9436, (int16_t *)&g_9438);
         if (res == 0) {
             fn_08_6a44(0);
             return -1;
@@ -1230,7 +1231,7 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
     int16_t mass;
     int16_t smass;
     int16_t otype;
-    int16_t oidx;
+    int16_t oidx = 0;
     int16_t j;
     int16_t k;
     int16_t v;
@@ -1482,7 +1483,7 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
     POINT pos;
     POINT d;
     int16_t ret;
-    int16_t wrap;
+    int16_t wrap = 0;
     int16_t v;
     int16_t ok;
     int16_t hit;
@@ -1548,7 +1549,7 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                 if (g_92e8 && oidx != main_ship)
                     k *= 3;
                 if (g_6098[n].f_7a == g_9324 && smarts[g_6098[n].f_7c].f_0d6 != -1)
-                    k = (int16_t)(((g_6e24[smarts[g_6098[n].f_7c].f_0d6].f_28 + 8)[2] + 5) * k * 20) / 100;
+                    k = (int16_t)((((char *)&g_6e24[smarts[g_6098[n].f_7c].f_0d6])[0x32] + 5) * k * 20) / 100;
                 g_944a = t;
                 g_944e = i;
                 g_943a = 30;
@@ -1573,7 +1574,7 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                 vel = VIEW(POINT_u, object_records[t][i].f_0c, 0);
                 ok = fn_10_7dd4(&c.x, &c.y, &object_records[t][i].f_0c, &object_records[t][i].f_0e,
                     &g_6098[n].f_30[j][0], &g_6098[n].f_48[j][0], &object_records[t][i].f_04.x, &object_records[t][i].f_04.y,
-                    30, object_records[t][i].f_20 + 8, k, object_records[t][i].f_44, &g_9436, &g_9438);
+                    30, object_records[t][i].f_20 + 8, k, object_records[t][i].f_44, (int16_t *)&g_9436, (int16_t *)&g_9438);
                 if (wrap) {
                     g_6098[n].f_30[j][0] = (int16_t)((g_6098[n].f_30[j][0] + ((int32_t)LO16(g_05a0) << 3))
                                                % (int16_t)(LO16(g_05a0) << 3));

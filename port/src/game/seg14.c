@@ -184,6 +184,7 @@ int16_t fn_14_40d8(int16_t n)
     for (k = 1; k < 11; k++)
         if (g_0952[k] <= u2 && g_096c[k] > u2)
             return k;
+    return u2;
 }
 
 /* (Re)load the sprite of object n [inferred]. */
@@ -261,7 +262,7 @@ done:
 /* 14:421c */
 void fn_14_421c(int16_t n)
 {
-    int16_t s2, s1, j, i, m, flag, mx2, mx;
+    int16_t s2, s1, j, i, m, flag = 0, mx2, mx;
     char b1, b2, k;
 
     k = smarts[n].f_0d6;
@@ -729,11 +730,11 @@ void fn_14_1b84(int16_t n, int16_t c, int16_t t, int16_t g)
 void fn_14_0000(int16_t arg)
 {
     /* Frame order matters; pad* are unused slots of the original frame. */
-    int16_t i, j, m, n, t;
-    int16_t s1c;                  /* saved g_95b0, g_9316, g_9646 */
+    int16_t i, j, m, n = 0, t;
+    int16_t s1c = 0;                  /* saved g_95b0, g_9316, g_9646 */
     int16_t w, d26;
-    int16_t c28, c2a;
-    int16_t c32;
+    int16_t c28, c2a = 0;
+    int16_t c32 = 0;
     int16_t a42[8];                         /* old object still present */
     int16_t a54[8];                         /* object needs a new sprite [inferred] */
     int16_t f58;
@@ -741,7 +742,7 @@ void fn_14_0000(int16_t arg)
     int16_t a86[8];                         /* old f_0d4 per object */
     int16_t h;
     int16_t a9c[8];                         /* old f_04c (class) per object */
-    int16_t s, t2;
+    int16_t s, t2 = 0;
     int16_t k;
     int16_t ab8[8], ac8[8], ad8[8], ae8[8]; /* old sprite DC, bitmap, old bitmap, palette */
     char buf[30];
@@ -1091,7 +1092,7 @@ done:
 /* 14:2300 */
 int16_t fn_14_2300(int16_t t, int16_t n)
 {
-    int16_t k, i, v, u10, r, best, bk, v18, lvl, c2, c0, c1, s24, s26, j;
+    int16_t k, i, v, u10 = 0, r, best, bk, v18, lvl, c2, c0, c1, s24, s26, j;
     char main[20], ship1[20], ship2[20];
 
     k = rand() % (int16_t)(g_95aa - 1);
@@ -1398,7 +1399,7 @@ int16_t fn_14_2300(int16_t t, int16_t n)
 /* 14:3274 */
 int16_t fn_14_3274(int16_t t, int16_t n)
 {
-    int16_t k, m, uc, ue, u10, r, best, bk, v18, lvl, c2, c0, c1, s22, s24, j;
+    int16_t k, m, uc, ue, u10, r = 0, best, bk, v18, lvl, c2, c0, c1, s22, s24, j;
     int32_t L2a, L2e, L32;
     int16_t a36, a38, u3a, u3c, me, a40, a42;
     int32_t L46;                           /* never read; see below */

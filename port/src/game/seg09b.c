@@ -267,17 +267,17 @@ void fn_09_0df6(int16_t n)
 void fn_09_2828(void)
 {
     int16_t n;
-    int16_t mode;
+    int16_t mode = 0;
     int16_t k;
     int16_t u0e;
-    int16_t rank;
+    int16_t rank = 0;
     int16_t u12;
     int16_t d;
     int16_t any7;
     int16_t found;
     int16_t m;
     int16_t a;
-    int16_t b;
+    int16_t b = 0;
 
     any7 = 0;
     for (n = 0; n <= last_smart; n++) {
@@ -817,7 +817,7 @@ void fn_09_4896(void)
     int16_t t112;
     int16_t t114;
     int16_t t116;
-    int16_t t118;
+    int16_t t118 = 0;
     int16_t ang;
     int16_t d1;
     int16_t d2;
@@ -1213,7 +1213,7 @@ void fn_09_4896(void)
 void fn_09_3202(void)
 {
     int16_t sumcost;
-    int16_t budget;
+    int16_t budget = 0;
     int16_t r;
     int16_t score;
     int16_t best;

@@ -25,7 +25,7 @@ int16_t fn_13_910a(int16_t n)
 /* 13:8570 */
 int16_t fn_13_8570(int16_t n)
 {
-    int16_t j, s, k, pw, rel, msg, best, bestj, rel2;
+    int16_t j, s, k, pw, rel, msg, best, bestj = 0, rel2;
 
     if ((n != main_ship || play_mode != 0) && smarts[n].f_09c > now_ms)
         return -1;
@@ -101,7 +101,7 @@ int16_t fn_13_8570(int16_t n)
             msg = 0x97;
         else if (smarts[j].f_0ee[k] == 8)
             msg = 0x99;
-        else if (k == 14 && smarts[j].f_0b8[k + 10] == -1)
+        else if (k == 14 && ((char *)&smarts[j])[0xc2 + k] == -1)
             msg = 0x90;
         else if (smarts[j].f_05d * 62 - (int16_t)(rel * 3) / 4 + 60 > pw)
             msg = 0x8f;
@@ -418,9 +418,9 @@ int16_t fn_13_adbe(int16_t a, int16_t b, int16_t c)
         r = 2;
         break;
     }
-    if (r != -1) {
+    if (r == -1) return smarts[main_ship].f_032.a == 14 ? a : main_ship; else {
         fn_10_7480(r, 0);
-        g_2384 = now_ms + 12000;
+        g_2384 = now_ms + 12000; return (int16_t)g_2384;
     }
 }
 
@@ -751,7 +751,7 @@ void fn_13_ba04(void)
 /* 13:b6f2 */
 void report_crime(int16_t a, int16_t t)
 {
-    int16_t i, y, x, d, msg, flag;
+    int16_t i, y, x, d, msg = 0, flag;
     (void)flag;
 
     flag = 1;
@@ -1419,7 +1419,7 @@ out:;
 /* 13:a6bc */
 void fn_13_a6bc(int16_t n)
 {
-    int16_t i, j, k, d, y, x, c, flag, cnt;
+    int16_t i, j, k = 0, d, y, x, c, flag, cnt;
 
     smarts[n].f_094 = now_ms + 750;
     if (g_9406[6] && object_records[14][n].f_36 == -1) {
@@ -1614,7 +1614,7 @@ void fn_13_a6bc(int16_t n)
 /* 13:6900 */
 void fn_13_6900(int16_t n)
 {
-    int16_t d, t, i, y, x, best, bt, bi, best2, bk, dist, cnt, r;
+    int16_t d, t, i, y, x, best, bt, bi = 0, best2, bk, dist = 0, cnt, r;
     char buf[40];
 
     smarts[n].f_094 = now_ms + 4000;
@@ -1995,7 +1995,7 @@ void fn_13_6900(int16_t n)
 /* 13:ae68 */
 int16_t fn_13_ae68(int16_t a, int16_t b, int16_t c)
 {
-    int16_t i, j, s, lvl, st, cls, found, flag;
+    int16_t i, j, s, lvl = 0, st = 0, cls = 0, found, flag;
 
     found = 0;
     if ((g_9320 == 6 || g_9320 == 7) && (b != 0x15 || g_a163 != 8))

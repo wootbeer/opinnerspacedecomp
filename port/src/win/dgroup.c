@@ -9,7 +9,9 @@
 
 #define DGROUP_SEG 19
 
-uint8_t dgroup[0x10000];
+/* 16-byte aligned: a view at an even offset (RECT_u, int16_t_u ...) is
+ * aligned for the plain type it is passed as (tools/port_tidy.py) */
+uint8_t dgroup[0x10000] __attribute__((aligned(16)));
 
 int dgroup_init(const char *exe_path)
 {

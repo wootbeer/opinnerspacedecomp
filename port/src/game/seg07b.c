@@ -590,7 +590,7 @@ void fn_07_1208(void)
     idx = main_ship;
     w = object_records[14][idx].f_22;
     h = object_records[14][idx].f_24;
-    SetRect(&g_1e5c, object_records[14][idx].f_00.x + 2, object_records[14][idx].f_00.y + 2,
+    SetRect((RECT *)&g_1e5c, object_records[14][idx].f_00.x + 2, object_records[14][idx].f_00.y + 2,
             object_records[14][idx].f_00.x + w - 2, object_records[14][idx].f_00.y + w - 2);
     mode = smarts[idx].f_010;
     v = (smarts[idx].f_0e4 ? idx : smarts[idx].f_050) + 40;
@@ -613,7 +613,7 @@ void fn_07_13b2(char kind, int16_t type, int16_t idx)
     int16_t i;
     int16_t j;
     int16_t sq;
-    int16_t r;
+    int16_t r = 0;
     int16_t found;
 
     if (type < 0)
@@ -673,13 +673,13 @@ void fn_07_158e(void)
     int16_t i;
     int16_t j;
     int16_t pix;
-    int16_t y;
-    int16_t x;
+    int16_t y = 0;
+    int16_t x = 0;
     int16_t k;
     int16_t bit;
     int16_t ok;
     char mask;
-    int16_t n;
+    int16_t n = 0;
 
     for (i = 0; i < 4; i++) {
         if (g_221c[i].type != -1) {

@@ -1081,7 +1081,7 @@ int16_t fn_06_7c14(void)
 void fn_06_62b6(void)
 {
     int16_t i;
-    int16_t y;
+    int16_t y = 0;
     int16_t w;
     int16_t maxlen;
     int16_t off;
@@ -1323,7 +1323,7 @@ void fn_06_99b6(void)
     int16_t me;                     /* copy of g_9646 */
     int16_t j;
     int16_t v;
-    int16_t rank;
+    int16_t rank = 0;
     int16_t found;
 
     if (g_91f8 > 0) {

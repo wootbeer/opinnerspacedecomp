@@ -458,7 +458,7 @@ void fn_07_3bae(void)
     int16_t i;
     int16_t r;
     int16_t k;
-    HGDIOBJ old;
+    HGDIOBJ old = 0;
     int16_t flag;
     int16_t d;
 
@@ -559,7 +559,7 @@ void fn_07_477e(int16_t n)
     HGDIOBJ old1;
     HDC dc2;
     HDC dc1;
-    HPALETTE pal;
+    HPALETTE pal = 0;
 
     play_sound_at(0x6a, 0, n, 1);
     size = object_records[0]->f_22;
@@ -698,7 +698,7 @@ void fn_07_56ba(int16_t n)
 void fn_07_5d6a(int16_t a, int16_t b, int16_t unused, int16_t c, int16_t d)
 {
     int16_t i;
-    int16_t pct;
+    int16_t pct = 0;
     (void)unused;
 
     switch (detail_level) {
@@ -864,7 +864,7 @@ LONG icon_wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     case WM_MOVE:
         GetWindowRect(icon_window, &r);
         if (r.left != icon_window_rect.left || r.top != icon_window_rect.top) {
-            CopyRect(&icon_window_rect, &r);
+            CopyRect((RECT *)&icon_window_rect, &r);
             icon_window_moved = 1;
         }
         SetActiveWindow(main_window);
@@ -934,7 +934,7 @@ int16_t fn_07_64ac(HDC dc, int16_t a, int16_t idx)
 {
     int16_t i;
     int16_t release;
-    HPALETTE old;
+    HPALETTE old = 0;
 
     if (!icon_window)
         return 1;
@@ -994,7 +994,7 @@ void fn_07_5b68(int16_t type, int16_t idx, int16_t flag)
 {
     int16_t i;
     int16_t r;
-    int16_t chance;
+    int16_t chance = 0;
 
     switch (detail_level) {
     case 0:
@@ -1051,7 +1051,7 @@ void fn_07_2768(int16_t n)
     int16_t s32;
     int16_t g2;
     int16_t idx[4];
-    int16_t found;
+    int16_t found = 0;
     HDC dc[2];
     HGDIOBJ old[2];
     int16_t bmp;
@@ -1372,7 +1372,7 @@ int16_t fn_07_5090(int16_t type, int16_t idx, int16_t amount)
     int16_t lvl;
     int16_t cnt;
     int16_t found;
-    POINT d;
+    POINT d = {0};
 
     if (g_9406[g_944c] < g_9450)
         return 0;
@@ -1494,7 +1494,7 @@ void fn_07_40c4(void)
     int16_t c;
     int16_t e;
     int16_t t;
-    int16_t dci;
+    int16_t dci = 0;
 
     for (n = 0; n < g_9406[g_9328]; n++) {
         if (g_5a4c[n].f_00 > -1) {

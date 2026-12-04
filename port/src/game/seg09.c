@@ -368,7 +368,7 @@ void fn_09_6db0(void)
 void fn_09_6dec(int16_t force)
 {
     char buf[140];
-    int16_t r;
+    int16_t r = 0;
     int16_t left;
     int16_t right;
     int16_t clip;
@@ -377,7 +377,7 @@ void fn_09_6dec(int16_t force)
     if (flow_interactive == 0 || g_1e70 == now_ms)
         return;
     if (force || text_buf == 0) {
-        SetRect(&g_6084, LO16(view_size) / 2 - 290, client_height / 2 - 173, LO16(view_size) / 2 + 290, client_height / 2 + 173);
+        SetRect((RECT *)&g_6084, LO16(view_size) / 2 - 290, client_height / 2 - 173, LO16(view_size) / 2 + 290, client_height / 2 + 173);
         left = max((int16_t)(g_6084.left - 6), 0);
         right = min((int16_t)(g_6084.right + 6), LO16(view_size));
         fn_11_1774(2, g_6084.left - 6, g_6084.top - 15, g_6084.right + 6, g_6084.bottom + 6);
@@ -445,7 +445,7 @@ void fn_09_6fee(void)
     WORD mins[4][2];
     int16_t v;
     int16_t order[4];
-    int16_t k3;
+    int16_t k3 = 0;
     int16_t n4;
     int16_t flag4;
     (void)rank;
@@ -830,7 +830,7 @@ void fn_09_6fee(void)
         if (nfound) {
             for (i = 0; i < nfound; i++) {
                 char buf3[60];
-                int16_t strid;
+                int16_t strid = 0;
 
                 switch (smarts[idx[i]].f_0ee[main_ship]) {
                 case 8:

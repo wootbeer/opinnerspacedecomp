@@ -238,7 +238,7 @@ void main_on_create(void)
 void fn_06_190c(void)
 {
     int16_t height;
-    HPALETTE old;
+    HPALETTE old = 0;
     (void)height;
 
     main_dc = GetDC(main_window);
