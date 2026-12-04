@@ -1,7 +1,7 @@
 /* INSPACE.EXE segment 14 (selector 1068). */
 #include "game.h"
 
-#define SC(n) ((int16_t)((n) << g_9156) >> 1)
+#define SC(n) ((n) << display_size >> 1)
 
 /* 14:455c */
 int16_t fn_14_455c(int16_t k)
@@ -47,7 +47,7 @@ int16_t fn_14_4520(int16_t key, int16_t last)
     int16_t i;
 
     for (i = 0; i <= last; i++)
-        if (g_7090[i].f_0d6 == key)
+        if (smarts[i].f_0d6 == key)
             return i;
     return -1;
 }
@@ -77,7 +77,7 @@ int16_t fn_14_3db6(void)
     g_6e1c = (REC2C *)GlobalLock(g_95ac);
     if (!g_95ac)
         return 3;
-    if (!fn_14_4006(fh, (char *)g_6e1c, len)) {
+    if (!lread_all(fh, (char *)g_6e1c, len)) {
         GlobalUnlock(g_95ac);
         GlobalFree(g_95ac);
         _lclose(fh);
@@ -115,7 +115,7 @@ int16_t fn_14_3eda(void)
     g_6e20 = (REC_41 *)GlobalLock(g_95a6);
     if (!g_95a6)
         return 3;
-    if (!fn_14_4006(fh, (char *)g_6e20, len)) {
+    if (!lread_all(fh, (char *)g_6e20, len)) {
         GlobalUnlock(g_95a6);
         GlobalFree(g_95a6);
         _lclose(fh);
@@ -127,7 +127,7 @@ int16_t fn_14_3eda(void)
 }
 
 /* 14:4006 */
-int16_t fn_14_4006(HFILE f, char *buf, uint32_t len)
+int16_t lread_all(HFILE f, char *buf, uint32_t len)
 {
     char *p;
     int16_t n;
@@ -194,66 +194,66 @@ void fn_14_11a8(int16_t n)
     char sel;
     int16_t f2, f1;
 
-    c = g_7090[n].f_04e;
+    c = smarts[n].f_04e;
     slot = n + 40;
-    if (g_7090[n].f_050 != n && g_7090[g_7090[n].f_050].f_0ad
-        && g_7090[g_7090[n].f_050].f_0ac) {
+    if (smarts[n].f_050 != n && smarts[smarts[n].f_050].f_0ad
+        && smarts[smarts[n].f_050].f_0ac) {
         if (g_96d2[c].f_46) {
             fn_10_86e2(n);
             fn_10_5d3c(n);
         }
         goto done;
     }
-    if (g_39e8[slot] && g_7090[n].f_0ac && g_7090[n].f_0ad)
+    if (g_39e8[slot] && smarts[n].f_0ac && smarts[n].f_0ad)
         goto done;
     if (g_39e8[slot])
         f1 = 1;
     else
         f1 = 0;
-    if (g_7090[n].f_0e4)
+    if (smarts[n].f_0e4)
         sel = 0;
     else
         sel = 2;
-    if (g_7090[n].f_0e9)
+    if (smarts[n].f_0e9)
         sel = 1;
-    if (g_90f4 == 1 && g_1e68 > 0) {
-        if ((g_931e == 1 && n != main_ship) || g_931e == 2)
+    if (game_state == 1 && g_1e68 > 0) {
+        if ((ini_quick == 1 && n != main_ship) || ini_quick == 2)
             f2 = 1;
         else
             f2 = 0;
-    } else if (g_931e == 2)
+    } else if (ini_quick == 2)
         f2 = 1;
     else
         f2 = 0;
     fn_10_6ee6(slot, g_96d2[c].f_36, g_96d2[c].f_84, 1, 0x63, LO16(g_96d2[c].f_a9), HI16(g_96d2[c].f_a9), 1, 0, LO8(g_96d2[c].f_18), LO8(g_96d2[c].f_1a), sel, f2);
-    r = fn_10_86ca();
+    r = image_height();
     if (r & 1)
         v = 5;
     else
         v = 6;
-    if (g_7090[n].f_0d6 != -1) {
-        g_6e24[g_7090[n].f_0d6].f_7a = (char)r;
-        g_6e24[g_7090[n].f_0d6].f_7b = (char)v;
+    if (smarts[n].f_0d6 != -1) {
+        g_6e24[smarts[n].f_0d6].f_7a = (char)r;
+        g_6e24[smarts[n].f_0d6].f_7b = (char)v;
     } else if (!f1) {
         object_records[g_9324][n].f_22 = r;
         object_records[g_9324][n].f_24 = v;
     }
-    u = g_7090[n].f_0d6;
+    u = smarts[n].f_0d6;
     if (u != -1)
         rec = g_6e24[u].f_00;
     else
-        rec = g_4ed8[(int)g_7090[n].f_05e];
+        rec = g_4ed8[(int)smarts[n].f_05e];
     if (g_95a6) {
-        g_96d2[c].f_68 = g_6e1c[g_6e20[rec].f_21].f_1e - r / 2 - g_9156;
+        g_96d2[c].f_68 = g_6e1c[g_6e20[rec].f_21].f_1e - r / 2 - display_size;
         g_96d2[c].f_6a = g_6e1c[g_6e20[rec].f_21].f_1f - r / 2;
-        g_96d2[c].f_6c = -(g_96d2[c].f_68 + g_9156);
+        g_96d2[c].f_6c = -(g_96d2[c].f_68 + display_size);
         g_96d2[c].f_6e = g_96d2[c].f_6a;
     }
 done:
-    g_7090[n].f_0ac = g_7090[n].f_0ad = 1;
-    for (j = 0; j < g_7090[n].cnt; j++)
-        if (g_2f4c[(int)g_7090[n].f_0b8[j]].f_12)
-            fn_10_533a(g_7090[n].f_0b8[j]);
+    smarts[n].f_0ac = smarts[n].f_0ad = 1;
+    for (j = 0; j < smarts[n].cnt; j++)
+        if (g_2f4c[(int)smarts[n].f_0b8[j]].f_12)
+            fn_10_533a(smarts[n].f_0b8[j]);
 }
 
 /* Update object n's per-object scores and its top-5 list in g_6e24
@@ -264,66 +264,66 @@ void fn_14_421c(int16_t n)
     int16_t s2, s1, j, i, m, flag, mx2, mx;
     char b1, b2, k;
 
-    k = g_7090[n].f_0d6;
+    k = smarts[n].f_0d6;
     if (k != -1) {
-        for (i = 0; i <= g_9316; i++)
-            g_7090[n].f_062[i + 8] = fn_09_88ba(g_7090[n].f_062[i + 8]);
+        for (i = 0; i <= last_smart; i++)
+            smarts[n].f_062[i + 8] = abs_int16(smarts[n].f_062[i + 8]);
         for (j = 0; j < 5; j++)
-            for (i = 0; i <= g_9316; i++)
-                if (g_6e24[(int)k].f_17[j] == g_7090[i].f_0d6)
-                    g_6e24[(int)k].f_08[j] = g_7090[n].f_062[i + 8];
-        for (j = 0; j <= g_9316; j++) {
+            for (i = 0; i <= last_smart; i++)
+                if (g_6e24[(int)k].f_17[j] == smarts[i].f_0d6)
+                    g_6e24[(int)k].f_08[j] = smarts[n].f_062[i + 8];
+        for (j = 0; j <= last_smart; j++) {
             b2 = b1 = 0;
             mx = mx2 = 0;
             s1 = 0;
             s2 = 0;
-            if (j != n && g_7090[j].flag) {
+            if (j != n && smarts[j].flag) {
                 for (i = 1; i <= 5; i++) {
-                    s2 += g_7090[n].f_0f6[j][i];
-                    if (g_7090[n].f_0f6[j][i] > mx && i != 2) {
-                        mx = g_7090[n].f_0f6[j][i];
+                    s2 += smarts[n].f_0f6[j][i];
+                    if (smarts[n].f_0f6[j][i] > mx && i != 2) {
+                        mx = smarts[n].f_0f6[j][i];
                         b2 = i;
                     }
                 }
                 for (i = 6; i <= 8; i++) {
-                    s1 += g_7090[n].f_0f6[j][i];
-                    if (g_7090[n].f_0f6[j][i] > mx2) {
-                        mx2 = g_7090[n].f_0f6[j][i];
+                    s1 += smarts[n].f_0f6[j][i];
+                    if (smarts[n].f_0f6[j][i] > mx2) {
+                        mx2 = smarts[n].f_0f6[j][i];
                         b1 = i;
                     }
                 }
-                if ((int16_t)((8 - g_7090[n].f_05d) * s1) < (int16_t)((8 - g_7090[n].f_05e) * s2)) {
-                    if (g_7090[n].f_062[j + 8] <= s2) {
-                        g_7090[n].f_0ee[j] = b2;
-                        g_7090[n].f_062[j + 8] = s2;
+                if ((int16_t)((8 - smarts[n].f_05d) * s1) < (int16_t)((8 - smarts[n].f_05e) * s2)) {
+                    if (smarts[n].f_062[j + 8] <= s2) {
+                        smarts[n].f_0ee[j] = b2;
+                        smarts[n].f_062[j + 8] = s2;
                         flag = 1;
                     } else
                         flag = 0;
                 } else {
-                    if (g_7090[n].f_062[j + 8] <= s1) {
-                        g_7090[n].f_0ee[j] = b1;
-                        g_7090[n].f_062[j + 8] = s1;
+                    if (smarts[n].f_062[j + 8] <= s1) {
+                        smarts[n].f_0ee[j] = b1;
+                        smarts[n].f_062[j + 8] = s1;
                         flag = 1;
                     } else
                         flag = 0;
                 }
             } else {
-                g_7090[n].f_0ee[j] = 0;
-                g_7090[n].f_062[j + 8] = 0;
+                smarts[n].f_0ee[j] = 0;
+                smarts[n].f_062[j + 8] = 0;
             }
         }
         if (flag) {
-            for (i = 0; i <= g_9316; i++)
+            for (i = 0; i <= last_smart; i++)
                 for (j = 0; j < 5; j++)
-                    if (g_6e24[(int)k].f_08[j] < g_7090[n].f_062[i + 8]) {
+                    if (g_6e24[(int)k].f_08[j] < smarts[n].f_062[i + 8]) {
                         for (m = 4; m > j; m--) {
                             g_6e24[(int)k].f_12[m] = g_6e24[(int)k].f_12[m - 1];
                             g_6e24[(int)k].f_08[m] = g_6e24[(int)k].f_08[m - 1];
                             g_6e24[(int)k].f_17[m] = g_6e24[(int)k].f_17[m - 1];
                         }
-                        g_6e24[(int)k].f_12[j] = g_7090[n].f_0ee[i];
-                        g_6e24[(int)k].f_08[j] = g_7090[n].f_062[i + 8];
-                        g_6e24[(int)k].f_17[j] = g_7090[i].f_0d6;
+                        g_6e24[(int)k].f_12[j] = smarts[n].f_0ee[i];
+                        g_6e24[(int)k].f_08[j] = smarts[n].f_062[i + 8];
+                        g_6e24[(int)k].f_17[j] = smarts[i].f_0d6;
                         j = 5;
                     }
         }
@@ -347,7 +347,7 @@ void fn_14_0dd6(int16_t n, int16_t s, int16_t k0)
                 if (g_6e24[j].f_06 < best) {
                     flag = 1;
                     for (m = 0; m < n; m++)
-                        if (g_7090[m].f_0d6 == j)
+                        if (smarts[m].f_0d6 == j)
                             flag = 0;
                     if (flag) {
                         best = g_6e24[j].f_06;
@@ -416,7 +416,7 @@ void fn_14_0dd6(int16_t n, int16_t s, int16_t k0)
         if (g_6e24[k].f_79 < (int16_t)(g_91f8 - 1))
             g_6e24[k].f_02 += min((int16_t)((g_91f8 - g_6e24[k].f_79) * (g_9334 + 15)), 200);
     }
-    g_7090[n].f_0d6 = k;
+    smarts[n].f_0d6 = k;
     g_0992 += 40;
 }
 
@@ -426,157 +426,157 @@ void fn_14_1430(int16_t n)
 {
     int16_t i, t, j, c, g;
 
-    t = g_7090[n].f_0d6;
+    t = smarts[n].f_0d6;
     if (t != -1)
         g = g_6e24[t].f_00;
     else
-        g = g_4ed8[(int)g_7090[n].f_05e];
+        g = g_4ed8[(int)smarts[n].f_05e];
     if ((int16_t)(g_95aa - 1) < g) {
         g_6e24[t].f_00 = 0;
         g = g_6e24[t].f_00;
     }
-    c = g_7090[n].f_04e;
+    c = smarts[n].f_04e;
     if (t != -1)
         g_96d2[c].f_38 = g_6e24[t].f_64;
     else
         g_96d2[c].f_38 = g_6e20[g].f_03;
-    g_7090[n].f_147 = 0;
+    smarts[n].f_147 = 0;
     fn_14_1b84(n, c, t, g);
     for (j = 0; j <= 8; j++)
-        for (i = 0; i <= g_9316; i++)
-            g_7090[n].f_0f6[i][j] = 0;
-    g_7090[n].f_004 = n + 40;
-    g_7090[n].f_0b8[0] = 0;
-    g_7090[n].f_0ae[0] = 1;
+        for (i = 0; i <= last_smart; i++)
+            smarts[n].f_0f6[i][j] = 0;
+    smarts[n].f_004 = n + 40;
+    smarts[n].f_0b8[0] = 0;
+    smarts[n].f_0ae[0] = 1;
     if (t != -1)
-        g_7090[n].cnt = g_6e24[t].f_1d;
+        smarts[n].cnt = g_6e24[t].f_1d;
     g_8e08[n] = 1000000L;
-    for (i = g_7090[n].cnt; i < 10; i++)
-        g_7090[n].f_0b8[i] = 0;
+    for (i = smarts[n].cnt; i < 10; i++)
+        smarts[n].f_0b8[i] = 0;
     for (i = 0; i < 2; i++)
-        (&g_7090[n].f_05d)[i] = ((char *)&g_96d2[c])[0xa4 + i];
-    g_7090[n].f_032.a = g_7090[n].f_006 = 8;
-    g_7090[n].f_032.b = g_7090[n].f_008 = 0;
-    g_7090[n].f_038 = 3;
-    g_7090[n].f_03c = 2;
-    g_7090[n].f_148 = g_7090[n].f_149 = -1;
-    g_7090[n].f_094 = 0;
-    g_7090[n].f_0ea = 0;
+        (&smarts[n].f_05d)[i] = ((char *)&g_96d2[c])[0xa4 + i];
+    smarts[n].f_032.a = smarts[n].f_006 = 8;
+    smarts[n].f_032.b = smarts[n].f_008 = 0;
+    smarts[n].f_038 = 3;
+    smarts[n].f_03c = 2;
+    smarts[n].f_148 = smarts[n].f_149 = -1;
+    smarts[n].f_094 = 0;
+    smarts[n].f_0ea = 0;
     object_records[g_9324][n].f_28 = 0;
     object_records[g_9324][n].f_51 = 0;
-    g_7090[n].f_010 = 0;
-    g_7090[n].f_002 = 0;
-    g_7090[n].f_0e8 = 0;
-    if (n == main_ship && g_9134 != 0)
-        g_7090[n].f_052 = 7;
+    smarts[n].f_010 = 0;
+    smarts[n].f_002 = 0;
+    smarts[n].f_0e8 = 0;
+    if (n == main_ship && play_mode != 0)
+        smarts[n].f_052 = 7;
     else
-        g_7090[n].f_052 = 0;
-    if (g_96d2[c].f_38 == 7 && g_7090[n].f_05e > 1) {
-        g_7090[n].f_052 = 0x14;
-        g_7090[n].f_054 = g_9324;
-        g_7090[n].f_056 = main_ship;
+        smarts[n].f_052 = 0;
+    if (g_96d2[c].f_38 == 7 && smarts[n].f_05e > 1) {
+        smarts[n].f_052 = 0x14;
+        smarts[n].f_054 = g_9324;
+        smarts[n].f_056 = main_ship;
     }
     if (g_9320 == 7 && (n != main_ship || !flow_interactive)) {
-        g_7090[n].f_052 = 4;
-        g_7090[n].f_054 = 14;
-        g_7090[n].f_056 = main_ship;
+        smarts[n].f_052 = 4;
+        smarts[n].f_054 = 14;
+        smarts[n].f_056 = main_ship;
         if (n == main_ship)
-            fn_03_00f4(n, 14, g_7090[n].f_056 = 1);
+            fn_03_00f4(n, 14, smarts[n].f_056 = 1);
         else
             fn_03_00f4(n, 14, main_ship);
-        g_7090[n].f_058 = n;
+        smarts[n].f_058 = n;
     }
     if (t != -1) {
-        g_7090[n].cnt = g_6e24[t].f_1d;
+        smarts[n].cnt = g_6e24[t].f_1d;
         for (j = 1; j < g_6e24[t].f_1d; j++) {
             if (g_11aa == 0 && g_2f4c[(int)g_6e24[t].f_28[j]].f_3e != -1)
                 g_6e24[t].f_28[j] = g_2f4c[(int)g_6e24[t].f_28[j]].f_3e;
-            g_7090[n].f_0b8[j] = g_6e24[t].f_28[j];
-            g_7090[n].f_0ae[j] = g_6e24[t].f_1e[j];
+            smarts[n].f_0b8[j] = g_6e24[t].f_28[j];
+            smarts[n].f_0ae[j] = g_6e24[t].f_1e[j];
         }
         if (g_104c[0].b)
             fn_12_6d64(n, 13);
         for (j = 0; j < 4; j++)
-            (&g_7090[n].f_026[0])[j] = g_6e24[t].f_38[j];
-        for (i = 0; i <= g_9316; i++) {
-            g_7090[n].f_062[i + 8] = 0;
-            g_7090[n].f_0ee[i] = 0;
+            (&smarts[n].f_026[0])[j] = g_6e24[t].f_38[j];
+        for (i = 0; i <= last_smart; i++) {
+            smarts[n].f_062[i + 8] = 0;
+            smarts[n].f_0ee[i] = 0;
         }
         for (j = 0; j < 5; j++)
-            for (i = 0; i <= g_9316; i++)
-                if (g_6e24[t].f_17[j] == g_7090[i].f_0d6
+            for (i = 0; i <= last_smart; i++)
+                if (g_6e24[t].f_17[j] == smarts[i].f_0d6
                     && g_6e24[t].f_08[j] > 1 && i != n) {
-                    g_7090[n].f_0ee[i] = g_6e24[t].f_12[j];
-                    g_7090[n].f_062[i + 8] = g_6e24[t].f_08[j];
+                    smarts[n].f_0ee[i] = g_6e24[t].f_12[j];
+                    smarts[n].f_062[i + 8] = g_6e24[t].f_08[j];
                 }
-        for (j = 0; j <= g_9316; j++)
+        for (j = 0; j <= last_smart; j++)
             for (i = 0; i < 3; i++)
-                if (g_4eec[g_96d2[c].f_38][i] == g_7090[j].f_0d6
-                    && g_7090[j].f_0d6 >= 0
-                    && g_7090[n].f_062[j + 8] < 15) {
-                    g_7090[n].f_0ee[j] = 4;
-                    g_7090[n].f_062[j + 8] += 15;
+                if (g_4eec[g_96d2[c].f_38][i] == smarts[j].f_0d6
+                    && smarts[j].f_0d6 >= 0
+                    && smarts[n].f_062[j + 8] < 15) {
+                    smarts[n].f_0ee[j] = 4;
+                    smarts[n].f_062[j + 8] += 15;
                 }
-        g_7090[n].f_01e = 40 * (uint8_t)g_6e24[t].f_1c;
+        smarts[n].f_01e = 40 * (uint8_t)g_6e24[t].f_1c;
         if (n != main_ship)
-            g_7090[n].f_01e = max(g_7090[n].f_01e, (int16_t)(g_96d2[c].f_1e * 2) / 3);
-        if (g_96d2[c].f_1e < g_7090[n].f_01e) {
-            g_7090[n].f_01e = g_96d2[c].f_1e;
+            smarts[n].f_01e = max(smarts[n].f_01e, (int16_t)(g_96d2[c].f_1e * 2) / 3);
+        if (g_96d2[c].f_1e < smarts[n].f_01e) {
+            smarts[n].f_01e = g_96d2[c].f_1e;
             g_6e24[t].f_1c = g_96d2[c].f_1e / 40;
         }
-        if (g_7090[main_ship].f_0e4 == 0)
-            g_7090[n].f_0ac = g_7090[n].f_0ad = 1;
+        if (smarts[main_ship].f_0e4 == 0)
+            smarts[n].f_0ac = smarts[n].f_0ad = 1;
         else {
-            g_7090[n].f_0ac = g_6e24[t].f_72;
-            g_7090[n].f_0ad = g_6e24[t].f_73;
+            smarts[n].f_0ac = g_6e24[t].f_72;
+            smarts[n].f_0ad = g_6e24[t].f_73;
         }
-        g_7090[n].f_024 = g_6e24[t].f_74;
-        g_7090[n].f_00a = g_6e24[t].f_75;
-        g_7090[n].f_0dc = 10L * g_6e24[t].f_02;
-        g_7090[n].f_0ce = g_6e24[t].f_04;
-        g_7090[n].f_082 = g_6e24[t].f_06;
-        g_7090[n].f_000 = 0;
+        smarts[n].f_024 = g_6e24[t].f_74;
+        smarts[n].f_00a = g_6e24[t].f_75;
+        smarts[n].f_0dc = 10L * g_6e24[t].f_02;
+        smarts[n].f_0ce = g_6e24[t].f_04;
+        smarts[n].f_082 = g_6e24[t].f_06;
+        smarts[n].f_000 = 0;
         if ((int16_t)(g_6e24[t].f_79 - g_91f8) == -1)
             g_6e24[t].f_78++;
         else if (g_6e24[t].f_78 > 1) {
-            g_7090[n].f_000 = 4;
+            smarts[n].f_000 = 4;
             g_6e24[t].f_78 = 1;
         } else
             g_6e24[t].f_78 = 0;
         if (g_6e24[t].f_79 != g_91f8)
             g_6e24[t].f_77++;
         g_6e24[t].f_79 = (char)g_91f8;
-        for (j = 0; j < g_9316; j++)
-            g_7090[n].f_062[j] = 10 * g_6e24[t].f_3c[g_7090[j].f_0d6];
+        for (j = 0; j < last_smart; j++)
+            smarts[n].f_062[j] = 10 * g_6e24[t].f_3c[smarts[j].f_0d6];
     } else {
-        g_7090[n].cnt = 3;
-        g_7090[n].f_0b8[1] = 15;
-        g_7090[n].f_0ae[1] = 1;
-        g_7090[n].f_0b8[2] = g_6e20[g].f_06;
-        g_7090[n].f_0ae[2] = 20;
-        if (g_7090[n].f_05e == 0) {
-            g_7090[n].f_052 = 0x17;
-            g_7090[n].f_054 = g_9324;
-            g_7090[n].f_056 = fn_14_4520(g_9346, g_9316);
-            g_7090[n].f_0cd = (char)g_7090[n].f_056;
-            if (g_7090[n].f_0cd < 0)
-                g_7090[n].f_0cd = (char)(g_7090[n].f_056 = main_ship);
-            g_7090[n].f_0ed = 1;
+        smarts[n].cnt = 3;
+        smarts[n].f_0b8[1] = 15;
+        smarts[n].f_0ae[1] = 1;
+        smarts[n].f_0b8[2] = g_6e20[g].f_06;
+        smarts[n].f_0ae[2] = 20;
+        if (smarts[n].f_05e == 0) {
+            smarts[n].f_052 = 0x17;
+            smarts[n].f_054 = g_9324;
+            smarts[n].f_056 = fn_14_4520(g_9346, last_smart);
+            smarts[n].f_0cd = (char)smarts[n].f_056;
+            if (smarts[n].f_0cd < 0)
+                smarts[n].f_0cd = (char)(smarts[n].f_056 = main_ship);
+            smarts[n].f_0ed = 1;
         }
         for (j = 0; j < 4; j++)
-            (&g_7090[n].f_026[0])[j] = 100;
+            (&smarts[n].f_026[0])[j] = 100;
         for (j = 0; j < 5; j++) {
-            g_7090[n].f_0ee[j] = 0;
-            g_7090[n].f_062[j + 8] = 0;
+            smarts[n].f_0ee[j] = 0;
+            smarts[n].f_062[j + 8] = 0;
         }
-        g_7090[n].f_01e = 40 * g_6e20[g].f_00;
-        g_7090[n].f_0ad = g_7090[n].f_0ac = 1;
-        g_7090[n].f_00a = g_7090[n].f_024 = 2;
-        g_7090[n].f_0ce = 100;
-        g_7090[n].f_0dc = 0;
-        g_7090[n].f_082 = 0;
-        for (j = 0; j < g_9316; j++)
-            g_7090[n].f_062[j] = 0;
+        smarts[n].f_01e = 40 * g_6e20[g].f_00;
+        smarts[n].f_0ad = smarts[n].f_0ac = 1;
+        smarts[n].f_00a = smarts[n].f_024 = 2;
+        smarts[n].f_0ce = 100;
+        smarts[n].f_0dc = 0;
+        smarts[n].f_082 = 0;
+        for (j = 0; j < last_smart; j++)
+            smarts[n].f_062[j] = 0;
     }
 }
 
@@ -630,10 +630,10 @@ void fn_14_1b84(int16_t n, int16_t c, int16_t t, int16_t g)
     else
         g_96d2[c].f_28 = -1;
     if (!(g_6e1c[g_6e20[g].f_21].f_20 & 4))
-        g_7090[n].f_0ac = g_7090[n].f_0ad = 0;
+        smarts[n].f_0ac = smarts[n].f_0ad = 0;
     g_96d2[c].f_2c = 7;
     if ((g_96d2[c].f_2e = g_6e20[g].f_1f) > 0)
-        fn_10_754a(g_96d2[c].f_2e, 0, 0, 5);
+        play_sound_at(g_96d2[c].f_2e, 0, 0, 5);
     g_96d2[c].f_32 = 10 * g_6e1c[g_6e20[g].f_21].f_1b;
     g_96d2[c].f_32 = g_96d2[c].f_32 * (g_6e20[g].f_02 / 4 + 100L) / 100;
     g_96d2[c].f_30 = g_96d2[c].f_32 / 22;
@@ -660,7 +660,7 @@ void fn_14_1b84(int16_t n, int16_t c, int16_t t, int16_t g)
         g_96d2[c].f_a2 = 0;
     if (g_6e1c[g_6e20[g].f_21].f_20 & 2) {
         g_96d2[c].f_a7 = 1;
-        fn_10_754a(5, 0, 0, 5);
+        play_sound_at(5, 0, 0, 5);
     } else
         g_96d2[c].f_a7 = 0;
     if (g_6e20[g].f_09 & 8)
@@ -689,36 +689,36 @@ void fn_14_1b84(int16_t n, int16_t c, int16_t t, int16_t g)
     object_records[g_9324][n].f_2e = 0;
     object_records[g_9324][n].f_3c = 0;
     object_records[g_9324][n].f_54 = 0;
-    g_7090[n].flag = 1;
-    g_7090[n].f_00c = g_96d2[c].f_3e;
-    g_7090[n].f_00e = g_96d2[c].f_40;
-    g_7090[n].f_036 = 0;
-    g_7090[n].f_01c = 1;
-    g_7090[n].f_084 = GetCurrentTime();
-    g_7090[n].f_0e3 = g_96d2[c].f_44 & 1;
-    g_7090[n].f_0e4 = g_96d2[c].f_46;
-    g_7090[n].f_0e6 = g_96d2[c].f_a2;
-    g_7090[n].f_0e7 = g_96d2[c].f_4a;
-    g_7090[n].f_0e9 = g_96d2[c].f_a7;
+    smarts[n].flag = 1;
+    smarts[n].f_00c = g_96d2[c].f_3e;
+    smarts[n].f_00e = g_96d2[c].f_40;
+    smarts[n].f_036 = 0;
+    smarts[n].f_01c = 1;
+    smarts[n].f_084 = GetCurrentTime();
+    smarts[n].f_0e3 = g_96d2[c].f_44 & 1;
+    smarts[n].f_0e4 = g_96d2[c].f_46;
+    smarts[n].f_0e6 = g_96d2[c].f_a2;
+    smarts[n].f_0e7 = g_96d2[c].f_4a;
+    smarts[n].f_0e9 = g_96d2[c].f_a7;
     if (g_91f8 == 1 || n != main_ship)
-        g_7090[n].f_00a = 1;
-    g_7090[n].f_05a = 1;
-    g_7090[n].f_05c = 0;
-    g_7090[n].f_052 = g_7090[n].f_054 = 0;
-    g_7090[n].f_0ed = 0;
-    LO16(g_7090[n].f_0a0) = HI16(g_7090[n].f_0a0) = 0;
-    g_7090[n].f_05f = 0;
+        smarts[n].f_00a = 1;
+    smarts[n].f_05a = 1;
+    smarts[n].f_05c = 0;
+    smarts[n].f_052 = smarts[n].f_054 = 0;
+    smarts[n].f_0ed = 0;
+    LO16(smarts[n].f_0a0) = HI16(smarts[n].f_0a0) = 0;
+    smarts[n].f_05f = 0;
     if (g_96d2[c].f_a3 != 0)
-        g_7090[n].f_0e5 = 1;
+        smarts[n].f_0e5 = 1;
     else
-        g_7090[n].f_0e5 = 0;
-    if (g_7090[n].f_0d6 != -1)
-        g_7090[n].f_014 = 1200L * g_96d2[c].f_20
-            / ((int32_t)g_96d2[c].f_3e * ((g_6e24[g_7090[n].f_0d6].f_33 + 10) * 10) / 100);
+        smarts[n].f_0e5 = 0;
+    if (smarts[n].f_0d6 != -1)
+        smarts[n].f_014 = 1200L * g_96d2[c].f_20
+            / ((int32_t)g_96d2[c].f_3e * ((g_6e24[smarts[n].f_0d6].f_33 + 10) * 10) / 100);
     else
-        g_7090[n].f_014 = 1200L * g_96d2[c].f_20 / g_96d2[c].f_3e;
+        smarts[n].f_014 = 1200L * g_96d2[c].f_20 / g_96d2[c].f_3e;
     if (n == main_ship && flow_interactive)
-        g_7090[n].f_014 = (int16_t)(g_7090[n].f_014 * 3) / 4;
+        smarts[n].f_014 = (int16_t)(smarts[n].f_014 * 3) / 4;
 }
 
 /* View of the class records (RECAD) at DS:96d2, 0x18 bytes below the
@@ -758,22 +758,22 @@ void fn_14_0000(int16_t arg)
     g_95b6 = arg;
     g_4ed8[0] = g_4ed8[2] = g_4ed8[1] = g_4ed8[3] = 0;
     if (g_9338 > 2) {
-        if (g_9208 < 2 && g_9320 != 6 && g_9320 != 7) {
+        if (detail_level < 2 && g_9320 != 6 && g_9320 != 7) {
             g_9338--;
             if (g_9334 > 0)
                 g_9334++;
         }
-        g_9338 = (int16_t)(g_9208 + 3) > g_9338 ? g_9338 : g_9208 + 3;
+        g_9338 = (int16_t)(detail_level + 3) > g_9338 ? g_9338 : detail_level + 3;
     }
     if (arg >= 0)
-        n = g_9338 = g_9316 + 1;
+        n = g_9338 = last_smart + 1;
     if (g_9320 == 6 || g_9320 == 7) {
         g_932c = 0;
         g_9346 = -1;
     }
     if (arg == -1) {
         if (g_91f8 > 1) {
-            s1c = g_9316;
+            s1c = last_smart;
             for (i = 0; i <= g_931a; i++)
                 for (j = 0; j <= g_931a; j++) {
                     t = (int16_t)((g_6e24[i].f_3c[j] * 10 - g_3824[(int)g_6e24[i].f_64][(int)g_6e24[i].f_64]) * 9) / 10;
@@ -790,11 +790,11 @@ void fn_14_0000(int16_t arg)
         n = g_95b0 = 0;
         c2a = c28 = 0;
         if (g_91f8 == 1)
-            g_7090[0].f_0d6 = -1;
-        for (i = 0; i <= g_9316; i++) {
+            smarts[0].f_0d6 = -1;
+        for (i = 0; i <= last_smart; i++) {
             a42[i] = 0;
-            a86[i] = g_7090[i].f_0d6;
-            a9c[i] = g_7090[i].f_04e;
+            a86[i] = smarts[i].f_0d6;
+            a9c[i] = smarts[i].f_04e;
             k = i + 40;
             ab8[i] = g_39e8[k];
             ac8[i] = g_3ad0[k];
@@ -848,16 +848,16 @@ void fn_14_0000(int16_t arg)
             }
             fn_09_5be0(main_ship, 0);
             a54[n] = 1;
-            g_1318 = g_7090[0].f_04e = g_7090[0].f_0d6 = main_ship = 0;
+            g_1318 = smarts[0].f_04e = smarts[0].f_0d6 = main_ship = 0;
         } else {
-            g_7090[0].f_04e = g_7090[main_ship].f_04e;
+            smarts[0].f_04e = smarts[main_ship].f_04e;
             main_ship = 0;
-            g_7090[0].f_0d6 = g_931c;
+            smarts[0].f_0d6 = g_931c;
             if (g_92e4 == 0)
                 a54[n] = 0;
             else
-                g_7090[0].f_04e = 0;
-            g_96d2[g_7090[0].f_04e].f_38 = g_6e24[g_931c].f_64;
+                smarts[0].f_04e = 0;
+            g_96d2[smarts[0].f_04e].f_38 = g_6e24[g_931c].f_64;
         }
         n++;
         if (g_94b0 == 0)
@@ -867,16 +867,16 @@ void fn_14_0000(int16_t arg)
                         break;
                     if (g_69f4[g_94a2].f_1c0[i] != -1)
                         if (n < 6 && g_6e24[(int)g_69f4[g_94a2].f_1c0[i]].f_78 < 5 && fn_14_455c(g_69f4[g_94a2].f_1c0[i])) {
-                        g_7090[n].f_0d6 = g_69f4[g_94a2].f_1c0[i];
+                        smarts[n].f_0d6 = g_69f4[g_94a2].f_1c0[i];
                         if (g_92e4 == 0)
                             a54[n] = 0;
-                        if (g_6e24[g_7090[n].f_0d6].f_64 == g_6e24[g_931c].f_64)
+                        if (g_6e24[smarts[n].f_0d6].f_64 == g_6e24[g_931c].f_64)
                             c2a++;
                         g_0992 += 40;
                         for (j = 0; j < g_0994; j++)
-                            if (g_4f1c[j] == g_7090[n].f_0d6
-                                || g_4f1c[j] == -g_6e24[g_7090[n].f_0d6].f_64
-                                || (g_4f1c[j] == 100 && g_6e24[g_7090[n].f_0d6].f_64 == 3))
+                            if (g_4f1c[j] == smarts[n].f_0d6
+                                || g_4f1c[j] == -g_6e24[smarts[n].f_0d6].f_64
+                                || (g_4f1c[j] == 100 && g_6e24[smarts[n].f_0d6].f_64 == 3))
                                 g_4f1c[j] = -120;
                         n++;
                         if ((int16_t)(g_0994 * 30 + g_0992 + 40) > g_932a)
@@ -898,7 +898,7 @@ void fn_14_0000(int16_t arg)
     }
     if (n > g_9338 && g_9346 == -1)
         goto done;
-    if (arg == -1 || g_96d2[g_7090[main_ship].f_04e].f_38 == arg) {
+    if (arg == -1 || g_96d2[smarts[main_ship].f_04e].f_38 == arg) {
         if (arg != -1) {
             session_helper_groups = 1;
             c2a = 0;
@@ -916,7 +916,7 @@ void fn_14_0000(int16_t arg)
     if (g_9320 != 6 && g_9320 != 7 && g_92e8 == 0)
         if ((int16_t)(c32 + n - 1) > g_9338)
             g_9338 = c32 + n - 1;
-    if ((g_96d2[g_7090[main_ship].f_04e].f_38 != arg && arg <= 6) || arg == -1)
+    if ((g_96d2[smarts[main_ship].f_04e].f_38 != arg && arg <= 6) || arg == -1)
         for (i = n; i <= g_9338; i++) {
             s = fn_14_2300(4, n);
             if (arg == -1)
@@ -932,13 +932,13 @@ void fn_14_0000(int16_t arg)
         if (arg == -1 || arg == 20) {
             if ((g_9346 != -1 && fn_14_4520(g_9346, n) != -1) || arg == 20) {
                 g_4ed8[0] = s = fn_14_2300(5, n);
-                g_7090[n].f_0d6 = -1;
-                g_7090[n].f_05e = 0;
+                smarts[n].f_0d6 = -1;
+                smarts[n].f_05e = 0;
                 n++;
                 if (g_9334 > 6 && fn_14_4520(g_9346, n) == main_ship
                     && g_a14d[0] > 2 && n < 7) {
-                    g_7090[n].f_0d6 = -1;
-                    g_7090[n].f_05e = 0;
+                    smarts[n].f_0d6 = -1;
+                    smarts[n].f_05e = 0;
                     n++;
                 }
             }
@@ -946,15 +946,15 @@ void fn_14_0000(int16_t arg)
         if ((g_932c != 0 && arg == -1 && g_4ed8[0] <= 0 && (int16_t)(g_0992 + 25) < g_932a)
             || arg == 22) {
             g_4ed8[3] = g_4ed8[2] = s = fn_14_2300(2, n);
-            g_7090[n].f_0d6 = -1;
-            g_7090[n].f_05e = 3;
+            smarts[n].f_0d6 = -1;
+            smarts[n].f_05e = 3;
             g_0992 += 40;
             n++;
         }
         if (arg == 21) {
             g_4ed8[1] = s = fn_14_2300(3, n);
-            g_7090[n].f_0d6 = -1;
-            g_7090[n].f_05e = 1;
+            smarts[n].f_0d6 = -1;
+            smarts[n].f_05e = 1;
             g_0992 += 50;
             n++;
         }
@@ -967,10 +967,10 @@ void fn_14_0000(int16_t arg)
     }
 done:
     if (arg == -1 && g_92e4 == 0) {
-        for (i = 0; i <= g_9316; i++) {
+        for (i = 0; i <= last_smart; i++) {
             if (a86[i] != -1)
                 for (j = 0; j < n; j++)
-                    if (a86[i] == g_7090[j].f_0d6)
+                    if (a86[i] == smarts[j].f_0d6)
                         a42[i] = 1;
             if (a42[i] == 0) {
                 g_96d2[a9c[i]].f_4e = 0;
@@ -979,8 +979,8 @@ done:
         }
         for (i = 0; i < n; i++) {
             a54[i] = 1;
-            for (j = 0; j <= g_9316; j++)
-                if (a86[j] == g_7090[i].f_0d6 && g_7090[i].f_0d6 != -1) {
+            for (j = 0; j <= last_smart; j++)
+                if (a86[j] == smarts[i].f_0d6 && smarts[i].f_0d6 != -1) {
                     a54[i] = 0;
                     if (j != i) {
                         k = i + 40;
@@ -1001,12 +1001,12 @@ done:
         for (i = n; i < 8; i++)
             fn_10_1eb6(i);
     }
-    g_9316 = n - 1;
+    last_smart = n - 1;
     g_92ec[g_9324] = g_9406[g_9324] = n;
-    GlobalUnlock(g_9100[g_9324]);
-    g_9100[g_9324] = GlobalReAlloc(g_9100[g_9324],
+    GlobalUnlock(object_record_handles[g_9324]);
+    object_record_handles[g_9324] = GlobalReAlloc(object_record_handles[g_9324],
         (int32_t)(g_92ec[g_9324] < 1 ? 1 : g_92ec[g_9324]) * (int32_t)sizeof *object_records[0], GHND);
-    object_records[g_9324] = (REC_70 *)GlobalLock(g_9100[g_9324]);
+    object_records[g_9324] = (REC_70 *)GlobalLock(object_record_handles[g_9324]);
     if (arg == -1) {
         for (i = 0; i < n; i++) {
             if (a54[i] != 0) {
@@ -1016,17 +1016,17 @@ done:
                         if (a9c[m] == j && a42[m] != 0)
                             f58 = 0;
                     for (m = 0; m < i; m++)
-                        if (g_7090[m].f_04e == j)
+                        if (smarts[m].f_04e == j)
                             f58 = 0;
                     if (f58) {
-                        g_7090[i].f_04e = j;
+                        smarts[i].f_04e = j;
                         break;
                     }
                 }
             } else if (i != main_ship) {
                 for (m = 0; m <= s1c; m++)
-                    if (a86[m] == g_7090[i].f_0d6) {
-                        g_7090[i].f_04e = a9c[m];
+                    if (a86[m] == smarts[i].f_0d6) {
+                        smarts[i].f_04e = a9c[m];
                         break;
                     }
             }
@@ -1034,26 +1034,26 @@ done:
         }
         g_95b0 = 0;
     } else {
-        g_7090[g_9316].f_04e = g_9316;
-        fn_14_1430(g_9316);
-        g_95b0 = g_9316;
+        smarts[last_smart].f_04e = last_smart;
+        fn_14_1430(last_smart);
+        g_95b0 = last_smart;
     }
-    for (i = g_95b0; i <= g_9316; i++) {
-        g_7090[i].f_050 = i;
+    for (i = g_95b0; i <= last_smart; i++) {
+        smarts[i].f_050 = i;
         g_96d2[i].f_3a = i;
         if (a54[i] != 0 || g_91f8 == 1 || arg != -1)
             fn_16_3784(i, 1);
         SelectObject(g_39e8[i + 40], g_3974[i + 40]);
         GetObject(g_3ad0[i + 40], sizeof(BITMAP), &bm);
         SelectObject(g_39e8[i + 40], g_3ad0[i + 40]);
-        if (g_7090[i].f_0d6 != -1) {
-            g_96d2[g_7090[i].f_04e].f_2a = w = g_6e24[g_7090[i].f_0d6].f_7a;
-            h = g_6e24[g_7090[i].f_0d6].f_7b;
+        if (smarts[i].f_0d6 != -1) {
+            g_96d2[smarts[i].f_04e].f_2a = w = g_6e24[smarts[i].f_0d6].f_7a;
+            h = g_6e24[smarts[i].f_0d6].f_7b;
         } else {
-            g_96d2[g_7090[i].f_04e].f_2a = w = object_records[g_9324][i].f_22;
+            g_96d2[smarts[i].f_04e].f_2a = w = object_records[g_9324][i].f_22;
             h = object_records[g_9324][i].f_24;
         }
-        if (g_9156 == 0 && (w & 1)) {
+        if (display_size == 0 && (w & 1)) {
             w++;
             h = 4;
         }
@@ -1062,21 +1062,21 @@ done:
         d26 = (int16_t)(bm.bmHeight - object_records[g_9324][i].f_24)
             / (int16_t)(object_records[g_9324][i].f_22 + object_records[g_9324][i].f_24);
         object_records[g_9324][i].f_20 = w << 3;
-        g_7090[i].f_05b = d26 - 1;
-        g_96d2[g_7090[i].f_04e].f_02 = g_96d2[g_7090[i].f_04e].f_00 = w / 2;
-        if (g_96d2[g_7090[i].f_04e].f_04 < 0)
-            g_96d2[g_7090[i].f_04e].f_04 = 4 - g_96d2[g_7090[i].f_04e].f_04 - w / 2;
+        smarts[i].f_05b = d26 - 1;
+        g_96d2[smarts[i].f_04e].f_02 = g_96d2[smarts[i].f_04e].f_00 = w / 2;
+        if (g_96d2[smarts[i].f_04e].f_04 < 0)
+            g_96d2[smarts[i].f_04e].f_04 = 4 - g_96d2[smarts[i].f_04e].f_04 - w / 2;
         lstrcpy(buf, "");
         fn_10_5d3c(i);
-        if (g_92e4 && g_7090[i].f_0e4 && g_96d2[g_7090[i].f_04e].f_28 == 3) {
-            if (g_7090[i].f_0ac == 0)
+        if (g_92e4 && smarts[i].f_0e4 && g_96d2[smarts[i].f_04e].f_28 == 3) {
+            if (smarts[i].f_0ac == 0)
                 fn_08_2cd8(i, 0);
-            if (g_7090[i].f_0ad == 0)
+            if (smarts[i].f_0ad == 0)
                 fn_08_2cd8(i, 1);
         }
-        fn_10_1460(g_7090[i].f_04e);
-        fn_10_1620(g_7090[i].f_04e);
-        fn_10_1502(g_7090[i].f_04e);
+        fn_10_1460(smarts[i].f_04e);
+        fn_10_1620(smarts[i].f_04e);
+        fn_10_1502(smarts[i].f_04e);
     }
     if (arg == -1)
         for (i = 0; i <= 27; i++)
@@ -1279,7 +1279,7 @@ int16_t fn_14_2300(int16_t t, int16_t n)
                 bk = k;
                 best = r;
             }
-        } else if (t == 1 && g_6e20[k].f_03 == g_96d2[g_7090[main_ship].f_04e].f_38) {
+        } else if (t == 1 && g_6e20[k].f_03 == g_96d2[smarts[main_ship].f_04e].f_38) {
             r = 0;
             lvl = fn_14_40d8(k);
             v = g_6e20[k].f_04[1];
@@ -1296,17 +1296,17 @@ int16_t fn_14_2300(int16_t t, int16_t n)
                 r += (lvl - g_9334) * 18;
             r += rand() % 30;
             for (i = 0; i < n; i++)
-                if (g_7090[i].f_0d6 >= 0 && g_6e24[g_7090[i].f_0d6].f_00 == k)
+                if (smarts[i].f_0d6 >= 0 && g_6e24[smarts[i].f_0d6].f_00 == k)
                     r -= 25;
             if (r > best) {
                 bk = k;
                 best = r;
             }
-        } else if (t == 4 && g_6e20[k].f_03 != g_96d2[g_7090[main_ship].f_04e].f_38
+        } else if (t == 4 && g_6e20[k].f_03 != g_96d2[smarts[main_ship].f_04e].f_38
                    && g_6e20[k].f_03 != 7) {
             lvl = fn_14_40d8(k);
             v = g_6e20[k].f_04[1];
-            v18 = g_3824[g_96d2[g_7090[main_ship].f_04e].f_38][(int)g_6e20[k].f_03];
+            v18 = g_3824[g_96d2[smarts[main_ship].f_04e].f_38][(int)g_6e20[k].f_03];
             r = 0;
             if (v == g_9332)
                 r = 75;
@@ -1325,8 +1325,8 @@ int16_t fn_14_2300(int16_t t, int16_t n)
             if ((g_6e20[k].f_03 == 3 || g_6e20[k].f_03 == 6 || g_6e20[k].f_03 == 1)
                 && g_9432 > 300)
                 r += g_9432 / 20 < 30 ? 30 : g_9432 / 20;
-            if (g_6e20[k].f_03 == 3 && g_7090[main_ship].f_0ce > (int16_t)((g_9208 + 4) * 100))
-                r += g_7090[main_ship].f_0ce / 20 > 40 ? 40 : g_7090[main_ship].f_0ce / 20;
+            if (g_6e20[k].f_03 == 3 && smarts[main_ship].f_0ce > (int16_t)((detail_level + 4) * 100))
+                r += smarts[main_ship].f_0ce / 20 > 40 ? 40 : smarts[main_ship].f_0ce / 20;
             for (i = s24 = s26 = 0; i <= g_931a; i++)
                 if (g_6e24[i].f_79 + 15 > g_91f8
                     && g_6e24[i].f_64 != g_6e24[g_931c].f_64) {
@@ -1358,16 +1358,16 @@ int16_t fn_14_2300(int16_t t, int16_t n)
             }
             r += rand() % 30;
             for (i = c2 = c0 = c1 = 0; i < n; i++)
-                if (g_7090[i].f_0d6 >= 0) {
-                    if (g_6e24[g_7090[i].f_0d6].f_00 == k)
+                if (smarts[i].f_0d6 >= 0) {
+                    if (g_6e24[smarts[i].f_0d6].f_00 == k)
                         r -= 45;
-                    else if (g_6e24[g_7090[i].f_0d6].f_64 == g_6e20[k].f_03)
+                    else if (g_6e24[smarts[i].f_0d6].f_64 == g_6e20[k].f_03)
                         r += 24;
-                    if (g_6e24[g_7090[i].f_0d6].f_64 == 2)
+                    if (g_6e24[smarts[i].f_0d6].f_64 == 2)
                         c2++;
-                    if (g_6e24[g_7090[i].f_0d6].f_64 == 0)
+                    if (g_6e24[smarts[i].f_0d6].f_64 == 0)
                         c0++;
-                    if (g_6e24[g_7090[i].f_0d6].f_64 == 1)
+                    if (g_6e24[smarts[i].f_0d6].f_64 == 1)
                         c1++;
                 }
             if (c0 == 0 && c2 != 0 && g_6e20[k].f_03 == 0)
@@ -1411,7 +1411,7 @@ int16_t fn_14_3274(int16_t t, int16_t n)
     }
     for (k = 0; k <= g_931a; k++) {
         for (m = 0; m < n; m++)
-            if (g_7090[m].f_0d6 == k)
+            if (smarts[m].f_0d6 == k)
                 r = -888;
         /* r keeps its value into the next pass (the -888 test above) */
         if (k == g_931c || g_6e24[k].f_38[0] <= 0 || r == -888)
@@ -1512,7 +1512,7 @@ int16_t fn_14_3274(int16_t t, int16_t n)
                    && g_6e24[k].f_64 != 7) {
             lvl = g_6e24[k].f_76;
             v18 = g_6e24[k].f_3c[g_931c] * 10
-                + g_3824[g_96d2[g_7090[main_ship].f_04e].f_38][(int)g_6e24[k].f_64];
+                + g_3824[g_96d2[smarts[main_ship].f_04e].f_38][(int)g_6e24[k].f_64];
             r = -10;
             ue = g_6e20[g_6e24[k].f_00].f_04[1];
             if (ue == g_9332)
@@ -1548,7 +1548,7 @@ int16_t fn_14_3274(int16_t t, int16_t n)
                 else if (L2a != 0)
                     L32 = min(L32 * ((L2e << 6) / L2a - 32) / 32, L32 * 5 / 4);
             }
-            r += (int16_t)(L32 / 10 > 60 ? 60 : L32 / 10) + fn_09_88ba(g_6e24[k].f_3c[g_931c]);
+            r += (int16_t)(L32 / 10 > 60 ? 60 : L32 / 10) + abs_int16(g_6e24[k].f_3c[g_931c]);
             for (j = 0; j < g_0994; j++)
                 if ((g_4f1c[j] <= 0 && g_4f1c[j] == -g_6e24[k].f_64)
                     || (g_4f1c[j] == -100 && g_6e24[k].f_64 == 3)
@@ -1567,14 +1567,14 @@ int16_t fn_14_3274(int16_t t, int16_t n)
                 }
             r += 40 - (int16_t)((int32_t)(int16_t)(s24 + 85) * s22 / (int16_t)(s24 + 1));
             for (m = c2 = c0 = c1 = 0; m < n; m++)
-                if (g_7090[m].f_0d6 >= 0) {
-                    if (g_6e24[g_7090[m].f_0d6].f_64 == g_6e24[k].f_64)
+                if (smarts[m].f_0d6 >= 0) {
+                    if (g_6e24[smarts[m].f_0d6].f_64 == g_6e24[k].f_64)
                         r += 24;
-                    if (g_6e24[g_7090[m].f_0d6].f_64 == 2)
+                    if (g_6e24[smarts[m].f_0d6].f_64 == 2)
                         c2++;
-                    if (g_6e24[g_7090[m].f_0d6].f_64 == 0)
+                    if (g_6e24[smarts[m].f_0d6].f_64 == 0)
                         c0++;
-                    if (g_6e24[g_7090[m].f_0d6].f_64 == 1)
+                    if (g_6e24[smarts[m].f_0d6].f_64 == 1)
                         c1++;
                 }
             if (c0 == 0 && c2 != 0 && g_6e20[g_6e24[k].f_00].f_03 == 0)

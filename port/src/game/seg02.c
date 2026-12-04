@@ -19,39 +19,39 @@ int16_t WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmd, int16_t show)
     (void)show;
 
     lstrcpy(app_name, "Inner Space");
-    lstrcpy(g_1d60, cmd);
-    fn_11_3fd4(g_1d60, 1);
+    lstrcpy(command_line, cmd);
+    fn_11_3fd4(command_line, 1);
     SetCursorPos(GetSystemMetrics(SM_CXSCREEN) / 2, GetSystemMetrics(SM_CYSCREEN));
     GetCursorPos((POINT *)&g_1d48);
-    if (!fn_06_12b6(hInst, hPrev, s)) {
-        fn_10_6b70(0);
+    if (!init_instance(hInst, hPrev, s)) {
+        free_dlls(0);
         return 0;
     }
-    fn_02_1994();
-    if (g_0024) {
-        g_1d4c(g_8e66);
-        g_1d50(g_8e66);
+    load_ctl3d();
+    if (ctl3d_module) {
+        ctl3d_register_proc(app_instance);
+        ctl3d_auto_subclass_proc(app_instance);
     }
-    fn_06_1c0c();
+    check_command_line();
     g_1d3c = GetCurrentTime();
     acc = LoadAccelerators(lang_module, "MainAccel");
     handled = 0;
     while (g_0018) {
-        if (g_8f68 || (g_0d1e && !flow_interactive) || g_9460) {
+        if (game_active || (nav_window && !flow_interactive) || help_window) {
             g_0018 = 1;
             if (PeekMessage(&msg, 0, 0, 0, PM_REMOVE)) {
                 if (msg.message != WM_QUIT)
                     goto dispatch;
                 break;
             }
-            if (g_90f4 == 1) {
-                fn_13_4eca("GMAIN iMainSmart = ");
-                fn_06_0f1a(main_ship, buf);
-                fn_13_4eca(buf);
-                fn_13_4eca("\n\r");
+            if (game_state == 1) {
+                debug_print("GMAIN iMainSmart = ");
+                int_to_str(main_ship, buf);
+                debug_print(buf);
+                debug_print("\n\r");
             }
-            if (g_8f66 && (g_8f68 || (g_0d1e && !flow_interactive) || g_9460))
-                fn_02_1c08();
+            if (g_8f66 && (game_active || (nav_window && !flow_interactive) || help_window))
+                game_frame();
             continue;
         } else {
             g_0018 = GetMessage(&msg, 0, 0, 0);
@@ -61,57 +61,57 @@ dispatch:
         if (GetActiveWindow() == (uint16_t)main_window)
             handled = TranslateAccelerator(main_window, acc, &msg);
         if (!handled) {
-            if (g_9460 && IsDialogMessage(g_9460, &msg))
+            if (help_window && IsDialogMessage(help_window, &msg))
                 continue;
-            if (g_0d1e && IsDialogMessage(g_0d1e, &msg))
+            if (nav_window && IsDialogMessage(nav_window, &msg))
                 continue;
             TranslateMessage(&msg);
             DispatchMessage(&msg);
         }
     }
-    if (g_0024)
-        g_1d54(g_8e66);
-    fn_02_1a9e();
+    if (ctl3d_module)
+        ctl3d_unregister_proc(app_instance);
+    free_ctl3d();
     return msg.wParam;
 }
 
 /* 2:094c */
-int16_t fn_02_094c(UINT id)
+int16_t load_msg_string(UINT id)
 {
-    return LoadString(lang_module, id, g_8e68, 249);
+    return LoadString(lang_module, id, msg_buf, 249);
 }
 
 /* 2:1a5a */
-int16_t fn_02_1a5a(int16_t a, int16_t b, int32_t c)
+int16_t call_ctl3d_ctl_color_ex(int16_t a, int16_t b, int32_t c)
 {
-    return g_fp_1d5c(a, b, c);
+    return ctl3d_ctl_color_ex_proc(a, b, c);
 }
 
 /* 2:1a7a */
-int16_t fn_02_1a7a(int16_t a)
+int16_t call_ctl3d_subclass_ctl(int16_t a)
 {
-    if (g_0024)
-        return g_fp_1d58(a);
+    if (ctl3d_module)
+        return ctl3d_subclass_ctl_proc(a);
     return 0;
 }
 
 /* 2:1a9e */
-void fn_02_1a9e(void)
+void free_ctl3d(void)
 {
 
-    if (g_0024) {
-        FreeLibrary(g_0024);
-        g_0024 = 0;
+    if (ctl3d_module) {
+        FreeLibrary(ctl3d_module);
+        ctl3d_module = 0;
     }
 }
 
 /* 2:11c0 */
-void fn_02_11c0(void)
+void main_on_move(void)
 {
     if (!IsIconic(main_window)) {
-        if (!g_0020)
-            GetWindowRect(main_window, &g_1d20);
-        g_8f6a = 1;
+        if (!full_screen)
+            GetWindowRect(main_window, &main_window_rect);
+        main_window_moved = 1;
     }
 }
 
@@ -131,12 +131,12 @@ void fn_02_084c(int16_t id)
 }
 
 /* 2:09c4 */
-void fn_02_09c4(void)
+void pause_game(void)
 {
     char buf[80];
 
     g_0592 = 2;
-    g_8f68 = 0;
+    game_active = 0;
     LoadString(lang_module, 0x7fc, buf, 80);
     SetWindowText(main_window, buf);
 }
@@ -150,7 +150,7 @@ int16_t fn_02_18b8(int16_t a)
     v = a;
     if (!flow_interactive)
         v = 0;
-    switch (g_90f4) {
+    switch (game_state) {
     case 0:
     case 4:
     case 5:
@@ -167,9 +167,9 @@ int16_t fn_02_18b8(int16_t a)
 /* 2:0970 */
 void fn_02_0970(void)
 {
-    if (!g_90f4 && g_95b8 >= 4 && g_95b8 < 6)
+    if (!game_state && g_95b8 >= 4 && g_95b8 < 6)
         g_8f64 = 1;
-    if (g_90f4 == 6 || g_90f4 == 8)
+    if (game_state == 6 || game_state == 8)
         g_8f64 = 1;
     if (g_8f64)
         fn_11_0afe();
@@ -178,7 +178,7 @@ void fn_02_0970(void)
 }
 
 /* 2:134c */
-void fn_02_134c(int16_t unused, POINT pt)
+void show_popup_menu(int16_t unused, POINT pt)
 {
     HMENU hm;
     HMENU hs;
@@ -194,25 +194,25 @@ void fn_02_134c(int16_t unused, POINT pt)
 }
 
 /* 2:16a2 */
-void fn_02_16a2(void)
+void load_main_menu(void)
 {
-    if (g_90f6)
+    if (menu_bar_on)
         SetWindowWord(main_window, -12, 0);
-    fn_02_170e();
-    if (g_90fa)
-        DestroyMenu(g_90fa);
-    if (g_9134)
-        g_90fa = LoadMenu(lang_module, MAKEINTRESOURCE(0x66));
+    update_main_menu();
+    if (main_menu)
+        DestroyMenu(main_menu);
+    if (play_mode)
+        main_menu = LoadMenu(lang_module, MAKEINTRESOURCE(0x66));
     else
-        g_90fa = LoadMenu(lang_module, MAKEINTRESOURCE(0x65));
-    if (g_90f6)
-        SetMenu(main_window, g_90fa);
+        main_menu = LoadMenu(lang_module, MAKEINTRESOURCE(0x65));
+    if (menu_bar_on)
+        SetMenu(main_window, main_menu);
 }
 
 /* Enables or greys the menu items (flags from fn_02_18b8) to match the
  * game state; the menu bar has one more popup when g_9134 is set. */
 /* 2:170e */
-void fn_02_170e(void)
+void update_main_menu(void)
 {
     HMENU m;
     UINT fl;
@@ -221,17 +221,17 @@ void fn_02_170e(void)
     int16_t cnt;
     int16_t base;
 
-    if (g_90f6) {
-        if (!g_9134)
+    if (menu_bar_on) {
+        if (!play_mode)
             base = 0;
         else
             base = 1;
         fl = fn_02_18b8(g_95fa);
-        m = GetSubMenu(g_90fa, base + 1);
+        m = GetSubMenu(main_menu, base + 1);
         n = GetMenuItemCount(m);
         for (i = 0; i < n; i++)
             EnableMenuItem(m, i, fl);
-        m = GetSubMenu(g_90fa, base + 3);
+        m = GetSubMenu(main_menu, base + 3);
         EnableMenuItem(m, 1, fl);
         EnableMenuItem(m, 2, fl);
         for (i = cnt = 0; i < g_9406[2]; i++)
@@ -240,18 +240,18 @@ void fn_02_170e(void)
                 break;
             }
         fl = fn_02_18b8(cnt);
-        m = GetSubMenu(g_90fa, base + 2);
+        m = GetSubMenu(main_menu, base + 2);
         n = GetMenuItemCount(m);
         for (i = 0; i < n; i++)
             EnableMenuItem(m, i, fl);
         fl = fn_02_18b8(g_91fc);
-        EnableMenuItem(GetSubMenu(g_90fa, base + 3), 3, fl);
+        EnableMenuItem(GetSubMenu(main_menu, base + 3), 3, fl);
         fl = fn_02_18b8(1);
-        m = GetSubMenu(g_90fa, 0);
+        m = GetSubMenu(main_menu, 0);
         EnableMenuItem(m, 0, fl);
         EnableMenuItem(m, 3, fl);
         if (!flow_interactive) {
-            m = GetSubMenu(g_90fa, base);
+            m = GetSubMenu(main_menu, base);
             n = GetMenuItemCount(m);
             for (i = 0; i < n; i++)
                 EnableMenuItem(m, i, fl);
@@ -260,7 +260,7 @@ void fn_02_170e(void)
 }
 
 /* 2:0a06 */
-void fn_02_0a06(void)
+void unpause_game(void)
 {
     BYTE ks[256];
     char buf[80];
@@ -274,26 +274,26 @@ void fn_02_0a06(void)
     SetKeyboardState(ks);
     LoadString(lang_module, 0x921, buf, 80);
     SetWindowText(main_window, buf);
-    g_8f68 = 1;
+    game_active = 1;
 }
 
 /* 2:0fc4 */
-void fn_02_0fc4(void)
+void enter_full_screen(void)
 {
     int32_t style;
 
-    g_0020 = 1;
+    full_screen = 1;
     style = GetWindowLong(main_window, GWL_STYLE);
     style &= ~WS_OVERLAPPEDWINDOW;
     SetWindowLong(main_window, GWL_STYLE, style);
     MoveWindow(main_window, 0, 0, GetSystemMetrics(SM_CXSCREEN),
                GetSystemMetrics(SM_CYSCREEN), TRUE);
-    if (fn_06_1290("OnTop", 1))
+    if (get_ini_int("OnTop", 1))
         SetWindowPos(main_window, (HWND)-1, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
 }
 
 /* 2:190a */
-void fn_02_190a(DWORD ctx)
+void show_help(DWORD ctx)
 {
     char path[130];
     int16_t cmd;
@@ -302,51 +302,51 @@ void fn_02_190a(DWORD ctx)
         cmd = HELP_INDEX;
     else
         cmd = HELP_CONTEXT;
-    lstrcpy(path, g_8f7a);
-    GetPrivateProfileString(app_name, "Language", "", g_8e68, 5, ini_name);
-    lstrcat(path, g_8e68);
+    lstrcpy(path, game_dir);
+    GetPrivateProfileString(app_name, "Language", "", msg_buf, 5, ini_name);
+    lstrcat(path, msg_buf);
     lstrcat(path, "_HELP.HLP");
     WinHelp(main_window, path, cmd, ctx);
 }
 
 /* 2:088e */
-void fn_02_088e(void)
+void open_help_window(void)
 {
     int16_t x;
     char buf[80];
 
-    if (g_0a7c && !g_9460) {
-        x = LO16(g_90ea) - 80;
+    if (info_window_210 && !help_window) {
+        x = LO16(view_size) - 80;
         x = x < 640 ? 640 : x;
         x = x > 760 ? 760 : x;
-        g_1dc8 = x + g_1dc4;
-        g_1dca = GetSystemMetrics(SM_CYCAPTION) + g_1dc6 + 345;
+        g_1dc8 = x + help_left;
+        g_1dca = GetSystemMetrics(SM_CYCAPTION) + help_top + 345;
         fn_10_7480(-2, 0);
         LoadString(lang_module, 0x886, buf, 80);
         CreateWindow("IS_HELP", buf, WS_VISIBLE | WS_CAPTION | WS_SYSMENU,
-                     g_1dc4, g_1dc6, x, GetSystemMetrics(SM_CYCAPTION) + 345,
-                     main_window, 0, g_8e66, NULL);
-        SetWindowPos(g_9460, (HWND)-1, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
+                     help_left, help_top, x, GetSystemMetrics(SM_CYCAPTION) + 345,
+                     main_window, 0, app_instance, NULL);
+        SetWindowPos(help_window, (HWND)-1, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
     }
 }
 
 /* 2:1994 */
-void fn_02_1994(void)
+void load_ctl3d(void)
 {
     char path[120];
     OFSTRUCT of;
 
-    if (!g_0024) {
+    if (!ctl3d_module) {
         GetWindowsDirectory(path, 110);
         lstrcat(path, "\\CTL3D.DLL");
         if (OpenFile(path, &of, OF_EXIST) != HFILE_ERROR) {
-            g_0024 = LoadLibrary(path);
-            if (g_0024) {
-                g_1d4c = (void (*)(HINSTANCE))(void (*)(void))GetProcAddress(g_0024, g_0078);
-                g_1d50 = (void (*)(HINSTANCE))(void (*)(void))GetProcAddress(g_0024, g_007a);
-                g_1d54 = (void (*)(HINSTANCE))(void (*)(void))GetProcAddress(g_0024, g_007c);
-                g_fp_1d58 = (int16_t (*)(int16_t))(void (*)(void))GetProcAddress(g_0024, g_007e);
-                g_fp_1d5c = (int16_t (*)(int16_t, int16_t, int32_t))(void (*)(void))GetProcAddress(g_0024, g_0080);
+            ctl3d_module = LoadLibrary(path);
+            if (ctl3d_module) {
+                ctl3d_register_proc = (void (*)(HINSTANCE))(void (*)(void))GetProcAddress(ctl3d_module, g_0078);
+                ctl3d_auto_subclass_proc = (void (*)(HINSTANCE))(void (*)(void))GetProcAddress(ctl3d_module, g_007a);
+                ctl3d_unregister_proc = (void (*)(HINSTANCE))(void (*)(void))GetProcAddress(ctl3d_module, g_007c);
+                ctl3d_subclass_ctl_proc = (int16_t (*)(int16_t))(void (*)(void))GetProcAddress(ctl3d_module, g_007e);
+                ctl3d_ctl_color_ex_proc = (int16_t (*)(int16_t, int16_t, int32_t))(void (*)(void))GetProcAddress(ctl3d_module, g_0080);
             }
         }
     }
@@ -362,28 +362,28 @@ void fn_02_0ca4(void)
     int16_t b;
     int16_t u;
 
-    if (g_0a78) {
-        u = (0x3a - LO16(g_90ea) % 0x3a) / 2;
+    if (border_on) {
+        u = (0x3a - LO16(view_size) % 0x3a) / 2;
         l = 0x4e - u;
         t = 0x4e;
         g_1d28.left = l;
-        g_1d28.right = LO16(g_90ea) - l * 2;
-        g_1d28.top = HI16(g_90ea) - 0x28;
+        g_1d28.right = LO16(view_size) - l * 2;
+        g_1d28.top = HI16(view_size) - 0x28;
         g_1d28.bottom = b = 20;
     } else {
         b = l = t = 0;
         g_1d28.left = 0;
-        g_1d28.right = LO16(g_90ea);
-        g_1d28.top = g_0010 - 0x69;
+        g_1d28.right = LO16(view_size);
+        g_1d28.top = client_height - 0x69;
         g_1d28.bottom = 20;
     }
-    if (g_9134)
+    if (play_mode)
         b += 20;
     if (g_0012) {
         DeleteObject(g_0012);
         g_0012 = 0;
     }
-    SetRect(&g_1d30, l, t, LO16(g_90ea) - l, HI16(g_90ea) - b);
+    SetRect(&g_1d30, l, t, LO16(view_size) - l, HI16(view_size) - b);
     g_0012 = CreateRectRgn(g_1d30.left, g_1d30.top, g_1d30.right, g_1d30.bottom);
 }
 
@@ -396,34 +396,34 @@ void fn_02_0ba4(void)
 
     g_1038 = 0;
     GetClientRect(main_window, &rc);
-    LO16(g_90ea) = rc.right < GetSystemMetrics(SM_CXSCREEN) ? rc.right : GetSystemMetrics(SM_CXSCREEN);
-    g_0010 = rc.bottom < GetSystemMetrics(SM_CYSCREEN) ? rc.bottom : GetSystemMetrics(SM_CYSCREEN);
+    LO16(view_size) = rc.right < GetSystemMetrics(SM_CXSCREEN) ? rc.right : GetSystemMetrics(SM_CXSCREEN);
+    client_height = rc.bottom < GetSystemMetrics(SM_CYSCREEN) ? rc.bottom : GetSystemMetrics(SM_CYSCREEN);
     g_0a70 = 0x55;
-    HI16(g_90ea) = g_0010 - 0x55;
+    HI16(view_size) = client_height - 0x55;
     PatBlt(main_dc, object_records[14][main_ship].f_00.x - 20, object_records[14][main_ship].f_00.y - 20,
            object_records[14][main_ship].f_22 + 40, object_records[14][main_ship].f_22 + 40, BLACKNESS);
     fn_07_11cc();
     fn_07_1208();
     g_8e58 = 0;
-    g_8e5a = g_0010 - 0x55;
+    g_8e5a = client_height - 0x55;
     fn_02_0ca4();
-    if (g_0a78)
+    if (border_on)
         PatBlt(main_dc, g_1d28.left, g_1d28.top, g_1d28.right, g_1d28.bottom, BLACKNESS);
     else
-        PatBlt(main_dc, 0, 0, LO16(g_90ea), HI16(g_90ea), BLACKNESS);
+        PatBlt(main_dc, 0, 0, LO16(view_size), HI16(view_size), BLACKNESS);
     PostMessage(main_window, WM_PAINT, 0, 0L);
 }
 
 /* Timer tick [inferred]: handles a pending g_001c request, wiggles the
  * mouse in attract mode every 20 s, and follows activation changes. */
 /* 2:11f8 */
-void fn_02_11f8(void)
+void main_on_timer(void)
 {
     HWND act;
     HTASK task;
 
     if (g_001c) {
-        g_8f6a = g_001c = 0;
+        main_window_moved = g_001c = 0;
         if (g_8f6e)
             PostMessage(main_window, 0x8e2, 0, 0L);
         PostMessage(main_window, 0x914, 0, 0L);
@@ -445,11 +445,11 @@ void fn_02_11f8(void)
                 fn_10_8686();
         } else if (!g_8e5c && !IsIconic(main_window))
             fn_10_86a8();
-        if (act != (uint16_t)main_window && act != g_934c && act != g_0d1e) {
-            if (g_8f68)
-                fn_02_09c4();
-        } else if (!g_8f68 && !IsIconic(main_window))
-            fn_02_0a06();
+        if (act != (uint16_t)main_window && act != graphics_wait_dialog && act != nav_window) {
+            if (game_active)
+                pause_game();
+        } else if (!game_active && !IsIconic(main_window))
+            unpause_game();
     }
 }
 
@@ -465,45 +465,45 @@ void fn_02_1046(int16_t x, int16_t y)
 
     pt.x = x;
     pt.y = y;
-    SetRect(&rc, LO16(g_90ea) / 2 - 43, g_8e5a + 7, LO16(g_90ea) / 2 + 43, g_0010 - 3);
-    if (g_0a7c && PtInRect(&rc, pt)) {
-        fn_10_744c(0x6e);
-        fn_10_744c(0x13);
+    SetRect(&rc, LO16(view_size) / 2 - 43, g_8e5a + 7, LO16(view_size) / 2 + 43, client_height - 3);
+    if (info_window_210 && PtInRect(&rc, pt)) {
+        play_sound(0x6e);
+        play_sound(0x13);
         g_93c6 = 6;
-        fn_02_088e();
+        open_help_window();
         return;
     }
-    SetRect(&rc, g_93c0, g_8e5a + 24, g_93c0 + 84, g_0010 - 2);
-    if (g_0a7c && PtInRect(&rc, pt)) {
+    SetRect(&rc, g_93c0, g_8e5a + 24, g_93c0 + 84, client_height - 2);
+    if (info_window_210 && PtInRect(&rc, pt)) {
         g_93c6 = 2;
-        fn_02_088e();
+        open_help_window();
         return;
     }
-    SetRect(&rc, 0, g_8e5a + 5, g_93ba - 1, g_0010 - 2);
-    if (g_0a7c && PtInRect(&rc, pt)) {
-        fn_10_744c(0x6e);
-        fn_10_744c(0x13);
+    SetRect(&rc, 0, g_8e5a + 5, g_93ba - 1, client_height - 2);
+    if (info_window_210 && PtInRect(&rc, pt)) {
+        play_sound(0x6e);
+        play_sound(0x13);
         g_93c6 = 5;
-        fn_02_088e();
+        open_help_window();
         return;
     }
     if (g_001e) {
-        if (g_0020) {
+        if (full_screen) {
             style = GetWindowLong(main_window, GWL_STYLE);
             style |= WS_OVERLAPPEDWINDOW;
             SetWindowLong(main_window, GWL_STYLE, style);
             SetWindowPos(main_window, (HWND)-2, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
             PostMessage(main_window, WM_SYSCOMMAND, SC_RESTORE, 0L);
-            g_0020 = 0;
+            full_screen = 0;
         } else
-            fn_02_0fc4();
+            enter_full_screen();
     }
 }
 
 /* Sizes the play area to the window (or, maximised without a full-screen
  * window, to the screen) [inferred]. */
 /* 2:0a74 */
-void fn_02_0a74(UINT type, LPARAM lp)
+void main_on_size(UINT type, LPARAM lp)
 {
     int16_t h;
     int16_t w;
@@ -515,26 +515,26 @@ void fn_02_0a74(UINT type, LPARAM lp)
     GetWindowRect(main_window, &r);
     w = r.right - r.left;
     h = r.bottom - r.top;
-    if (g_0020 && (r.left != 0 || r.top != 0 || GetSystemMetrics(SM_CXSCREEN) != w
+    if (full_screen && (r.left != 0 || r.top != 0 || GetSystemMetrics(SM_CXSCREEN) != w
                    || GetSystemMetrics(SM_CYSCREEN) != h)) {
         MoveWindow(main_window, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), 1);
     } else {
-        LO16(g_90ea) = (uint16_t)GetSystemMetrics(SM_CXSCREEN) < LOWORD(lp) ? GetSystemMetrics(SM_CXSCREEN) : LOWORD(lp);
-        g_0010 = HI16(g_90ea) = (uint16_t)GetSystemMetrics(SM_CYSCREEN) < HIWORD(lp) ? GetSystemMetrics(SM_CYSCREEN) : HIWORD(lp);
-        HI16(g_90ea) -= g_0a70;
+        LO16(view_size) = (uint16_t)GetSystemMetrics(SM_CXSCREEN) < LOWORD(lp) ? GetSystemMetrics(SM_CXSCREEN) : LOWORD(lp);
+        client_height = HI16(view_size) = (uint16_t)GetSystemMetrics(SM_CYSCREEN) < HIWORD(lp) ? GetSystemMetrics(SM_CYSCREEN) : HIWORD(lp);
+        HI16(view_size) -= g_0a70;
     }
     g_8e58 = 0;
-    g_8e5a = g_0010 - 0x55;
+    g_8e5a = client_height - 0x55;
     fn_02_0ca4();
     g_8f76 = g_8f78;
     if (g_001e)
         g_8f64 = 1;
-    if (!g_0020) {
-        g_8f6a = 1;
-        GetWindowRect(main_window, &g_1d20);
+    if (!full_screen) {
+        main_window_moved = 1;
+        GetWindowRect(main_window, &main_window_rect);
     }
-    if (subgame_active && g_90f4 == 1)
-        fn_18_270e(LO16(g_90ea), g_0010);
+    if (subgame_active && game_state == 1)
+        fn_18_270e(LO16(view_size), client_height);
 }
 
 /* WM_SYSCOMMAND handler [inferred]: 0x60 toggles the menu bar (system menu
@@ -542,7 +542,7 @@ void fn_02_0a74(UINT type, LPARAM lp)
  * Returns 0 when handled, 1 to pass it on; the 0x60 case returns no value
  * [sic]. */
 /* 2:0d78 */
-int16_t fn_02_0d78(UINT wParam)
+int16_t main_on_syscommand(UINT wParam)
 {
     DWORD t;
     UINT cmd;
@@ -552,26 +552,26 @@ int16_t fn_02_0d78(UINT wParam)
 
     switch (cmd = wParam & 0xfff0) {
     case SC_CLOSE:
-        fn_10_744c(0x6e);
-        fn_10_744c(rand() % 3 + 11);
+        play_sound(0x6e);
+        play_sound(rand() % 3 + 11);
         t = GetCurrentTime() + 450;
         do
             { }
         while (GetCurrentTime() < t);
-        fn_10_754a(0x50, 0, 0, 0);
+        play_sound_at(0x50, 0, 0, 0);
         g_001a = 1;
-        r = fn_10_82a2(5);
+        r = run_ispace_dialog(5);
         if (r) {
             if (r == 1) {
                 if (g_920c == 0 || g_920c == 1) {
-                    g_90f4 = 9;
-                    fn_10_82a2(12);
+                    game_state = 9;
+                    run_ispace_dialog(12);
                 }
                 fn_10_87de();
                 DestroyWindow(main_window);
             }
             if (r == 0x251) {
-                if (g_90f4 == 2)
+                if (game_state == 2)
                     fn_10_8568(-1);
                 else
                     fn_10_8568(1);
@@ -580,28 +580,28 @@ int16_t fn_02_0d78(UINT wParam)
             g_001a = 0;
         return 0;
     case SC_MINIMIZE:
-        fn_02_09c4();
+        pause_game();
         /* fall through */
     default:
         return 1;
     case SC_MAXIMIZE:
         if (g_001e)
-            fn_02_0fc4();
+            enter_full_screen();
         return 1;
     case SC_RESTORE:
-        MoveWindow(main_window, g_1d20.left, g_1d20.top, g_1d20.right - g_1d20.left,
-                   g_1d20.bottom - g_1d20.top, g_8f68 = 1);
+        MoveWindow(main_window, main_window_rect.left, main_window_rect.top, main_window_rect.right - main_window_rect.left,
+                   main_window_rect.bottom - main_window_rect.top, game_active = 1);
         if (!g_0014) {
             g_0014 = GetSystemMenu(main_window, 0);
             AppendMenu(g_0014, MF_SEPARATOR, 0, 0L);
             LoadString(lang_module, 0x888, buf, 80);
             AppendMenu(g_0014, 0, 0x60, buf);
-            if (g_90f6)
+            if (menu_bar_on)
                 CheckMenuItem(g_0014, 0x60, MF_CHECKED);
             DrawMenuBar(main_window);
         }
-        if (g_0020)
-            fn_02_0fc4();
+        if (full_screen)
+            enter_full_screen();
         if (g_8f66) {
             LoadString(lang_module, 0x921, buf, 80);
             SetWindowText(main_window, buf);
@@ -609,8 +609,8 @@ int16_t fn_02_0d78(UINT wParam)
         return 1;
     case 0x60:
         hm = GetSystemMenu(main_window, 0);
-        if ((g_90f6 = !g_90f6)) {
-            SetWindowWord(main_window, GWW_ID, g_90fa);
+        if ((menu_bar_on = !menu_bar_on)) {
+            SetWindowWord(main_window, GWW_ID, main_menu);
             CheckMenuItem(hm, 0x60, MF_CHECKED);
         } else {
             SetWindowWord(main_window, GWW_ID, 0);
@@ -627,7 +627,7 @@ int16_t fn_02_0d78(UINT wParam)
 /* WM_COMMAND handler [inferred]: menu and accelerator ids are mostly
  * re-posted as key messages (WM_KEYUP 0x101, or the game's 0x99b/0x99e). */
 /* 2:13b2 */
-void fn_02_13b2(UINT id, LPARAM lParam)
+void main_on_command(UINT id, LPARAM lParam)
 {
     int32_t l;
     (void)lParam;
@@ -687,7 +687,7 @@ void fn_02_13b2(UINT id, LPARAM lParam)
         PostMessage(main_window, 0x99e, 0x46, 0L);
         break;
     case 0x19c:
-        if (g_0020) {
+        if (full_screen) {
             l = GetWindowLong(main_window, GWL_STYLE);
             SetWindowLong(main_window, GWL_STYLE, l |= WS_OVERLAPPEDWINDOW);
         }
@@ -712,9 +712,9 @@ void fn_02_13b2(UINT id, LPARAM lParam)
         break;
     case 0x6b:
     case 0x1a6:
-        if (g_90f4 == 1)
+        if (game_state == 1)
             fn_10_8568(2);
-        else if (g_90f4 == 2)
+        else if (game_state == 2)
             fn_10_8568(0);
         break;
     case 0x6c:
@@ -736,41 +736,41 @@ void fn_02_13b2(UINT id, LPARAM lParam)
         PostMessage(main_window, WM_KEYUP, 0x45, 0L);
         break;
     case 0xf0:
-        if (g_0a7c) {
+        if (info_window_210) {
             g_93c6 = 4;
-            fn_02_088e();
+            open_help_window();
         } else
-            fn_02_190a(0L);
+            show_help(0L);
         break;
     case 0xca:
     case 0x100:
-        fn_02_190a(0L);
+        show_help(0L);
         break;
     case 0xc9:
-        fn_02_190a(0x1cL);
+        show_help(0x1cL);
         break;
     case 0xcb:
-        fn_02_190a(5L);
+        show_help(5L);
         break;
     case 0x77:
         g_93c6 = 4;
-        fn_02_088e();
+        open_help_window();
         break;
     case 0x78:
         g_93c6 = 5;
-        fn_02_088e();
+        open_help_window();
         break;
     case 0x79:
         g_93c6 = 6;
-        fn_02_088e();
+        open_help_window();
         break;
     case 0x7a:
         g_93c6 = 1;
-        fn_02_088e();
+        open_help_window();
         break;
     case 0x7b:
         g_93c6 = 0;
-        fn_02_088e();
+        open_help_window();
         break;
     }
 }
@@ -778,7 +778,7 @@ void fn_02_13b2(UINT id, LPARAM lParam)
 /* The main window procedure [inferred]. With g_90f4 == 1 it traces every
  * message to the debugger ("WndProc iMainSmart = "). */
 /* 2:0224 */
-LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+LONG main_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     int16_t r;
     MINMAXINFO *mm;
@@ -786,19 +786,19 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     char buf[30];
     int16_t flag;
 
-    if (g_90f4 == 1) {
-        fn_13_4eca("WndProc iMainSmart = ");
-        fn_06_0f1a(main_ship, buf);
-        fn_13_4eca(buf);
-        fn_13_4eca(": Message is ");
-        fn_06_0f1a(msg, buf);
-        fn_13_4eca(buf);
-        fn_13_4eca("\n\r");
+    if (game_state == 1) {
+        debug_print("WndProc iMainSmart = ");
+        int_to_str(main_ship, buf);
+        debug_print(buf);
+        debug_print(": Message is ");
+        int_to_str(msg, buf);
+        debug_print(buf);
+        debug_print("\n\r");
     }
     switch (msg) {
     case WM_CREATE:
         main_window = hwnd;
-        fn_06_18e0();
+        main_on_create();
         g_001c = 1;
         break;
     case WM_GETMINMAXINFO:
@@ -815,14 +815,14 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         }
         break;
     case WM_SIZE:
-        fn_02_0a74(wParam, lParam);
+        main_on_size(wParam, lParam);
         /* fall through */
     default:
         return DefWindowProc(hwnd, msg, wParam, lParam);
     case 0x9cf:
-        fn_10_6e26();
+        destroy_game_palette();
         main_dc = GetDC(main_window);
-        fn_10_6e00();
+        create_game_palette();
         old = SelectPalette(main_dc, game_palette, 0);
         fn_10_6e76(0x20008L);
         SelectPalette(main_dc, old, 0);
@@ -841,33 +841,33 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         fn_02_084c(msg);
         break;
     case 0x9a0:
-        fn_13_5878();
+        open_watch_window();
         break;
     case 0x9a5:
-        fn_02_16a2();
+        load_main_menu();
         break;
     case 0x9aa:
-        if (g_9458) {
-            g_8f72 = 0;
-            fn_07_63f2();
+        if (icon_window) {
+            icon_window_on = 0;
+            close_icon_window();
         } else {
-            g_8f72 = 1;
-            fn_07_641a();
+            icon_window_on = 1;
+            open_icon_window();
         }
         break;
     case 0x9b4:
-        if (g_95fe) {
-            g_8f74 = 0;
-            fn_13_6362();
+        if (smart_window) {
+            smart_window_on = 0;
+            close_smart_window();
         } else {
-            g_8f74 = 1;
-            fn_13_638a();
+            smart_window_on = 1;
+            open_smart_window();
         }
         break;
     case 0x991:
-        fn_10_744c(0x6e);
-        fn_10_744c(0x13);
-        r = fn_10_82a2(7);
+        play_sound(0x6e);
+        play_sound(0x13);
+        r = run_ispace_dialog(7);
         if (r) {
             if (r == 0x251)
                 fn_10_8568(3);
@@ -907,12 +907,12 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         }
         break;
     case WM_SYSCOMMAND:
-        if (fn_02_0d78(wParam))
+        if (main_on_syscommand(wParam))
             return DefWindowProc(hwnd, msg, wParam, lParam);
         break;
     case WM_COMMAND:
         if (g_1212)
-            fn_02_13b2(wParam, lParam);
+            main_on_command(wParam, lParam);
         break;
     case WM_LBUTTONDBLCLK:
         if (g_1212 && g_0022)
@@ -923,7 +923,7 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         break;
     case WM_RBUTTONDOWN:
         if (g_1212)
-            fn_02_134c(main_window, MAKEPOINT(lParam));
+            show_popup_menu(main_window, MAKEPOINT(lParam));
         break;
     case WM_VSCROLL:
         fn_11_7798(wParam, lParam);
@@ -934,8 +934,8 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             int16_t dx;
             int16_t dy;
 
-            dx = fn_09_88ba(g_1d48 - LOWORD(lParam));
-            dy = fn_09_88ba(g_1d4a - HIWORD(lParam));
+            dx = abs_int16(g_1d48 - LOWORD(lParam));
+            dy = abs_int16(g_1d4a - HIWORD(lParam));
             if (dx > 6 || (dy > 6 && dx > 2))
                 flag = 1;
             if (g_0d24)
@@ -957,7 +957,7 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
                 DestroyWindow(main_window);
             break;
         }
-        if (!g_1212 || !g_8f68 || g_3b94 > now_ms)
+        if (!g_1212 || !game_active || g_3b94 > now_ms)
             break;
         if (g_968c) {    /* not volatile here */
             fn_11_6aa8(g_8e62 = msg, wParam, lParam);
@@ -967,14 +967,14 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         g_8e62 = msg;
         g_8e64 = wParam;
         g_1d38 = lParam;
-        fn_02_1c08();
+        game_frame();
         break;
     case 0x978:
         fn_02_0970();
         break;
     case WM_PAINT:
         if (g_001e) {
-            if (g_90f4 == 1 || g_90f4 == 7)
+            if (game_state == 1 || game_state == 7)
                 fn_02_0970();
             else
                 PostMessage(main_window, 0x978, 0, 0L);
@@ -985,29 +985,29 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         SetActiveWindow(main_window);
         break;
     case WM_SETFOCUS:
-        if (IsIconic(main_window) == 0 && g_8f68 == 0)
-            fn_02_0a06();
+        if (IsIconic(main_window) == 0 && game_active == 0)
+            unpause_game();
         break;
     case WM_TIMER:
-        fn_02_11f8();
+        main_on_timer();
         break;
     case WM_MOVE:
-        fn_02_11c0();
+        main_on_move();
         return 0L;
     case WM_ENDSESSION:
         if (wParam)
-            fn_06_19bc();
+            shut_down();
         return DefWindowProc(hwnd, msg, wParam, lParam);
     case WM_DESTROY:
-        fn_06_19bc();
+        shut_down();
         PostQuitMessage(0);
         break;
     }
-    if (g_90f4 == 1) {
-        fn_13_4eca("WndProc 2 iMainSmart = ");
-        fn_06_0f1a(main_ship, buf);
-        fn_13_4eca(buf);
-        fn_13_4eca("\n\r");
+    if (game_state == 1) {
+        debug_print("WndProc 2 iMainSmart = ");
+        int_to_str(main_ship, buf);
+        debug_print(buf);
+        debug_print("\n\r");
     }
     return 0L;
 }

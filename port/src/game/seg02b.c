@@ -13,16 +13,16 @@ int16_t fn_02_1ac8(void)
 
     main_dc = GetDC(main_window);
     GetClientRect(main_window, &rc);
-    LO16(g_90ea) = rc.right < GetSystemMetrics(SM_CXSCREEN) ? rc.right : GetSystemMetrics(SM_CXSCREEN);
-    g_0010 = rc.bottom < GetSystemMetrics(SM_CYSCREEN) ? rc.bottom : GetSystemMetrics(SM_CYSCREEN);
-    HI16(g_90ea) = g_0010 - g_0a70;
+    LO16(view_size) = rc.right < GetSystemMetrics(SM_CXSCREEN) ? rc.right : GetSystemMetrics(SM_CXSCREEN);
+    client_height = rc.bottom < GetSystemMetrics(SM_CYSCREEN) ? rc.bottom : GetSystemMetrics(SM_CYSCREEN);
+    HI16(view_size) = client_height - g_0a70;
     g_8e58 = 0;
-    g_8e5a = g_0010 - 0x55;
+    g_8e5a = client_height - 0x55;
     if (g_0012) {
         DeleteObject(g_0012);
         g_0012 = 0;
     }
-    g_0012 = CreateRectRgn(0, 0, LO16(g_90ea), HI16(g_90ea));
+    g_0012 = CreateRectRgn(0, 0, LO16(view_size), HI16(view_size));
     srand(GetCurrentTime());
     r = fn_10_0000();
     ReleaseDC(main_window, main_dc);
@@ -40,7 +40,7 @@ void fn_02_1b96(void)
         old = SelectPalette(main_dc, game_palette, 0);
         RealizePalette(main_dc);
     }
-    if (g_90f4 == 1)
+    if (game_state == 1)
         fn_09_0c06();
     if (old)
         SelectPalette(main_dc, old, 0);
@@ -51,19 +51,19 @@ void fn_02_1b96(void)
 /* Draws one game frame [inferred] into the window DC (the pop-up g_9460
  * when open), with debug traces of g_9646 ("iMainSmart") in mode 1. */
 /* 2:1c08 */
-void fn_02_1c08(void)
+void game_frame(void)
 {
     HPALETTE pal;
     char buf[20];
     HWND hwnd;
 
-    if (g_90f4 == 1) {
-        fn_13_4eca("GameFrame 2 iMainSmart = ");
-        fn_06_0f1a(main_ship, buf);
-        fn_13_4eca(buf);
-        fn_13_4eca("\n\r");
+    if (game_state == 1) {
+        debug_print("GameFrame 2 iMainSmart = ");
+        int_to_str(main_ship, buf);
+        debug_print(buf);
+        debug_print("\n\r");
     }
-    hwnd = g_9460 ? g_9460 : main_window;
+    hwnd = help_window ? help_window : main_window;
     if (g_13de) {
         fn_02_1d58();
         return;
@@ -72,21 +72,21 @@ void fn_02_1c08(void)
     main_dc = GetDC(hwnd);
     if (game_palette)
         pal = SelectPalette(main_dc, game_palette, 0);
-    if (g_90f4 == 1) {
-        fn_13_4eca("GameFrame 3 iMainSmart = ");
-        fn_06_0f1a(main_ship, buf);
-        fn_13_4eca(buf);
-        fn_13_4eca("\n\r");
+    if (game_state == 1) {
+        debug_print("GameFrame 3 iMainSmart = ");
+        int_to_str(main_ship, buf);
+        debug_print(buf);
+        debug_print("\n\r");
     }
-    if (g_9460)
+    if (help_window)
         fn_17_60d8();
     else
         fn_07_0000();
-    if (g_90f4 == 1) {
-        fn_13_4eca("GameFrame 1 iMainSmart = ");
-        fn_06_0f1a(main_ship, buf);
-        fn_13_4eca(buf);
-        fn_13_4eca("\n\r");
+    if (game_state == 1) {
+        debug_print("GameFrame 1 iMainSmart = ");
+        int_to_str(main_ship, buf);
+        debug_print(buf);
+        debug_print("\n\r");
     }
     if (pal)
         SelectPalette(main_dc, pal, 0);
@@ -110,7 +110,7 @@ void fn_02_1d58(void)
     }
     if (g_13de) {
         g_13de = 0;
-        g_90f4 = g_968e;
+        game_state = g_968e;
         if (fn_02_1ac8())
             fn_02_1b96();
     }

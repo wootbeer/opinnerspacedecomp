@@ -5,7 +5,7 @@
  * display capabilities. wc is a by-value parameter used as a local; WinMain
  * passes an uninitialised block [sic]. */
 /* 6:12b6 */
-int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
+int16_t init_instance(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
 {
     int16_t i;
     int16_t bits;
@@ -21,7 +21,7 @@ int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
     if (hPrev) {
         GetInstanceData(hPrev, (BYTE *)&main_window, 2);
         if (IsWindow(main_window)) {
-            fn_06_1c0c();
+            check_command_line();
             PostMessage(main_window, WM_SYSCOMMAND, SC_MAXIMIZE, 0L);
         } else
             MessageBox(g_90fc, "Another version of game already running.", app_name, MB_ICONEXCLAMATION);
@@ -44,28 +44,28 @@ int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
         return 0;
     }
     KillTimer(main_window, 1);
-    g_8e66 = hInst;
-    if (!fn_06_06d8(exe))
+    app_instance = hInst;
+    if (!read_ini_paths(exe))
         return 0;
-    if (!fn_10_6656()) {
-        fn_10_6b70(1);
+    if (!load_dlls()) {
+        free_dlls(1);
         return 0;
     }
     if (fn_10_885e(1) == -10)
         return 0;
-    g_9132 = GetPrivateProfileInt(app_name, "IgnoreRes", 0, ini_name);
+    ini_ignore_res = GetPrivateProfileInt(app_name, "IgnoreRes", 0, ini_name);
     if ((res = GetFreeSystemResources(GFSR_GDIRESOURCES)) < 30) {
         format_string(text, 0xbe2, 0, res);
         format_string(title, 0x9ed, 0);
         if ((i = MessageBox(main_window, text, title, MB_YESNO | MB_ICONEXCLAMATION)) == IDYES)
             return 0;
     }
-    if (!fn_06_1b62())
+    if (!alloc_object_records())
         return 0;
-    fn_06_0000();
+    read_window_layout();
 
     wc.style = 0x300b;
-    wc.lpfnWndProc = fn_02_0224;
+    wc.lpfnWndProc = main_wnd_proc;
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 0;
     wc.hInstance = hInst;
@@ -78,7 +78,7 @@ int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
         return 0;
 
     wc.style = 3;
-    wc.lpfnWndProc = fn_13_4f4e;
+    wc.lpfnWndProc = watch_wnd_proc;
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 0;
     wc.hInstance = hInst;
@@ -91,7 +91,7 @@ int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
         return 0;
 
     wc.style = 3;
-    wc.lpfnWndProc = fn_07_6184;
+    wc.lpfnWndProc = icon_wnd_proc;
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 0;
     wc.hInstance = hInst;
@@ -104,7 +104,7 @@ int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
         return 0;
 
     wc.style = 3;
-    wc.lpfnWndProc = fn_13_613a;
+    wc.lpfnWndProc = smart_wnd_proc;
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 0;
     wc.hInstance = hInst;
@@ -117,7 +117,7 @@ int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
         return 0;
 
     wc.style = 0xb;
-    wc.lpfnWndProc = fn_06_1f22;
+    wc.lpfnWndProc = nav_wnd_proc;
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 0;
     wc.hInstance = hInst;
@@ -130,7 +130,7 @@ int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
         return 0;
 
     wc.style = 3;
-    wc.lpfnWndProc = fn_17_5782;
+    wc.lpfnWndProc = help_wnd_proc;
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 0;
     wc.hInstance = hInst;
@@ -143,7 +143,7 @@ int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
         return 0;
 
     wc.style = 0xb;
-    wc.lpfnWndProc = fn_11_22fa;
+    wc.lpfnWndProc = info_wnd_proc;
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 0;
     wc.hInstance = hInst;
@@ -156,18 +156,18 @@ int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
         return 0;
 
     dc = CreateDC("DISPLAY", NULL, NULL, NULL);
-    g_90e6 = GetDeviceCaps(dc, HORZRES);
-    g_90e8 = GetDeviceCaps(dc, VERTRES);
+    screen_horzres = GetDeviceCaps(dc, HORZRES);
+    screen_vertres = GetDeviceCaps(dc, VERTRES);
     bits = GetDeviceCaps(dc, BITSPIXEL);
     planes = GetDeviceCaps(dc, PLANES);
-    g_90ee = max(planes, bits);
-    if (g_90ee >= 8)
-        g_90f0 = 1;
+    color_bits = max(planes, bits);
+    if (color_bits >= 8)
+        colors_256 = 1;
     else
-        g_90f0 = 0;
+        colors_256 = 0;
     g_90f2 = (GetDeviceCaps(dc, 94) & 1) != 0;
     DeleteDC(dc);
-    fn_06_17e0();
+    create_main_window();
     LoadString(lang_module, 0xb54, g_94e4, 40);
     LoadString(lang_module, 0xb55, g_94fa, 40);
     LoadString(lang_module, 0xb56, ver, 10);
@@ -187,7 +187,7 @@ void fn_06_1b3c(void)
 
 /* Creates the main window [inferred]. */
 /* 6:17e0 */
-void fn_06_17e0(void)
+void create_main_window(void)
 {
     HMENU menu;
     char title[40];
@@ -197,18 +197,18 @@ void fn_06_17e0(void)
     int16_t x;
     DWORD style;
 
-    g_90fa = LoadMenu(lang_module, MAKEINTRESOURCE(0x65));
-    if (g_90f6)
-        menu = g_90fa;
+    main_menu = LoadMenu(lang_module, MAKEINTRESOURCE(0x65));
+    if (menu_bar_on)
+        menu = main_menu;
     else
         menu = 0;
     style = WS_POPUP;
-    if (!g_0020) {
+    if (!full_screen) {
         style = WS_POPUP | WS_OVERLAPPEDWINDOW;
-        x = g_1d20.left;
-        w = g_1d20.right - x;
-        y = g_1d20.top;
-        h = g_1d20.bottom - y;
+        x = main_window_rect.left;
+        w = main_window_rect.right - x;
+        y = main_window_rect.top;
+        h = main_window_rect.bottom - y;
     } else {
         x = y = 0;
         w = GetSystemMetrics(SM_CXSCREEN);
@@ -218,16 +218,16 @@ void fn_06_17e0(void)
         LoadString(lang_module, 0x922, title, 40);
     else
         LoadString(lang_module, 0x921, title, 40);
-    CreateWindow(app_name, title, style, x, y, w, h, 0, menu, g_8e66, NULL);
-    if (g_0020 && fn_06_1290("OnTop", 1))
+    CreateWindow(app_name, title, style, x, y, w, h, 0, menu, app_instance, NULL);
+    if (full_screen && get_ini_int("OnTop", 1))
         SetWindowPos(main_window, (HWND)-1, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
 }
 
 /* 6:18e0 */
-void fn_06_18e0(void)
+void main_on_create(void)
 {
     fn_06_190c();
-    g_049e = g_90f4 = 0;
+    shut_down_done = game_state = 0;
     PostMessage(main_window, 0x9cf, 0, 0L);
 }
 
@@ -242,27 +242,27 @@ void fn_06_190c(void)
     (void)height;
 
     main_dc = GetDC(main_window);
-    fn_10_6e00();
+    create_game_palette();
     old = SelectPalette(main_dc, game_palette, 0);
     fn_10_6e76(MAKELONG(-1000, 2));
     SelectPalette(main_dc, old, 0);
     ReleaseDC(main_window, main_dc);
     main_dc = 0;
     height = 14;
-    g_90fe = CreateFont(14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, PROOF_QUALITY,
+    arial_font = CreateFont(14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, PROOF_QUALITY,
                         VARIABLE_PITCH | FF_SWISS, "Arial");
-    g_912c = fn_10_6d38("ALPHABET");
+    g_912c = load_dll_bitmap("ALPHABET");
     fn_06_02ca();
-    if (!fn_06_09f8())
+    if (!start_main_timer())
         PostQuitMessage(0);
 }
 
 /* 6:19bc */
-void fn_06_19bc(void)
+void shut_down(void)
 {
 
-    if (!g_049e) {
-        g_049e = 1;
+    if (!shut_down_done) {
+        shut_down_done = 1;
         fn_06_2ebc();
         fn_02_1d58();
         fn_10_022e(1);
@@ -272,39 +272,39 @@ void fn_06_19bc(void)
         }
         if (main_window)
             SetMenu(main_window, 0);
-        if (g_90fa) {
-            DestroyMenu(g_90fa);
-            g_90fa = 0;
+        if (main_menu) {
+            DestroyMenu(main_menu);
+            main_menu = 0;
         }
         fn_10_0330();
-        fn_06_033e();
+        write_window_layout();
         KillTimer(main_window, 1);
-        if (g_90fe) {
-            DeleteObject(g_90fe);
-            g_90fe = 0;
+        if (arial_font) {
+            DeleteObject(arial_font);
+            arial_font = 0;
         }
-        fn_10_6e26();
-        fn_10_6b70(0);
+        destroy_game_palette();
+        free_dlls(0);
     }
 }
 
 /* 6:1b62 */
-int16_t fn_06_1b62(void)
+int16_t alloc_object_records(void)
 {
     int16_t i;
 
     for (i = 0; i <= 14; i++) {
-        if ((g_9100[i] = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, 10 * (int32_t)sizeof *object_records[0])) == 0)
+        if ((object_record_handles[i] = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, 10 * (int32_t)sizeof *object_records[0])) == 0)
             return 0;
-        if ((object_records[i] = GlobalLock(g_9100[i])) == 0) {
-            GlobalFree(g_9100[i]);
+        if ((object_records[i] = GlobalLock(object_record_handles[i])) == 0) {
+            GlobalFree(object_record_handles[i]);
             return 0;
         }
     }
     g_94a4 = 0;
     if ((g_912a = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, 8L)) == 0)
         return 0;
-    if ((g_1e4c = GlobalLock(g_912a)) == 0) {
+    if ((joystick_reading = GlobalLock(g_912a)) == 0) {
         GlobalFree(g_912a);
         return 0;
     }
@@ -312,14 +312,14 @@ int16_t fn_06_1b62(void)
 }
 
 /* 6:1c0c */
-int16_t fn_06_1c0c(void)
+int16_t check_command_line(void)
 {
     g_90f8 = 0;
-    if (lstrcmp(g_1d60, "DEMO") == 0) {
+    if (lstrcmp(command_line, "DEMO") == 0) {
         g_90f8 = 1;
         PostMessage(main_window, 0x9f0, 0, 0L);
     }
-    if (lstrcmp(g_1d60, "PLAY") == 0) {
+    if (lstrcmp(command_line, "PLAY") == 0) {
         g_90f8 = 1;
         PostMessage(main_window, 0x9fa, 0, 0L);
     }

@@ -20,43 +20,43 @@ void fn_06_2dba(int16_t mode)
         b = SW_SHOW;
         break;
     }
-    ShowWindow(GetDlgItem(g_0d1e, 0x8c), a);
-    ShowWindow(GetDlgItem(g_0d1e, 0x8d), a);
-    ShowWindow(GetDlgItem(g_0d1e, 0x8e), a);
-    ShowWindow(GetDlgItem(g_0d1e, 0x8f), a);
-    ShowWindow(GetDlgItem(g_0d1e, 0x90), a);
-    ShowWindow(GetDlgItem(g_0d1e, 0x93), b);
-    ShowWindow(GetDlgItem(g_0d1e, 0x91), b);
-    ShowWindow(GetDlgItem(g_0d1e, 0x92), b);
-    ShowWindow(GetDlgItem(g_0d1e, 0x94), b);
+    ShowWindow(GetDlgItem(nav_window, 0x8c), a);
+    ShowWindow(GetDlgItem(nav_window, 0x8d), a);
+    ShowWindow(GetDlgItem(nav_window, 0x8e), a);
+    ShowWindow(GetDlgItem(nav_window, 0x8f), a);
+    ShowWindow(GetDlgItem(nav_window, 0x90), a);
+    ShowWindow(GetDlgItem(nav_window, 0x93), b);
+    ShowWindow(GetDlgItem(nav_window, 0x91), b);
+    ShowWindow(GetDlgItem(nav_window, 0x92), b);
+    ShowWindow(GetDlgItem(nav_window, 0x94), b);
 }
 
 /* Opens the navigation window, or shows it if it already exists [inferred]. */
 /* 6:1c72 */
-void fn_06_1c72(int16_t a)
+void open_nav_window(int16_t a)
 {
     DWORD style;
     char title[80];
 
     g_0d24 = 1;
-    if (!IsWindow(g_0d1e)) {
+    if (!IsWindow(nav_window)) {
         g_0d20 = a;
         g_94b4 = g_0d1c;
         g_0d18[0] = g_94ac + 'C';
-        g_6af0.left = GetPrivateProfileInt(app_name, "NavLeft", 30, ini_name);
-        g_6af0.top = GetPrivateProfileInt(app_name, "NavTop", 30, ini_name);
-        g_6af0.right = GetPrivateProfileInt(app_name, "NavRight", 560, ini_name);
-        g_6af0.bottom = GetPrivateProfileInt(app_name, "NavBottom", 350, ini_name);
+        nav_window_rect.left = GetPrivateProfileInt(app_name, "NavLeft", 30, ini_name);
+        nav_window_rect.top = GetPrivateProfileInt(app_name, "NavTop", 30, ini_name);
+        nav_window_rect.right = GetPrivateProfileInt(app_name, "NavRight", 560, ini_name);
+        nav_window_rect.bottom = GetPrivateProfileInt(app_name, "NavBottom", 350, ini_name);
         LoadString(lang_module, 0x85c, title, 70);
         CreateWindow("IS_NAV", title, style = 0x10cc0000L,
-                     g_6af0.left, g_6af0.top, g_6af0.right, g_6af0.bottom,
-                     main_window, 0, g_8e66, NULL);
-        if (main_dc && g_90f4 != 2)
-            PatBlt(main_dc, 0, 0, LO16(g_90ea), g_0010, BLACKNESS);
-        if (g_9134 && !flow_interactive)
+                     nav_window_rect.left, nav_window_rect.top, nav_window_rect.right, nav_window_rect.bottom,
+                     main_window, 0, app_instance, NULL);
+        if (main_dc && game_state != 2)
+            PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
+        if (play_mode && !flow_interactive)
             fn_06_1e68(1);
     } else
-        ShowWindow(g_0d1e, SW_SHOW);
+        ShowWindow(nav_window, SW_SHOW);
 }
 
 /* 6:1d9a */
@@ -70,10 +70,10 @@ void fn_06_1d9a(void)
     fn_15_6558(g_94ac, buf);
     lstrcat(str, buf);
     lstrcat(str, "...");
-    fn_10_94c4(0, 6, RGB(0, 255, 0), LO16(g_90ea) / 2, g_0010 / 2 - 40, str);
+    draw_letters(0, 6, RGB(0, 255, 0), LO16(view_size) / 2, client_height / 2 - 40, str);
     if (!flow_interactive) {
         LoadString(lang_module, 0x85e, str, 100);
-        fn_10_94c4(0, 6, RGB(0, 255, 0), LO16(g_90ea) / 2, g_0010 / 2, str);
+        draw_letters(0, 6, RGB(0, 255, 0), LO16(view_size) / 2, client_height / 2, str);
     }
 }
 
@@ -93,7 +93,7 @@ void fn_06_1e68(int16_t start)
                 if ((r = fn_06_5260(buf)) == 1)
                     fn_06_4f46();
                 g_94b4++;
-                SendMessage(GetDlgItem(g_0d1e, 0x65), 0x407, g_94b4, 0L);
+                SendMessage(GetDlgItem(nav_window, 0x65), 0x407, g_94b4, 0L);
                 fn_06_5318();
             } else
                 g_0d26 = 1;
@@ -110,15 +110,15 @@ void fn_06_2ebc(void)
     char buf[10];
     int16_t i;
 
-    if (g_0d1e) {
+    if (nav_window) {
         g_1d40 = GetCurrentTime() + 1000;
-        fn_06_0f1a(g_6af0.left, buf);
+        int_to_str(nav_window_rect.left, buf);
         WritePrivateProfileString(app_name, "NavLeft", buf, ini_name);
-        fn_06_0f1a(g_6af0.right - g_6af0.left, buf);
+        int_to_str(nav_window_rect.right - nav_window_rect.left, buf);
         WritePrivateProfileString(app_name, "NavRight", buf, ini_name);
-        fn_06_0f1a(g_6af0.top, buf);
+        int_to_str(nav_window_rect.top, buf);
         WritePrivateProfileString(app_name, "NavTop", buf, ini_name);
-        fn_06_0f1a(g_6af0.bottom - g_6af0.top, buf);
+        int_to_str(nav_window_rect.bottom - nav_window_rect.top, buf);
         WritePrivateProfileString(app_name, "NavBottom", buf, ini_name);
         for (i = 0; i < 2; i++) {
             if (g_6aec[i]) {
@@ -130,15 +130,15 @@ void fn_06_2ebc(void)
             DeleteObject(g_94ba);
             g_94ba = 0;
         }
-        if (!g_049e) {
-            fn_10_7db8();
+        if (!shut_down_done) {
+            free_sound_waves();
             EnableWindow(main_window, TRUE);
         }
-        if (g_0d1e) {
-            DestroyWindow(g_0d1e);
-            g_0d1e = 0;
+        if (nav_window) {
+            DestroyWindow(nav_window);
+            nav_window = 0;
         }
-        if (!g_049e) {
+        if (!shut_down_done) {
             ShowWindow(main_window, SW_SHOW);
             SetActiveWindow(main_window);
         }
@@ -162,7 +162,7 @@ int16_t fn_06_301a(void)
 
     if (!g_0d20)
         return 0;
-    if (g_90f4 == 1)
+    if (game_state == 1)
         return 0;
     lstrcpy(g_38c8, g_6990);
     g_92e8 = 0;
@@ -170,7 +170,7 @@ int16_t fn_06_301a(void)
     path[lstrlen(path) - 1] = 0;
     lstrcpy(path2, path);
     LoadString(lang_module, 0x2f8, str, 40);
-    if (fn_16_5f0e(path, str)) {
+    if (str_ends_with(path, str)) {
         if (!flow_interactive)
             return 0;
         lstrcpy(path, g_6990);
@@ -184,8 +184,8 @@ int16_t fn_06_301a(void)
         g_92e8 = 0;
         if (!g_094e) {
             LoadString(lang_module, 0x2e3, str, 40);
-            if (fn_16_5f0e(path, str)) {
-                if (!g_0e32 || (g_90f8 && g_95ba == 0x209)) {
+            if (str_ends_with(path, str)) {
+                if (!g_0e32 || (g_90f8 && demo_type == 0x209)) {
                     g_094e = 2;
                     if (!flow_interactive)
                         g_0e32 = 1;
@@ -194,8 +194,8 @@ int16_t fn_06_301a(void)
         }
         if (!g_0950) {
             LoadString(lang_module, 0x2e0, str, 40);
-            if (fn_16_5f0e(path, str)) {
-                if (!g_0e32 || (g_90f8 && g_95ba == 0x20a)) {
+            if (str_ends_with(path, str)) {
+                if (!g_0e32 || (g_90f8 && demo_type == 0x20a)) {
                     g_0950 = 2;
                     if (!flow_interactive)
                         g_0e32 = 1;
@@ -247,23 +247,23 @@ int16_t fn_06_301a(void)
                         break;
                     }
             } else {
-                sel = SendMessage(GetDlgItem(g_0d1e, 0x8d), CB_GETCURSEL, 0, 0L);
-                fn_06_0f1a(sel, str);
+                sel = SendMessage(GetDlgItem(nav_window, 0x8d), CB_GETCURSEL, 0, 0L);
+                int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "Racers", str, ini_name);
                 if (sel == 0)
                     g_094e = 1;
                 else
                     g_094e = sel + 1;
-                sel = SendMessage(GetDlgItem(g_0d1e, 0x8e), CB_GETCURSEL, 0, 0L);
-                fn_06_0f1a(sel, str);
+                sel = SendMessage(GetDlgItem(nav_window, 0x8e), CB_GETCURSEL, 0, 0L);
+                int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "RaceDiff", str, ini_name);
                 g_94a8 = sel;
-                sel = SendMessage(GetDlgItem(g_0d1e, 0x90), CB_GETCURSEL, 0, 0L);
-                fn_06_0f1a(sel, str);
+                sel = SendMessage(GetDlgItem(nav_window, 0x90), CB_GETCURSEL, 0, 0L);
+                int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "RaceOpp", str, ini_name);
                 g_94aa = sel;
-                sel = SendMessage(GetDlgItem(g_0d1e, 0x8f), CB_GETCURSEL, 0, 0L);
-                fn_06_0f1a(sel, str);
+                sel = SendMessage(GetDlgItem(nav_window, 0x8f), CB_GETCURSEL, 0, 0L);
+                int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "RaceLaps", str, ini_name);
                 switch (sel) {
                 case 0:
@@ -281,7 +281,7 @@ int16_t fn_06_301a(void)
             path2[lstrlen(path2) - lstrlen(str)] = 0;
             for (i = 0; i < 3; i++) {
                 LoadString(lang_module, 0x2e4 + i, str, 40);
-                if (fn_16_5f0e(path2, str)) {
+                if (str_ends_with(path2, str)) {
                     g_094e += i << 2;
                     lstrcpy(g_38c8, str);
                     lstrcpy(g_6990, str);
@@ -292,16 +292,16 @@ int16_t fn_06_301a(void)
                 g_94a8 = GetPrivateProfileInt(app_name, "DuelDiff", 0, ini_name);
                 g_0950 = g_94aa = 2;
             } else {
-                sel = SendMessage(GetDlgItem(g_0d1e, 0x91), CB_GETCURSEL, 0, 0L);
-                fn_06_0f1a(sel, str);
+                sel = SendMessage(GetDlgItem(nav_window, 0x91), CB_GETCURSEL, 0, 0L);
+                int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "Duelers", str, ini_name);
                 g_0950 = sel + 2;
-                sel = SendMessage(GetDlgItem(g_0d1e, 0x92), CB_GETCURSEL, 0, 0L);
-                fn_06_0f1a(sel, str);
+                sel = SendMessage(GetDlgItem(nav_window, 0x92), CB_GETCURSEL, 0, 0L);
+                int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "DuelDiff", str, ini_name);
                 g_94a8 = sel;
-                sel = SendMessage(GetDlgItem(g_0d1e, 0x94), CB_GETCURSEL, 0, 0L);
-                fn_06_0f1a(sel, str);
+                sel = SendMessage(GetDlgItem(nav_window, 0x94), CB_GETCURSEL, 0, 0L);
+                int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "DuelOpp", str, ini_name);
                 g_94aa = sel;
             }
@@ -309,7 +309,7 @@ int16_t fn_06_301a(void)
             path2[lstrlen(path2) - lstrlen(str)] = 0;
             for (i = 0; i < 1; i++) {
                 LoadString(lang_module, 0x2ee + i, str, 40);
-                if (fn_16_5f0e(path2, str)) {
+                if (str_ends_with(path2, str)) {
                     g_0950 += i << 2;
                     lstrcpy(g_38c8, str);
                     lstrcpy(g_6990, str);
@@ -397,7 +397,7 @@ void fn_06_4368(char *dir, char *name)
     saved = main_dc;
     if (!saved) {
         rel = 1;
-        main_dc = GetDC(g_0d1e);
+        main_dc = GetDC(nav_window);
     }
     if (game_palette)
         pal = SelectPalette(main_dc, game_palette, 0);
@@ -419,15 +419,15 @@ void fn_06_4368(char *dir, char *name)
     if (!path[0] || path[lstrlen(path) - 1] != '\\')
         lstrcat(path, "\\");
     lstrcat(path, name);
-    n = (int16_t)ExtractIcon(g_8e66, path, -1);
+    n = (int16_t)ExtractIcon(app_instance, path, -1);
     if (*name)
         n = n < 1 ? 1 : n;
     g_94a6 += n;
     if (!g_94c0) {
         if (*name)
-            icon = ExtractIcon(g_8e66, path, 0);
+            icon = ExtractIcon(app_instance, path, 0);
         else if (res)
-            icon = LoadIcon(g_9210, MAKEINTRESOURCE(res));
+            icon = LoadIcon(ispace_dll, MAKEINTRESOURCE(res));
         else
             icon = 0;
         if (icon > 1 || !*name || !g_94c2) {
@@ -453,7 +453,7 @@ void fn_06_4368(char *dir, char *name)
     if (pal)
         SelectPalette(main_dc, pal, 0);
     if (rel)
-        ReleaseDC(g_0d1e, main_dc);
+        ReleaseDC(nav_window, main_dc);
     main_dc = saved;
 }
 
@@ -484,7 +484,7 @@ int16_t fn_06_420a(char *dir, char *mask)
     lstrcat(line, " ");
     lstrcat(line, "0");
     line[lstrlen(line) - 1] += flag;
-    SendMessage(GetDlgItem(g_0d1e, 0x6b), LB_ADDSTRING, 0, (LPARAM)(LPSTR)line);
+    SendMessage(GetDlgItem(nav_window, 0x6b), LB_ADDSTRING, 0, (LPARAM)(LPSTR)line);
     while (_dos_findnext((struct _find_t *)&ft) == 0) {
         n++;
         fn_06_4368(dir, ft.name);
@@ -493,7 +493,7 @@ int16_t fn_06_420a(char *dir, char *mask)
         lstrcat(line, " ");
         lstrcat(line, "0");
         line[lstrlen(line) - 1] += flag;
-        SendMessage(GetDlgItem(g_0d1e, 0x6b), LB_ADDSTRING, 0, (LPARAM)(LPSTR)line);
+        SendMessage(GetDlgItem(nav_window, 0x6b), LB_ADDSTRING, 0, (LPARAM)(LPSTR)line);
     }
     return n;
 }
@@ -518,14 +518,14 @@ int16_t fn_06_3f4c(char *path)
         LoadString(lang_module, 0x2e3, s2, 40);
         lstrcat(s2, "\\");
         lstrcat(s1, s2);
-        if (fn_16_5f0e(dir, s2)) {
+        if (str_ends_with(dir, s2)) {
             r = 3;
-            if (fn_16_5f0e(dir, s1))
+            if (str_ends_with(dir, s1))
                 r = 0;
         }
         LoadString(lang_module, 0x2e0, s2, 40);
         lstrcat(s2, "\\");
-        if (fn_16_5f0e(dir, s2))
+        if (str_ends_with(dir, s2))
             r = 3;
         if (r == 3)
             return 3;
@@ -533,7 +533,7 @@ int16_t fn_06_3f4c(char *path)
     if (g_920c != -1 && g_920c != 2) {
         LoadString(lang_module, 0x2f8, s2, 40);
         lstrcat(s2, "\\");
-        if (fn_16_5f0e(dir, s2))
+        if (str_ends_with(dir, s2))
             r = 3;
         if (r == 3)
             return 3;
@@ -652,11 +652,11 @@ void fn_06_5b4c(HDC hdc, int16_t frame)
     HGDIOBJ old;
     POINT pt;
 
-    GetClientRect(g_0d1e, &rc);
+    GetClientRect(nav_window, &rc);
     rel = 0;
     if (!hdc) {
         rel = 1;
-        hdc = GetDC(g_0d1e);
+        hdc = GetDC(nav_window);
     }
     saved = main_dc;
     main_dc = hdc;
@@ -679,7 +679,7 @@ void fn_06_5b4c(HDC hdc, int16_t frame)
     if (pal)
         SelectPalette(main_dc, pal, 0);
     if (rel)
-        ReleaseDC(g_0d1e, main_dc);
+        ReleaseDC(nav_window, main_dc);
     main_dc = saved;
 }
 
@@ -689,7 +689,7 @@ int16_t fn_06_5cbc(int16_t i, char *s)
     int16_t k;
     int16_t d;
 
-    SendMessage(GetDlgItem(g_0d1e, 0x6b), 0x40a, i, (LPARAM)s);
+    SendMessage(GetDlgItem(nav_window, 0x6b), 0x40a, i, (LPARAM)s);
     d = s[lstrlen(s) - 1] - '0';
     for (k = 0; k < 2; k++)
         s[lstrlen(s) - 1] = 0;
@@ -772,7 +772,7 @@ void fn_06_49c0(DRAWITEMSTRUCT *dis)
         FillRect(dis->hDC, &rc2, brush);
         DeleteObject(brush);
     }
-    oldfont = SelectObject(dis->hDC, g_90fe);
+    oldfont = SelectObject(dis->hDC, arial_font);
     if (dis->itemID) {
         int16_t count;
 
@@ -847,7 +847,7 @@ void fn_06_47e8(DRAWITEMSTRUCT *dis)
         brush = CreateSolidBrush(GetSysColor(COLOR_WINDOW));
     kind = fn_06_5cbc(dis->itemID, buf);
     FillRect(dis->hDC, &rc, brush);
-    oldfont = SelectObject(dis->hDC, g_90fe);
+    oldfont = SelectObject(dis->hDC, arial_font);
     BitBlt(dis->hDC, rc.left + 1, rc.top + 1, 11, 12, memdc, 22, 0, SRCAND);
     switch (kind) {
     case 1:
@@ -935,7 +935,7 @@ void fn_06_511c(void)
     char buf[114];
     HWND hwnd;
 
-    hwnd = GetDlgItem(g_0d1e, 0x65);
+    hwnd = GetDlgItem(nav_window, 0x65);
     SendMessage(hwnd, WM_SETREDRAW, 0, 0L);
     sel = (int16_t)SendMessage(hwnd, LB_GETCURSEL, 0, 0L);
     SendMessage(hwnd, LB_GETTEXT, sel, (LPARAM)(LPSTR)buf);
@@ -970,7 +970,7 @@ int16_t fn_06_4f46(void)
     HWND hwnd;
 
     old = g_94b6;
-    hwnd = GetDlgItem(g_0d1e, 0x65);
+    hwnd = GetDlgItem(nav_window, 0x65);
     SendMessage(hwnd, WM_SETREDRAW, 0, 0L);
     sel = (int16_t)SendMessage(hwnd, LB_GETCURSEL, 0, 0L);
     SendMessage(hwnd, LB_GETTEXT, sel, (LPARAM)(LPSTR)buf);
@@ -1012,12 +1012,12 @@ int16_t fn_06_5260(char *s)
     int16_t sel;
     int16_t d;
 
-    sel = (int16_t)SendMessage(GetDlgItem(g_0d1e, 0x65), 0x409, 0, 0L);
+    sel = (int16_t)SendMessage(GetDlgItem(nav_window, 0x65), 0x409, 0, 0L);
     if (sel == 0) {
         lstrcpy(s, "C:\\");
         d = s[lstrlen(s) - 2] - '0';
     } else {
-        SendMessage(GetDlgItem(g_0d1e, 0x65), 0x40a, sel, (LPARAM)s);
+        SendMessage(GetDlgItem(nav_window, 0x65), 0x40a, sel, (LPARAM)s);
         d = s[lstrlen(s) - 2] - '0';
         for (k = 0; k < 3; k++)
             s[lstrlen(s) - 1] = 0;
@@ -1042,11 +1042,11 @@ void fn_06_5318(void)
     int16_t dd;
     int16_t found;
 
-    SendMessage(GetDlgItem(g_0d1e, 0x6b), WM_SETREDRAW, 0, 0L);
-    SendMessage(GetDlgItem(g_0d1e, 0x6b), LB_RESETCONTENT, 0, (LPARAM)(LPSTR)"");
+    SendMessage(GetDlgItem(nav_window, 0x6b), WM_SETREDRAW, 0, 0L);
+    SendMessage(GetDlgItem(nav_window, 0x6b), LB_RESETCONTENT, 0, (LPARAM)(LPSTR)"");
     fn_06_5260(path);
-    sel = (int16_t)SendMessage(GetDlgItem(g_0d1e, 0x65), LB_GETCURSEL, 0, 0L);
-    SendMessage(GetDlgItem(g_0d1e, 0x65), LB_GETTEXT, sel, (LPARAM)(LPSTR)buf);
+    sel = (int16_t)SendMessage(GetDlgItem(nav_window, 0x65), LB_GETCURSEL, 0, 0L);
+    SendMessage(GetDlgItem(nav_window, 0x65), LB_GETTEXT, sel, (LPARAM)(LPSTR)buf);
     depth = buf[lstrlen(buf) - 3] - '0';
     if (depth > 1 && sel != 0) {
         d = depth;
@@ -1054,7 +1054,7 @@ void fn_06_5318(void)
         for (lvl = 1; lvl < d; lvl++) {
             found = 0;
             do {
-                SendMessage(GetDlgItem(g_0d1e, 0x65), LB_GETTEXT, i, (LPARAM)(LPSTR)buf);
+                SendMessage(GetDlgItem(nav_window, 0x65), LB_GETTEXT, i, (LPARAM)(LPSTR)buf);
                 dd = buf[lstrlen(buf) - 3] - '0';
                 if ((int16_t)(depth - dd) == lvl) {
                     for (k = 0; k < 3; k++)
@@ -1077,8 +1077,8 @@ void fn_06_5318(void)
         lstrcat(g_6990, "\\");
     }
     fn_06_5524();
-    SendMessage(GetDlgItem(g_0d1e, 0x6b), WM_SETREDRAW, 1, 0L);
-    SetFocus(GetDlgItem(g_0d1e, 0x65));
+    SendMessage(GetDlgItem(nav_window, 0x6b), WM_SETREDRAW, 1, 0L);
+    SetFocus(GetDlgItem(nav_window, 0x65));
 }
 
 /* Shows the description of the selected directory (special racing, duel
@@ -1109,7 +1109,7 @@ void fn_06_5524(void)
     lstrcpy(buf, g_6990);
     buf[lstrlen(buf) - 1] = 0;
     LoadString(lang_module, 0x2f8, str, 40);
-    if (fn_16_5f0e(buf, str)) {
+    if (str_ends_with(buf, str)) {
         int16_t r;
         char path[100];
 
@@ -1126,11 +1126,11 @@ void fn_06_5524(void)
         lstrcpy(g_6a24, buf);
         fn_06_4368("S", "");
         fn_06_5b4c(0, 0);
-        EnableWindow(GetDlgItem(g_0d1e, 1), 1);
+        EnableWindow(GetDlgItem(nav_window, 1), 1);
     } else {
         duel = race = 0;
         LoadString(lang_module, 0x2e3, str, 40);
-        if (fn_16_5f0e(buf, str))
+        if (str_ends_with(buf, str))
             race = 1;
         if (race) {
             int16_t r;
@@ -1149,10 +1149,10 @@ void fn_06_5524(void)
             lstrcpy(g_6a24, buf);
             fn_06_4368("R", "");
             fn_06_5b4c(0, 0);
-            EnableWindow(GetDlgItem(g_0d1e, 1), 1);
+            EnableWindow(GetDlgItem(nav_window, 1), 1);
         } else {
             LoadString(lang_module, 0x2e0, str, 40);
-            if (fn_16_5f0e(buf, str))
+            if (str_ends_with(buf, str))
                 duel = 1;
             if (duel) {
                 int16_t r;
@@ -1171,7 +1171,7 @@ void fn_06_5524(void)
                 lstrcpy(g_6a24, buf);
                 fn_06_4368("D", "");
                 fn_06_5b4c(0, 0);
-                EnableWindow(GetDlgItem(g_0d1e, 1), 1);
+                EnableWindow(GetDlgItem(nav_window, 1), 1);
             } else {
                 fn_06_2dba(0);
                 nexe = fn_06_420a(g_6990, "*.exe");
@@ -1193,7 +1193,7 @@ void fn_06_5524(void)
                     /* tmp receives the selected list entry */
                     if ((r = fn_06_5260(tmp)) == 1 || r == 2)
                         return;
-                    EnableWindow(GetDlgItem(g_0d1e, 1), 0);
+                    EnableWindow(GetDlgItem(nav_window, 1), 0);
                 } else {
                     nexe += ndll;
                     if (!notfound && (g_69f4[idx].f_1d0 == 2 ||
@@ -1205,7 +1205,7 @@ void fn_06_5524(void)
                             int16_t k;
                             char text[120];
 
-                            h = GetDlgItem(g_0d1e, 0x65);
+                            h = GetDlgItem(nav_window, 0x65);
                             g_69f4[idx].f_1d0 = 2;
                             SendMessage(h, LB_GETTEXT, k = (int16_t)SendMessage(h, LB_GETCURSEL, 0, 0L),
                                         (LPARAM)(LPSTR)text);
@@ -1213,9 +1213,9 @@ void fn_06_5524(void)
                             SendMessage(h, LB_DELETESTRING, k, 0L);
                             SendMessage(h, LB_INSERTSTRING, k, (LPARAM)(LPSTR)text);
                         }
-                        EnableWindow(GetDlgItem(g_0d1e, 1), 0);
+                        EnableWindow(GetDlgItem(nav_window, 1), 0);
                     } else {
-                        EnableWindow(GetDlgItem(g_0d1e, 1), 1);
+                        EnableWindow(GetDlgItem(nav_window, 1), 1);
                         format_string(buf, 0xbd4, 1, g_94a6 == 1, 0x808, 0x807, g_94a6, 0x9d3,
                                    nexe, 0x3ad);
                     }
@@ -1236,7 +1236,7 @@ void fn_06_5524(void)
 
 /* Window procedure of the load/save dialog window [inferred]. */
 /* 6:1f22 */
-LRESULT fn_06_1f22(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+LRESULT nav_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT ps;
     HDC hdc;
@@ -1254,7 +1254,7 @@ LRESULT fn_06_1f22(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     default:
         return DefWindowProc(hwnd, msg, wParam, lParam);
     case WM_CREATE:
-        g_0d1e = hwnd;
+        nav_window = hwnd;
         fn_06_23d4();
         break;
     case WM_DRAWITEM:
@@ -1278,7 +1278,7 @@ LRESULT fn_06_1f22(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         MEASUREITEMSTRUCT *mis;
 
         dc = GetDC(main_window);
-        oldfont = SelectObject(dc, g_90fe);
+        oldfont = SelectObject(dc, arial_font);
         GetTextMetrics(dc, &tm);
         SelectObject(dc, oldfont);
         ReleaseDC(main_window, dc);
@@ -1287,7 +1287,7 @@ LRESULT fn_06_1f22(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         break;
     }
     case WM_CTLCOLOR:
-        if (g_0024 && (r = fn_02_1a5a(msg, wParam, lParam)) != 0)
+        if (ctl3d_module && (r = call_ctl3d_ctl_color_ex(msg, wParam, lParam)) != 0)
             return (UINT)r;
         return DefWindowProc(hwnd, msg, wParam, lParam);
     case WM_GETMINMAXINFO:
@@ -1296,25 +1296,25 @@ LRESULT fn_06_1f22(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         mm->ptMinTrackSize.y = 350;
         break;
     case WM_SIZE:
-        GetWindowRect(g_0d1e, &g_6af0);
-        GetClientRect(g_0d1e, &rc);
-        MoveWindow(GetDlgItem(g_0d1e, 1), rc.right - 105, 5, 90, 26, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x70), rc.right - 105, 40, 90, 26, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x65), 0, 0, 160, rc.bottom - 26, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x6b), 164, 0, rc.right - 284, rc.bottom - 26, TRUE);
+        GetWindowRect(nav_window, &nav_window_rect);
+        GetClientRect(nav_window, &rc);
+        MoveWindow(GetDlgItem(nav_window, 1), rc.right - 105, 5, 90, 26, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x70), rc.right - 105, 40, 90, 26, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x65), 0, 0, 160, rc.bottom - 26, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x6b), 164, 0, rc.right - 284, rc.bottom - 26, TRUE);
         y = rc.bottom - 155;
-        MoveWindow(GetDlgItem(g_0d1e, 0x8c), rc.right - 110, y, 102, 122, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x93), rc.right - 110, y, 102, 122, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x8d), rc.right - 97, y + 18, 80, g_94b8 * 4 + 30, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x91), rc.right - 99, y + 18, 83, (g_94b8 + 10) * 3, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x8e), rc.right - 97, y + 43, 80, (g_94b8 + 10) * 3, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x92), rc.right - 99, y + 43, 83, (g_94b8 + 10) * 3, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x8f), rc.right - 97, y + 68, 80, (g_94b8 + 10) * 3, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x90), rc.right - 97, y + 93, 80, (g_94b8 + 5) * 6, TRUE);
-        MoveWindow(GetDlgItem(g_0d1e, 0x94), rc.right - 99, y + 68, 83, (g_94b8 + 5) * 6, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x8c), rc.right - 110, y, 102, 122, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x93), rc.right - 110, y, 102, 122, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x8d), rc.right - 97, y + 18, 80, g_94b8 * 4 + 30, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x91), rc.right - 99, y + 18, 83, (g_94b8 + 10) * 3, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x8e), rc.right - 97, y + 43, 80, (g_94b8 + 10) * 3, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x92), rc.right - 99, y + 43, 83, (g_94b8 + 10) * 3, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x8f), rc.right - 97, y + 68, 80, (g_94b8 + 10) * 3, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x90), rc.right - 97, y + 93, 80, (g_94b8 + 5) * 6, TRUE);
+        MoveWindow(GetDlgItem(nav_window, 0x94), rc.right - 99, y + 68, 83, (g_94b8 + 5) * 6, TRUE);
         break;
     case WM_MOVE:
-        GetWindowRect(g_0d1e, &g_6af0);
+        GetWindowRect(nav_window, &nav_window_rect);
         break;
     case WM_PAINT:
         InvalidateRect(hwnd, NULL, TRUE);
@@ -1338,7 +1338,7 @@ LRESULT fn_06_1f22(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             } else if (HIWORD(lParam) == 1) {
                 int16_t v;
 
-                v = (int16_t)SendMessage(GetDlgItem(g_0d1e, 0x65), 0x409, 0, 0L);
+                v = (int16_t)SendMessage(GetDlgItem(nav_window, 0x65), 0x409, 0, 0L);
                 if (v != g_94b4) {
                     g_94b4 = v;
                     fn_06_5318();
@@ -1346,7 +1346,7 @@ LRESULT fn_06_1f22(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             }
             break;
         case 0x70:
-            fn_02_190a(5L);
+            show_help(5L);
             break;
         case IDOK:
             if (!fn_06_301a()) {
@@ -1390,48 +1390,48 @@ void fn_06_23d4(void)
 
     EnableWindow(main_window, FALSE);
     if (!g_6aec[0])
-        g_6aec[0] = fn_10_6d38("FLDR");
+        g_6aec[0] = load_dll_bitmap("FLDR");
     if (!g_6aec[1])
-        g_6aec[1] = fn_10_6d38("FILES");
-    GetClientRect(g_0d1e, &rc);
+        g_6aec[1] = load_dll_bitmap("FILES");
+    GetClientRect(nav_window, &rc);
 
     LoadString(lang_module, 0x85f, buf, 40);
     hwnd = CreateWindow("button", buf, 0x50030000L, rc.right - 90, 15, 90, 26,
-                        g_0d1e, (HMENU)1, g_8e66, NULL);
-    fn_02_1a7a(hwnd);
+                        nav_window, (HMENU)1, app_instance, NULL);
+    call_ctl3d_subclass_ctl(hwnd);
     LoadString(lang_module, 0x860, buf, 40);
     hwnd = CreateWindow("button", buf, 0x50010000L, rc.right - 90, 51, 90, 26,
-                        g_0d1e, (HMENU)0x70, g_8e66, NULL);
-    fn_02_1a7a(hwnd);
+                        nav_window, (HMENU)0x70, app_instance, NULL);
+    call_ctl3d_subclass_ctl(hwnd);
     hwnd = CreateWindow("listbox", "", 0x50b30153L, 0, 0, 160, rc.bottom - 26,
-                        g_0d1e, (HMENU)0x65, g_8e66, NULL);
-    SendMessage(GetDlgItem(g_0d1e, 0x65), 0x415, 200, 0L);
-    fn_02_1a7a(hwnd);
+                        nav_window, (HMENU)0x65, app_instance, NULL);
+    SendMessage(GetDlgItem(nav_window, 0x65), 0x415, 200, 0L);
+    call_ctl3d_subclass_ctl(hwnd);
     hwnd = CreateWindow("listbox", "", 0x50a30b53L, 164, 0, rc.right - 264, rc.bottom - 26,
-                        g_0d1e, (HMENU)0x6b, g_8e66, NULL);
-    SendMessage(GetDlgItem(g_0d1e, 0x6b), 0x416, 95, 0L);
-    fn_02_1a7a(hwnd);
+                        nav_window, (HMENU)0x6b, app_instance, NULL);
+    SendMessage(GetDlgItem(nav_window, 0x6b), 0x416, 95, 0L);
+    call_ctl3d_subclass_ctl(hwnd);
     LoadString(lang_module, 0x861, buf, 40);
     hwnd = CreateWindow("button", buf, 0x50000007L, rc.right - 90, 120, 90, 40,
-                        g_0d1e, (HMENU)0x8c, g_8e66, NULL);
-    SendMessage(hwnd, WM_SETFONT, g_90fe, 1L);
-    fn_02_1a7a(hwnd);
+                        nav_window, (HMENU)0x8c, app_instance, NULL);
+    SendMessage(hwnd, WM_SETFONT, arial_font, 1L);
+    call_ctl3d_subclass_ctl(hwnd);
     LoadString(lang_module, 0x862, buf, 40);
     hwnd = CreateWindow("button", buf, 0x50000007L, rc.right - 90, 120, 90, 40,
-                        g_0d1e, (HMENU)0x93, g_8e66, NULL);
-    SendMessage(hwnd, WM_SETFONT, g_90fe, 1L);
-    fn_02_1a7a(hwnd);
+                        nav_window, (HMENU)0x93, app_instance, NULL);
+    SendMessage(hwnd, WM_SETFONT, arial_font, 1L);
+    call_ctl3d_subclass_ctl(hwnd);
 
-    hdc = GetDC(g_0d1e);
-    oldfont = SelectObject(hdc, g_90fe);
+    hdc = GetDC(nav_window);
+    oldfont = SelectObject(hdc, arial_font);
     h = HIWORD(GetTextExtent(hdc, test, 4));
     SelectObject(hdc, oldfont);
     ReleaseDC(main_window, hdc);
 
     hwnd = CreateWindow("combobox", "", 0x50210003L, rc.right - 60, 120, 60,
-                        ((g_94b8 = h) + 10) * 3, g_0d1e, (HMENU)0x8d, g_8e66, NULL);
-    SendMessage(hwnd, WM_SETFONT, g_90fe, 0L);
-    fn_02_1a7a(hwnd);
+                        ((g_94b8 = h) + 10) * 3, nav_window, (HMENU)0x8d, app_instance, NULL);
+    SendMessage(hwnd, WM_SETFONT, arial_font, 0L);
+    call_ctl3d_subclass_ctl(hwnd);
     LoadString(lang_module, 0x863, buf, 40);
     /* the game stores the 0 into the hdc slot here [sic] */
     SendMessage(hwnd, CB_ADDSTRING, hdc = 0, (LPARAM)(LPSTR)buf);
@@ -1444,9 +1444,9 @@ void fn_06_23d4(void)
     SendMessage(hwnd, CB_SETCURSEL, sel = GetPrivateProfileInt(app_name, "Racers", 1, ini_name), 0L);
 
     hwnd = CreateWindow("combobox", "", 0x50210003L, rc.right - 60, 120, 60,
-                        (g_94b8 + 10) * 3, g_0d1e, (HMENU)0x91, g_8e66, NULL);
-    SendMessage(hwnd, WM_SETFONT, g_90fe, 0L);
-    fn_02_1a7a(hwnd);
+                        (g_94b8 + 10) * 3, nav_window, (HMENU)0x91, app_instance, NULL);
+    SendMessage(hwnd, WM_SETFONT, arial_font, 0L);
+    call_ctl3d_subclass_ctl(hwnd);
     LoadString(lang_module, 0x867, buf, 40);
     SendMessage(hwnd, CB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
     LoadString(lang_module, 0x868, buf, 40);
@@ -1456,9 +1456,9 @@ void fn_06_23d4(void)
     SendMessage(hwnd, CB_SETCURSEL, sel = GetPrivateProfileInt(app_name, "Duelers", 0, ini_name), 0L);
 
     hwnd = CreateWindow("combobox", "", 0x50210003L, rc.right - 60, 150, 60,
-                        (g_94b8 + 10) * 3, g_0d1e, (HMENU)0x8e, g_8e66, NULL);
-    SendMessage(hwnd, WM_SETFONT, g_90fe, 0L);
-    fn_02_1a7a(hwnd);
+                        (g_94b8 + 10) * 3, nav_window, (HMENU)0x8e, app_instance, NULL);
+    SendMessage(hwnd, WM_SETFONT, arial_font, 0L);
+    call_ctl3d_subclass_ctl(hwnd);
     LoadString(lang_module, 0x86a, buf, 40);
     SendMessage(hwnd, CB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
     LoadString(lang_module, 0x86b, buf, 40);
@@ -1468,9 +1468,9 @@ void fn_06_23d4(void)
     SendMessage(hwnd, CB_SETCURSEL, sel = GetPrivateProfileInt(app_name, "RaceDiff", 0, ini_name), 0L);
 
     hwnd = CreateWindow("combobox", "", 0x50210003L, rc.right - 60, 150, 60,
-                        (g_94b8 + 10) * 3, g_0d1e, (HMENU)0x92, g_8e66, NULL);
-    SendMessage(hwnd, WM_SETFONT, g_90fe, 0L);
-    fn_02_1a7a(hwnd);
+                        (g_94b8 + 10) * 3, nav_window, (HMENU)0x92, app_instance, NULL);
+    SendMessage(hwnd, WM_SETFONT, arial_font, 0L);
+    call_ctl3d_subclass_ctl(hwnd);
     LoadString(lang_module, 0x86a, buf, 40);
     SendMessage(hwnd, CB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
     LoadString(lang_module, 0x86b, buf, 40);
@@ -1480,9 +1480,9 @@ void fn_06_23d4(void)
     SendMessage(hwnd, CB_SETCURSEL, sel = GetPrivateProfileInt(app_name, "DuelDiff", 0, ini_name), 0L);
 
     hwnd = CreateWindow("combobox", "", 0x50210003L, rc.right - 60, 180, 60,
-                        (g_94b8 + 10) * 3, g_0d1e, (HMENU)0x8f, g_8e66, NULL);
-    SendMessage(hwnd, WM_SETFONT, g_90fe, 0L);
-    fn_02_1a7a(hwnd);
+                        (g_94b8 + 10) * 3, nav_window, (HMENU)0x8f, app_instance, NULL);
+    SendMessage(hwnd, WM_SETFONT, arial_font, 0L);
+    call_ctl3d_subclass_ctl(hwnd);
     LoadString(lang_module, 0x86d, buf, 40);
     SendMessage(hwnd, CB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
     LoadString(lang_module, 0x86e, buf, 40);
@@ -1492,9 +1492,9 @@ void fn_06_23d4(void)
     SendMessage(hwnd, CB_SETCURSEL, sel = GetPrivateProfileInt(app_name, "RaceLaps", 1, ini_name), 0L);
 
     hwnd = CreateWindow("combobox", "", 0x50210003L, rc.right - 60, 180, 60,
-                        (g_94b8 + 5) * 6, g_0d1e, (HMENU)0x90, g_8e66, NULL);
-    SendMessage(hwnd, WM_SETFONT, g_90fe, 0L);
-    fn_02_1a7a(hwnd);
+                        (g_94b8 + 5) * 6, nav_window, (HMENU)0x90, app_instance, NULL);
+    SendMessage(hwnd, WM_SETFONT, arial_font, 0L);
+    call_ctl3d_subclass_ctl(hwnd);
     LoadString(lang_module, 0x870, buf, 40);
     SendMessage(hwnd, CB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
     LoadString(lang_module, 0x871, buf, 40);
@@ -1510,9 +1510,9 @@ void fn_06_23d4(void)
     SendMessage(hwnd, CB_SETCURSEL, sel = GetPrivateProfileInt(app_name, "RaceOpp", 2, ini_name), 0L);
 
     hwnd = CreateWindow("combobox", "", 0x50210003L, rc.right - 60, 180, 60,
-                        (g_94b8 + 5) * 6, g_0d1e, (HMENU)0x94, g_8e66, NULL);
-    SendMessage(hwnd, WM_SETFONT, g_90fe, 0L);
-    fn_02_1a7a(hwnd);
+                        (g_94b8 + 5) * 6, nav_window, (HMENU)0x94, app_instance, NULL);
+    SendMessage(hwnd, WM_SETFONT, arial_font, 0L);
+    call_ctl3d_subclass_ctl(hwnd);
     LoadString(lang_module, 0x876, buf, 40);
     SendMessage(hwnd, CB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
     LoadString(lang_module, 0x877, buf, 40);
@@ -1530,8 +1530,8 @@ void fn_06_23d4(void)
     fn_06_37ca();
     fn_06_5318();
     if (g_0d20) {
-        fn_10_744c(0x6e);
-        fn_10_744c(0x4d);
+        play_sound(0x6e);
+        play_sound(0x4d);
     }
 }
 
@@ -1552,13 +1552,13 @@ void fn_06_37ca(void)
     int16_t found;
 
     g_0950 = g_094e = 0;
-    g_94bc = GetPrivateProfileInt(app_name, "Tree", 0, ini_name);
+    ini_tree = GetPrivateProfileInt(app_name, "Tree", 0, ini_name);
     if (g_920c != -1 && g_920c != 2)
         g_94b2 = 0;
     else
         g_94b2 = 1;
     g_94b6 = 0;
-    list = GetDlgItem(g_0d1e, 0x65);
+    list = GetDlgItem(nav_window, 0x65);
     SendMessage(list, WM_SETREDRAW, 0, 0L);
     SendMessage(list, LB_RESETCONTENT, 0, (LPARAM)(LPSTR)"");
     lstrcpy(buf, "");
@@ -1585,9 +1585,9 @@ void fn_06_37ca(void)
         if ((g_69f8.attrib & _A_SUBDIR) && g_69f8.name[0] != '.') {
             lstrcpy(buf, g_0d18);
             lstrcat(buf, g_69f8.name);
-            if (!g_94bc || fn_06_45be(buf)) {
+            if (!ini_tree || fn_06_45be(buf)) {
                 a = 0;
-                if (fn_06_4748(buf) && (!g_94bc || fn_06_4650(buf)))
+                if (fn_06_4748(buf) && (!ini_tree || fn_06_4650(buf)))
                     a = 1;
                 if ((b = fn_06_3f4c(buf)) < 2)
                     g_94b2 = 0;
@@ -1645,7 +1645,7 @@ void fn_06_37ca(void)
     } else {
         g_94be = 0;
         if (g_90f8) {
-            switch (g_95ba) {
+            switch (demo_type) {
             case 0x208:
                 lstrcpy(g_6990, g_0d18);
                 break;
@@ -1656,7 +1656,7 @@ void fn_06_37ca(void)
             }
             if (g_94be) {
                 GetPrivateProfileString(app_name, "Track", "", g_6990, 0x6d, ini_name);
-                switch (g_95ba) {
+                switch (demo_type) {
                 case 0x209:
                     for (i = 0; i < 3; i++) {
                         LoadString(lang_module, 0x2e4 + i, s, 40);
@@ -1673,7 +1673,7 @@ void fn_06_37ca(void)
                     }
                     break;
                 }
-                switch (g_95ba) {
+                switch (demo_type) {
                 case 0x209:
                     LoadString(lang_module, 0x2e3, s, 40);
                     break;

@@ -60,3 +60,217 @@
 1090:9690 app_name  # "Inner Space": window class, message box caption, INI section
 1090:96a9 ini_name  # "INSPACE.INI", the file of every profile call
 1090:1df8 object_records  # REC_70 blocks by object type (0x15 types), counts at DS:92ec
+# Naming pass 2: window/dialog procedures by class and template, INI keys,
+# WinAPI and ISPACE.DLL ordinal wrappers (ordinal names as in port/src/win/ispace.c).
+# --- functions: window and dialog procedures (RegisterClass / CreateDialog / DialogBox)
+1008:0224 main_wnd_proc  # lpfnWndProc of the class app_name (6:12b6)
+1060:4f4e watch_wnd_proc  # lpfnWndProc of class IS_WATCH (6:12b6)
+1030:6184 icon_wnd_proc  # lpfnWndProc of class IS_ICON (6:12b6)
+1060:613a smart_wnd_proc  # lpfnWndProc of class IS_SMART (6:12b6)
+1028:1f22 nav_wnd_proc  # lpfnWndProc of class IS_NAV (6:12b6)
+1080:5782 help_wnd_proc  # lpfnWndProc of class IS_HELP (6:12b6)
+1050:22fa info_wnd_proc  # lpfnWndProc of class IS_INFO (6:12b6)
+1040:90fe graphics_wait_dlg_proc  # procedure of dialog 101 ("Loading ship graphics....please hold on.", or string 2269 "Resizing graphics...")
+1078:42a2 ship_sell_dlg_proc  # DialogBox template 378 "Ship Options (To Sell)"
+1078:4104 ambulance_buy_dlg_proc  # DialogBox template 194 "Ambulance Options (To Buy)"
+1080:8418 help_search_dlg_proc  # DialogBox template 404 "Search", owned by the IS_HELP window
+# --- functions: main window handlers (called only from main_wnd_proc for that message)
+1008:0d78 main_on_syscommand  # main_wnd_proc WM_SYSCOMMAND
+1008:13b2 main_on_command  # main_wnd_proc WM_COMMAND
+1008:11f8 main_on_timer  # main_wnd_proc WM_TIMER
+1008:0a74 main_on_size  # main_wnd_proc WM_SIZE (type, lParam)
+1008:11c0 main_on_move  # main_wnd_proc WM_MOVE: GetWindowRect into main_window_rect, sets main_window_moved
+1028:18e0 main_on_create  # main_wnd_proc WM_CREATE
+1008:134c show_popup_menu  # main_wnd_proc WM_RBUTTONDOWN: LoadMenu "PopupMenu", TrackPopupMenu
+# --- functions: start-up and shut-down
+1028:12b6 init_instance  # WinMain's first call (hInst, hPrev): "Another version of game already running.", RegisterClass of all classes
+1028:17e0 create_main_window  # CreateWindow(app_name, ...) with menu 101, full_screen / main_window_rect
+1028:19bc shut_down  # main_wnd_proc WM_DESTROY / WM_ENDSESSION: frees everything once (shut_down_done)
+1028:09f8 start_main_timer  # SetTimer(main_window, 1, 1000); string 2116 "Too many clocks or timers!"
+1028:06d8 read_ini_paths  # INI Path/LocalPath/Dead/Games/RacePath; regenerates INSPACE.INI or runs GRMSETUP.EXE
+1028:0000 read_window_layout  # reads INI Full, Show*, IconWnd, VScale, SmWnd, SScale, Radar*, Watch*, Icon*, Sm*, Help*
+1028:033e write_window_layout  # writes back the same keys
+1028:0b3e read_game_settings  # reads INI GameSpeed, FrameRateSet, JBtn0-3, JoyStick, Quick, Detail, ... Border, Menu
+1028:1290 get_ini_int  # GetPrivateProfileInt(app_name, key, def, ini_name)
+1028:1c0c check_command_line  # compares command_line with "DEMO" and "PLAY"
+1028:1b62 alloc_object_records  # GlobalAlloc/GlobalLock of object_records[0..14] into object_record_handles
+1008:1994 load_ctl3d  # LoadLibrary <windows>\CTL3D.DLL and GetProcAddress of its 5 entries
+1008:1a9e free_ctl3d  # FreeLibrary(ctl3d_module)
+1008:1a7a call_ctl3d_subclass_ctl  # calls Ctl3dSubclassCtl when CTL3D.DLL is loaded
+1008:1a5a call_ctl3d_ctl_color_ex  # calls Ctl3dCtlColorEx
+1048:6656 load_dlls  # LoadLibrary <Language>_LANG.DLL and ISPACE.DLL, GetProcAddress of the ISPACE.DLL ordinals
+1048:6b70 free_dlls  # FreeLibrary of ISPACE.DLL and lang_module
+1008:1c08 game_frame  # its debug traces say "GameFrame 1/2/3 iMainSmart = "
+1008:09c4 pause_game  # clears game_active, title string 2044 "Inner Space - PAUSED.."
+1008:0a06 unpause_game  # sets game_active, title string 2337 "Inner Space"
+# --- functions: menus, windows
+1008:16a2 load_main_menu  # LoadMenu 101 (or 102 when play_mode) into main_menu, SetMenu when menu_bar_on
+1008:170e update_main_menu  # EnableMenuItem over the main_menu popups
+1008:0fc4 enter_full_screen  # sets full_screen, drops WS_OVERLAPPEDWINDOW, MoveWindow to the screen size
+1008:190a show_help  # WinHelp(<Path><Language>_HELP.HLP, HELP_INDEX or HELP_CONTEXT ctx)
+1008:088e open_help_window  # CreateWindow("IS_HELP", string 2182 "Inner Space Online Help")
+1030:641a open_icon_window  # CreateWindow("IS_ICON") at icon_window_rect
+1030:63f2 close_icon_window  # DestroyWindow(icon_window)
+1060:638a open_smart_window  # CreateWindow("IS_SMART") at smart_left/smart_top
+1060:6362 close_smart_window  # DestroyWindow(smart_window)
+1060:5878 open_watch_window  # CreateWindow("IS_WATCH", "Ship - Pilot") at watch_left/top/right
+1060:5850 close_watch_window  # DestroyWindow(watch_window)
+1028:1c72 open_nav_window  # CreateWindow("IS_NAV", string 2140 "Inner Space Navigation") at INI NavLeft/Top/Right/Bottom
+1050:02f0 destroy_panel_windows  # DestroyWindow of radar_zoom_scrollbar and both IS_INFO windows
+1030:63b6 set_menu_check  # ModifyMenu(menu, id, MF_CHECKED or 0, id, text)
+# --- functions: ISPACE.DLL wrappers (ordinals as in port/src/win/ispace.c)
+1048:82a2 run_ispace_dialog  # ISPACE.DLL ordinal 10 (dialogs/screens by mode)
+1048:754a play_sound_at  # ISPACE.DLL ordinal 9 (sound play) at a position chosen by mode d
+1048:744c play_sound  # play_sound_at(0x69) (stop the followed sound), then sound a
+1048:740c pump_sound  # ordinal 7 mode 9 (WaveMixPump) while the game's task is active
+1048:73e2 sound_start  # ISPACE.DLL ordinal 7 mode 0 (sound start), once (sound_started)
+1048:7d8e sound_end_once  # ISPACE.DLL ordinal 7 mode 1 (sound end), once
+1048:7db8 free_sound_waves  # ordinal 7 mode 2
+1048:6e00 create_game_palette  # ordinal 4 mode 0 into game_palette
+1048:6e26 destroy_game_palette  # ordinal 4 mode 2
+1048:6e4c animate_game_palette  # ordinal 4 mode 3 (main_window, main_dc)
+1048:6d38 load_dll_bitmap  # ordinal 3 (bitmap by name: "ALPHABET", "DEF")
+1048:6ec6 make_dll_mask  # ordinal 6
+1048:86ca image_height  # ordinal 5
+1048:949c draw_bevel  # ordinal 34
+1048:6d52 draw_gauge  # ordinal 35
+1048:94c4 draw_letters  # ordinal 33 with one of three letter sizes
+# --- functions: strings and numbers
+1040:955c load_lang_string  # LoadString(lang_module, id, buf, 160)
+1040:9580 append_lang_string  # LoadString(lang_module, id) appended to dst
+1040:95ba append_text_string  # LoadString(lang_module, id) appended to text_buf
+1040:95f4 load_ambulance_line  # LoadString(lang_module, id, ambulance_line, 90)
+1008:094c load_msg_string  # LoadString(lang_module, id, msg_buf, 249)
+1028:0f1a int_to_str  # "-" then fn_06_10ce digits
+1028:0eb8 long_to_str  # as int_to_str for a long
+1028:0ef8 ulong_to_str  # fn_06_10ce digits of an unsigned long
+1080:7ba6 format_ordinal  # number then string 2095-2098 "ST"/"ND"/"RD"/"TH"
+1078:5f0e str_ends_with  # nonzero when a ends with b
+1060:4eca debug_print  # OutputDebugString(text) when INI Aux is set
+1078:68d6 message_box_ids  # MessageBox(hwnd, string id + string id2, app_name, MB_ICONEXCLAMATION)
+1060:218a get_team_name  # INI section string 175 "Teams", key "Team<n+1>"
+1040:88ba abs_int16  # returns -x for negative x
+1038:35d0 approx_hypot  # sqrt(a*a + b*b) from max + min/2 and one Newton step
+1028:71b2 sin_deg  # sine_table by quadrant
+1028:720c cos_deg  # sine_table by quadrant, shifted by 90
+1038:4d60 swap16  # swaps *a and *b
+1068:4006 lread_all  # _lread in 0x7fff-byte pieces, 0 on a short read
+1028:9e66 lwrite_all  # _lwrite in 0x7fff-byte pieces, 0 on a short write
+# --- functions: memory DCs
+1048:0552 free_mem_dc  # SelectObject/SelectPalette back, DeleteDC mem_dc[i], DeleteObject mem_bitmap[i]
+1048:0522 free_mem_dcs  # free_mem_dc for all 58
+# --- data: handles
+1090:8e66 app_instance  # hInst of WinMain, stored by init_instance; hInstance of every CreateWindow
+1090:0024 ctl3d_module  # LoadLibrary of <windows>\CTL3D.DLL
+1090:1d4c ctl3d_register_proc  # GetProcAddress(ctl3d_module, "Ctl3dRegister")
+1090:1d50 ctl3d_auto_subclass_proc  # GetProcAddress(ctl3d_module, "Ctl3dAutoSubclass")
+1090:1d54 ctl3d_unregister_proc  # GetProcAddress(ctl3d_module, "Ctl3dUnregister")
+1090:1d58 ctl3d_subclass_ctl_proc  # GetProcAddress(ctl3d_module, "Ctl3dSubclassCtl")
+1090:1d5c ctl3d_ctl_color_ex_proc  # GetProcAddress(ctl3d_module, "Ctl3dCtlColorEx")
+1090:9210 ispace_dll  # LoadLibrary of <Path>ISPACE.DLL (load_dlls)
+1090:3c28 dll_load_image  # GetProcAddress(ispace_dll, ordinal 1)
+1090:3c30 dll_build_surface  # ordinal 2
+1090:3c2c dll_load_bitmap  # ordinal 3
+1090:3c50 dll_palette  # ordinal 4
+1090:3c4c dll_image_height  # ordinal 5
+1090:3c40 dll_make_mask  # ordinal 6
+1090:3c54 dll_sound_control  # ordinal 7
+1090:3c58 dll_sound_follow  # ordinal 8
+1090:3c5c dll_sound_play  # ordinal 9
+1090:3c64 dll_dialog  # ordinal 10
+1090:3c34 dll_smooth_image  # ordinal 12
+1090:3c7c dll_pal_scale  # ordinal 14
+1090:3c44 dll_cut  # ordinal 15
+1090:3c38 dll_quick_draw  # ordinal 17
+1090:3c3c dll_sprite_sheet  # ordinal 18
+1090:3c68 dll_check  # ordinal 24
+1090:3c6c dll_collide  # ordinal 29
+1090:3c78 dll_room  # ordinal 32
+1090:3c74 dll_letters  # ordinal 33
+1090:3c70 dll_bevel  # ordinal 34
+1090:3c80 dll_gauge  # ordinal 35
+1090:3c48 dll_blit_double  # ordinal 36
+1090:3c84 dll_joystick  # ordinal 41
+1090:9460 help_window  # set by help_wnd_proc WM_CREATE (class IS_HELP)
+1090:9458 icon_window  # set by icon_wnd_proc WM_CREATE (class IS_ICON)
+1090:945a icon_sys_menu  # GetSystemMenu of icon_window ("1/2x Scale" item)
+1090:95fe smart_window  # set by smart_wnd_proc WM_CREATE (class IS_SMART)
+1090:9606 smart_sys_menu  # GetSystemMenu of smart_window ("1/2x Scale" item)
+1090:95fc watch_window  # set by watch_wnd_proc WM_CREATE (class IS_WATCH)
+1090:0d1e nav_window  # set by nav_wnd_proc WM_CREATE (class IS_NAV)
+1090:0a7c info_window_210  # CreateWindow("IS_INFO") with control id 210
+1090:0a7e info_window_220  # CreateWindow("IS_INFO") with control id 220
+1090:0a7a radar_zoom_scrollbar  # CreateWindow("scrollbar") id 200, range 100-500 into the radar zoom
+1090:934c graphics_wait_dialog  # CreateDialog 101 with graphics_wait_dlg_proc
+1090:90fa main_menu  # LoadMenu 101/102 of the main window
+1090:90fe arial_font  # CreateFont(14, ..., "Arial"), deleted by shut_down
+1090:1e4c joystick_reading  # the 8-byte block ISPACE.DLL ordinal 41 fills (NOTES-port "The joystick's reading")
+1090:9100 object_record_handles  # GlobalAlloc handles of object_records
+1090:948e text_buf_handle  # GlobalAlloc(GHND, 2000), locked into text_buf
+1090:6078 text_buf  # GlobalLock(text_buf_handle); LoadString texts appended to it
+1090:8e68 msg_buf  # LoadString target of load_msg_string, shown by MessageBox
+1090:1d60 command_line  # lstrcpy of WinMain's lpCmdLine
+1090:049e shut_down_done  # set once by shut_down
+1090:9228 sound_started  # set by sound_start, cleared by sound_end_once
+1090:0f00 sine_table  # quarter-wave table read by sin_deg/cos_deg
+# --- data: screen and window state
+1090:90e6 screen_horzres  # GetDeviceCaps HORZRES
+1090:90e8 screen_vertres  # GetDeviceCaps VERTRES
+1090:90ee color_bits  # max(PLANES, BITSPIXEL)
+1090:90f0 colors_256  # 1 when color_bits >= 8
+1090:8f68 game_active  # cleared by pause_game, set by unpause_game and the game windows' WM_SETFOCUS
+1090:1d20 main_window_rect  # INI ShowLeft/Top/Right/Bottom; GetWindowRect(main_window) when not full screen
+1090:8f6a main_window_moved  # set with main_window_rect; write_window_layout writes Show* then clears it
+1090:0020 full_screen  # INI Full; set by enter_full_screen, cleared when the frame is restored
+1090:90f6 menu_bar_on  # INI Menu; toggles the main_menu on the main window
+1090:0a78 border_on  # INI Border
+1090:8f72 icon_window_on  # INI IconWnd; set/cleared by the menu item that opens/closes icon_window
+1090:8f74 smart_window_on  # INI SmWnd; set/cleared by the menu item that opens/closes smart_window
+1090:0b6e icon_half_scale  # INI VScale; icon_window's "1/2x Scale" system menu item
+1090:95f8 smart_half_scale  # INI SScale; smart_window's "1/2x Scale" system menu item
+1090:1de4 icon_window_rect  # INI IconLeft/IconTop; icon_window's rect when moved
+1090:8fee icon_window_moved  # set when icon_window moves; write_window_layout writes IconLeft/Top then clears it
+1090:1dec smart_left  # INI SmLeft (smart_window)
+1090:1dee smart_top  # INI SmTop
+1090:8ff0 smart_window_moved  # set when smart_window moves; SmLeft/Top written then cleared
+1090:1ddc watch_left  # INI WatchLeft (watch_window)
+1090:1dde watch_top  # INI WatchTop
+1090:1de0 watch_right  # INI WatchRight
+1090:8fea watch_window_moved  # set when watch_window moves; Watch* written then cleared
+1090:1dc4 help_left  # INI HelpLeft (help_window)
+1090:1dc6 help_top  # INI HelpTop
+1090:0128 help_window_moved  # set when help_window moves; HelpLeft/Top written then cleared
+1090:1dd4 radar_left  # INI RadarLeft
+1090:1dd6 radar_top  # INI RadarTop
+1090:6af0 nav_window_rect  # INI NavLeft/Top/Right/Bottom; GetWindowRect(nav_window)
+# --- data: INI settings
+1090:8f7a game_dir  # INI Path (ends in '\'), the folder of the DLLs and help file
+1090:9078 local_dir  # INI LocalPath
+1090:96c5 dead_dir  # INI Dead ("RETIRED")
+1090:96b8 games_dir  # INI Games ("GAMES")
+1090:900a race_dir  # INI RacePath
+1090:380c player_name  # INI ThePlayer; saved in the game file
+1090:9134 play_mode  # INI PlayMode; saved in the game file
+1090:8ffa game_speed  # INI GameSpeed
+1090:9208 detail_level  # INI Detail
+1090:9156 display_size  # INI Size
+1090:8ff4 joystick_on  # INI JoyStick
+1090:1dcc joystick_button_settings  # INI JBtn0-JBtn3
+1090:131a ini_aux  # INI Aux; debug_print only prints when it is set
+1090:931e ini_quick  # INI Quick
+1090:8fe8 ini_enhance  # INI Enhance
+1090:920a ini_mix_channels  # INI MixChannels
+1090:0742 ini_bad_video  # INI BadVideo
+1090:8ff6 ini_braking  # INI Braking
+1090:131c ini_ship_anim  # INI ShipAnim
+1090:8ff8 ini_complex  # INI Complex
+1090:94bc ini_tree  # INI Tree
+1090:8fec ini_rate  # INI Rate
+1090:9132 ini_ignore_res  # INI IgnoreRes
+1090:9298 ini_show_launch  # INI ShowLaunch
+1090:95ba demo_type  # INI DemoType (0x207, or 0x208 + rand() % 4)
+1090:7090 smarts  # main_ship indexes it (its debug traces call main_ship "iMainSmart"); NOTES-port "Object table base"
+1090:9316 last_smart  # highest index of smarts: every loop over them runs i <= last_smart
+1090:90f4 game_state  # the screen/state switch (HANDOFF states: 4 GAME OVER, 5 champions); game_frame traces only in state 1, help_wnd_proc sets 7
+1090:90ea view_size  # play view: low word client width, high word client height minus the panel (main_on_size)
+1090:0010 client_height  # main window client height clipped to the screen (main_on_size)

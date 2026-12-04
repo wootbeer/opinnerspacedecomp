@@ -1074,7 +1074,7 @@ typedef int32_t __attribute__((aligned(1))) int32_t_u;
 typedef uint32_t __attribute__((aligned(1))) uint32_t_u;
 typedef POINT __attribute__((aligned(1))) POINT_u;
 typedef RECT __attribute__((aligned(1))) RECT_u;
-#define g_0010 DGROUP_AT(int16_t_u (*), 0x0010) /* DS:0010 */
+#define client_height DGROUP_AT(int16_t_u (*), 0x0010) /* DS:0010 */
 typedef HRGN __attribute__((aligned(1))) HRGN_u;
 #define g_0012 DGROUP_AT(HRGN_u (*), 0x0012) /* DS:0012 */
 typedef HMENU __attribute__((aligned(1))) HMENU_u;
@@ -1084,18 +1084,18 @@ typedef HMENU __attribute__((aligned(1))) HMENU_u;
 #define g_001a DGROUP_AT(int16_t_u (*), 0x001a) /* DS:001a */
 #define g_001c DGROUP_AT(int16_t_u (*), 0x001c) /* DS:001c */
 #define g_001e DGROUP_AT(int16_t_u (*), 0x001e) /* DS:001e */
-#define g_0020 DGROUP_AT(int16_t_u (*), 0x0020) /* DS:0020 */
+#define full_screen DGROUP_AT(int16_t_u (*), 0x0020) /* DS:0020 */
 #define g_0022 DGROUP_AT(int16_t_u (*), 0x0022) /* DS:0022 */
-#define g_0024 DGROUP_AT(int16_t_u (*), 0x0024) /* DS:0024 */
+#define ctl3d_module DGROUP_AT(int16_t_u (*), 0x0024) /* DS:0024 */
 extern char *g_0078; /* DS:0078 */
 extern char *g_007a; /* DS:007a */
 extern char *g_007c; /* DS:007c */
 extern char *g_007e; /* DS:007e */
 extern char *g_0080; /* DS:0080 */
-#define g_0128 DGROUP_AT(int16_t_u (*), 0x0128) /* DS:0128 */
+#define help_window_moved DGROUP_AT(int16_t_u (*), 0x0128) /* DS:0128 */
 #define g_012a DGROUP_AT(int16_t_u (*), 0x012a) /* DS:012a */
 #define g_012c DGROUP_AT(int16_t_u (*), 0x012c) /* DS:012c */
-#define g_049e DGROUP_AT(int16_t_u (*), 0x049e) /* DS:049e */
+#define shut_down_done DGROUP_AT(int16_t_u (*), 0x049e) /* DS:049e */
 #define g_0586 DGROUP_AT(int16_t_u (*), 0x0586) /* DS:0586 */
 #define g_0588 DGROUP_AT(int16_t_u (*), 0x0588) /* DS:0588 */
 #define hazards_ship_redraw_pending DGROUP_AT(int16_t_u (*), 0x058a) /* DS:058a */
@@ -1133,7 +1133,7 @@ typedef WORD __attribute__((aligned(1))) WORD_u;
 #define g_06e0 DGROUP_AT(int16_t_u (*)[], 0x06e0) /* DS:06e0 */
 #define g_073e DGROUP_AT(int16_t_u (*), 0x073e) /* DS:073e */
 #define g_0740 DGROUP_AT(int16_t_u (*), 0x0740) /* DS:0740 */
-#define g_0742 DGROUP_AT(int16_t_u (*), 0x0742) /* DS:0742 */
+#define ini_bad_video DGROUP_AT(int16_t_u (*), 0x0742) /* DS:0742 */
 #define g_07de DGROUP_AT(char (*)[], 0x07de) /* DS:07de */
 #define g_07e0 DGROUP_AT(char (*)[], 0x07e0) /* DS:07e0 */
 #define g_0928 DGROUP_AT(int16_t_u (*), 0x0928) /* DS:0928 */
@@ -1161,11 +1161,11 @@ typedef WORD __attribute__((aligned(1))) WORD_u;
 #define g_0a72 DGROUP_AT(int16_t_u (*), 0x0a72) /* DS:0a72 */
 #define g_0a74 DGROUP_AT(int16_t_u (*), 0x0a74) /* DS:0a74 */
 #define g_0a76 DGROUP_AT(int16_t_u (*), 0x0a76) /* DS:0a76 */
-#define g_0a78 DGROUP_AT(int16_t_u (*), 0x0a78) /* DS:0a78 */
+#define border_on DGROUP_AT(int16_t_u (*), 0x0a78) /* DS:0a78 */
 typedef HWND __attribute__((aligned(1))) HWND_u;
-#define g_0a7a DGROUP_AT(HWND_u (*), 0x0a7a) /* DS:0a7a */
-#define g_0a7c DGROUP_AT(HWND_u (*), 0x0a7c) /* DS:0a7c */
-#define g_0a7e DGROUP_AT(HWND_u (*), 0x0a7e) /* DS:0a7e */
+#define radar_zoom_scrollbar DGROUP_AT(HWND_u (*), 0x0a7a) /* DS:0a7a */
+#define info_window_210 DGROUP_AT(HWND_u (*), 0x0a7c) /* DS:0a7c */
+#define info_window_220 DGROUP_AT(HWND_u (*), 0x0a7e) /* DS:0a7e */
 #define g_0aa2 DGROUP_AT(int16_t_u (*)[], 0x0aa2) /* DS:0aa2 */
 #define g_0b0a DGROUP_AT(int16_t_u (*), 0x0b0a) /* DS:0b0a */
 #define g_0b0c DGROUP_AT(int16_t_u (*), 0x0b0c) /* DS:0b0c */
@@ -1173,7 +1173,7 @@ typedef HWND __attribute__((aligned(1))) HWND_u;
 #define g_0b38 DGROUP_AT(int16_t_u (*)[], 0x0b38) /* DS:0b38 */
 #define g_0b6a DGROUP_AT(int16_t_u (*), 0x0b6a) /* DS:0b6a */
 #define g_0b6c DGROUP_AT(int16_t_u (*), 0x0b6c) /* DS:0b6c */
-#define g_0b6e DGROUP_AT(int16_t_u (*), 0x0b6e) /* DS:0b6e */
+#define icon_half_scale DGROUP_AT(int16_t_u (*), 0x0b6e) /* DS:0b6e */
 #define g_0b70 DGROUP_AT(int16_t_u (*)[], 0x0b70) /* DS:0b70 */
 #define g_0ba2 DGROUP_AT(int16_t_u (*), 0x0ba2) /* DS:0ba2 */
 #define g_0d06 DGROUP_AT(int16_t_u (*), 0x0d06) /* DS:0d06 */
@@ -1182,12 +1182,12 @@ typedef HWND __attribute__((aligned(1))) HWND_u;
 #define g_0d16 DGROUP_AT(int16_t_u (*), 0x0d16) /* DS:0d16 */
 #define g_0d18 DGROUP_AT(char (*)[], 0x0d18) /* DS:0d18 */
 #define g_0d1c DGROUP_AT(int16_t_u (*), 0x0d1c) /* DS:0d1c */
-#define g_0d1e DGROUP_AT(HWND_u (*), 0x0d1e) /* DS:0d1e */
+#define nav_window DGROUP_AT(HWND_u (*), 0x0d1e) /* DS:0d1e */
 #define g_0d20 DGROUP_AT(int16_t_u (*), 0x0d20) /* DS:0d20 */
 #define g_0d24 DGROUP_AT(int16_t_u (*), 0x0d24) /* DS:0d24 */
 #define g_0d26 DGROUP_AT(int16_t_u (*), 0x0d26) /* DS:0d26 */
 #define g_0e32 DGROUP_AT(int16_t_u (*), 0x0e32) /* DS:0e32 */
-#define g_0f00 DGROUP_AT(uint8_t (*)[], 0x0f00) /* DS:0f00 */
+#define sine_table DGROUP_AT(uint8_t (*)[], 0x0f00) /* DS:0f00 */
 #define g_1016 DGROUP_AT(int16_t_u (*), 0x1016) /* DS:1016 */
 #define g_1018 DGROUP_AT(char (*)[][5], 0x1018) /* DS:1018 */
 #define g_1032 DGROUP_AT(int16_t_u (*), 0x1032) /* DS:1032 */
@@ -1217,8 +1217,8 @@ typedef PAIR __attribute__((aligned(1))) PAIR_u;
 #define g_1214 DGROUP_AT(int16_t_u (*), 0x1214) /* DS:1214 */
 #define g_130c DGROUP_AT(DWORD_u (*), 0x130c) /* DS:130c */
 #define g_1318 DGROUP_AT(int16_t_u (*), 0x1318) /* DS:1318 */
-#define g_131a DGROUP_AT(int16_t_u (*), 0x131a) /* DS:131a */
-#define g_131c DGROUP_AT(int16_t_u (*), 0x131c) /* DS:131c */
+#define ini_aux DGROUP_AT(int16_t_u (*), 0x131a) /* DS:131a */
+#define ini_ship_anim DGROUP_AT(int16_t_u (*), 0x131c) /* DS:131c */
 #define g_131e DGROUP_AT(int16_t_u (*)[], 0x131e) /* DS:131e */
 #define g_1332 DGROUP_AT(char (*)[], 0x1332) /* DS:1332 */
 #define g_134e DGROUP_AT(int16_t_u (*), 0x134e) /* DS:134e */
@@ -1388,7 +1388,7 @@ typedef HGDIOBJ __attribute__((aligned(1))) HGDIOBJ_u;
 #define g_1d0a DGROUP_AT(DWORD_u (*), 0x1d0a) /* DS:1d0a */
 #define g_1d0e DGROUP_AT(DWORD_u (*), 0x1d0e) /* DS:1d0e */
 #define g_1d12 DGROUP_AT(DWORD_u (*), 0x1d12) /* DS:1d12 */
-#define g_1d20 DGROUP_AT(RECT_u (*), 0x1d20) /* DS:1d20 */
+#define main_window_rect DGROUP_AT(RECT_u (*), 0x1d20) /* DS:1d20 */
 #define g_1d28 DGROUP_AT(RECT_u (*), 0x1d28) /* DS:1d28 */
 #define g_1d30 DGROUP_AT(RECT_u (*), 0x1d30) /* DS:1d30 */
 #define g_1d38 DGROUP_AT(int32_t_u (*), 0x1d38) /* DS:1d38 */
@@ -1397,28 +1397,28 @@ typedef HGDIOBJ __attribute__((aligned(1))) HGDIOBJ_u;
 #define g_1d44 DGROUP_AT(DWORD_u (*), 0x1d44) /* DS:1d44 */
 #define g_1d48 DGROUP_AT(int16_t_u (*), 0x1d48) /* DS:1d48 */
 #define g_1d4a DGROUP_AT(int16_t_u (*), 0x1d4a) /* DS:1d4a */
-extern void (*g_1d4c)(HINSTANCE); /* DS:1d4c */
-extern void (*g_1d50)(HINSTANCE); /* DS:1d50 */
-extern void (*g_1d54)(HINSTANCE); /* DS:1d54 */
-extern int16_t (*g_fp_1d58)(int16_t); /* DS:1d58 */
-extern int16_t (*g_fp_1d5c)(int16_t, int16_t, int32_t); /* DS:1d5c */
-#define g_1d60 DGROUP_AT(char (*)[], 0x1d60) /* DS:1d60 */
-#define g_1dc4 DGROUP_AT(int16_t_u (*), 0x1dc4) /* DS:1dc4 */
-#define g_1dc6 DGROUP_AT(int16_t_u (*), 0x1dc6) /* DS:1dc6 */
+extern void (*ctl3d_register_proc)(HINSTANCE); /* DS:1d4c */
+extern void (*ctl3d_auto_subclass_proc)(HINSTANCE); /* DS:1d50 */
+extern void (*ctl3d_unregister_proc)(HINSTANCE); /* DS:1d54 */
+extern int16_t (*ctl3d_subclass_ctl_proc)(int16_t); /* DS:1d58 */
+extern int16_t (*ctl3d_ctl_color_ex_proc)(int16_t, int16_t, int32_t); /* DS:1d5c */
+#define command_line DGROUP_AT(char (*)[], 0x1d60) /* DS:1d60 */
+#define help_left DGROUP_AT(int16_t_u (*), 0x1dc4) /* DS:1dc4 */
+#define help_top DGROUP_AT(int16_t_u (*), 0x1dc6) /* DS:1dc6 */
 #define g_1dc8 DGROUP_AT(int16_t_u (*), 0x1dc8) /* DS:1dc8 */
 #define g_1dca DGROUP_AT(int16_t_u (*), 0x1dca) /* DS:1dca */
-#define g_1dcc DGROUP_AT(int16_t_u (*)[], 0x1dcc) /* DS:1dcc */
-#define g_1dd4 DGROUP_AT(int16_t_u (*), 0x1dd4) /* DS:1dd4 */
-#define g_1dd6 DGROUP_AT(int16_t_u (*), 0x1dd6) /* DS:1dd6 */
-#define g_1ddc DGROUP_AT(int16_t_u (*), 0x1ddc) /* DS:1ddc */
-#define g_1dde DGROUP_AT(int16_t_u (*), 0x1dde) /* DS:1dde */
-#define g_1de0 DGROUP_AT(int16_t_u (*), 0x1de0) /* DS:1de0 */
-#define g_1de4 DGROUP_AT(RECT_u (*), 0x1de4) /* DS:1de4 */
-#define g_1dec DGROUP_AT(int16_t_u (*), 0x1dec) /* DS:1dec */
-#define g_1dee DGROUP_AT(int16_t_u (*), 0x1dee) /* DS:1dee */
+#define joystick_button_settings DGROUP_AT(int16_t_u (*)[], 0x1dcc) /* DS:1dcc */
+#define radar_left DGROUP_AT(int16_t_u (*), 0x1dd4) /* DS:1dd4 */
+#define radar_top DGROUP_AT(int16_t_u (*), 0x1dd6) /* DS:1dd6 */
+#define watch_left DGROUP_AT(int16_t_u (*), 0x1ddc) /* DS:1ddc */
+#define watch_top DGROUP_AT(int16_t_u (*), 0x1dde) /* DS:1dde */
+#define watch_right DGROUP_AT(int16_t_u (*), 0x1de0) /* DS:1de0 */
+#define icon_window_rect DGROUP_AT(RECT_u (*), 0x1de4) /* DS:1de4 */
+#define smart_left DGROUP_AT(int16_t_u (*), 0x1dec) /* DS:1dec */
+#define smart_top DGROUP_AT(int16_t_u (*), 0x1dee) /* DS:1dee */
 #define g_1df4 DGROUP_AT(int32_t_u (*), 0x1df4) /* DS:1df4 */
 extern REC_70 *object_records[0x15]; /* DS:1df8 */
-extern char *g_1e4c; /* DS:1e4c */
+extern char *joystick_reading; /* DS:1e4c */
 #define now_ms DGROUP_AT(DWORD_u (*), 0x1e50) /* DS:1e50 */
 #define g_1e54 DGROUP_AT(DWORD_u (*), 0x1e54) /* DS:1e54 */
 #define g_1e58 DGROUP_AT(int32_t_u (*), 0x1e58) /* DS:1e58 */
@@ -1463,7 +1463,7 @@ typedef COLORREF __attribute__((aligned(1))) COLORREF_u;
 #define g_2f04 DGROUP_AT(COLORREF_u (*)[], 0x2f04) /* DS:2f04 */
 typedef REC_50 __attribute__((aligned(1))) REC_50_u;
 #define g_2f4c DGROUP_AT(REC_50_u (*)[], 0x2f4c) /* DS:2f4c */
-#define g_380c DGROUP_AT(char (*)[], 0x380c) /* DS:380c */
+#define player_name DGROUP_AT(char (*)[], 0x380c) /* DS:380c */
 typedef REC_6_381A __attribute__((aligned(1))) REC_6_381A_u;
 #define g_381a DGROUP_AT(REC_6_381A_u (*)[], 0x381a) /* DS:381a */
 #define g_3820 DGROUP_AT(HGDIOBJ_u (*)[], 0x3820) /* DS:3820 */
@@ -1508,30 +1508,30 @@ typedef HPEN __attribute__((aligned(1))) HPEN_u;
 #define g_3b98 DGROUP_AT(POINT_u (*), 0x3b98) /* DS:3b98 */
 #define g_3b9c DGROUP_AT(int16_t_u (*)[], 0x3b9c) /* DS:3b9c */
 #define g_3c10 DGROUP_AT(struct utimbuf (*)[], 0x3c10) /* DS:3c10 */
-extern int16_t (*g_fp_3c28)(int16_t, int16_t, char *, int16_t, int16_t, int16_t); /* DS:3c28 */
-extern int16_t (*g_fp_3c2c)(LPCSTR); /* DS:3c2c */
-extern int16_t (*g_fp_3c30)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, char, char, char, int16_t); /* DS:3c30 */
-extern int16_t (*g_fp_3c34)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, char, char); /* DS:3c34 */
-extern void (*g_fp_3c38)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_t, char, char, int16_t, int16_t, char, char); /* DS:3c38 */
-extern int16_t (*g_fp_3c3c)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c3c */
-extern HBITMAP (*g_fp_3c40)(int16_t, int16_t, int16_t); /* DS:3c40 */
-extern int16_t (*g_fp_3c44)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c44 */
-extern int16_t (*g_fp_3c48)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int32_t); /* DS:3c48 */
-extern int16_t (*g_fp_3c4c)(void); /* DS:3c4c */
-extern int16_t (*g_fp_3c50)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c50 */
-extern int16_t (*g_fp_3c54)(int32_t, int16_t); /* DS:3c54 */
-extern int16_t (*g_fp_3c58)(POINT, int16_t, int16_t, int32_t); /* DS:3c58 */
-extern int16_t (*g_fp_3c5c)(int16_t, POINT, int16_t, int32_t, int32_t, DWORD, LPCSTR); /* DS:3c5c */
+extern int16_t (*dll_load_image)(int16_t, int16_t, char *, int16_t, int16_t, int16_t); /* DS:3c28 */
+extern int16_t (*dll_load_bitmap)(LPCSTR); /* DS:3c2c */
+extern int16_t (*dll_build_surface)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, char, char, char, int16_t); /* DS:3c30 */
+extern int16_t (*dll_smooth_image)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, char, char); /* DS:3c34 */
+extern void (*dll_quick_draw)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_t, char, char, int16_t, int16_t, char, char); /* DS:3c38 */
+extern int16_t (*dll_sprite_sheet)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c3c */
+extern HBITMAP (*dll_make_mask)(int16_t, int16_t, int16_t); /* DS:3c40 */
+extern int16_t (*dll_cut)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c44 */
+extern int16_t (*dll_blit_double)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int32_t); /* DS:3c48 */
+extern int16_t (*dll_image_height)(void); /* DS:3c4c */
+extern int16_t (*dll_palette)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c50 */
+extern int16_t (*dll_sound_control)(int32_t, int16_t); /* DS:3c54 */
+extern int16_t (*dll_sound_follow)(POINT, int16_t, int16_t, int32_t); /* DS:3c58 */
+extern int16_t (*dll_sound_play)(int16_t, POINT, int16_t, int32_t, int32_t, DWORD, LPCSTR); /* DS:3c5c */
 #define g_3c60 DGROUP_AT(HGDIOBJ_u (*)[], 0x3c60) /* DS:3c60 */
-extern int16_t (*g_fp_3c64)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c64 */
-extern int16_t (*g_fp_3c68)(char *, char *, int16_t); /* DS:3c68 */
-extern int16_t (*g_fp_3c6c)(int16_t *, int16_t *, int16_t *, int16_t *, int16_t *, int16_t *, int16_t *, int16_t *, int16_t, int16_t, int16_t, int16_t, int16_t *, int16_t *); /* DS:3c6c */
-extern void (*g_fp_3c70)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c70 */
-extern void (*g_fp_3c74)(int16_t, int16_t, int32_t, int16_t, int32_t, int16_t, int16_t, char *); /* DS:3c74 */
-extern HBITMAP (*g_fp_3c78)(int16_t, int16_t, RECT *, HGLOBAL, int16_t, int32_t, int16_t, int32_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c78 */
-extern void (*g_fp_3c7c)(int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c7c */
-extern void (*g_fp_3c80)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c80 */
-extern int16_t (*g_fp_3c84)(int16_t, char *); /* DS:3c84 */
+extern int16_t (*dll_dialog)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c64 */
+extern int16_t (*dll_check)(char *, char *, int16_t); /* DS:3c68 */
+extern int16_t (*dll_collide)(int16_t *, int16_t *, int16_t *, int16_t *, int16_t *, int16_t *, int16_t *, int16_t *, int16_t, int16_t, int16_t, int16_t, int16_t *, int16_t *); /* DS:3c6c */
+extern void (*dll_bevel)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c70 */
+extern void (*dll_letters)(int16_t, int16_t, int32_t, int16_t, int32_t, int16_t, int16_t, char *); /* DS:3c74 */
+extern HBITMAP (*dll_room)(int16_t, int16_t, RECT *, HGLOBAL, int16_t, int32_t, int16_t, int32_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c78 */
+extern void (*dll_pal_scale)(int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c7c */
+extern void (*dll_gauge)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c80 */
+extern int16_t (*dll_joystick)(int16_t, char *); /* DS:3c84 */
 #define g_3c88 DGROUP_AT(DWORD_u (*), 0x3c88) /* DS:3c88 */
 #define g_3c8c DGROUP_AT(POINT_u (*)[], 0x3c8c) /* DS:3c8c */
 #define g_3c9a DGROUP_AT(int16_t_u (*), 0x3c9a) /* DS:3c9a */
@@ -1633,7 +1633,7 @@ typedef REC_16 __attribute__((aligned(1))) REC_16_u;
 #define g_5ea8 DGROUP_AT(HBRUSH_u (*)[], 0x5ea8) /* DS:5ea8 */
 #define g_5eac DGROUP_AT(int16_t_u (*)[][0x12], 0x5eac) /* DS:5eac */
 #define g_6038 DGROUP_AT(int16_t_u (*)[], 0x6038) /* DS:6038 */
-extern char *g_6078; /* DS:6078 */
+extern char *text_buf; /* DS:6078 */
 #define g_607c DGROUP_AT(RECT_u (*), 0x607c) /* DS:607c */
 #define g_6084 DGROUP_AT(RECT_u (*), 0x6084) /* DS:6084 */
 #define g_608c DGROUP_AT(int16_t_u (*), 0x608c) /* DS:608c */
@@ -1657,7 +1657,7 @@ extern REC_297 *g_69f4; /* DS:69f4 */
 #define g_69f8 DGROUP_AT(struct find_t (*), 0x69f8) /* DS:69f8 */
 #define g_6a24 DGROUP_AT(char (*)[], 0x6a24) /* DS:6a24 */
 #define g_6aec DGROUP_AT(HGDIOBJ_u (*)[], 0x6aec) /* DS:6aec */
-#define g_6af0 DGROUP_AT(RECT_u (*), 0x6af0) /* DS:6af0 */
+#define nav_window_rect DGROUP_AT(RECT_u (*), 0x6af0) /* DS:6af0 */
 extern REC_31 *g_6af8; /* DS:6af8 */
 extern REC_42 *g_6afc; /* DS:6afc */
 #define fireworks_end_ms DGROUP_AT(DWORD_u (*), 0x6b00) /* DS:6b00 */
@@ -1693,7 +1693,7 @@ extern REC_7C *g_6e24; /* DS:6e24 */
 typedef REC_1E __attribute__((aligned(1))) REC_1E_u;
 #define g_6e38 DGROUP_AT(REC_1E_u (*)[], 0x6e38) /* DS:6e38 */
 typedef REC_15A __attribute__((aligned(1))) REC_15A_u;
-#define g_7090 DGROUP_AT(REC_15A_u (*)[], 0x7090) /* DS:7090 */
+#define smarts DGROUP_AT(REC_15A_u (*)[], 0x7090) /* DS:7090 */
 #define g_7b60 DGROUP_AT(POINT_u (*)[][0x40], 0x7b60) /* DS:7b60 */
 #define g_7ba0 DGROUP_AT(POINT_u (*)[][0x40], 0x7ba0) /* DS:7ba0 */
 #define g_7be0 DGROUP_AT(POINT_u (*)[][4][0x10], 0x7be0) /* DS:7be0 */
@@ -1764,31 +1764,31 @@ typedef HANDLE __attribute__((aligned(1))) HANDLE_u;
 #define g_8e62 DGROUP_AT(int16_t_u (*), 0x8e62) /* DS:8e62 */
 #define g_8e64 DGROUP_AT(int16_t_u (*), 0x8e64) /* DS:8e64 */
 typedef HINSTANCE __attribute__((aligned(1))) HINSTANCE_u;
-#define g_8e66 DGROUP_AT(HINSTANCE_u (*), 0x8e66) /* DS:8e66 */
-#define g_8e68 DGROUP_AT(char (*)[], 0x8e68) /* DS:8e68 */
+#define app_instance DGROUP_AT(HINSTANCE_u (*), 0x8e66) /* DS:8e66 */
+#define msg_buf DGROUP_AT(char (*)[], 0x8e68) /* DS:8e68 */
 #define g_8f62 DGROUP_AT(int16_t_u (*), 0x8f62) /* DS:8f62 */
 #define g_8f64 DGROUP_AT(int16_t_u (*), 0x8f64) /* DS:8f64 */
 #define g_8f66 DGROUP_AT(int16_t_u (*), 0x8f66) /* DS:8f66 */
-#define g_8f68 DGROUP_AT(int16_t_u (*), 0x8f68) /* DS:8f68 */
-#define g_8f6a DGROUP_AT(int16_t_u (*), 0x8f6a) /* DS:8f6a */
+#define game_active DGROUP_AT(int16_t_u (*), 0x8f68) /* DS:8f68 */
+#define main_window_moved DGROUP_AT(int16_t_u (*), 0x8f6a) /* DS:8f6a */
 #define g_8f6c DGROUP_AT(int16_t_u (*), 0x8f6c) /* DS:8f6c */
 #define g_8f6e DGROUP_AT(int16_t_u (*), 0x8f6e) /* DS:8f6e */
 #define g_8f70 DGROUP_AT(int16_t_u (*), 0x8f70) /* DS:8f70 */
-#define g_8f72 DGROUP_AT(int16_t_u (*), 0x8f72) /* DS:8f72 */
-#define g_8f74 DGROUP_AT(int16_t_u (*), 0x8f74) /* DS:8f74 */
+#define icon_window_on DGROUP_AT(int16_t_u (*), 0x8f72) /* DS:8f72 */
+#define smart_window_on DGROUP_AT(int16_t_u (*), 0x8f74) /* DS:8f74 */
 #define g_8f76 DGROUP_AT(int16_t_u (*), 0x8f76) /* DS:8f76 */
 #define g_8f78 DGROUP_AT(int16_t_u (*), 0x8f78) /* DS:8f78 */
-#define g_8f7a DGROUP_AT(char (*)[], 0x8f7a) /* DS:8f7a */
-#define g_8fe8 DGROUP_AT(int16_t_u (*), 0x8fe8) /* DS:8fe8 */
-#define g_8fea DGROUP_AT(int16_t_u (*), 0x8fea) /* DS:8fea */
-#define g_8fec DGROUP_AT(int16_t_u (*), 0x8fec) /* DS:8fec */
-#define g_8fee DGROUP_AT(int16_t_u (*), 0x8fee) /* DS:8fee */
-#define g_8ff0 DGROUP_AT(int16_t_u (*), 0x8ff0) /* DS:8ff0 */
+#define game_dir DGROUP_AT(char (*)[], 0x8f7a) /* DS:8f7a */
+#define ini_enhance DGROUP_AT(int16_t_u (*), 0x8fe8) /* DS:8fe8 */
+#define watch_window_moved DGROUP_AT(int16_t_u (*), 0x8fea) /* DS:8fea */
+#define ini_rate DGROUP_AT(int16_t_u (*), 0x8fec) /* DS:8fec */
+#define icon_window_moved DGROUP_AT(int16_t_u (*), 0x8fee) /* DS:8fee */
+#define smart_window_moved DGROUP_AT(int16_t_u (*), 0x8ff0) /* DS:8ff0 */
 #define g_8ff2 DGROUP_AT(int16_t_u (*), 0x8ff2) /* DS:8ff2 */
-#define g_8ff4 DGROUP_AT(int16_t_u (*), 0x8ff4) /* DS:8ff4 */
-#define g_8ff6 DGROUP_AT(int16_t_u (*), 0x8ff6) /* DS:8ff6 */
-#define g_8ff8 DGROUP_AT(int16_t_u (*), 0x8ff8) /* DS:8ff8 */
-#define g_8ffa DGROUP_AT(int16_t_u (*), 0x8ffa) /* DS:8ffa */
+#define joystick_on DGROUP_AT(int16_t_u (*), 0x8ff4) /* DS:8ff4 */
+#define ini_braking DGROUP_AT(int16_t_u (*), 0x8ff6) /* DS:8ff6 */
+#define ini_complex DGROUP_AT(int16_t_u (*), 0x8ff8) /* DS:8ff8 */
+#define game_speed DGROUP_AT(int16_t_u (*), 0x8ffa) /* DS:8ffa */
 #define g_8ffc DGROUP_AT(int16_t_u (*), 0x8ffc) /* DS:8ffc */
 #define g_8ffe DGROUP_AT(int16_t_u (*), 0x8ffe) /* DS:8ffe */
 #define g_9000 DGROUP_AT(int16_t_u (*), 0x9000) /* DS:9000 */
@@ -1796,29 +1796,29 @@ typedef HINSTANCE __attribute__((aligned(1))) HINSTANCE_u;
 #define g_9004 DGROUP_AT(int16_t_u (*), 0x9004) /* DS:9004 */
 #define g_9006 DGROUP_AT(int16_t_u (*), 0x9006) /* DS:9006 */
 #define g_9008 DGROUP_AT(int16_t_u (*), 0x9008) /* DS:9008 */
-#define g_900a DGROUP_AT(char (*)[], 0x900a) /* DS:900a */
-#define g_9078 DGROUP_AT(char (*)[], 0x9078) /* DS:9078 */
-#define g_90e6 DGROUP_AT(int16_t_u (*), 0x90e6) /* DS:90e6 */
-#define g_90e8 DGROUP_AT(int16_t_u (*), 0x90e8) /* DS:90e8 */
-#define g_90ea DGROUP_AT(int32_t_u (*), 0x90ea) /* DS:90ea */
-#define g_90ee DGROUP_AT(int16_t_u (*), 0x90ee) /* DS:90ee */
-#define g_90f0 DGROUP_AT(int16_t_u (*), 0x90f0) /* DS:90f0 */
+#define race_dir DGROUP_AT(char (*)[], 0x900a) /* DS:900a */
+#define local_dir DGROUP_AT(char (*)[], 0x9078) /* DS:9078 */
+#define screen_horzres DGROUP_AT(int16_t_u (*), 0x90e6) /* DS:90e6 */
+#define screen_vertres DGROUP_AT(int16_t_u (*), 0x90e8) /* DS:90e8 */
+#define view_size DGROUP_AT(int32_t_u (*), 0x90ea) /* DS:90ea */
+#define color_bits DGROUP_AT(int16_t_u (*), 0x90ee) /* DS:90ee */
+#define colors_256 DGROUP_AT(int16_t_u (*), 0x90f0) /* DS:90f0 */
 #define g_90f2 DGROUP_AT(int16_t_u (*), 0x90f2) /* DS:90f2 */
-#define g_90f4 DGROUP_AT(int16_t_u (*), 0x90f4) /* DS:90f4 */
-#define g_90f6 DGROUP_AT(int16_t_u (*), 0x90f6) /* DS:90f6 */
+#define game_state DGROUP_AT(int16_t_u (*), 0x90f4) /* DS:90f4 */
+#define menu_bar_on DGROUP_AT(int16_t_u (*), 0x90f6) /* DS:90f6 */
 #define g_90f8 DGROUP_AT(int16_t_u (*), 0x90f8) /* DS:90f8 */
-#define g_90fa DGROUP_AT(HMENU_u (*), 0x90fa) /* DS:90fa */
+#define main_menu DGROUP_AT(HMENU_u (*), 0x90fa) /* DS:90fa */
 #define g_90fc DGROUP_AT(HWND_u (*), 0x90fc) /* DS:90fc */
 typedef HFONT __attribute__((aligned(1))) HFONT_u;
-#define g_90fe DGROUP_AT(HFONT_u (*), 0x90fe) /* DS:90fe */
+#define arial_font DGROUP_AT(HFONT_u (*), 0x90fe) /* DS:90fe */
 typedef HGLOBAL __attribute__((aligned(1))) HGLOBAL_u;
-#define g_9100 DGROUP_AT(HGLOBAL_u (*)[], 0x9100) /* DS:9100 */
+#define object_record_handles DGROUP_AT(HGLOBAL_u (*)[], 0x9100) /* DS:9100 */
 #define g_912a DGROUP_AT(HGLOBAL_u (*), 0x912a) /* DS:912a */
 #define g_912c DGROUP_AT(HGDIOBJ_u (*), 0x912c) /* DS:912c */
 #define g_912e DGROUP_AT(int16_t_u (*), 0x912e) /* DS:912e */
 #define subgame_active DGROUP_AT(int16_t_u (*), 0x9130) /* DS:9130 */
-#define g_9132 DGROUP_AT(int16_t_u (*), 0x9132) /* DS:9132 */
-#define g_9134 DGROUP_AT(int16_t_u (*), 0x9134) /* DS:9134 */
+#define ini_ignore_res DGROUP_AT(int16_t_u (*), 0x9132) /* DS:9132 */
+#define play_mode DGROUP_AT(int16_t_u (*), 0x9134) /* DS:9134 */
 #define g_9136 DGROUP_AT(int16_t_u (*), 0x9136) /* DS:9136 */
 #define g_9138 DGROUP_AT(int16_t_u (*), 0x9138) /* DS:9138 */
 #define g_913a DGROUP_AT(int16_t_u (*), 0x913a) /* DS:913a */
@@ -1835,7 +1835,7 @@ typedef HGLOBAL __attribute__((aligned(1))) HGLOBAL_u;
 #define g_9150 DGROUP_AT(int16_t_u (*), 0x9150) /* DS:9150 */
 #define g_9152 DGROUP_AT(int16_t_u (*), 0x9152) /* DS:9152 */
 #define g_9154 DGROUP_AT(int16_t_u (*), 0x9154) /* DS:9154 */
-#define g_9156 DGROUP_AT(int16_t_u (*), 0x9156) /* DS:9156 */
+#define display_size DGROUP_AT(int16_t_u (*), 0x9156) /* DS:9156 */
 #define g_9158 DGROUP_AT(int16_t_u (*), 0x9158) /* DS:9158 */
 #define g_915a DGROUP_AT(int16_t_u (*), 0x915a) /* DS:915a */
 typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
@@ -1851,11 +1851,11 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_9202 DGROUP_AT(int16_t_u (*), 0x9202) /* DS:9202 */
 #define g_9204 DGROUP_AT(int16_t_u (*), 0x9204) /* DS:9204 */
 #define g_9206 DGROUP_AT(int16_t_u (*), 0x9206) /* DS:9206 */
-#define g_9208 DGROUP_AT(int16_t_u (*), 0x9208) /* DS:9208 */
-#define g_920a DGROUP_AT(int16_t_u (*), 0x920a) /* DS:920a */
+#define detail_level DGROUP_AT(int16_t_u (*), 0x9208) /* DS:9208 */
+#define ini_mix_channels DGROUP_AT(int16_t_u (*), 0x920a) /* DS:920a */
 #define g_920c DGROUP_AT(int16_t_u (*), 0x920c) /* DS:920c */
 #define game_palette DGROUP_AT(int16_t_u (*), 0x920e) /* DS:920e */
-#define g_9210 DGROUP_AT(HINSTANCE_u (*), 0x9210) /* DS:9210 */
+#define ispace_dll DGROUP_AT(HINSTANCE_u (*), 0x9210) /* DS:9210 */
 #define lang_module DGROUP_AT(HINSTANCE_u (*), 0x9212) /* DS:9212 */
 #define g_9214 DGROUP_AT(int16_t_u (*), 0x9214) /* DS:9214 */
 #define g_9216 DGROUP_AT(int16_t_u (*), 0x9216) /* DS:9216 */
@@ -1867,7 +1867,7 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define music_pause_state DGROUP_AT(int16_t_u (*), 0x9222) /* DS:9222 */
 #define g_9224 DGROUP_AT(int16_t_u (*), 0x9224) /* DS:9224 */
 #define g_9226 DGROUP_AT(int16_t_u (*), 0x9226) /* DS:9226 */
-#define g_9228 DGROUP_AT(int16_t_u (*), 0x9228) /* DS:9228 */
+#define sound_started DGROUP_AT(int16_t_u (*), 0x9228) /* DS:9228 */
 #define g_922a DGROUP_AT(int16_t_u (*), 0x922a) /* DS:922a */
 #define g_922c DGROUP_AT(int16_t_u (*), 0x922c) /* DS:922c */
 #define g_922e DGROUP_AT(struct stat (*), 0x922e) /* DS:922e */
@@ -1881,7 +1881,7 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_9292 DGROUP_AT(int16_t_u (*), 0x9292) /* DS:9292 */
 #define g_9294 DGROUP_AT(HBITMAP_u (*), 0x9294) /* DS:9294 */
 #define g_9296 DGROUP_AT(HBITMAP_u (*), 0x9296) /* DS:9296 */
-#define g_9298 DGROUP_AT(int16_t_u (*), 0x9298) /* DS:9298 */
+#define ini_show_launch DGROUP_AT(int16_t_u (*), 0x9298) /* DS:9298 */
 #define g_929a DGROUP_AT(HDC_u (*), 0x929a) /* DS:929a */
 #define g_929c DGROUP_AT(int16_t_u (*), 0x929c) /* DS:929c */
 #define g_929e DGROUP_AT(HDC_u (*), 0x929e) /* DS:929e */
@@ -1921,11 +1921,11 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_930e DGROUP_AT(int16_t_u (*), 0x930e) /* DS:930e */
 #define g_9312 DGROUP_AT(int16_t_u (*), 0x9312) /* DS:9312 */
 #define g_9314 DGROUP_AT(int16_t_u (*), 0x9314) /* DS:9314 */
-#define g_9316 DGROUP_AT(int16_t_u (*), 0x9316) /* DS:9316 */
+#define last_smart DGROUP_AT(int16_t_u (*), 0x9316) /* DS:9316 */
 #define g_9318 DGROUP_AT(int16_t_u (*), 0x9318) /* DS:9318 */
 #define g_931a DGROUP_AT(int16_t_u (*), 0x931a) /* DS:931a */
 #define g_931c DGROUP_AT(int16_t_u (*), 0x931c) /* DS:931c */
-#define g_931e DGROUP_AT(int16_t_u (*), 0x931e) /* DS:931e */
+#define ini_quick DGROUP_AT(int16_t_u (*), 0x931e) /* DS:931e */
 #define g_9320 DGROUP_AT(int16_t_u (*), 0x9320) /* DS:9320 wave_type [inferred] */
 #define g_9322 DGROUP_AT(int16_t_u (*), 0x9322) /* DS:9322 */
 #define g_9324 DGROUP_AT(int16_t_u (*), 0x9324) /* DS:9324 */
@@ -1948,7 +1948,7 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_9346 DGROUP_AT(int16_t_u (*), 0x9346) /* DS:9346 */
 #define g_9348 DGROUP_AT(int16_t_u (*), 0x9348) /* DS:9348 */
 #define g_934a DGROUP_AT(int16_t_u (*), 0x934a) /* DS:934a */
-#define g_934c DGROUP_AT(HWND_u (*), 0x934c) /* DS:934c */
+#define graphics_wait_dialog DGROUP_AT(HWND_u (*), 0x934c) /* DS:934c */
 #define g_934e DGROUP_AT(int16_t_u (*), 0x934e) /* DS:934e */
 #define g_9350 DGROUP_AT(int16_t_u (*)[], 0x9350) /* DS:9350 */
 #define g_9360 DGROUP_AT(int16_t_u (*)[], 0x9360) /* DS:9360 */
@@ -2021,11 +2021,11 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_9452 DGROUP_AT(int16_t_u (*), 0x9452) /* DS:9452 */
 #define g_9454 DGROUP_AT(int16_t_u (*), 0x9454) /* DS:9454 */
 #define g_9456 DGROUP_AT(int16_t_u (*), 0x9456) /* DS:9456 */
-#define g_9458 DGROUP_AT(HWND_u (*), 0x9458) /* DS:9458 */
-#define g_945a DGROUP_AT(HMENU_u (*), 0x945a) /* DS:945a */
+#define icon_window DGROUP_AT(HWND_u (*), 0x9458) /* DS:9458 */
+#define icon_sys_menu DGROUP_AT(HMENU_u (*), 0x945a) /* DS:945a */
 #define g_945c DGROUP_AT(int16_t_u (*), 0x945c) /* DS:945c */
 #define g_945e DGROUP_AT(int16_t_u (*), 0x945e) /* DS:945e */
-#define g_9460 DGROUP_AT(HWND_u (*), 0x9460) /* DS:9460 */
+#define help_window DGROUP_AT(HWND_u (*), 0x9460) /* DS:9460 */
 #define g_9462 DGROUP_AT(int16_t_u (*), 0x9462) /* DS:9462 */
 #define g_9464 DGROUP_AT(int16_t_u (*), 0x9464) /* DS:9464 */
 #define g_9466 DGROUP_AT(int16_t_u (*), 0x9466) /* DS:9466 */
@@ -2040,7 +2040,7 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_9478 DGROUP_AT(int16_t_u (*), 0x9478) /* DS:9478 */
 #define g_947a DGROUP_AT(HWND_u (*)[], 0x947a) /* DS:947a */
 #define g_948c DGROUP_AT(HWND_u (*), 0x948c) /* DS:948c */
-#define g_948e DGROUP_AT(HGLOBAL_u (*), 0x948e) /* DS:948e */
+#define text_buf_handle DGROUP_AT(HGLOBAL_u (*), 0x948e) /* DS:948e */
 #define g_9490 DGROUP_AT(HGDIOBJ_u (*), 0x9490) /* DS:9490 */
 #define g_9492 DGROUP_AT(int16_t_u (*), 0x9492) /* DS:9492 */
 #define g_9494 DGROUP_AT(int16_t_u (*), 0x9494) /* DS:9494 */
@@ -2063,7 +2063,7 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_94b6 DGROUP_AT(int16_t_u (*), 0x94b6) /* DS:94b6 */
 #define g_94b8 DGROUP_AT(int16_t_u (*), 0x94b8) /* DS:94b8 */
 #define g_94ba DGROUP_AT(HGDIOBJ_u (*), 0x94ba) /* DS:94ba */
-#define g_94bc DGROUP_AT(int16_t_u (*), 0x94bc) /* DS:94bc */
+#define ini_tree DGROUP_AT(int16_t_u (*), 0x94bc) /* DS:94bc */
 #define g_94be DGROUP_AT(int16_t_u (*), 0x94be) /* DS:94be */
 #define g_94c0 DGROUP_AT(int16_t_u (*), 0x94c0) /* DS:94c0 */
 #define g_94c2 DGROUP_AT(int16_t_u (*), 0x94c2) /* DS:94c2 */
@@ -2144,7 +2144,7 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_95b4 DGROUP_AT(int16_t_u (*), 0x95b4) /* DS:95b4 */
 #define g_95b6 DGROUP_AT(int16_t_u (*), 0x95b6) /* DS:95b6 */
 #define g_95b8 DGROUP_AT(int16_t_u (*), 0x95b8) /* DS:95b8 */
-#define g_95ba DGROUP_AT(int16_t_u (*), 0x95ba) /* DS:95ba */
+#define demo_type DGROUP_AT(int16_t_u (*), 0x95ba) /* DS:95ba */
 #define flow_interactive DGROUP_AT(int16_t_u (*), 0x95bc) /* DS:95bc */
 #define g_95be DGROUP_AT(HBITMAP_u (*), 0x95be) /* DS:95be */
 #define g_95c0 DGROUP_AT(HBITMAP_u (*), 0x95c0) /* DS:95c0 */
@@ -2167,14 +2167,14 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_95f2 DGROUP_AT(int16_t_u (*), 0x95f2) /* DS:95f2 */
 #define g_95f4 DGROUP_AT(int16_t_u (*), 0x95f4) /* DS:95f4 */
 #define g_95f6 DGROUP_AT(int16_t_u (*), 0x95f6) /* DS:95f6 */
-#define g_95f8 DGROUP_AT(int16_t_u (*), 0x95f8) /* DS:95f8 */
+#define smart_half_scale DGROUP_AT(int16_t_u (*), 0x95f8) /* DS:95f8 */
 #define g_95fa DGROUP_AT(int16_t_u (*), 0x95fa) /* DS:95fa */
-#define g_95fc DGROUP_AT(HWND_u (*), 0x95fc) /* DS:95fc */
-#define g_95fe DGROUP_AT(HWND_u (*), 0x95fe) /* DS:95fe */
+#define watch_window DGROUP_AT(HWND_u (*), 0x95fc) /* DS:95fc */
+#define smart_window DGROUP_AT(HWND_u (*), 0x95fe) /* DS:95fe */
 #define g_9600 DGROUP_AT(int16_t_u (*), 0x9600) /* DS:9600 */
 #define g_9602 DGROUP_AT(int16_t_u (*), 0x9602) /* DS:9602 */
 #define g_9604 DGROUP_AT(int16_t_u (*), 0x9604) /* DS:9604 */
-#define g_9606 DGROUP_AT(HMENU_u (*), 0x9606) /* DS:9606 */
+#define smart_sys_menu DGROUP_AT(HMENU_u (*), 0x9606) /* DS:9606 */
 #define g_9608 DGROUP_AT(int16_t_u (*), 0x9608) /* DS:9608 */
 #define g_960a DGROUP_AT(char (*)[], 0x960a) /* DS:960a */
 #define g_9628 DGROUP_AT(char (*)[], 0x9628) /* DS:9628 */
@@ -2217,8 +2217,8 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_968e DGROUP_AT(int16_t_u (*), 0x968e) /* DS:968e */
 #define app_name DGROUP_AT(char (*)[], 0x9690) /* DS:9690 */
 #define ini_name DGROUP_AT(char (*)[], 0x96a9) /* DS:96a9 */
-#define g_96b8 DGROUP_AT(char (*)[], 0x96b8) /* DS:96b8 */
-#define g_96c5 DGROUP_AT(char (*)[], 0x96c5) /* DS:96c5 */
+#define games_dir DGROUP_AT(char (*)[], 0x96b8) /* DS:96b8 */
+#define dead_dir DGROUP_AT(char (*)[], 0x96c5) /* DS:96c5 */
 typedef REC_AD __attribute__((aligned(1))) REC_AD_u;
 #define g_96d2 DGROUP_AT(REC_AD_u (*)[], 0x96d2) /* DS:96d2 */
 typedef struct {
@@ -2293,34 +2293,34 @@ typedef ANON_9E41 __attribute__((aligned(1))) ANON_9E41_u;
 
 /* Game functions. */
 int16_t WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmd, int16_t show);
-LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+LONG main_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 void fn_02_084c(int16_t id);
-void fn_02_088e(void);
-int16_t fn_02_094c(UINT id);
+void open_help_window(void);
+int16_t load_msg_string(UINT id);
 void fn_02_0970(void);
-void fn_02_09c4(void);
-void fn_02_0a06(void);
-void fn_02_0a74(UINT type, LPARAM lp);
+void pause_game(void);
+void unpause_game(void);
+void main_on_size(UINT type, LPARAM lp);
 void fn_02_0ba4(void);
 void fn_02_0ca4(void);
-int16_t fn_02_0d78(UINT wParam);
-void fn_02_0fc4(void);
+int16_t main_on_syscommand(UINT wParam);
+void enter_full_screen(void);
 void fn_02_1046(int16_t x, int16_t y);
-void fn_02_11c0(void);
-void fn_02_11f8(void);
-void fn_02_134c(int16_t unused, POINT pt);
-void fn_02_13b2(UINT id, LPARAM lParam);
-void fn_02_16a2(void);
-void fn_02_170e(void);
+void main_on_move(void);
+void main_on_timer(void);
+void show_popup_menu(int16_t unused, POINT pt);
+void main_on_command(UINT id, LPARAM lParam);
+void load_main_menu(void);
+void update_main_menu(void);
 int16_t fn_02_18b8(int16_t a);
-void fn_02_190a(DWORD ctx);
-void fn_02_1994(void);
-int16_t fn_02_1a5a(int16_t a, int16_t b, int32_t c);
-int16_t fn_02_1a7a(int16_t a);
-void fn_02_1a9e(void);
+void show_help(DWORD ctx);
+void load_ctl3d(void);
+int16_t call_ctl3d_ctl_color_ex(int16_t a, int16_t b, int32_t c);
+int16_t call_ctl3d_subclass_ctl(int16_t a);
+void free_ctl3d(void);
 int16_t fn_02_1ac8(void);
 void fn_02_1b96(void);
-void fn_02_1c08(void);
+void game_frame(void);
 void fn_02_1d58(void);
 int16_t fn_03_0000(int16_t type, int16_t n);
 void fn_03_00f4(int16_t n, int16_t type, int16_t k);
@@ -2369,36 +2369,36 @@ int16_t fn_04_8626(int16_t type, int16_t idx, int16_t flag);
 void race_position(void);
 int16_t fn_04_8c80(void);
 int16_t fn_04_8d3a(void);
-void fn_06_0000(void);
+void read_window_layout(void);
 void fn_06_02ca(void);
-void fn_06_033e(void);
-int16_t fn_06_06d8(char *exe);
-int16_t fn_06_09f8(void);
+void write_window_layout(void);
+int16_t read_ini_paths(char *exe);
+int16_t start_main_timer(void);
 void fn_06_0a6c(void);
-void fn_06_0b3e(void);
+void read_game_settings(void);
 void fn_06_0daa(void);
-void fn_06_0eb8(int32_t v, char *buf);
-void fn_06_0ef8(uint32_t v, char *buf);
-void fn_06_0f1a(int16_t v, char *buf);
+void long_to_str(int32_t v, char *buf);
+void ulong_to_str(uint32_t v, char *buf);
+void int_to_str(int16_t v, char *buf);
 void fn_06_0f54(int32_t v, int16_t div, int16_t width, char *buf);
 void fn_06_1010(int16_t v, int16_t div, int16_t width, char *buf);
 void fn_06_10aa(uint16_t v, char *buf);
 void fn_06_10ce(uint32_t v, char *buf);
 void fn_06_11ec(void);
-int16_t fn_06_1290(LPCSTR key, int16_t def);
-int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc);
-void fn_06_17e0(void);
-void fn_06_18e0(void);
+int16_t get_ini_int(LPCSTR key, int16_t def);
+int16_t init_instance(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc);
+void create_main_window(void);
+void main_on_create(void);
 void fn_06_190c(void);
-void fn_06_19bc(void);
+void shut_down(void);
 int16_t fn_06_1a68(DWORD size);
 void fn_06_1b3c(void);
-int16_t fn_06_1b62(void);
-int16_t fn_06_1c0c(void);
-void fn_06_1c72(int16_t a);
+int16_t alloc_object_records(void);
+int16_t check_command_line(void);
+void open_nav_window(int16_t a);
 void fn_06_1d9a(void);
 void fn_06_1e68(int16_t start);
-LRESULT fn_06_1f22(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+LRESULT nav_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 void fn_06_23d4(void);
 void fn_06_2dba(int16_t mode);
 void fn_06_2ebc(void);
@@ -2429,8 +2429,8 @@ void fn_06_62b6(void);
 void fn_06_6576(void);
 void fn_06_7042(void);
 void fn_06_717a(void);
-int16_t fn_06_71b2(int16_t deg);
-int16_t fn_06_720c(int16_t deg);
+int16_t sin_deg(int16_t deg);
+int16_t cos_deg(int16_t deg);
 void fn_06_7266(void);
 void fn_06_72d8(int16_t n, int16_t m);
 void fn_06_73d6(int16_t i);
@@ -2450,7 +2450,7 @@ int16_t fn_06_92b8(void);
 int16_t fn_06_930a(void);
 void fn_06_9932(HGLOBAL h, HFILE f, int16_t keep);
 void fn_06_99b6(void);
-DWORD fn_06_9e66(HFILE f, char *buf, DWORD n);
+DWORD lwrite_all(HFILE f, char *buf, DWORD n);
 void fn_07_119c(int16_t a);
 void fn_07_11cc(void);
 void fn_07_1208(void);
@@ -2489,10 +2489,10 @@ void fn_07_5ae8(int16_t a, int16_t b);
 void fn_07_5b68(int16_t type, int16_t idx, int16_t flag);
 void fn_07_5d6a(int16_t a, int16_t b, int16_t unused, int16_t c, int16_t d);
 void fn_07_5e04(void);
-LONG fn_07_6184(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp);
-void fn_07_63b6(HMENU menu, LPCSTR text, int16_t checked, UINT id);
-void fn_07_63f2(void);
-void fn_07_641a(void);
+LONG icon_wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp);
+void set_menu_check(HMENU menu, LPCSTR text, int16_t checked, UINT id);
+void close_icon_window(void);
+void open_icon_window(void);
 int16_t fn_07_64ac(HDC dc, int16_t a, int16_t idx);
 void fn_07_65aa(int16_t a, int16_t b);
 void fn_08_0000(void);
@@ -2516,11 +2516,11 @@ POINT fn_08_29ea(POINT pt);
 POINT fn_08_2bbe(POINT pt);
 void fn_08_2cd8(int16_t a, int16_t b);
 void fn_08_348e(int16_t type, int16_t idx, int16_t type2, int16_t idx2, int16_t speed);
-int16_t fn_08_35d0(int32_t a, int32_t b);
+int16_t approx_hypot(int32_t a, int32_t b);
 int16_t fn_08_3aec(int16_t n, int16_t s);
 void fn_08_3fbe(int16_t i);
 int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg);
-void fn_08_4d60(int16_t *a, int16_t *b);
+void swap16(int16_t *a, int16_t *b);
 void fn_08_4d94(int32_t *a, int32_t *b);
 void fn_08_4dde(uint8_t *a, uint8_t *b);
 void fn_08_4e14(void);
@@ -2583,27 +2583,27 @@ void fn_09_6db0(void);
 void fn_09_6dec(int16_t force);
 void fn_09_6fee(void);
 void fn_09_8838(int16_t n);
-int16_t fn_09_88ba(int16_t x);
+int16_t abs_int16(int16_t x);
 int32_t abs32(int32_t x);
 void fn_09_8908(void);
 void draw_briefing_panel_with_esc_prompt(int16_t a);
 void fn_09_8bec(HDC hdc, int16_t x, int16_t y, int16_t size, int16_t width, UINT align, LPSTR s);
 int16_t fn_09_8d18(int16_t init, int16_t quiet);
-BOOL fn_09_90fe(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
+BOOL graphics_wait_dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
 void fn_09_91b0(void);
 void fn_09_94ba(void);
-int16_t fn_09_955c(UINT id, LPSTR buf);
-void fn_09_9580(UINT id, LPSTR dst);
-void fn_09_95ba(UINT id);
-void fn_09_95f4(UINT id);
+int16_t load_lang_string(UINT id, LPSTR buf);
+void append_lang_string(UINT id, LPSTR dst);
+void append_text_string(UINT id);
+void load_ambulance_line(UINT id);
 void fn_09_961a(UINT id);
 int16_t fn_10_0000(void);
 void fn_10_0136(void);
 int16_t fn_10_01fe(void);
 void fn_10_022e(int16_t a);
 void fn_10_0330(void);
-void fn_10_0522(int16_t a);
-void fn_10_0552(int16_t i, int16_t force);
+void free_mem_dcs(int16_t a);
+void free_mem_dc(int16_t i, int16_t force);
 void fn_10_061a(void);
 void fn_10_069a(void);
 void fn_10_0b94(void);
@@ -2646,40 +2646,40 @@ void fn_10_5c42(void);
 void fn_10_5cfa(void);
 void fn_10_5d3c(int16_t n);
 int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d);
-int16_t fn_10_6656(void);
+int16_t load_dlls(void);
 int16_t fn_10_6b54(void);
-void fn_10_6b70(int16_t a);
+void free_dlls(int16_t a);
 void fn_10_6bca(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, int16_t h, int16_t i, int16_t j, int32_t k);
 int16_t fn_10_6c02(int16_t a, int16_t b, int16_t c);
 int16_t fn_10_6c96(int16_t a, char *b, int16_t c, int16_t d, int16_t e);
-int16_t fn_10_6d38(LPCSTR s);
-void fn_10_6d52(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f);
+int16_t load_dll_bitmap(LPCSTR s);
+void draw_gauge(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f);
 void fn_10_6d7a(int16_t a, int16_t b, int16_t c);
 void fn_10_6da6(int16_t a, int16_t b);
 void fn_10_6dd4(int16_t a);
-void fn_10_6e00(void);
-void fn_10_6e26(void);
-void fn_10_6e4c(void);
+void create_game_palette(void);
+void destroy_game_palette(void);
+void animate_game_palette(void);
 void fn_10_6e76(int32_t a);
 void fn_10_6ea0(uint16_t a);
-HBITMAP fn_10_6ec6(int16_t a);
+HBITMAP make_dll_mask(int16_t a);
 void fn_10_6ee6(int16_t a, int16_t b, char *s, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, int16_t h, int16_t i, int16_t j, int16_t k, int16_t l);
 HBITMAP fn_10_6fec(int16_t a, char *b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, int16_t h, char i, char j, char k, int16_t l);
 int16_t fn_10_7032(int16_t a, int16_t b, int16_t c);
 void fn_10_7328(int16_t a, char *b, int16_t c, int16_t d, char e, char f, int16_t g, int16_t h, char i, char m);
 HBITMAP fn_10_7370(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g);
 int16_t fn_10_73a6(int16_t a, char *b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, char h, char i);
-void fn_10_73e2(void);
-void fn_10_740c(void);
-void fn_10_744c(int16_t a);
+void sound_start(void);
+void pump_sound(void);
+void play_sound(int16_t a);
 void fn_10_7480(int16_t a, int16_t b);
-void fn_10_754a(int16_t a, int16_t b, int16_t c, int16_t d);
+void play_sound_at(int16_t a, int16_t b, int16_t c, int16_t d);
 int16_t fn_10_7896(int16_t a, POINT pt);
 void fn_10_7944(int16_t a, int16_t b, int16_t c, int16_t d, LPCSTR e);
 void fn_10_7b48(void);
 void fn_10_7d58(int16_t x, int16_t y);
-void fn_10_7d8e(void);
-void fn_10_7db8(void);
+void sound_end_once(void);
+void free_sound_waves(void);
 int16_t fn_10_7dd4(int16_t *a, int16_t *b, int16_t *c, int16_t *d, int16_t *e, int16_t *f, int16_t *g, int16_t *h, int16_t i, int16_t j, int16_t k, int16_t l, int16_t *m, int16_t *n);
 void fn_10_7e1c(int16_t d);
 void fn_10_7f18(void);
@@ -2688,18 +2688,18 @@ int32_t fn_10_804c(int16_t a);
 int16_t fn_10_80a8(void);
 void fn_10_80dc(void);
 void fn_10_81b6(void);
-int16_t fn_10_82a2(int16_t a);
+int16_t run_ispace_dialog(int16_t a);
 int16_t fn_10_8568(int16_t a);
 void fn_10_8686(void);
 void fn_10_86a8(void);
-int16_t fn_10_86ca(void);
+int16_t image_height(void);
 void fn_10_86e2(int16_t i);
 void fn_10_87de(void);
 int16_t fn_10_885e(int16_t a);
 HBITMAP world_map(int16_t w, int16_t h, int16_t a, int16_t map, int16_t c, int16_t d, int16_t e);
 int16_t fn_10_946a(char *p);
-void fn_10_949c(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f);
-void fn_10_94c4(int16_t a, int16_t b, int32_t c, int16_t d, int16_t e, char *f);
+void draw_bevel(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f);
+void draw_letters(int16_t a, int16_t b, int32_t c, int16_t d, int16_t e, char *f);
 HBITMAP fn_10_9526(RECT *a, HGLOBAL b, int16_t c, int32_t d, int16_t e, int32_t f, int16_t g, int16_t h, int16_t i, int16_t x, int16_t y, int16_t k);
 void fn_10_9568(void);
 int16_t fn_10_9672(void);
@@ -2715,7 +2715,7 @@ void sprite_dc_restore(void);
 int16_t fn_10_a96c(void);
 void fn_11_0000(void);
 void fn_11_01e0(void);
-void fn_11_02f0(void);
+void destroy_panel_windows(void);
 void fn_11_0344(void);
 void fn_11_04a0(int16_t a);
 void fn_11_04ea(void);
@@ -2731,7 +2731,7 @@ void fn_11_1d7c(void);
 void fn_11_1ef6(int16_t force);
 int16_t fn_11_2120(void);
 void fn_11_2154(int16_t align, int32_t color, int16_t x, int16_t y, LPSTR s);
-LONG fn_11_22fa(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
+LONG info_wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 void fn_11_238e(HWND hwnd, HDC dc);
 void fn_11_2ce6(HDC dc, int16_t i);
 void fn_11_2dac(HDC dc, int16_t seg, int16_t on, int16_t i);
@@ -2837,7 +2837,7 @@ int16_t fn_13_1076(int16_t type, int16_t n);
 void fn_13_1318(int16_t type, int16_t n, int16_t t, int16_t k);
 void fn_13_16ac(int16_t n, WORD r);
 void spawn_gun_shot(int16_t s, int16_t k);
-void fn_13_218a(int16_t n, LPSTR out);
+void get_team_name(int16_t n, LPSTR out);
 int16_t fn_13_2206(void);
 void fn_13_24aa(int16_t w);
 int16_t fn_13_2688(int16_t i, int16_t j);
@@ -2860,23 +2860,23 @@ void fn_13_4710(int16_t k);
 void fn_13_498e(int16_t a, int16_t b);
 void fn_13_4ac4(int16_t a);
 void fn_13_4ba0(int16_t a, int16_t i, int16_t b);
-void fn_13_4eca(LPCSTR text);
+void debug_print(LPCSTR text);
 void fn_13_4eec(int16_t i, int16_t d);
-LRESULT fn_13_4f4e(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+LRESULT watch_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 void fn_13_50b0(HDC hdc, int16_t b);
 void fn_13_5460(HDC hdc, int16_t a, int16_t k, int16_t j, int16_t i, int16_t shift);
 void fn_13_54da(HDC hdc, int16_t a, int16_t k, int16_t j, int16_t i, int16_t shift);
 int16_t fn_13_563c(int16_t a, int16_t b); /* command_watch_ship [inferred] */
 void fn_13_57ac(void);
-void fn_13_5850(void);
-void fn_13_5878(void);
+void close_watch_window(void);
+void open_watch_window(void);
 void fn_13_58dc(HDC hdc, int16_t b);
 int16_t fn_13_59e8(int16_t k, int16_t i);
 void fn_13_5a6a(HDC hdc, int16_t x, int16_t y, int16_t s, int16_t k, int16_t w, int16_t b, int16_t c);
 void fn_13_5c22(HDC hdc, int16_t x, int16_t y, int16_t s, int16_t k, int16_t w, int16_t c);
-LRESULT fn_13_613a(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-void fn_13_6362(void);
-void fn_13_638a(void);
+LRESULT smart_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+void close_smart_window(void);
+void open_smart_window(void);
 void fn_13_6450(HDC hdc, int16_t b, int16_t c);
 int16_t fn_13_65f2(int16_t cmd);
 void fn_13_6716(int16_t i);
@@ -2923,7 +2923,7 @@ int16_t fn_14_31d0(int16_t a, LPSTR out);
 int16_t fn_14_3274(int16_t t, int16_t n);
 int16_t fn_14_3db6(void);
 int16_t fn_14_3eda(void);
-int16_t fn_14_4006(HFILE f, char *buf, uint32_t len);
+int16_t lread_all(HFILE f, char *buf, uint32_t len);
 void fn_14_4074(void);
 int16_t fn_14_40d8(int16_t n);
 void fn_14_421c(int16_t n);
@@ -2999,8 +2999,8 @@ int16_t fn_16_3e80(int16_t i);
 int16_t fn_16_3ece(int16_t i);
 int16_t fn_16_3f88(int16_t i);
 int16_t fn_16_4030(int16_t i, int16_t j);
-BOOL fn_16_4104(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
-BOOL fn_16_42a2(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
+BOOL ambulance_buy_dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
+BOOL ship_sell_dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
 void fn_16_43f2(HWND hDlg);
 void fn_16_44fa(HWND hDlg);
 void fn_16_4900(HWND hDlg);
@@ -3014,7 +3014,7 @@ void fn_16_5a8a(DRAWITEMSTRUCT *dis);
 void fn_16_5ada(DRAWITEMSTRUCT *dis);
 void fn_16_5b24(HWND hDlg);
 void fn_16_5db0(HWND hDlg);
-int16_t fn_16_5f0e(LPSTR a, LPSTR b);
+int16_t str_ends_with(LPSTR a, LPSTR b);
 void fn_16_5f78(int16_t i, int16_t v);
 void fn_16_614c(int16_t msg, int16_t b, int32_t c);
 int16_t fn_16_619e(void);
@@ -3022,7 +3022,7 @@ void fn_16_631c(void);
 void fn_16_638a(int16_t w, LPARAM lParam, int16_t flag);
 int16_t fn_16_64c8(void);
 void fn_16_64fa(void);
-void fn_16_68d6(HWND hwnd, int16_t id, int16_t id2);
+void message_box_ids(HWND hwnd, int16_t id, int16_t id2);
 void fn_16_6928(int16_t a);
 void fn_16_6afe(void);
 int16_t fn_16_71a2(int16_t i, int16_t j);
@@ -3060,7 +3060,7 @@ void fn_17_5008(void);
 void fn_17_51b0(void);
 void fn_17_55e2(int16_t n);
 void fn_17_56fe(int16_t i, LPSTR buf);
-LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+LRESULT help_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 void fn_17_6036(void);
 void fn_17_60d8(void);
 void fn_17_6116(void);
@@ -3077,10 +3077,10 @@ int16_t fn_17_75c6(int16_t n);
 void fn_17_7614(int16_t i);
 void fn_17_76e4(void);
 void fn_17_7b44(void);
-void fn_17_7ba6(int16_t n, LPSTR buf);
+void format_ordinal(int16_t n, LPSTR buf);
 void fn_17_7c2a(void);
 void fn_17_8270(void);
-BOOL fn_17_8418(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
+BOOL help_search_dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
 void fn_17_84ee(int16_t id, LPARAM lParam);
 void fn_17_8572(HWND hDlg);
 void fn_17_8874(HWND hDlg, int16_t ok);

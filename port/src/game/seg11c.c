@@ -36,7 +36,7 @@ void fn_11_7798(int16_t code, uint16_t pos)
         g_0a6c = 100;
     if (old != g_0a6c) {
         fn_11_33cc();
-        SetScrollPos(g_0a7a, SB_CTL, 600 - (int16_t)g_0a6c, TRUE);
+        SetScrollPos(radar_zoom_scrollbar, SB_CTL, 600 - (int16_t)g_0a6c, TRUE);
     }
 }
 
@@ -54,15 +54,15 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
     if (msg == WM_KEYUP && (wparam == VK_ESCAPE || (wparam == 'R' && !flow_interactive))) {
         if (g_9320 == 6 && !g_9eb5 && g_9eb4 && g_38c8[1] != ':'
             && wparam == VK_ESCAPE) {
-            fn_10_744c(0x14);
+            play_sound(0x14);
             g_9eb5 = 1;
             race_radar_background(0);
             for (i = g_9318 * 2; i < (int16_t)(g_9318 * 2 + g_9ea2 + g_9ea4); i++)
                 fn_12_3e98(i);
-            for (i = 0; i <= g_9316; i++) {
-                g_7090[i].f_148 = (char)0xfe;
-                VIEW(int32_t_u, g_7090[i].f_032.a, 0) = 12;
-                g_7090[i].f_03a = g_7090[i].f_036 = 2;
+            for (i = 0; i <= last_smart; i++) {
+                smarts[i].f_148 = (char)0xfe;
+                VIEW(int32_t_u, smarts[i].f_032.a, 0) = 12;
+                smarts[i].f_03a = smarts[i].f_036 = 2;
                 object_records[14][i].f_51 = 1;
             }
         } else if (flow_interactive && wparam == VK_ESCAPE) {
@@ -80,7 +80,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
         pause = 1;
     else
         pause = 0;
-    if ((g_7090[main_ship].f_084 > now_ms || object_records[g_9324][main_ship].f_18) && !pause)
+    if ((smarts[main_ship].f_084 > now_ms || object_records[g_9324][main_ship].f_18) && !pause)
         return;
     if (msg == 0x99e || GetKeyState(VK_CONTROL) & 0x8000)
         ctrl = 1;
@@ -103,15 +103,15 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                 handle_cheat_key(wparam);
             break;
         case VK_F12:
-            if (g_9134)
-                g_9134 = 0;
+            if (play_mode)
+                play_mode = 0;
             else if (g_9320 != 6 && !g_92e8 && fn_10_a96c()) {
-                g_9134 = 1;
+                play_mode = 1;
                 lstrcpy(g_8630, "");
                 fn_13_2f30(main_ship);
             }
             g_1038 = 1;
-            g_9378 = g_9134;
+            g_9378 = play_mode;
             PostMessage(main_window, 0x9a5, 0, 0L);
             break;
         case 'P':
@@ -119,16 +119,16 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                 g_1032 = 1;
             break;
         case VK_CAPITAL:
-            if (!g_9134) {
-                if (g_7090[main_ship].f_0e9)
+            if (!play_mode) {
+                if (smarts[main_ship].f_0e9)
                     fn_11_4b00(main_ship);
-                else if (g_7090[main_ship].f_0e7)
+                else if (smarts[main_ship].f_0e7)
                     fn_11_4c72(main_ship);
             }
             break;
         case VK_RETURN:
         case 'Z':
-            if (!g_9134)
+            if (!play_mode)
                 fn_11_ac86();
             break;
         }
@@ -145,7 +145,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                 if (!g_951c)
                     g_104c[0].a = 0;
                 else
-                    fn_10_744c(0x49);
+                    play_sound(0x49);
                 g_5018 = -1;
             }
             break;
@@ -161,7 +161,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             break;
         case VK_RETURN:
         case 'Z':
-            if (!g_9134 && g_7090[main_ship].f_0b8[g_7090[main_ship].f_018] == 0xd)
+            if (!play_mode && smarts[main_ship].f_0b8[smarts[main_ship].f_018] == 0xd)
                 fn_11_ac86();
             break;
         case 'H':
@@ -172,7 +172,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             else if (!ctrl && flow_interactive) {
                 if (fn_16_0b4e(main_ship))
                     fn_03_06ec(main_ship, 7, 0, 7);
-                else if ((int16_t)((u4 = LO16(g_7090[main_ship].f_0dc)) + g_7090[main_ship].f_0ce) < -300)
+                else if ((int16_t)((u4 = LO16(smarts[main_ship].f_0dc)) + smarts[main_ship].f_0ce) < -300)
                     fn_03_06ec(main_ship, 7, 0, 0x84);
                 else
                     fn_03_06ec(main_ship, 7, 0, 8);
@@ -206,7 +206,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             if (ctrl)
                 fn_13_8570(main_ship);
             if (alt)
-                fn_13_9a18(main_ship, LO16(g_7090[main_ship].f_03e), HI16(g_7090[main_ship].f_03e));
+                fn_13_9a18(main_ship, LO16(smarts[main_ship].f_03e), HI16(smarts[main_ship].f_03e));
             else if (!ctrl)
                 fn_13_a186();
             break;
@@ -221,7 +221,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                         found = i;
                     }
                 if (found >= 0)
-                    fn_10_754a(0x15, 2, found, 1);
+                    play_sound_at(0x15, 2, found, 1);
             } else if (!ctrl)
                 fn_13_a3c8();
             break;
@@ -235,8 +235,8 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                     ref = objref_of(fn_13_2206());
                     fn_03_00f4(main_ship, ref.type, ref.idx);
                 }
-                if (g_0a7c)
-                    PostMessage(g_0a7c, WM_PAINT, 0, 0L);
+                if (info_window_210)
+                    PostMessage(info_window_210, WM_PAINT, 0, 0L);
             } else
                 fn_11_772e(ctrl, 0);
             break;
@@ -264,15 +264,15 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
         case 'M':
             if (g_0a76 != 3) {
                 g_0a76 = 3;
-                if (g_0a7c)
-                    PostMessage(g_0a7c, WM_PAINT, 0, 0L);
+                if (info_window_210)
+                    PostMessage(info_window_210, WM_PAINT, 0, 0L);
             }
             break;
         case 'B':
             if (g_0a76 != 4)
                 g_0a76 = 4;
-            if (g_0a7c)
-                PostMessage(g_0a7c, WM_PAINT, 0, 0L);
+            if (info_window_210)
+                PostMessage(info_window_210, WM_PAINT, 0, 0L);
             break;
         case VK_TAB:
             fn_11_adf0();
@@ -285,7 +285,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             else if (ctrl)
                 fn_10_9a2a(1);
             else {
-                SetScrollPos(g_0a7a, SB_CTL,
+                SetScrollPos(radar_zoom_scrollbar, SB_CTL,
                     600 - (int16_t)(g_0a6c = g_0a6c + 8 > 500 ? 500 : g_0a6c + 8), TRUE);
                 fn_11_33cc();
             }
@@ -297,7 +297,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             else if (ctrl)
                 fn_10_9a2a(-1);
             else {
-                SetScrollPos(g_0a7a, SB_CTL,
+                SetScrollPos(radar_zoom_scrollbar, SB_CTL,
                     600 - (int16_t)(g_0a6c = g_0a6c - 8 < 100 ? 100 : g_0a6c - 8), TRUE);
                 fn_11_33cc();
             }

@@ -2,7 +2,7 @@
  * no 32-bit code from 8:3688 to 8:81f8 [inferred: one source file]. */
 #include "game.h"
 
-#define SC(n) ((int16_t)((n) << g_9156) >> 1)
+#define SC(n) ((n) << display_size >> 1)
 /* 0xad-byte records; lowest field seen at DS:96ea [inferred]. */
 
 /* 8:6a44 */
@@ -41,7 +41,7 @@ void fn_08_698a(int16_t a)
 
 /* Swap two ints. */
 /* 8:4d60 */
-void fn_08_4d60(int16_t *a, int16_t *b)
+void swap16(int16_t *a, int16_t *b)
 {
     int16_t t;
 
@@ -77,7 +77,7 @@ BOOL fn_08_7ba8(POINT pt)
 {
     RECT r;
 
-    SetRect(&r, -50, -50, LO16(g_90ea) + 50, HI16(g_90ea) + 50);
+    SetRect(&r, -50, -50, LO16(view_size) + 50, HI16(view_size) + 50);
     return PtInRect(&r, pt);
 }
 
@@ -107,7 +107,7 @@ void fn_08_7be8(int16_t a, int16_t b, int16_t c, int16_t d)
         g_5078 = g_5078 + g_0b0e[a] > 500000L ? 500000L : g_5078 + g_0b0e[a];
         g_1e58 += g_0b0e[a];
         if (a == g_9324)
-            g_5078 += (int16_t)(g_7090[b].f_0d8 * 2);
+            g_5078 += (int16_t)(smarts[b].f_0d8 * 2);
         if (a == 8 && object_records[8][b].f_54)
             g_5078 += g_0b0e[a];
     } else {
@@ -115,7 +115,7 @@ void fn_08_7be8(int16_t a, int16_t b, int16_t c, int16_t d)
         if (a == 8 && object_records[8][b].f_44 > 2000)
             g_5078 += (int16_t)(g_0b38[a] * c * 2);
         if (a == g_9324)
-            g_5078 += g_7090[b].f_0d8 / 8;
+            g_5078 += smarts[b].f_0d8 / 8;
     }
 }
 
@@ -171,7 +171,7 @@ void fn_08_804a(int16_t a, int16_t b, int16_t c)
             g_1e90[k].f_0c = 2;
             if (k > g_9434)
                 g_9434 = k;
-            if (g_6098[a].f_7a == g_9324 && g_7090[g_6098[a].f_7c].f_0e3)
+            if (g_6098[a].f_7a == g_9324 && smarts[g_6098[a].f_7c].f_0e3)
                 g_1e90[k].f_0e = 10;
             else
                 g_1e90[k].f_0e = 15;
@@ -291,16 +291,16 @@ int16_t fn_08_7d70(int16_t *p8, int16_t *p7, int16_t *p6, int16_t *p5,
     sum = a / 2 + b / 2;
     vx = *p8 - *p6;
     vy = *p7 - *p5;
-    d1 = fn_08_35d0(dx, dy);
+    d1 = approx_hypot(dx, dy);
     if (d1 == 0)
         d1 = 1;
-    if (fn_09_88ba(vx) < 10 && fn_09_88ba(vy) < 10) {
+    if (abs_int16(vx) < 10 && abs_int16(vy) < 10) {
         *p8 = *p6 - (int16_t)(dx * 15) / d1;
         *p7 = *p5 - (int16_t)(dy * 15) / d1;
         vx = *p8 - *p6;
         vy = *p7 - *p5;
     }
-    d2 = fn_08_35d0(vx, vy);
+    d2 = approx_hypot(vx, vy);
     if (d2 == 0)
         d2 = 1;
     l = (int32_t)vx * dx + (int32_t)vy * dy;
@@ -311,17 +311,17 @@ int16_t fn_08_7d70(int16_t *p8, int16_t *p7, int16_t *p6, int16_t *p5,
     uy = (int16_t)(vy * 100) / d2;
     if (vy > 0)
         r1 = (int16_t)((b / 2 - a / 2 - *p1 + *p3 + c) * 100)
-            / (1 > fn_09_88ba(uy) ? 1 : fn_09_88ba(uy));
+            / (1 > abs_int16(uy) ? 1 : abs_int16(uy));
     else
         r1 = (int16_t)((a / 2 - b / 2 - *p3 + *p1 + c) * 100)
-            / (1 > fn_09_88ba(uy) ? 1 : fn_09_88ba(uy));
+            / (1 > abs_int16(uy) ? 1 : abs_int16(uy));
     if (vx > 0)
         r2 = (int16_t)((b / 2 - a / 2 - *p2 + *p4 + c) * 100)
-            / (1 > fn_09_88ba(ux) ? 1 : fn_09_88ba(ux));
+            / (1 > abs_int16(ux) ? 1 : abs_int16(ux));
     else
         r2 = (int16_t)((a / 2 - b / 2 - *p4 + *p2 + c) * 100)
-            / (1 > fn_09_88ba(ux) ? 1 : fn_09_88ba(ux));
-    k = fn_09_88ba(r1) > fn_09_88ba(r2) ? r2 : r1;
+            / (1 > abs_int16(ux) ? 1 : abs_int16(ux));
+    k = abs_int16(r1) > abs_int16(r2) ? r2 : r1;
     /* dead stores: only their loads remain */
     l = (int32_t)b - (int32_t)a;
     u14 = *p3;
@@ -361,10 +361,10 @@ void fn_08_5ab0(int16_t j)
                 && !(t == g_9324 && i == g_952e && object_records[t][i].f_1a == 0)
                 && !(kind == -250 && t == st && i == si_)) {
                 d = fn_08_285a(&dy, &dx, pos, object_records[t][i].f_04);
-                d = (int16_t)(d * 2) >> g_9156;
-                dy = (int16_t)(dy * 2) >> g_9156;
-                dx = (int16_t)(dx * 2) >> g_9156;
-                if (subgame_active && g_90f4 == 6) {
+                d = (int16_t)(d * 2) >> display_size;
+                dy = (int16_t)(dy * 2) >> display_size;
+                dx = (int16_t)(dx * 2) >> display_size;
+                if (subgame_active && game_state == 6) {
                     d <<= 1;
                     dy <<= 1;
                     dx <<= 1;
@@ -429,9 +429,9 @@ int16_t fn_08_6afa(WORD a, WORD b)
         return 0;
     if (t2 == 10 && object_records[t2][i2].f_32 == t1 && object_records[t2][i2].f_34 == i1)
         return 0;
-    if (object_records[t1][i1].f_2e != 0 && (t1 != g_9324 || g_7090[i1].f_026[4] != 2))
+    if (object_records[t1][i1].f_2e != 0 && (t1 != g_9324 || smarts[i1].f_026[4] != 2))
         return 0;
-    if (object_records[t2][i2].f_2e != 0 && (t2 != g_9324 || g_7090[i2].f_026[4] != 2))
+    if (object_records[t2][i2].f_2e != 0 && (t2 != g_9324 || smarts[i2].f_026[4] != 2))
         return 0;
     if (t1 == 6 && g_6670[i1 + 4].r.right < 10 && g_6670[i1 + 4].r.left == t2 && g_6670[i1 + 4].r.top == i2)
         return 0;
@@ -504,7 +504,7 @@ int16_t fn_08_50aa(WORD r)
     t = HIBYTE(r);
     idx = LOBYTE(r);
     if (object_records[t][idx].f_1c == 0) {
-        if (g_9320 == 6 && object_records[t][idx].f_1a == 0 && g_9208 > 1) {
+        if (g_9320 == 6 && object_records[t][idx].f_1a == 0 && detail_level > 1) {
             object_records[t][idx].f_00 = fn_08_29ea(object_records[t][idx].f_04);
             SetRect(&g_5160, object_records[t][idx].f_00.x, object_records[t][idx].f_00.y,
                 object_records[t][idx].f_00.x + object_records[t][idx].f_22,
@@ -512,7 +512,7 @@ int16_t fn_08_50aa(WORD r)
             SetRect(&g_5148, object_records[t][idx].f_00.x - SC(70), object_records[t][idx].f_00.y - SC(70),
                 object_records[t][idx].f_00.x + object_records[t][idx].f_22 + SC(15),
                 object_records[t][idx].f_00.y + object_records[t][idx].f_22 + SC(15));
-            for (i = 0; i <= g_9316; i++) {
+            for (i = 0; i <= last_smart; i++) {
                 if (object_records[14][i].f_1a == 0 && object_records[14][i].f_18 == 0
                     && (t != 14 || idx != i)) {
                     object_records[14][i].f_00 = fn_08_29ea(object_records[14][i].f_04);
@@ -607,8 +607,8 @@ int16_t fn_08_3688(int16_t n)
         }
     }
     if (g_6098[n].f_7a == 14
-        && object_records[g_7090[g_6098[n].f_7c].f_032.a][g_7090[g_6098[n].f_7c].f_032.b].f_1a == 0) {
-        res = fn_08_6f3c(g_7090[g_6098[n].f_7c].f_032.a, g_7090[g_6098[n].f_7c].f_032.b, n, k);
+        && object_records[smarts[g_6098[n].f_7c].f_032.a][smarts[g_6098[n].f_7c].f_032.b].f_1a == 0) {
+        res = fn_08_6f3c(smarts[g_6098[n].f_7c].f_032.a, smarts[g_6098[n].f_7c].f_032.b, n, k);
         if (res == 2)
             return 2;
         if (res == 1)
@@ -660,11 +660,11 @@ int16_t fn_08_3688(int16_t n)
                     k = 23;
                 if (g_6098[n].f_7a == g_9324
                     && (g_6098[n].f_7c == main_ship
-                        || (g_96d2[g_7090[g_6098[n].f_7c].f_04e].f_38 == 7
-                            && g_7090[g_6098[n].f_7c].f_05e == 0)))
+                        || (g_96d2[smarts[g_6098[n].f_7c].f_04e].f_38 == 7
+                            && smarts[g_6098[n].f_7c].f_05e == 0)))
                     k <<= 1;
                 if (g_6098[n].f_7a == g_9324)
-                    k = (int16_t)(g_96d2[g_7090[g_6098[n].f_7c].f_04e].f_32 * k) / 250;
+                    k = (int16_t)(g_96d2[smarts[g_6098[n].f_7c].f_04e].f_32 * k) / 250;
                 g_943c = n;
                 g_944a = 16;
                 g_944e = 0;
@@ -676,12 +676,12 @@ int16_t fn_08_3688(int16_t n)
                     2, g_944c = g_943a = 30, k, 20000, &g_9436, &g_9438);
                 if (ok == 0)
                     break;
-                fn_10_754a(0x11, 30, n, 2);
+                play_sound_at(0x11, 30, n, 2);
                 g_6098[n].z[1][2] = a2a / 5;
                 g_6098[n].z[1][3] = a28 / 5;
                 g_6098[n].f_30[j][0] = (int16_t)(g_6098[n].x[j][0] * g_88cc / g_88c0.x);
                 g_6098[n].f_48[j][0] = (int16_t)(g_6098[n].y[j][0] * g_88cc / g_88c0.x);
-                if (g_9208 >= 2 && (int16_t)(k * g_9436) > 600)
+                if (detail_level >= 2 && (int16_t)(k * g_9436) > 600)
                     fn_08_804a(n, k * g_9436, j);
                 return 1;
             }
@@ -704,9 +704,9 @@ int16_t fn_08_3aec(int16_t n, int16_t s)
     int16_t res;
 
     if (g_6098[n].z[1][5] >= 0 && g_6098[n].z[1][4] > g_6098[n].z[1][5]) {
-        sz = ((int16_t)(g_9208 + 1) >> 1) + 3;
+        sz = ((int16_t)(detail_level + 1) >> 1) + 3;
         if (subgame_active != 0) {
-            w = g_9156 + 1;
+            w = display_size + 1;
             fn_18_4dc4(n);
         } else
             w = SC(2);
@@ -725,7 +725,7 @@ int16_t fn_08_3aec(int16_t n, int16_t s)
         }
         if ((res == 1 || (uint32_t)g_6098[n].f_90 == g_05cc) && g_05cc != 0) {
             if ((uint32_t)g_6098[n].f_90 == g_05cc) {
-                fn_10_754a(0x11, 0x1e, n, 2);
+                play_sound_at(0x11, 0x1e, n, 2);
                 g_6098[n].z[1][2] = g_6098[n].f_88;
                 g_6098[n].z[1][3] = g_6098[n].f_8a;
                 g_6098[n].f_30[0][0] += g_6098[n].z[1][2];
@@ -736,15 +736,15 @@ int16_t fn_08_3aec(int16_t n, int16_t s)
         }
         v = (int16_t)(g_6098[n].z[1][5] * 8) / g_6098[n].z[1][4];
         if (g_6098[n].f_7a == g_9324)
-            SelectObject(main_dc, g_3b4c[v + g_7090[g_6098[n].f_7c].f_0e3 * 10]);
+            SelectObject(main_dc, g_3b4c[v + smarts[g_6098[n].f_7c].f_0e3 * 10]);
         else
             SelectObject(main_dc, g_3b4c[v + 10]);
         for (j = 0; j < g_6098[n].count; j++) {
             if (VIEWP(int16_t_u *, g_6098[n].f_84, 0)[j] != 0) {
                 g_6098[n].x[j][0] += (int16_t)(object_records[g_6098[n].f_7a][g_6098[n].f_7c].f_0c * s) / -50;
                 g_6098[n].y[j][0] += (int16_t)(object_records[g_6098[n].f_7a][g_6098[n].f_7c].f_0e * s) / -50;
-                if ((g_6098[n].x[j][0] > 0 && g_6098[n].x[j][0] < LO16(g_90ea)
-                    && g_6098[n].y[j][0] > 0 && g_6098[n].y[j][0] < HI16(g_90ea))
+                if ((g_6098[n].x[j][0] > 0 && g_6098[n].x[j][0] < LO16(view_size)
+                    && g_6098[n].y[j][0] > 0 && g_6098[n].y[j][0] < HI16(view_size))
                     || subgame_active != 0)
                     PatBlt(main_dc, g_6098[n].x[j][0], g_6098[n].y[j][0], w, w, PATCOPY);
             }
@@ -818,7 +818,7 @@ void fn_08_3fbe(int16_t i)
                 return;
             if (g_1e90[i].f_00 == 1) {
                 g_5144 = g_5224[i];
-                fn_10_754a(0x45, 0, 0, 3);
+                play_sound_at(0x45, 0, 0, 3);
             }
         }
         if (g_1e90[i].f_0a <= 5) {
@@ -828,11 +828,11 @@ void fn_08_3fbe(int16_t i)
                 if (g_1e90[i].f_0a != -250) {
                     PatBlt(main_dc, g_5170[i].x - SC(26), g_5170[i].y - SC(26), SC(52), SC(52),
                            BLACKNESS);
-                    if (object_records[g_9324][main_ship].f_18 == 0 && g_951a == 0 && g_7090[main_ship].flag != 0)
+                    if (object_records[g_9324][main_ship].f_18 == 0 && g_951a == 0 && smarts[main_ship].flag != 0)
                         fn_07_1208();
                     if (g_1e90[i].f_06 == g_9324 && object_records[g_9324][g_1e90[i].f_08].f_18 == 0
                         && g_1e90[i].f_0a != 1)
-                        fn_10_754a(0x6a, g_9324, g_1e90[i].f_08, 1);
+                        play_sound_at(0x6a, g_9324, g_1e90[i].f_08, 1);
                     if (g_1e90[i].f_0a != 1) {
                         t = g_1e90[i].f_06;
                         k = g_1e90[i].f_08;
@@ -948,12 +948,12 @@ int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg)
     int16_t cls;
     (void)unused;
 
-    if (g_7090[i].f_147 == 1 && subgame_active == 0)
+    if (smarts[i].f_147 == 1 && subgame_active == 0)
         return 0;
     if (i == main_ship && g_104c[0].a != 0)
         return 0;
-    if (g_7090[i].flag == 0 && !(g_943a == g_9324 && i == g_943c) && g_943a != 11) {
-        if (g_7090[i].f_084 - 5500 < now_ms)
+    if (smarts[i].flag == 0 && !(g_943a == g_9324 && i == g_943c) && g_943a != 11) {
+        if (smarts[i].f_084 - 5500 < now_ms)
             fn_12_274a(g_9324, i);
         if (subgame_active != 0) {
             g_9530 = 6;
@@ -961,7 +961,7 @@ int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg)
         }
         return 0;
     }
-    cls = g_7090[i].f_04e;
+    cls = smarts[i].f_04e;
     dmg = (int16_t)(dmg * 7) / 8;
     if (i == main_ship) {
         dmg = (int16_t)((g_9000 + 6) * dmg) / 8;
@@ -981,7 +981,7 @@ int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg)
         sz = 2;
         if (g_6098[g_943c].f_7a == g_9324 && g_6098[g_943c].f_7c != i)
             fn_04_5e8e(i, g_6098[g_943c].f_7c, dmg, 1);
-        if (g_6098[g_943c].f_7a == g_9324 && g_6098[g_943c].f_7c == main_ship && g_9134 == 0
+        if (g_6098[g_943c].f_7a == g_9324 && g_6098[g_943c].f_7c == main_ship && play_mode == 0
             && i != main_ship) {
             g_943e = g_9324;
             g_9440 = i;
@@ -997,8 +997,8 @@ int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg)
         if (g_9320 == 6 && g_943a == 14)
             dmg /= 2;
     }
-    g_7090[i].f_14a = object_records[g_9324][i].f_04;
-    g_7090[i].f_14e = now_ms;
+    smarts[i].f_14a = object_records[g_9324][i].f_04;
+    smarts[i].f_14e = now_ms;
     dv.x = vx - object_records[g_9324][i].f_0c * 10;
     dv.y = object_records[g_9324][i].f_0e * 10 - vy;
     r.x = sz / 2 - object_records[g_9324][i].f_22 / 2 - object_records[g_9324][i].f_04.x + px;
@@ -1008,10 +1008,10 @@ int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg)
     else
         object_records[g_9324][i].f_26 = -1;
     if (g_0b0a != 0)
-        fn_10_754a(7, g_9324, i, 1);
-    if (g_7090[i].f_0ea != 0)
+        play_sound_at(7, g_9324, i, 1);
+    if (smarts[i].f_0ea != 0)
         object_records[g_9324][i].f_1e = max((int16_t)(dmg * 4) / 3, 1);
-    else if (g_7090[i].f_0e8 != 0)
+    else if (smarts[i].f_0e8 != 0)
         object_records[g_9324][i].f_1e = max((int16_t)(dmg * 3), 2);
     else
         object_records[g_9324][i].f_1e = max((int16_t)(dmg * 2), 1);
@@ -1020,59 +1020,59 @@ int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg)
     if (sz == 2) {
         for (k = 0; k < 4; k++) {
             dmg = object_records[g_9324][i].f_1e / VIEWP(int16_t_u *, g_96d2[cls].f_08, 0)[k];
-            if (g_7090[i].f_0d6 != -1)
-                dmg = (int16_t)(dmg * (10 - (g_6e24[g_7090[i].f_0d6].f_28 + 8)[k + 4])) / 10;
+            if (smarts[i].f_0d6 != -1)
+                dmg = (int16_t)(dmg * (10 - (g_6e24[smarts[i].f_0d6].f_28 + 8)[k + 4])) / 10;
             dmg = max(dmg, 1);
-            g_7090[i].f_026[k] -= dmg;
+            smarts[i].f_026[k] -= dmg;
         }
     } else {
         for (k = 0; k < 4; k++) {
             dmg = object_records[g_9324][i].f_1e / VIEWP(int16_t_u *, g_96d2[cls].f_10, 0)[k];
-            if (g_7090[i].f_0d6 != -1)
-                dmg = (int16_t)(dmg * (20 - (g_6e24[g_7090[i].f_0d6].f_28 + 8)[k + 4] * 3)) / 20;
+            if (smarts[i].f_0d6 != -1)
+                dmg = (int16_t)(dmg * (20 - (g_6e24[smarts[i].f_0d6].f_28 + 8)[k + 4] * 3)) / 20;
             dmg = max(dmg, 1);
-            g_7090[i].f_026[k] -= dmg;
+            smarts[i].f_026[k] -= dmg;
         }
     }
     for (k = 0; k < 4; k++)
-        g_7090[i].f_026[k] = max(g_7090[i].f_026[k], 0);
-    if (g_7090[i].f_026[3] == 0 && g_96d2[cls].f_28 == 3) {
-        if (g_7090[i].f_0ad != 0 || g_7090[i].f_0ac != 0) {
-            g_7090[i].f_010 = 0;
-            g_7090[i].f_0ea = 0;
-            if (g_7090[i].f_0ad != 0)
+        smarts[i].f_026[k] = max(smarts[i].f_026[k], 0);
+    if (smarts[i].f_026[3] == 0 && g_96d2[cls].f_28 == 3) {
+        if (smarts[i].f_0ad != 0 || smarts[i].f_0ac != 0) {
+            smarts[i].f_010 = 0;
+            smarts[i].f_0ea = 0;
+            if (smarts[i].f_0ad != 0)
                 fn_08_2cd8(i, 1);
-            if (g_7090[i].f_0ac != 0)
+            if (smarts[i].f_0ac != 0)
                 fn_08_2cd8(i, 0);
-            g_7090[i].f_020 = g_96d2[cls].f_2a - 14;
-            g_7090[i].f_022 = 7;
-            g_7090[i].f_024 = min(g_7090[i].f_024, 1);
-            g_7090[i].f_0e0 = 1;
+            smarts[i].f_020 = g_96d2[cls].f_2a - 14;
+            smarts[i].f_022 = 7;
+            smarts[i].f_024 = min(smarts[i].f_024, 1);
+            smarts[i].f_0e0 = 1;
         }
-    } else if (g_7090[i].f_026[3] < 50 && g_96d2[cls].f_28 == 3 && g_7090[i].f_0ac != 0
-               && g_7090[i].f_0ad != 0) {
-        g_7090[i].f_010 = 0;
-        g_7090[i].f_0ea = 0;
+    } else if (smarts[i].f_026[3] < 50 && g_96d2[cls].f_28 == 3 && smarts[i].f_0ac != 0
+               && smarts[i].f_0ad != 0) {
+        smarts[i].f_010 = 0;
+        smarts[i].f_0ea = 0;
         if (object_records[g_9324][i].f_26 == 1) {
             fn_08_2cd8(i, 1);
-            if (g_7090[i].f_024 == 2) {
-                g_7090[i].f_0e0 = 1;
-                g_7090[i].f_0e1 = 0;
+            if (smarts[i].f_024 == 2) {
+                smarts[i].f_0e0 = 1;
+                smarts[i].f_0e1 = 0;
             }
         } else {
             fn_08_2cd8(i, 0);
-            if (g_7090[i].f_024 == 2) {
-                g_7090[i].f_0e1 = 1;
-                g_7090[i].f_0e0 = 0;
+            if (smarts[i].f_024 == 2) {
+                smarts[i].f_0e1 = 1;
+                smarts[i].f_0e0 = 0;
             }
         }
         object_records[g_9324][i].f_26 = 0;
     }
-    if (g_7090[i].f_026[2] == 0 && g_96d2[cls].f_26 == 2 && g_7090[i].f_002 != 0) {
-        g_7090[i].f_002 = 0;
+    if (smarts[i].f_026[2] == 0 && g_96d2[cls].f_26 == 2 && smarts[i].f_002 != 0) {
+        smarts[i].f_002 = 0;
         fn_13_6716(i);
     }
-    if (g_7090[i].f_026[0] < 1 && !(g_943a == g_9324 && i == g_943c) && g_943a != 11) {
+    if (smarts[i].f_026[0] < 1 && !(g_943a == g_9324 && i == g_943c) && g_943a != 11) {
         self_destruct_ship(g_9324, i);
         for (k = 0; k < g_9406[2]; k++) {
             if (g_52ec[k].f_18.a == g_9324 && g_52ec[k].f_18.b == i) {
@@ -1111,10 +1111,10 @@ int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
         if (g_5a4c[g_944e].f_08 == g_944c && g_5a4c[g_944e].f_0a == g_9450)
             return -1;
         if (g_944c == g_9324)
-            fn_10_7944(g_96d2[g_7090[g_9450].f_04e].f_2e, g_944c, g_9450, 1,
-                       g_96d2[g_7090[g_9450].f_04e].f_93);
+            fn_10_7944(g_96d2[smarts[g_9450].f_04e].f_2e, g_944c, g_9450, 1,
+                       g_96d2[smarts[g_9450].f_04e].f_93);
         else
-            fn_10_754a(object_records[g_944c][g_9450].f_42, g_944c, g_9450, 1);
+            play_sound_at(object_records[g_944c][g_9450].f_42, g_944c, g_9450, 1);
         g_5a4c[g_944e].f_08 = g_944c;
         g_5a4c[g_944e].f_0a = g_9450;
     }
@@ -1122,10 +1122,10 @@ int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
         if (g_5a4c[g_9450].f_08 == g_944a && g_5a4c[g_9450].f_0a == g_944e)
             return -1;
         if (g_944a == g_9324)
-            fn_10_7944(g_96d2[g_7090[g_944e].f_04e].f_2e, g_944a, g_944e, 1,
-                       g_96d2[g_7090[g_944e].f_04e].f_93);
+            fn_10_7944(g_96d2[smarts[g_944e].f_04e].f_2e, g_944a, g_944e, 1,
+                       g_96d2[smarts[g_944e].f_04e].f_93);
         else
-            fn_10_754a(object_records[g_944a][g_944e].f_42, g_944a, g_944e, 1);
+            play_sound_at(object_records[g_944a][g_944e].f_42, g_944a, g_944e, 1);
         g_5a4c[g_9450].f_08 = g_944a;
         g_5a4c[g_9450].f_0a = g_944e;
     }
@@ -1147,12 +1147,12 @@ int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
             object_masses[0] *= 10;
         if (object_records[g_944a][g_944e].f_54 != 0)
             object_masses[0] = 20000;
-        if (g_944c == g_9324 && g_7090[g_9450].f_0ea == 0 && g_7090[g_9450].f_0e8 == 0
-            && g_96d2[g_7090[g_9450].f_04e].f_42 != 0 && object_records[g_944a][g_944e].f_53 != 0
+        if (g_944c == g_9324 && smarts[g_9450].f_0ea == 0 && smarts[g_9450].f_0e8 == 0
+            && g_96d2[smarts[g_9450].f_04e].f_42 != 0 && object_records[g_944a][g_944e].f_53 != 0
             && object_records[g_944a][g_944e].f_2f >= 0)
             return -1;
-        if (g_944a == g_9324 && g_7090[g_944e].f_0ea == 0 && g_7090[g_944e].f_0e8 == 0
-            && g_96d2[g_7090[g_944e].f_04e].f_42 != 0 && object_records[g_944c][g_9450].f_53 != 0
+        if (g_944a == g_9324 && smarts[g_944e].f_0ea == 0 && smarts[g_944e].f_0e8 == 0
+            && g_96d2[smarts[g_944e].f_04e].f_42 != 0 && object_records[g_944c][g_9450].f_53 != 0
             && object_records[g_944c][g_9450].f_2f >= 0)
             return -1;
         if (subgame_active == 0) {
@@ -1184,12 +1184,12 @@ int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
         object_masses[0] = m0;
         if (object_records[g_944a][g_944e].f_54 != 0)
             object_masses[0] = 20000;
-        if (g_944c == g_9324 && g_7090[g_9450].f_0ea == 0 && g_7090[g_9450].f_0e8 == 0
-            && g_96d2[g_7090[g_9450].f_04e].f_42 != 0 && object_records[g_944a][g_944e].f_53 != 0
+        if (g_944c == g_9324 && smarts[g_9450].f_0ea == 0 && smarts[g_9450].f_0e8 == 0
+            && g_96d2[smarts[g_9450].f_04e].f_42 != 0 && object_records[g_944a][g_944e].f_53 != 0
             && object_records[g_944a][g_944e].f_2f >= 0)
             return -1;
-        if (g_944a == g_9324 && g_7090[g_944e].f_0ea == 0 && g_7090[g_944e].f_0e8 == 0
-            && g_96d2[g_7090[g_944e].f_04e].f_42 != 0 && object_records[g_944c][g_9450].f_53 != 0
+        if (g_944a == g_9324 && smarts[g_944e].f_0ea == 0 && smarts[g_944e].f_0e8 == 0
+            && g_96d2[smarts[g_944e].f_04e].f_42 != 0 && object_records[g_944c][g_9450].f_53 != 0
             && object_records[g_944c][g_9450].f_2f >= 0)
             return -1;
         if (subgame_active == 0) {
@@ -1251,13 +1251,13 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
         if (dmg > 2000 && dmg < 3000) {
             dmg -= 2000;
             flag8 = 1;
-            if (stype == g_9324 && g_96d2[g_7090[sidx].f_04e].f_38 == 7)
+            if (stype == g_9324 && g_96d2[smarts[sidx].f_04e].f_38 == 7)
                 dmg = 1;
         }
         if (dmg == -1)
             return 0;
-        if (g_7090[main_ship].f_01c > 2 && stype == g_9324 && sidx == main_ship
-            && (type == g_934a || type == 8 || type == 9) && g_9134 < 2) {
+        if (smarts[main_ship].f_01c > 2 && stype == g_9324 && sidx == main_ship
+            && (type == g_934a || type == 8 || type == 9) && play_mode < 2) {
             fn_03_06ec(main_ship, 7, 0, 13);
             report_crime(main_ship, 9);
         }
@@ -1290,7 +1290,7 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
             otype = g_6670[sidx + 4].r.left;
             oidx = g_6670[sidx + 4].r.top;
             if (g_2f4c[g_6670[sidx + 4].f_04.x].f_2c == 6 && type == g_9324
-                && g_2f4c[(int)g_7090[idx].f_0b8[g_7090[idx].f_018]].f_2c == 6)
+                && g_2f4c[(int)smarts[idx].f_0b8[smarts[idx].f_018]].f_2c == 6)
                 ok = 0;
         }
         if (stype == 10 || object_records[stype][sidx].f_32 != -1) {
@@ -1303,11 +1303,11 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
         }
         if (otype == 9 || otype == 2 || otype == g_9324) {
             if (otype == g_9324) {
-                if (g_7090[oidx].f_038 == 1 && g_7090[oidx].f_032.a == type && g_7090[oidx].f_032.b == idx)
-                    g_7090[oidx].f_0a4 = now_ms;
-                for (k = 0; k <= g_9316; k++)
-                    if (k != oidx && g_7090[k].flag && g_7090[k].f_032.a == type
-                        && g_7090[k].f_032.b == idx && g_7090[k].f_038 == 1)
+                if (smarts[oidx].f_038 == 1 && smarts[oidx].f_032.a == type && smarts[oidx].f_032.b == idx)
+                    smarts[oidx].f_0a4 = now_ms;
+                for (k = 0; k <= last_smart; k++)
+                    if (k != oidx && smarts[k].flag && smarts[k].f_032.a == type
+                        && smarts[k].f_032.b == idx && smarts[k].f_038 == 1)
                         fn_13_2714(k, oidx, 5, 10, 0, -1);
             }
             if ((type == g_9324 || type == 0) && g_0b0c
@@ -1319,7 +1319,7 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
                 if (otype == g_9324 && type == g_9324) {
                     if (stype != g_9324 || flag8)
                         fn_04_5e8e(idx, oidx, dmg, 1);
-                    if (oidx == main_ship && g_7090[idx].f_038 == 4 && g_7090[idx].f_032.b == oidx)
+                    if (oidx == main_ship && smarts[idx].f_038 == 4 && smarts[idx].f_032.b == oidx)
                         g_9432 += dmg;
                     fn_04_7d36(oidx, idx, dmg);
                 }
@@ -1344,15 +1344,15 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
         if (object_records[type][idx].f_53) {
             if (stype == 2)
                 ok = 0;
-            if (stype == g_9324 && g_7090[sidx].f_010 < 6 && g_96d2[g_7090[sidx].f_04e].f_42
-                && g_7090[sidx].f_0e8 == 0 && object_records[type][idx].f_2f >= 0 && !neg && !flag8)
+            if (stype == g_9324 && smarts[sidx].f_010 < 6 && g_96d2[smarts[sidx].f_04e].f_42
+                && smarts[sidx].f_0e8 == 0 && object_records[type][idx].f_2f >= 0 && !neg && !flag8)
                 ok = 0;
             if (flag8 && otype == 9)
                 ok = 1;
         }
-        if (type == 11 && stype == g_9324 && g_8560[idx].f_0a == sidx && g_7090[sidx].flag == 0)
+        if (type == 11 && stype == g_9324 && g_8560[idx].f_0a == sidx && smarts[sidx].flag == 0)
             ok = 0;
-        if (type == g_9324 && g_7090[idx].flag == 0 && stype == 11 && g_8560[sidx].f_0a == idx)
+        if (type == g_9324 && smarts[idx].flag == 0 && stype == 11 && g_8560[sidx].f_0a == idx)
             ok = 0;
         if (type == 2 && ((g_52ec[idx].f_18.a == stype && g_52ec[idx].f_18.b == sidx) || stype == 2))
             ok = 0;
@@ -1367,7 +1367,7 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
         otype = stype;
     if (ok) {
         if (type != g_9324)
-            fn_10_754a(object_records[type][idx].f_42, type, idx, 1);
+            play_sound_at(object_records[type][idx].f_42, type, idx, 1);
         ret = object_records[type][idx].f_5e(type, idx, dmg);
         if (otype == g_9324 && oidx == main_ship && !(type == g_9324 && idx == main_ship))
             fn_08_7be8(type, idx, dmg, ret);
@@ -1376,39 +1376,39 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
                 fn_08_7ce0(type, idx, dmg, ret);
             v = 0;
             if (otype == g_9324) {
-                if (stype != 10 && g_7090[oidx].f_032.a == type && g_7090[oidx].f_032.b == idx
-                    && g_7090[oidx].f_038 == 1) {
+                if (stype != 10 && smarts[oidx].f_032.a == type && smarts[oidx].f_032.b == idx
+                    && smarts[oidx].f_038 == 1) {
                     if (type == 0 && object_records[0][idx].f_53 == 1)
                         report_crime(oidx, 1);
                     if (type == 8 && g_3d50[idx].f_0a == 16)
                         report_crime(oidx, 6);
                 }
-                if (g_7090[oidx].f_052 >= 2 && g_7090[oidx].f_052 <= 4
-                    && g_7090[oidx].f_058 != oidx && g_7090[oidx].f_054 == type && g_0b0c) {
+                if (smarts[oidx].f_052 >= 2 && smarts[oidx].f_052 <= 4
+                    && smarts[oidx].f_058 != oidx && smarts[oidx].f_054 == type && g_0b0c) {
                     if (type == 9) {
-                        fn_03_06ec(oidx, g_9324, g_7090[oidx].f_058, 0x75);
-                        fn_13_2714(g_7090[oidx].f_058, oidx, 15, 40, 0, 6);
-                        if (g_9134 == 0 || (oidx != main_ship && flow_interactive == 0))
-                            g_7090[oidx].f_052 = 0;
+                        fn_03_06ec(oidx, g_9324, smarts[oidx].f_058, 0x75);
+                        fn_13_2714(smarts[oidx].f_058, oidx, 15, 40, 0, 6);
+                        if (play_mode == 0 || (oidx != main_ship && flow_interactive == 0))
+                            smarts[oidx].f_052 = 0;
                         v = 1;
-                    } else if (g_7090[oidx].f_056 == idx) {
-                        fn_03_06ec(oidx, g_9324, g_7090[oidx].f_058, 0x76);
-                        fn_13_2714(g_7090[oidx].f_058, oidx, 50, 90, 0, 6);
-                        if (g_9134 == 0 || (oidx != main_ship && flow_interactive == 0))
-                            g_7090[oidx].f_052 = 0;
+                    } else if (smarts[oidx].f_056 == idx) {
+                        fn_03_06ec(oidx, g_9324, smarts[oidx].f_058, 0x76);
+                        fn_13_2714(smarts[oidx].f_058, oidx, 50, 90, 0, 6);
+                        if (play_mode == 0 || (oidx != main_ship && flow_interactive == 0))
+                            smarts[oidx].f_052 = 0;
                         v = 1;
                     }
-                } else if (g_7090[oidx].f_052 == 1 && type == g_9324) {
-                    if (g_7090[idx].f_032.a == g_9324 && g_7090[oidx].f_058 == g_7090[idx].f_032.b
-                        && g_7090[idx].f_038 == 1) {
-                        fn_03_06ec(oidx, g_9324, g_7090[oidx].f_058, 0x77);
-                        fn_13_2714(g_7090[oidx].f_058, oidx, 60, 120, 0, 8);
+                } else if (smarts[oidx].f_052 == 1 && type == g_9324) {
+                    if (smarts[idx].f_032.a == g_9324 && smarts[oidx].f_058 == smarts[idx].f_032.b
+                        && smarts[idx].f_038 == 1) {
+                        fn_03_06ec(oidx, g_9324, smarts[oidx].f_058, 0x77);
+                        fn_13_2714(smarts[oidx].f_058, oidx, 60, 120, 0, 8);
                         v = 1;
                     }
                 } else {
-                    for (j = 0; j <= g_9316; j++)
-                        if (j != oidx && g_7090[j].flag && g_7090[j].f_032.a == type
-                            && g_7090[j].f_032.b == idx && g_7090[j].f_038 == 1) {
+                    for (j = 0; j <= last_smart; j++)
+                        if (j != oidx && smarts[j].flag && smarts[j].f_032.a == type
+                            && smarts[j].f_032.b == idx && smarts[j].f_038 == 1) {
                             fn_13_2714(j, oidx, 30, 50, 0, 6);
                             fn_03_06ec(oidx, g_9324, j, 0x77);
                         }
@@ -1432,34 +1432,34 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
                 if (oidx == main_ship)
                     g_9432 += 200;
                 fn_13_2714(idx, oidx, -50, -150, 1, -1);
-                for (j = 0; j < g_9316; j++)
+                for (j = 0; j < last_smart; j++)
                     if (fn_13_2688(j, idx) > 0)
                         fn_13_2e60(j, oidx, 4);
             }
             if (type == g_9324)
                 fn_04_7636(idx, otype, oidx, v);
-            g_7090[main_ship].f_156 = now_ms - 1;
+            smarts[main_ship].f_156 = now_ms - 1;
         }
     }
     fn_08_99ce(type, idx, otype, oidx);
     if (type == g_9324) {
-        if (ok && g_7090[idx].flag) {
-            g_7090[idx].f_0e2 = 1;
+        if (ok && smarts[idx].flag) {
+            smarts[idx].f_0e2 = 1;
             if (object_records[type][idx].f_26 == 0)
                 object_records[type][idx].f_26 = 1;
             if (flag8)
-                g_7090[idx].f_084 = max((int16_t)(dmg * 25), 900) + now_ms;
+                smarts[idx].f_084 = max((int16_t)(dmg * 25), 900) + now_ms;
             else if (stype == 8 && g_3d50[sidx].f_0a == -3)
-                g_7090[idx].f_084 = max((int16_t)(dmg * 6), 300) + now_ms;
+                smarts[idx].f_084 = max((int16_t)(dmg * 6), 300) + now_ms;
             else {
                 v = max((int16_t)(dmg * 12), 600);
                 if (subgame_active) {
-                    if (g_90f4 == 1)
+                    if (game_state == 1)
                         v = (int16_t)((g_a198 + 3) * v) / 6;
                     else
                         v = (int16_t)(v * (g_a198 + 3)) / 12;
                 }
-                g_7090[idx].f_084 = v + now_ms;
+                smarts[idx].f_084 = v + now_ms;
             }
         }
     } else if (type == 8) {
@@ -1499,7 +1499,7 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
         object_records[t][i].f_55[n]--;
         return 0;
     }
-    if (object_records[t][i].f_2e && (t != g_9324 || g_7090[i].f_026[4] != 2))
+    if (object_records[t][i].f_2e && (t != g_9324 || smarts[i].f_026[4] != 2))
         return 0;
     otype = g_6098[n].f_7a;
     oidx = g_6098[n].f_7c;
@@ -1515,18 +1515,18 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
             else {
                 /* hit = 0 in each leaf: makes CL keep the else arm's copy
                  * of the merged f55 store (layout only) */
-                if ((int16_t)(-25 << g_9156) > d.x || (int16_t)(40 << g_9156) < d.x
-                    || (int16_t)(-25 << g_9156) > d.y || (int16_t)(40 << g_9156) < d.y) {
-                    dist = fn_08_35d0((int16_t)(object_records[t][i].f_22 / 2 + d.x), (int16_t)(object_records[t][i].f_22 / 2 + d.y)) - 5;
+                if ((int16_t)(-25 << display_size) > d.x || (int16_t)(40 << display_size) < d.x
+                    || (int16_t)(-25 << display_size) > d.y || (int16_t)(40 << display_size) < d.y) {
+                    dist = approx_hypot((int16_t)(object_records[t][i].f_22 / 2 + d.x), (int16_t)(object_records[t][i].f_22 / 2 + d.y)) - 5;
                     if (dist == 0)
                         dist = 1;
                     l = (int16_t)((object_records[t][i].f_0e / 5 - g_6098[n].z[1][3]) * d.y
                          + (object_records[t][i].f_0c / 5 - g_6098[n].z[1][2]) * d.x) / (int16_t)(dist * 8);
                     if (l > 0) {
-                        object_records[t][i].f_55[n] = (char)(dist / l / (int16_t)(g_9208 + 2));
+                        object_records[t][i].f_55[n] = (char)(dist / l / (int16_t)(detail_level + 2));
                         hit = 0;
                     } else {
-                        object_records[t][i].f_55[n] = dist / (int16_t)((g_9208 + 4) * 10) - g_9208 + 10;
+                        object_records[t][i].f_55[n] = dist / (int16_t)((detail_level + 4) * 10) - detail_level + 10;
                         hit = 0;
                     }
                 } else {
@@ -1540,15 +1540,15 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                     k = 23;
                 if (g_6098[n].f_7a == g_9324 && g_6098[n].f_7c == main_ship)
                     k = (int16_t)(k * 3) / 2;
-                else if (g_6098[n].f_7a == g_9324 && g_96d2[g_7090[g_6098[n].f_7c].f_04e].f_38 == 7
-                         && g_7090[g_6098[n].f_7c].f_05e == 0)
+                else if (g_6098[n].f_7a == g_9324 && g_96d2[smarts[g_6098[n].f_7c].f_04e].f_38 == 7
+                         && smarts[g_6098[n].f_7c].f_05e == 0)
                     k = (int16_t)(k * 5) / 2;
                 if (g_6098[n].f_7a == g_9324)
-                    k = (int16_t)(g_96d2[g_7090[g_6098[n].f_7c].f_04e].f_32 * k) / 250;
+                    k = (int16_t)(g_96d2[smarts[g_6098[n].f_7c].f_04e].f_32 * k) / 250;
                 if (g_92e8 && oidx != main_ship)
                     k *= 3;
-                if (g_6098[n].f_7a == g_9324 && g_7090[g_6098[n].f_7c].f_0d6 != -1)
-                    k = (int16_t)(((g_6e24[g_7090[g_6098[n].f_7c].f_0d6].f_28 + 8)[2] + 5) * k * 20) / 100;
+                if (g_6098[n].f_7a == g_9324 && smarts[g_6098[n].f_7c].f_0d6 != -1)
+                    k = (int16_t)(((g_6e24[smarts[g_6098[n].f_7c].f_0d6].f_28 + 8)[2] + 5) * k * 20) / 100;
                 g_944a = t;
                 g_944e = i;
                 g_943a = 30;
@@ -1592,15 +1592,15 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                     g_6098[n].z[1][3] = c.y / 5;
                     if (t == 4 || (t == 8 && g_3d50[i].f_1c == 2
                         && (g_4d90[g_3d50[i].f_30].f_03 == 5 || g_4d90[g_3d50[i].f_30].f_03 == 4)))
-                        fn_10_754a(30, t, i, 1);
+                        play_sound_at(30, t, i, 1);
                     else
-                        fn_10_754a(0x11, 30, n, 2);
+                        play_sound_at(0x11, 30, n, 2);
                     if (otype == g_9324) {
-                        if (g_7090[oidx].f_038 == 1 && g_7090[oidx].f_032.a == t && g_7090[oidx].f_032.b == i)
-                            g_7090[oidx].f_0a4 = now_ms;
-                        for (m = 0; m <= g_9316; m++)
-                            if (m != oidx && g_7090[m].flag && g_7090[m].f_032.a == t
-                                && g_7090[m].f_032.b == i && g_7090[m].f_038 == 1)
+                        if (smarts[oidx].f_038 == 1 && smarts[oidx].f_032.a == t && smarts[oidx].f_032.b == i)
+                            smarts[oidx].f_0a4 = now_ms;
+                        for (m = 0; m <= last_smart; m++)
+                            if (m != oidx && smarts[m].flag && smarts[m].f_032.a == t
+                                && smarts[m].f_032.b == i && smarts[m].f_038 == 1)
                                 fn_13_2714(m, oidx, 5, 10, 0, -1);
                     }
                     if (otype == g_9324 && t == g_9324)
@@ -1611,49 +1611,49 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                         g_943e = t;
                         if (t == g_9324 || t == g_934a || t == 8 || (t == 0 && object_records[0][i].f_53 == 1))
                             g_9432 += g_9438 / 3;
-                        if (t == g_9324 && g_7090[i].f_038 == 4 && g_7090[i].f_032.b == main_ship)
+                        if (t == g_9324 && smarts[i].f_038 == 4 && smarts[i].f_032.b == main_ship)
                             g_9432 += g_9438 / 2;
                     }
                     ret = object_records[t][i].f_5e(t, i, g_9438);
-                    if (ret == 0 && g_9208 >= 2 && (int16_t)(k * g_9436) > 600)
+                    if (ret == 0 && detail_level >= 2 && (int16_t)(k * g_9436) > 600)
                         fn_08_804a(n, k * g_9436, j);
                     fn_08_99ce(t, i, otype, oidx);
                     if (t == 15)
                         fn_18_3f02(g_6098[n].f_30[j][0], g_6098[n].f_48[j][0], g_9438);
                     v = 0;
                     if (ret && otype == g_9324) {
-                        if (t == 0 && object_records[0][i].f_53 == 1 && g_7090[oidx].f_032.a == 0
-                            && g_7090[oidx].f_032.b == i && g_7090[oidx].f_038 == 1)
+                        if (t == 0 && object_records[0][i].f_53 == 1 && smarts[oidx].f_032.a == 0
+                            && smarts[oidx].f_032.b == i && smarts[oidx].f_038 == 1)
                             report_crime(oidx, 1);
-                        if (t == 8 && g_3d50[i].f_0a == 16 && g_7090[oidx].f_032.a == 8
-                            && g_7090[oidx].f_032.b == i && g_7090[oidx].f_038 == 1)
+                        if (t == 8 && g_3d50[i].f_0a == 16 && smarts[oidx].f_032.a == 8
+                            && smarts[oidx].f_032.b == i && smarts[oidx].f_038 == 1)
                             report_crime(oidx, 6);
-                        if (g_7090[oidx].f_052 >= 2 && g_7090[oidx].f_052 <= 4 && g_7090[oidx].f_058 != oidx
-                            && g_7090[oidx].f_054 == t) {
+                        if (smarts[oidx].f_052 >= 2 && smarts[oidx].f_052 <= 4 && smarts[oidx].f_058 != oidx
+                            && smarts[oidx].f_054 == t) {
                             if (t == 9) {
-                                fn_03_06ec(oidx, g_9324, g_7090[oidx].f_058, 0x75);
-                                fn_13_2714(g_7090[oidx].f_058, oidx, 15, 45, 0, 6);
-                                if (g_9134 == 0 || (oidx != main_ship && flow_interactive == 0))
-                                    g_7090[oidx].f_052 = 0;
+                                fn_03_06ec(oidx, g_9324, smarts[oidx].f_058, 0x75);
+                                fn_13_2714(smarts[oidx].f_058, oidx, 15, 45, 0, 6);
+                                if (play_mode == 0 || (oidx != main_ship && flow_interactive == 0))
+                                    smarts[oidx].f_052 = 0;
                                 v = 1;
-                            } else if (g_7090[oidx].f_056 == i) {
-                                fn_03_06ec(oidx, g_9324, g_7090[oidx].f_058, 0x76);
-                                fn_13_2714(g_7090[oidx].f_058, oidx, 40, 90, 0, 6);
-                                if (g_9134 == 0 || (oidx != main_ship && flow_interactive == 0))
-                                    g_7090[oidx].f_052 = 0;
+                            } else if (smarts[oidx].f_056 == i) {
+                                fn_03_06ec(oidx, g_9324, smarts[oidx].f_058, 0x76);
+                                fn_13_2714(smarts[oidx].f_058, oidx, 40, 90, 0, 6);
+                                if (play_mode == 0 || (oidx != main_ship && flow_interactive == 0))
+                                    smarts[oidx].f_052 = 0;
                                 v = 1;
                             }
-                        } else if ((g_7090[oidx].f_052 == 1 || g_7090[oidx].f_052 == 5) && t == g_9324) {
-                            if (g_7090[i].f_032.a == g_9324 && g_7090[oidx].f_058 == g_7090[i].f_032.b
-                                && g_7090[i].f_038 == 1) {
-                                fn_03_06ec(oidx, g_9324, g_7090[oidx].f_058, 0x77);
-                                fn_13_2714(g_7090[oidx].f_058, oidx, 60, 120, 0, 8);
+                        } else if ((smarts[oidx].f_052 == 1 || smarts[oidx].f_052 == 5) && t == g_9324) {
+                            if (smarts[i].f_032.a == g_9324 && smarts[oidx].f_058 == smarts[i].f_032.b
+                                && smarts[i].f_038 == 1) {
+                                fn_03_06ec(oidx, g_9324, smarts[oidx].f_058, 0x77);
+                                fn_13_2714(smarts[oidx].f_058, oidx, 60, 120, 0, 8);
                                 v = 1;
                             }
                         } else {
-                            for (m = 0; m <= g_9316; m++)
-                                if (m != oidx && g_7090[m].flag && g_7090[m].f_032.a == t
-                                    && g_7090[m].f_032.b == i && g_7090[m].f_038 == 1) {
+                            for (m = 0; m <= last_smart; m++)
+                                if (m != oidx && smarts[m].flag && smarts[m].f_032.a == t
+                                    && smarts[m].f_032.b == i && smarts[m].f_038 == 1) {
                                     fn_13_2714(m, oidx, 25, 40, 0, 6);
                                     fn_03_06ec(oidx, g_9324, m, 0x77);
                                 }
@@ -1673,18 +1673,18 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                             g_9432 += 200;
                     }
                     if (ret)
-                        g_7090[main_ship].f_156 = now_ms - 1;
+                        smarts[main_ship].f_156 = now_ms - 1;
                     if (otype == g_9324 && oidx == main_ship)
                         fn_08_7be8(t, i, g_9438, ret);
                     if (ret && t == 9 && otype == g_9324 && v == 0)
                         fn_03_06ec(oidx, 7, 0, 0x5b);
-                    if (t == g_9324 && g_7090[i].flag) {
+                    if (t == g_9324 && smarts[i].flag) {
                         if (g_92e8 && i != main_ship)
                             g_9438 /= 2;
-                        g_7090[i].f_0e2 = 1;
+                        smarts[i].f_0e2 = 1;
                         if (object_records[t][i].f_26 == 0)
                             object_records[t][i].f_26 = 1;
-                        g_7090[i].f_084 = (int16_t)(g_9438 * 12) + now_ms;
+                        smarts[i].f_084 = (int16_t)(g_9438 * 12) + now_ms;
                     } else if (t == 8)
                         g_3d50[i].f_04 = (int16_t)(g_9438 * 120) + now_ms;
                     if (ret)

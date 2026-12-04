@@ -196,6 +196,14 @@ Checks that need a person, real hardware or the original game. Items move to
 - [ ] Scope the ideas from smashport (per-user save folder, file check at
       setup, settings menu, remapping, display filters, replays).
 
+## Names you might confirm
+Left as addresses because the code alone doesn't prove them:
+- DS:2f4c: 0x50-byte records, probably weapon definitions (names such as
+  TARGETTING MISSILE, DEATH HEAD, FIRE DEMON; indexed by a ship's slots).
+- DS:9324: an object type, 14 normally and 0x14 in the Inner Demon.
+- DS:8f70: INI QuickIntro, but also set elsewhere.
+- DS:90f8: set by the DEMO / PLAY command line.
+
 ## Done
 - Esc on the right-button menu in a wave no longer asks to leave the wave
   (the menu takes the key-up).

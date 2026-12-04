@@ -1,18 +1,18 @@
 /* INSPACE.EXE segment 17 (selector 1080). */
 #include "game.h"
 
-#define SC(n) ((int16_t)((n) << g_9156) >> 1)     /* zoom scaling */
+#define SC(n) ((n) << display_size >> 1)     /* zoom scaling */
 
 /* 17:306e */
 void fn_17_306e(void)
 {
-    if (g_948e) {
-        if (g_6078) {
-            GlobalUnlock(g_948e);
-            g_6078 = 0;
+    if (text_buf_handle) {
+        if (text_buf) {
+            GlobalUnlock(text_buf_handle);
+            text_buf = 0;
         }
-        GlobalFree(g_948e);
-        g_948e = 0;
+        GlobalFree(text_buf_handle);
+        text_buf_handle = 0;
     }
 }
 
@@ -50,13 +50,13 @@ void fn_17_8e60(int16_t i, LPSTR buf)
     int16_t a;
     int16_t c;
 
-    if (g_7090[i].f_0d6 >= 0) {
-        lstrcpy(buf, g_6e24[g_7090[i].f_0d6].f_65);
+    if (smarts[i].f_0d6 >= 0) {
+        lstrcpy(buf, g_6e24[smarts[i].f_0d6].f_65);
     } else {
-        a = g_7090[i].f_05e;
+        a = smarts[i].f_05e;
         LoadString(lang_module, 0x314, buf, 40);
         c = (int16_t)((i * 2 + 3) * (a + 2) * (i + 6) * (i + 7) * 2) / (int16_t)(a + 3) + 956;
-        fn_06_0f1a(c, tmp);
+        int_to_str(c, tmp);
         lstrcat(buf, " ");
         lstrcat(buf, tmp);
     }
@@ -71,7 +71,7 @@ void fn_17_14fc(void)
     HPALETTE oldpal;
     int16_t n;
 
-    if (g_9460)
+    if (help_window)
         n = (int16_t)(g_9468 - 1) / 2;
     else
         n = g_9322;
@@ -101,7 +101,7 @@ void fn_17_7614(int16_t i)
         id = 0x820;
     else
         id = 0x821;
-    format_string(g_6078, 0xbd1, 1, g_4d90[g_4ed4[i]].f_12 + 10000, g_4d90[g_4ed4[i]].f_02,
+    format_string(text_buf, 0xbd1, 1, g_4d90[g_4ed4[i]].f_12 + 10000, g_4d90[g_4ed4[i]].f_02,
                0x819, 0x818, g_4d90[g_4ed4[i]].f_03 <= 0, g_4d90[g_4ed4[i]].f_03 > 0,
                g_4d90[g_4ed4[i]].f_03 == 1, g_2f4c[(int)g_4d90[g_4ed4[i]].f_03].f_08, 0x81d,
                g_4d90[g_4ed4[i]].f_12 + 10000, id);
@@ -127,13 +127,13 @@ int16_t fn_17_108c(int16_t reset)
         fn_17_458e();
         break;
     case 1:
-        if (g_9460 && g_9474) {
+        if (help_window && g_9474) {
             g_9474 = 0;
             g_5000 = g_6084.left + 20;
         g_5002 = g_6084.bottom - 40;
             fn_17_458e();
             fn_17_2c5a(1, 1);
-        } else if (fn_17_2c5a(0, 0) == 2 && !g_9460)
+        } else if (fn_17_2c5a(0, 0) == 2 && !help_window)
             g_9462++;
         break;
     case 2:
@@ -164,13 +164,13 @@ int16_t fn_17_1174(int16_t reset)
         fn_17_51b0();
         break;
     case 1:
-        if (g_9460 && g_9474) {
+        if (help_window && g_9474) {
             g_9474 = 0;
             g_5000 = g_6084.right - 280;
         g_5002 = g_6084.top + 60;
             fn_17_51b0();
             fn_17_2c5a(1, 1);
-        } else if (fn_17_2c5a(0, 0) == 2 && !g_9460)
+        } else if (fn_17_2c5a(0, 0) == 2 && !help_window)
             g_9462++;
         break;
     case 2:
@@ -191,7 +191,7 @@ void fn_17_4204(void)
     int16_t k;
     int16_t v;
 
-    k = g_96d2[g_7090[main_ship].f_04e].f_38;
+    k = g_96d2[smarts[main_ship].f_04e].f_38;
     for (i = 0; i < 3; i++)
         cnt[i] = 0;
     for (i = 0; i < 8; i++) {
@@ -206,8 +206,8 @@ void fn_17_4204(void)
         else
             cnt[2]++;
     }
-    fn_13_218a(g_96d2[g_7090[main_ship].f_04e].f_38, name);
-    format_string(g_6078, 0xbd0, 1, (LPSTR)name, !cnt[0], cnt[0], cnt[0], 0x9dd,
+    get_team_name(g_96d2[smarts[main_ship].f_04e].f_38, name);
+    format_string(text_buf, 0xbd0, 1, (LPSTR)name, !cnt[0], cnt[0], cnt[0], 0x9dd,
                !cnt[2], cnt[2], cnt[2], 0x9de, cnt[1], cnt[1], 0x9d8);
 }
 
@@ -231,7 +231,7 @@ int16_t fn_17_15c6(int16_t reset)
         fn_17_5008();
         break;
     case 1:
-        if (g_9460 && g_9474) {
+        if (help_window && g_9474) {
             g_9474 = 0;
             g_5000 = g_9468 == 0 ? g_6084.left + 30 : (int16_t)(g_6084.right - g_6084.left) / 2 + g_6084.left;
             g_5002 = g_6084.top + 55;
@@ -263,7 +263,7 @@ int16_t fn_17_13ca(int16_t reset)
     case 0:
         g_9462++;
         fn_17_5008();
-        if (!g_9460 || !((g_9468 + 1) & 1)) {
+        if (!help_window || !((g_9468 + 1) & 1)) {
             fn_17_14fc();
             g_5000 = g_6084.right - 280;
             g_5002 = g_6084.top + 54;
@@ -274,10 +274,10 @@ int16_t fn_17_13ca(int16_t reset)
         fn_17_30b0(g_93aa + 400, 3000L);
         break;
     case 1:
-        if (g_9460 && g_9474) {
+        if (help_window && g_9474) {
             g_9474 = 0;
             fn_17_5008();
-            if (!g_9460 || !((g_9468 + 1) & 1)) {
+            if (!help_window || !((g_9468 + 1) & 1)) {
                 fn_17_14fc();
                 g_5000 = g_6084.right - 280;
                 g_5002 = g_6084.top + 54;
@@ -286,7 +286,7 @@ int16_t fn_17_13ca(int16_t reset)
                 g_5002 = g_6084.top + 40;
             }
             fn_17_2c5a(1, 1);
-        } else if (fn_17_2c5a(0, 0) == 2 && !g_9460)
+        } else if (fn_17_2c5a(0, 0) == 2 && !help_window)
             g_9462++;
         break;
     case 2:
@@ -317,7 +317,7 @@ int16_t fn_17_12f6(int16_t reset)
         fn_17_5008();
         break;
     case 1:
-        if (g_9460 && g_9474) {
+        if (help_window && g_9474) {
             g_9474 = 0;
             g_5000 = g_6084.left + 30;
             g_5002 = g_6084.top + 40;
@@ -336,7 +336,7 @@ int16_t fn_17_12f6(int16_t reset)
 
 /* Dialog procedure [inferred]. */
 /* 17:8418 */
-BOOL fn_17_8418(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam)
+BOOL help_search_dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     int16_t v;
     char buf[110];
@@ -406,24 +406,24 @@ void fn_17_32de(int16_t flag)
     char a[50];
     char b[50];
 
-    lstrcpy(g_6078, "");
+    lstrcpy(text_buf, "");
     if (flag) {
-        fn_09_95ba(0x130);
-        fn_09_95ba(0x221);
+        append_text_string(0x130);
+        append_text_string(0x221);
         fn_03_1542(0, 0xe, g_9464, a, 0);
-        lstrcat(g_6078, a);
+        lstrcat(text_buf, a);
         fn_17_42ea(1);
-        fn_09_95ba(0x131);
+        append_text_string(0x131);
         fn_17_8e60(g_9464, b);
-        lstrcat(g_6078, b);
+        lstrcat(text_buf, b);
         fn_17_42ea(1);
-        fn_09_95ba(0x132);
-        fn_13_218a(g_96d2[g_7090[g_9464].f_04e].f_38, a);
-        lstrcat(g_6078, a);
-        saved = g_7090[g_9464].f_026[0];
-        g_7090[g_9464].f_026[0] = 100;
+        append_text_string(0x132);
+        get_team_name(g_96d2[smarts[g_9464].f_04e].f_38, a);
+        lstrcat(text_buf, a);
+        saved = smarts[g_9464].f_026[0];
+        smarts[g_9464].f_026[0] = 100;
         fn_13_33d6(g_9464);
-        g_7090[g_9464].f_026[0] = saved;
+        smarts[g_9464].f_026[0] = saved;
         fn_17_42ea(1);
         fn_17_42ea(1);
         fn_17_3746();
@@ -446,10 +446,10 @@ void fn_17_55e2(int16_t n)
     SetBkMode(main_dc, TRANSPARENT);
     SetTextAlign(main_dc, 0);
     if (n == -1) {
-        fn_09_955c(0x30f2, buf);
+        load_lang_string(0x30f2, buf);
         fn_11_3fd4(buf, 1);
     } else
-        fn_09_955c(g_2f4c[n].f_08, buf);
+        load_lang_string(g_2f4c[n].f_08, buf);
     oldtext = SetTextColor(main_dc, 0x020080ffL);
     TextOut(main_dc, g_6084.left + 40, g_6084.top + 20, buf, lstrlen(buf));
     SetBkColor(main_dc, oldbk);
@@ -517,22 +517,22 @@ void fn_17_7b44(void)
 {
     char buf[84];
 
-    lstrcpy(g_6078, "");
-    fn_09_95ba(0x82d);
-    fn_17_7ba6(g_93a2, buf);
-    lstrcat(g_6078, buf);
-    fn_09_95ba(0x82e);
-    lstrcat(g_6078, ". ");
+    lstrcpy(text_buf, "");
+    append_text_string(0x82d);
+    format_ordinal(g_93a2, buf);
+    lstrcat(text_buf, buf);
+    append_text_string(0x82e);
+    lstrcat(text_buf, ". ");
 }
 
 /* 17:42ea */
 void fn_17_42ea(int16_t flag)
 {
-    lstrcat(g_6078, " ");
+    lstrcat(text_buf, " ");
     if (g_93aa != 11 || flag) {
-        lstrcat(g_6078, "  ");
-        g_6078[lstrlen(g_6078) - 2] = '\r';
-        g_6078[lstrlen(g_6078) - 1] = '\n';
+        lstrcat(text_buf, "  ");
+        text_buf[lstrlen(text_buf) - 2] = '\r';
+        text_buf[lstrlen(text_buf) - 1] = '\n';
     }
 }
 
@@ -547,7 +547,7 @@ void fn_17_72aa(int16_t a, int16_t b, int16_t c)
         lstrcpy(buf2, buf1);
         if (c) {
             lstrcat(buf2, " - ");
-            fn_09_9580(c + 800, buf2);
+            append_lang_string(c + 800, buf2);
         }
         fn_17_8f1e(b, c, 0, g_947a[5], buf2);
     }
@@ -555,17 +555,17 @@ void fn_17_72aa(int16_t a, int16_t b, int16_t c)
 
 /* Appends the ordinal suffix of n to buf [inferred]. */
 /* 17:7ba6 */
-void fn_17_7ba6(int16_t n, LPSTR buf)
+void format_ordinal(int16_t n, LPSTR buf)
 {
-    fn_06_0f1a(n, buf);
+    int_to_str(n, buf);
     if (n % 10 == 1 && n != 11)
-        fn_09_9580(0x82f, buf);
+        append_lang_string(0x82f, buf);
     else if (n % 10 == 2 && n != 12)
-        fn_09_9580(0x830, buf);
+        append_lang_string(0x830, buf);
     else if (n % 10 == 3 && n != 13)
-        fn_09_9580(0x831, buf);
+        append_lang_string(0x831, buf);
     else
-        fn_09_9580(0x832, buf);
+        append_lang_string(0x832, buf);
 }
 
 /* 17:84ee */
@@ -596,11 +596,11 @@ void fn_17_56fe(int16_t i, LPSTR buf)
     int16_t v;
     char tmp[50];
 
-    k = g_96d2[g_7090[main_ship].f_04e].f_38;
-    fn_13_218a(i, buf);
+    k = g_96d2[smarts[main_ship].f_04e].f_38;
+    get_team_name(i, buf);
     lstrcat(buf, "...(");
     v = g_3824[i][k];
-    fn_06_0f1a(v / 10, tmp);
+    int_to_str(v / 10, tmp);
     lstrcat(buf, tmp);
     lstrcat(buf, ")");
 }
@@ -624,7 +624,7 @@ int16_t fn_17_1260(int16_t reset)
         fn_17_4988();
         break;
     case 1:
-        if (g_9460 && g_9474) {
+        if (help_window && g_9474) {
             g_9474 = 0;
             g_5000 = g_6084.left + 20;
             g_5002 = g_6084.bottom - 40;
@@ -666,13 +666,13 @@ int16_t fn_17_7526(int16_t n)
     int16_t k;
 
     if (n >= 0)
-        fn_09_955c(n + 0xba, name1);
+        load_lang_string(n + 0xba, name1);
     k = 0;
     for (i = 1; i < 27; i++) {
         if (fn_10_5586(i)) {
             if (n == -1)
                 return 1;
-            fn_09_955c(i + 0xba, name2);
+            load_lang_string(i + 0xba, name2);
             if (lstrcmp(name1, name2) == 0)
                 return k;
             k++;
@@ -691,7 +691,7 @@ int16_t fn_17_75c6(int16_t n)
 
     cnt = 0;
     for (i = 0; i < n; i++)
-        if (object_records[14][i].f_18 == 0 && g_7090[i].flag != 0)
+        if (object_records[14][i].f_18 == 0 && smarts[i].flag != 0)
             cnt += 2;
     return cnt;
 }
@@ -730,12 +730,12 @@ void fn_17_646e(void)
     HFONT old;
     RECT rc;
 
-    GetClientRect(g_9460, &rc);
-    main_dc = GetDC(g_9460);
+    GetClientRect(help_window, &rc);
+    main_dc = GetDC(help_window);
     old = SelectObject(main_dc, g_6094[0]);
     h = HIWORD(GetTextExtent(main_dc, s, 4));
     SelectObject(main_dc, old);
-    ReleaseDC(g_9460, main_dc);
+    ReleaseDC(help_window, main_dc);
     main_dc = 0;
     g_9470 = 9;
     for (i = 1; i < 27; i++)
@@ -750,10 +750,10 @@ void fn_17_646e(void)
     else
         x = rc.left + 186;
     g_947a[3] = CreateWindow("combobox", "", 0x50210003L, x, rc.bottom - 0x1c,
-                          0x8c, h * g_9470 + 0x1e, g_9460, (HMENU)0x67, g_8e66, NULL);
+                          0x8c, h * g_9470 + 0x1e, help_window, (HMENU)0x67, app_instance, NULL);
     SendMessage(g_947a[3], WM_SETFONT, g_6094[0], 1L);
     for (i = 0; i < g_9470; i++) {
-        fn_09_955c(i + 800, buf);
+        load_lang_string(i + 800, buf);
         SendMessage(g_947a[3], CB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
     }
     SendMessage(g_947a[3], CB_SETCURSEL, g_9466, 0L);
@@ -768,12 +768,12 @@ void fn_17_65da(void)
     HFONT old;
     RECT rc;
 
-    GetClientRect(g_9460, &rc);
-    main_dc = GetDC(g_9460);
+    GetClientRect(help_window, &rc);
+    main_dc = GetDC(help_window);
     old = SelectObject(main_dc, g_6094[0]);
     h = HIWORD(GetTextExtent(main_dc, s, 4));
     SelectObject(main_dc, old);
-    ReleaseDC(g_9460, main_dc);
+    ReleaseDC(help_window, main_dc);
     main_dc = 0;
     if (g_947a[4])
         DestroyWindow(g_947a[4]);
@@ -787,7 +787,7 @@ void fn_17_65da(void)
     if (n > 15)
         n = 15;
     g_947a[4] = CreateWindow("combobox", "", 0x50210003L, rc.right - 0xe0, rc.bottom - 0x1c,
-                          0xa0, n * h + 0x1e, g_9460, (HMENU)0x68, g_8e66, NULL);
+                          0xa0, n * h + 0x1e, help_window, (HMENU)0x68, app_instance, NULL);
     SendMessage(g_947a[4], WM_SETFONT, g_6094[0], 1L);
     fn_17_8910(g_9466, g_947a[4], 0);
     if (g_9466 == 0)
@@ -828,8 +828,8 @@ void fn_17_67e6(void)
     fn_11_3fd4(text, 1);
     switch (g_9466) {
     case 0:
-        for (i = j = 0; i <= g_9316; i++) {
-            if (object_records[14][i].f_18 == 0 && g_7090[i].flag != 0) {
+        for (i = j = 0; i <= last_smart; i++) {
+            if (object_records[14][i].f_18 == 0 && smarts[i].flag != 0) {
                 if (g_9468 / 2 == j) {
                     g_9464 = i;
                     break;
@@ -851,13 +851,13 @@ void fn_17_67e6(void)
         }
         break;
     case 2:
-        fn_09_955c(0x27a9, buf);
+        load_lang_string(0x27a9, buf);
         fn_11_3fd4(buf, 1);
         if (lstrcmp(buf, text) == 0) {
             g_93aa = 4;
             break;
         }
-        fn_09_955c(0x27ba, buf);
+        load_lang_string(0x27ba, buf);
         fn_11_3fd4(buf, 1);
         if (lstrcmp(buf, text) == 0) {
             g_93aa = 6;
@@ -912,7 +912,7 @@ void fn_17_67e6(void)
         break;
     case 9:
         for (i = 1; i < 27; i++) {
-            fn_09_955c(i + 0xba, buf);
+            load_lang_string(i + 0xba, buf);
             if (lstrcmp(buf, text) == 0) {
                 g_93aa = 10;
                 g_9472 = i;
@@ -938,8 +938,8 @@ void fn_17_67e6(void)
     if (g_9466 == 8) {
         if (g_9468 == 0) {
             g_947a[7] = CreateWindow("listbox", "", 0x40a30151L, 0x2e, 0x5c, 0x23a, 0xc0,
-                                  g_9460, (HMENU)0x6c, g_8e66, NULL);
-            fn_02_1a7a(g_947a[7]);
+                                  help_window, (HMENU)0x6c, app_instance, NULL);
+            call_ctl3d_subclass_ctl(g_947a[7]);
         }
         fn_06_6576();
         if (g_9468 == 0)
@@ -951,8 +951,8 @@ void fn_17_67e6(void)
             int16_t bi;
 
             g_947a[7] = CreateWindow("listbox", "", 0x40a30151L, 0x1b, 0x5c, 0x241, 0xc0,
-                                  g_9460, (HMENU)0x6c, g_8e66, NULL);
-            fn_02_1a7a(g_947a[7]);
+                                  help_window, (HMENU)0x6c, app_instance, NULL);
+            call_ctl3d_subclass_ctl(g_947a[7]);
             fn_06_8b90((int16_t)(g_9468 - 1) / 2);
             fn_06_8cb2((int16_t)(g_9468 - 1) / 2, main_ship, 0, 0, 1);
             sel = -1;
@@ -969,9 +969,9 @@ void fn_17_67e6(void)
                     }
                 }
                 if (bi >= 0) {
-                    if (lstrcmp(g_96d2[g_7090[main_ship].f_04e].f_70, g_6afc[bi].f_00) == 0)
+                    if (lstrcmp(g_96d2[smarts[main_ship].f_04e].f_70, g_6afc[bi].f_00) == 0)
                         sel = j;
-                    fn_17_7ba6(j + 1, buf);
+                    format_ordinal(j + 1, buf);
                     lstrcat(buf, "\t050");
                     lstrcat(buf, g_6afc[bi].f_00);
                     lstrcat(buf, "\t185");
@@ -1014,19 +1014,19 @@ void fn_17_67e6(void)
         char s[] = "Test";
         RECT rc;
 
-        GetClientRect(g_9460, &rc);
-        main_dc = GetDC(g_9460);
+        GetClientRect(help_window, &rc);
+        main_dc = GetDC(help_window);
         old = SelectObject(main_dc, g_6094[0]);
         h = HIWORD(GetTextExtent(main_dc, s, 4));
         SelectObject(main_dc, old);
-        ReleaseDC(g_9460, main_dc);
+        ReleaseDC(help_window, main_dc);
         main_dc = 0;
         g_947a[5] = CreateWindow("combobox", "", 0x50210003L, rc.right - 0xb4, rc.bottom - 0x3c,
-                              0xaa, h * r + 0x1e, g_9460, (HMENU)0x6a, g_8e66, NULL);
+                              0xaa, h * r + 0x1e, help_window, (HMENU)0x6a, app_instance, NULL);
         SendMessage(g_947a[5], WM_SETFONT, g_6094[0], 1L);
-        fn_09_955c(0x88e, buf);
+        load_lang_string(0x88e, buf);
         g_947a[6] = CreateWindow("button", buf, 0x50010000L, rc.right - 0x104, rc.bottom - 0x3f,
-                              0x4b, 0x17, g_9460, (HMENU)0x6b, g_8e66, NULL);
+                              0x4b, 0x17, help_window, (HMENU)0x6b, app_instance, NULL);
         SendMessage(g_947a[6], WM_SETFONT, g_6094[1], 1L);
         fn_17_7088(r);
         SendMessage(g_947a[5], 0x40e, 0, 0L);
@@ -1090,14 +1090,14 @@ int16_t fn_17_2c5a(int16_t a, int16_t b)
         oldtext = SetTextColor(main_dc, RGB(0, 255, 255));
         for (i = 0; i < n; i++) {
             wrap = 0;
-            if (g_9478 && g_6078[g_1912] == ' ') {
+            if (g_9478 && text_buf[g_1912] == ' ') {
                 len = hasctl = 0;
                 j = g_1912;
                 do {
                     j++;
-                    if ((word[++len] = g_6078[j]) == 9 || word[len] == 13)
+                    if ((word[++len] = text_buf[j]) == 9 || word[len] == 13)
                         hasctl = 1;
-                } while (g_6078[j] != 0 && g_6078[j] != ' ' && g_6078[j] != 13);
+                } while (text_buf[j] != 0 && text_buf[j] != ' ' && text_buf[j] != 13);
                 if (!hasctl) {
                     int16_t w;
 
@@ -1111,22 +1111,22 @@ int16_t fn_17_2c5a(int16_t a, int16_t b)
                         wrap = 1;
                 }
             }
-            if (g_6078[g_1912] == 13 || wrap) {
+            if (text_buf[g_1912] == 13 || wrap) {
                 g_190a.x = g_5000;
                 g_190a.y += 18;
-                if (g_6078[g_1912] == 13)
+                if (text_buf[g_1912] == 13)
                     g_1912++;
-            } else if (g_6078[g_1912] == 9) {
-                g_190a.x = (g_6078[g_1912 + 1] - '0') * 100 + (g_6078[g_1912 + 2] - '0') * 10
-                           + (g_6078[g_1912 + 3] - '0') + g_5000;
+            } else if (text_buf[g_1912] == 9) {
+                g_190a.x = (text_buf[g_1912 + 1] - '0') * 100 + (text_buf[g_1912 + 2] - '0') * 10
+                           + (text_buf[g_1912 + 3] - '0') + g_5000;
                 g_1912 += 3;
             } else {
                 HBRUSH oldbr;
 
                 if (g_1912 && !b)
                     PatBlt(main_dc, g_190e.x + 4, g_190e.y + 2, 12, 18, BLACKNESS);
-                TextOut(main_dc, g_190a.x, g_190a.y, g_6078 + g_1912, 1);
-                g_190a.x += LOWORD(GetTextExtent(main_dc, g_6078 + g_1912, 1));
+                TextOut(main_dc, g_190a.x, g_190a.y, text_buf + g_1912, 1);
+                g_190a.x += LOWORD(GetTextExtent(main_dc, text_buf + g_1912, 1));
                 if (!b) {
                     oldbr = SelectObject(main_dc, CreateSolidBrush(RGB(0, 255, 255)));
                     PatBlt(main_dc, g_190a.x + 4, g_190a.y + 2, 12, 12, PATCOPY);
@@ -1136,13 +1136,13 @@ int16_t fn_17_2c5a(int16_t a, int16_t b)
             }
             g_1912++;
             if (!b)
-                fn_10_744c(0x2b);
-            if (!b && g_6078[g_1912] == 13 && g_6078[g_1912 - 1] == 10
+                play_sound(0x2b);
+            if (!b && text_buf[g_1912] == 13 && text_buf[g_1912 - 1] == 10
                 && g_93aa != 15 && g_93aa != 17) {
                 g_1916 = now_ms + 900;
                 break;
             }
-            if (g_6078[g_1912] == 0) {
+            if (text_buf[g_1912] == 0) {
                 g_0ba2 = 1;
                 break;
             }
@@ -1187,7 +1187,7 @@ void fn_17_458e(void)
     oldbk = SetBkColor(main_dc, 0L);
     SetBkMode(main_dc, TRANSPARENT);
     SetTextAlign(main_dc, 0);
-    fn_09_955c(0x382, buf2);
+    load_lang_string(0x382, buf2);
     oldtxt = SetTextColor(main_dc, PALETTERGB(0, 214, 255));
     TextOut(main_dc, g_5000, g_6084.top + 20, buf2, lstrlen(buf2));
     SetBkColor(main_dc, oldbk);
@@ -1202,11 +1202,11 @@ void fn_17_458e(void)
     oldbk = SetBkColor(main_dc, 0L);
     SetBkMode(main_dc, TRANSPARENT);
     SetTextAlign(main_dc, 0);
-    me = g_96d2[g_7090[main_ship].f_04e].f_38;
+    me = g_96d2[smarts[main_ship].f_04e].f_38;
     oldtxt = SetTextColor(main_dc, RGB(0, 255, 255));
     pt.y = g_6084.top + 60;
     pt.x = g_5000;
-    fn_09_955c(0x380, buf1);
+    load_lang_string(0x380, buf1);
     lstrcat(buf1, "S");
     TextOut(main_dc, pt.x, pt.y, buf1, lstrlen(buf1));
     pt.y += 28;
@@ -1221,7 +1221,7 @@ void fn_17_458e(void)
     oldtxt = SetTextColor(main_dc, PALETTERGB(192, 192, 192));
     pt.y = g_6084.top + 60;
     pt.x = g_6084.left + 210;
-    fn_09_955c(0x246, buf1);
+    load_lang_string(0x246, buf1);
     TextOut(main_dc, pt.x, pt.y, buf1, lstrlen(buf1));
     pt.y += 28;
     for (i = 0; i < 8; i++) {
@@ -1235,7 +1235,7 @@ void fn_17_458e(void)
     oldtxt = SetTextColor(main_dc, PALETTERGB(255, 128, 60));
     pt.y = g_6084.top + 60;
     pt.x = g_6084.left + 410;
-    fn_09_955c(0x30ed, buf1);
+    load_lang_string(0x30ed, buf1);
     TextOut(main_dc, pt.x, pt.y, buf1, lstrlen(buf1));
     pt.y += 36;
     for (i = 0; i < 8; i++) {
@@ -1276,8 +1276,8 @@ void fn_17_51b0(void)
     oldbk = SetBkColor(main_dc, RGB(0, 0, 0));
     SetBkMode(main_dc, TRANSPARENT);
     SetTextAlign(main_dc, 0);
-    side = g_96d2[g_7090[main_ship].f_04e].f_38;
-    fn_13_218a(g_9468 - 1, name);
+    side = g_96d2[smarts[main_ship].f_04e].f_38;
+    get_team_name(g_9468 - 1, name);
     if ((rel = g_3824[g_9468 - 1][side]) > 80 || (int16_t)(g_9468 - side - 1) == 0)
         oldtext = SetTextColor(main_dc, PALETTERGB(0, 0xd6, 0xff));
     else if (rel < -80)
@@ -1301,45 +1301,45 @@ void fn_17_51b0(void)
     pt.y = g_6084.top + 60;
     pt.x = g_6084.left + 40;
     if ((int16_t)(g_9468 - side - 1) == 0) {
-        fn_09_955c(0x806, buf);
+        load_lang_string(0x806, buf);
     } else {
         i = count = 0;
-        for (; i <= g_9316; i++)
-            if (g_7090[i].flag && (int16_t)(g_96d2[g_7090[i].f_04e].f_38 - g_9468 + 1) == 0)
+        for (; i <= last_smart; i++)
+            if (smarts[i].flag && (int16_t)(g_96d2[smarts[i].f_04e].f_38 - g_9468 + 1) == 0)
                 count++;
         if (count == 1)
-            fn_09_955c(0x807, buf);
+            load_lang_string(0x807, buf);
         else
-            fn_09_955c(0x808, buf);
-        fn_06_0f1a(count, name);
+            load_lang_string(0x808, buf);
+        int_to_str(count, name);
         lstrcat(buf, " ");
         lstrcat(buf, name);
         lstrcat(buf, " ");
-        fn_13_218a(g_9468 - 1, name);
+        get_team_name(g_9468 - 1, name);
         lstrcat(buf, name);
         if (count == 1)
             buf[lstrlen(buf) - 1] = 0;
         TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
         pt.y += 18;
-        fn_09_955c(0x80a, buf);
+        load_lang_string(0x80a, buf);
         lstrcat(buf, g_09ee);
         TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
         pt.y += 36;
-        fn_13_218a(g_9468 - 1, buf);
+        get_team_name(g_9468 - 1, buf);
         lstrcat(buf, " ");
         rel2 = g_3824[g_9468 - 1][side];
         if (rel2 < -80)
-            fn_09_9580(0x80b, buf);
+            append_lang_string(0x80b, buf);
         else if (rel2 < 80)
-            fn_09_9580(0x80c, buf);
+            append_lang_string(0x80c, buf);
         else
-            fn_09_9580(0x80d, buf);
+            append_lang_string(0x80d, buf);
         if (rel2 < 80) {
             TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
             pt.y += 18;
             lstrcpy(buf, "");
         }
-        fn_09_9580(0x33e, buf);
+        append_lang_string(0x33e, buf);
     }
     lstrcat(buf, g_09ee);
     TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
@@ -1380,66 +1380,66 @@ void fn_17_3746(void)
 
     idx = g_9464;
     l7c = 10L * object_records[14][idx].f_44;
-    i96 = 1350 / g_7090[idx].f_014;
-    l90 = g_7090[idx].f_00c;
-    if (g_7090[idx].f_0d6 != -1)
-        l90 = l90 * ((g_6e24[g_7090[idx].f_0d6].f_33 + 10) * 10) / 100;
-    l80 = g_96d2[g_7090[idx].f_04e].f_1e / 2;
-    i98 = (int16_t)(g_7090[idx].f_00c * 3) / 4;
-    ia4 = g_7090[idx].f_00e;
+    i96 = 1350 / smarts[idx].f_014;
+    l90 = smarts[idx].f_00c;
+    if (smarts[idx].f_0d6 != -1)
+        l90 = l90 * ((g_6e24[smarts[idx].f_0d6].f_33 + 10) * 10) / 100;
+    l80 = g_96d2[smarts[idx].f_04e].f_1e / 2;
+    i98 = (int16_t)(smarts[idx].f_00c * 3) / 4;
+    ia4 = smarts[idx].f_00e;
     i9a = (int16_t)(l90 * 69 / ia4);
     l88 = ia4 * -3600L / (int16_t)(object_records[14][idx].f_44 * 3) + 100;
     la2.v = l88 * l88 * l88 / -60000 - l88 * l88 / 200;
     l8c = (la2.v - l88 - 100) * 37 / 100 + 100;
     i9c = (int16_t)(l90 * l8c * 69 / (ia4 * 100L));
     i9e = (int16_t)(object_records[14][idx].f_44 * 3) / (int16_t)(ia4 * 12);
-    if (g_7090[idx].f_0d6 != -1) {
-        l94 = (int16_t)((int16_t)(g_96d2[g_7090[idx].f_04e].f_12 * 100) / (20 - 3 * g_6e24[g_7090[idx].f_0d6].f_35)
-            + (int16_t)(g_96d2[g_7090[idx].f_04e].f_14 * 80) / (20 - 3 * g_6e24[g_7090[idx].f_0d6].f_36)
-            + (int16_t)(g_96d2[g_7090[idx].f_04e].f_10 * 80) / (20 - 3 * g_6e24[g_7090[idx].f_0d6].f_34));
-        if (g_96d2[g_7090[idx].f_04e].f_28 != -1) {
-            l94 += (int16_t)(g_96d2[g_7090[idx].f_04e].f_16 * 100) / (20 - 3 * g_6e24[g_7090[idx].f_0d6].f_37);
+    if (smarts[idx].f_0d6 != -1) {
+        l94 = (int16_t)((int16_t)(g_96d2[smarts[idx].f_04e].f_12 * 100) / (20 - 3 * g_6e24[smarts[idx].f_0d6].f_35)
+            + (int16_t)(g_96d2[smarts[idx].f_04e].f_14 * 80) / (20 - 3 * g_6e24[smarts[idx].f_0d6].f_36)
+            + (int16_t)(g_96d2[smarts[idx].f_04e].f_10 * 80) / (20 - 3 * g_6e24[smarts[idx].f_0d6].f_34));
+        if (g_96d2[smarts[idx].f_04e].f_28 != -1) {
+            l94 += (int16_t)(g_96d2[smarts[idx].f_04e].f_16 * 100) / (20 - 3 * g_6e24[smarts[idx].f_0d6].f_37);
             l94 /= 4;
         } else
             l94 /= 3;
     } else
-        l94 = g_96d2[g_7090[idx].f_04e].f_a6;
+        l94 = g_96d2[smarts[idx].f_04e].f_a6;
     l84 = l94 * (int16_t)(object_records[14][idx].f_44 + 350) * 2 / 350 * 12600 / 3000;
     for (i = 0; i < 7; i++) {
-        fn_09_95ba(i + 0xfe);
-        fn_09_95ba(0x221);
+        append_text_string(i + 0xfe);
+        append_text_string(0x221);
         switch (i) {
         case 0:
-            fn_06_0eb8(l7c, buf1);
+            long_to_str(l7c, buf1);
             break;
         case 1:
-            fn_06_0f1a(i96, buf1);
+            int_to_str(i96, buf1);
             break;
         case 2:
-            fn_06_0f1a(i9a, buf1);
+            int_to_str(i9a, buf1);
             lstrcpy(buf2, buf1);
-            fn_09_9580(0x105, buf2);
-            fn_06_0f1a(i9e, buf1);
+            append_lang_string(0x105, buf2);
+            int_to_str(i9e, buf1);
             lstrcat(buf2, buf1);
             break;
         case 3:
-            fn_06_0f1a(i9c, buf1);
+            int_to_str(i9c, buf1);
             break;
         case 4:
-            fn_06_0f1a(i98, buf1);
+            int_to_str(i98, buf1);
             break;
         case 5:
-            fn_06_0eb8(l80, buf1);
+            long_to_str(l80, buf1);
             break;
         case 6:
-            fn_06_0eb8(l84, buf1);
+            long_to_str(l84, buf1);
             break;
         }
         if (i == 2)
-            lstrcat(g_6078, buf2);
+            lstrcat(text_buf, buf2);
         else
-            lstrcat(g_6078, buf1);
-        fn_09_95ba(i + 0x107);
+            lstrcat(text_buf, buf1);
+        append_text_string(i + 0x107);
         if (i < 6)
             fn_17_42ea(1);
     }
@@ -1460,32 +1460,32 @@ void fn_17_33ee(void)
     int16_t id2;
 
     if (g_9464 == main_ship) {
-        fn_06_0f54(g_7090[g_9464].f_0dc, 100, 2, buf3e);
-        fn_06_1010(g_7090[g_9464].f_0ce, 100, 2, buf66);
-        format_string(g_6078, 0xbdb, 0, g_91f8 < 1 ? 1 : g_91f8, (LPSTR)g_38c8, g_1e58,
-                   g_7090[main_ship].f_0d2, 0x9d3, g_7090[main_ship].f_0d0, 0x9d3,
+        fn_06_0f54(smarts[g_9464].f_0dc, 100, 2, buf3e);
+        fn_06_1010(smarts[g_9464].f_0ce, 100, 2, buf66);
+        format_string(text_buf, 0xbdb, 0, g_91f8 < 1 ? 1 : g_91f8, (LPSTR)g_38c8, g_1e58,
+                   smarts[main_ship].f_0d2, 0x9d3, smarts[main_ship].f_0d0, 0x9d3,
                    (LPSTR)buf3e, (LPSTR)buf66);
-        if (g_9460)
+        if (help_window)
             return;
         fn_17_42ea(1);
         fn_17_42ea(1);
     } else {
-        if (g_96d2[g_7090[g_9464].f_04e].f_38 != 7 && g_7090[g_9464].f_0d6 >= 0
-            && g_6e24[g_7090[g_9464].f_0d6].f_77 > 1)
-            format_string(g_6078, 0xbda, 0, 0xe, g_9464, 3,
-                       g_6e24[g_7090[g_9464].f_0d6].f_77 < 4,
-                       g_6e24[g_7090[g_9464].f_0d6].f_77 == 2, 0x39a, 0x39b,
-                       g_6e24[g_7090[g_9464].f_0d6].f_77 >= 4,
-                       g_6e24[g_7090[g_9464].f_0d6].f_77 - 1);
+        if (g_96d2[smarts[g_9464].f_04e].f_38 != 7 && smarts[g_9464].f_0d6 >= 0
+            && g_6e24[smarts[g_9464].f_0d6].f_77 > 1)
+            format_string(text_buf, 0xbda, 0, 0xe, g_9464, 3,
+                       g_6e24[smarts[g_9464].f_0d6].f_77 < 4,
+                       g_6e24[smarts[g_9464].f_0d6].f_77 == 2, 0x39a, 0x39b,
+                       g_6e24[smarts[g_9464].f_0d6].f_77 >= 4,
+                       g_6e24[smarts[g_9464].f_0d6].f_77 - 1);
         else
-            format_string(g_6078, 0x399, 0, 0xe, g_9464, 3);
-        if (g_96d2[g_7090[g_9464].f_04e].f_38 != 7 && g_7090[g_9464].f_0d6 >= 0
-            && g_6e24[g_7090[g_9464].f_0d6].f_77 > 1) {
-            fn_09_95ba(0x7fe);
-            lstrcat(g_6078, g_09ee);
+            format_string(text_buf, 0x399, 0, 0xe, g_9464, 3);
+        if (g_96d2[smarts[g_9464].f_04e].f_38 != 7 && smarts[g_9464].f_0d6 >= 0
+            && g_6e24[smarts[g_9464].f_0d6].f_77 > 1) {
+            append_text_string(0x7fe);
+            lstrcat(text_buf, g_09ee);
         }
-        c1 = g_96d2[g_7090[g_9464].f_04e].f_38;
-        c2 = g_96d2[g_7090[main_ship].f_04e].f_38;
+        c1 = g_96d2[smarts[g_9464].f_04e].f_38;
+        c2 = g_96d2[smarts[main_ship].f_04e].f_38;
         if (c1 == c2) {
             rel = 90;
             id1 = 0x319;
@@ -1505,25 +1505,25 @@ void fn_17_33ee(void)
             id2 = 0x317;
         else
             id2 = 0x318;
-        format_string(g_6078, 0x31a, 0, id1,
+        format_string(text_buf, 0x31a, 0, id1,
                    id2 == id1 || (id2 == 0x318 && id1 == 0x319) ? 1 : 0,
                    0x800, 0x31b, id2);
-        if (g_9460) {
+        if (help_window) {
             lstrcpy(buff2, g_8d38);
             fn_03_1d0a(main_ship, g_9464, 2);
             lstrcpy(g_8db0, g_8d38);
             fn_11_3fd4(g_8db0, 1);
             fn_03_3498(g_8db0, g_8768, g_87b8);
-            fn_06_0f54(g_7090[g_9464].f_0dc, 100, 2, buf3e);
-            fn_06_1010(g_7090[g_9464].f_0ce, 100, 2, buf66);
-            format_string(g_6078, 0xbde, 0, (LPSTR)g_8768, (LPSTR)g_87b8,
+            fn_06_0f54(smarts[g_9464].f_0dc, 100, 2, buf3e);
+            fn_06_1010(smarts[g_9464].f_0ce, 100, 2, buf66);
+            format_string(text_buf, 0xbde, 0, (LPSTR)g_8768, (LPSTR)g_87b8,
                        (LPSTR)buf3e, (LPSTR)buf66);
             lstrcpy(g_8d38, buff2);
             return;
         }
     }
     fn_17_4068(g_9464, buff2);
-    lstrcat(g_6078, buff2);
+    lstrcat(text_buf, buff2);
 }
 
 /* 17:4988 */
@@ -1544,7 +1544,7 @@ void fn_17_4988(void)
     SetBkMode(main_dc, TRANSPARENT);
     SetTextAlign(main_dc, 0);
     fn_15_84b0(30, g_6084.top + 20);
-    fn_09_955c(g_9468 + 0x492, buf);
+    load_lang_string(g_9468 + 0x492, buf);
     oldtext = SetTextColor(main_dc, PALETTERGB(0, 0xd6, 0xff));
     TextOut(main_dc, 30, g_6084.top + 20, buf, lstrlen(buf));
     SetBkColor(main_dc, oldbk);
@@ -1564,66 +1564,66 @@ void fn_17_4988(void)
     pt.x = 30;
     switch (g_9468) {
     case 0:
-        fn_09_955c(0x310, line);
+        load_lang_string(0x310, line);
         TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
-        fn_09_955c(0x311, line);
+        load_lang_string(0x311, line);
         TextOut(main_dc, pt.x + 195, pt.y, line, lstrlen(line));
         pt.y += 28;
         for (i = 0; i < 9; i++) {
-            fn_09_955c(i + 0x4c7, buf);
+            load_lang_string(i + 0x4c7, buf);
             TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
-            fn_09_955c(i + 0x52b, buf);
+            load_lang_string(i + 0x52b, buf);
             TextOut(main_dc, pt.x + 195, pt.y, buf, lstrlen(buf));
             pt.y += 18;
         }
         break;
     case 1:
-        fn_09_955c(0x493, line);
+        load_lang_string(0x493, line);
         TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
-        fn_09_955c(0x312, line);
+        load_lang_string(0x312, line);
         TextOut(main_dc, pt.x + 110, pt.y, line, lstrlen(line));
-        fn_09_955c(0x313, line);
+        load_lang_string(0x313, line);
         TextOut(main_dc, pt.x + 220, pt.y, line, lstrlen(line));
-        fn_09_955c(0x311, line);
+        load_lang_string(0x311, line);
         TextOut(main_dc, pt.x + 380, pt.y, line, lstrlen(line));
         pt.y += 28;
         for (i = 0; i < 9; i++) {
-            fn_09_955c(i + 0x4d0, line);
+            load_lang_string(i + 0x4d0, line);
             TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
-            fn_09_955c(i + 0x4d9, line);
+            load_lang_string(i + 0x4d9, line);
             TextOut(main_dc, pt.x + 110, pt.y, line, lstrlen(line));
-            fn_09_955c(i + 0x4e2, line);
+            load_lang_string(i + 0x4e2, line);
             TextOut(main_dc, pt.x + 220, pt.y, line, lstrlen(line));
-            fn_09_955c(i + 0x534, line);
+            load_lang_string(i + 0x534, line);
             TextOut(main_dc, pt.x + 380, pt.y, line, lstrlen(line));
             pt.y += 18;
         }
         break;
     case 2:
         pt.y -= 10;
-        fn_09_955c(0x310, line);
+        load_lang_string(0x310, line);
         TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
-        fn_09_955c(0x311, line);
+        load_lang_string(0x311, line);
         TextOut(main_dc, pt.x + 80, pt.y, line, lstrlen(line));
         pt.y += 28;
         for (i = 0; i < 11; i++) {
-            fn_09_955c(i + 0x4b0, buf);
+            load_lang_string(i + 0x4b0, buf);
             TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
-            fn_09_955c(i + 0x514, buf);
+            load_lang_string(i + 0x514, buf);
             TextOut(main_dc, pt.x + 80, pt.y, buf, lstrlen(buf));
             pt.y += 18;
         }
         pt.y = g_6084.top + 60;
         pt.x = (int16_t)(g_6084.right - g_6084.left) / 2 + g_6084.left;
-        fn_09_955c(0x310, line);
+        load_lang_string(0x310, line);
         TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
-        fn_09_955c(0x311, line);
+        load_lang_string(0x311, line);
         TextOut(main_dc, pt.x + 100, pt.y, line, lstrlen(line));
         pt.y += 28;
         for (i = 0; i < 11; i++) {
-            fn_09_955c(i + 0x4bc, buf);
+            load_lang_string(i + 0x4bc, buf);
             TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
-            fn_09_955c(i + 0x520, buf);
+            load_lang_string(i + 0x520, buf);
             TextOut(main_dc, pt.x + 100, pt.y, buf, lstrlen(buf));
             pt.y += 18;
         }
@@ -1645,7 +1645,7 @@ void fn_17_0000(int16_t a, int16_t b)
     int16_t v;
     int16_t f;
 
-    if (!g_9460 && (g_8f70 || g_90f8) && g_93aa != 18) {
+    if (!help_window && (g_8f70 || g_90f8) && g_93aa != 18) {
         g_93aa = 18;
         return;
     }
@@ -1654,7 +1654,7 @@ void fn_17_0000(int16_t a, int16_t b)
         g_946c = -1;
     if (g_9462 == -3) {
         PatBlt(main_dc, g_6084.left, g_6084.top, g_6084.right - g_6084.left, g_6084.bottom - g_6084.top, BLACKNESS);
-        fn_10_744c(0x6e);
+        play_sound(0x6e);
         done = fn_17_20fa(1, 0, 1);
     }
     if (g_9462 == -2)
@@ -1662,11 +1662,11 @@ void fn_17_0000(int16_t a, int16_t b)
     if (g_9462 == -1) {
         if (g_93aa == 11) {
             PatBlt(main_dc, g_6084.left, g_6084.top, g_6084.right - g_6084.left, g_6084.bottom - g_6084.top, BLACKNESS);
-            fn_10_744c(0x6e);
+            play_sound(0x6e);
             done = fn_17_20fa(1, 1, 0);
             if (g_9462 == -1)
                 g_9462 = 0;
-            if (done && !g_9460) {
+            if (done && !help_window) {
                 g_93aa = 18;
                 fn_17_03b2();
             }
@@ -1676,9 +1676,9 @@ void fn_17_0000(int16_t a, int16_t b)
         }
     }
     if (b) {
-        if (g_9460)
+        if (help_window)
             return;
-        VIEW(int32_t_u, g_608c, 0) = g_90ea;
+        VIEW(int32_t_u, g_608c, 0) = view_size;
         if (!f) {
             fn_09_8d18(1, a);
             if (g_93aa)
@@ -1709,25 +1709,25 @@ void fn_17_0000(int16_t a, int16_t b)
         done = fn_17_0600(0);
         break;
     case 3:
-        if (!g_91f8 || g_9460)
+        if (!g_91f8 || help_window)
             done = fn_17_0d22(0);
         else
             done = 1;
         break;
     case 4:
-        if ((!g_91f8 && g_92ec[3]) || g_9460)
+        if ((!g_91f8 && g_92ec[3]) || help_window)
             done = fn_17_1b3e(0, 3);
         else
             done = 1;
         break;
     case 5:
-        if ((!g_094e && g_91f8 == 1) || g_9460)
+        if ((!g_094e && g_91f8 == 1) || help_window)
             done = fn_17_1b3e(0, 7);
         else
             done = 1;
         break;
     case 7:
-        if ((g_91f8 == 1 || g_9460) && g_92ec[2])
+        if ((g_91f8 == 1 || help_window) && g_92ec[2])
             done = fn_17_193c(0);
         else
             done = 1;
@@ -1745,7 +1745,7 @@ void fn_17_0000(int16_t a, int16_t b)
             done = 1;
         break;
     case 10:
-        if (g_9460 && fn_10_5586(g_9472))
+        if (help_window && fn_10_5586(g_9472))
             done = fn_17_16cc(0, g_9472);
         else
             done = 1;
@@ -1757,38 +1757,38 @@ void fn_17_0000(int16_t a, int16_t b)
             done = 1;
         break;
     case 14:
-        if (g_9460)
+        if (help_window)
             done = fn_17_1260(0);
         else
             done = 1;
         break;
     case 2:
-        if (g_9460 || g_094e)
+        if (help_window || g_094e)
             done = fn_17_13ca(0);
         else
             done = 1;
         break;
     case 15:
     case 17:
-        if (g_9460)
+        if (help_window)
             done = fn_17_12f6(0);
         else
             done = 1;
         break;
     case 16:
-        if (g_9460)
+        if (help_window)
             done = fn_17_15c6(0);
         else
             done = 1;
         break;
     case 12:
-        if (g_9460)
+        if (help_window)
             done = fn_17_108c(0);
         else
             done = 1;
         break;
     case 13:
-        if (g_9460)
+        if (help_window)
             done = fn_17_1174(0);
         else
             done = 1;
@@ -1825,8 +1825,8 @@ int16_t fn_17_8910(int16_t a, HWND hwnd, int16_t b)
     switch (a) {
     case 0:
         count = 0;
-        for (i = 0; i <= g_9316; i++) {
-            if (object_records[14][i].f_18 == 0 && g_7090[i].flag != 0)
+        for (i = 0; i <= last_smart; i++) {
+            if (object_records[14][i].f_18 == 0 && smarts[i].flag != 0)
                 count += 2;
         }
         break;
@@ -1942,8 +1942,8 @@ void fn_17_8a92(int16_t idx, int16_t kind, LPSTR out)
     n = 0;
     switch (kind) {
     case 0:
-        for (i = 0; i <= g_9316; i++) {
-            if (object_records[14][i].f_18 == 0 && g_7090[i].flag != 0) {
+        for (i = 0; i <= last_smart; i++) {
+            if (object_records[14][i].f_18 == 0 && smarts[i].flag != 0) {
                 if (n == idx) {
                     fn_03_1542(0, 14, i, s1, 0);
                     lstrcpy(s2, s1);
@@ -2005,7 +2005,7 @@ void fn_17_8a92(int16_t idx, int16_t kind, LPSTR out)
         if (idx == 0)
             LoadString(lang_module, 0x140, s1, 110);
         else
-            fn_13_218a(idx - 1, s1);
+            get_team_name(idx - 1, s1);
         break;
     case 5:
         LoadString(lang_module, idx + 0x492, s1, 110);
@@ -2054,7 +2054,7 @@ void fn_17_8a92(int16_t idx, int16_t kind, LPSTR out)
         } else {
             fn_14_3eda();
             lstrcpy(s1, "");
-            fn_17_7ba6(idx, s2);
+            format_ordinal(idx, s2);
             lstrcat(s1, s2);
             lstrcat(s1, " - ");
             lstrcat(s1, g_6af8[idx - 1].f_04);
@@ -2082,35 +2082,35 @@ void fn_17_4068(int16_t i, LPSTR buf)
     int16_t saved;
     int16_t id;
 
-    saved = g_7090[i].f_026[0];
-    g_7090[i].f_026[0] = 100;
+    saved = smarts[i].f_026[0];
+    smarts[i].f_026[0] = 100;
     fn_13_33d6(i);
-    g_7090[i].f_026[0] = saved;
-    if (g_7090[i].f_0d8 > 32600)
+    smarts[i].f_026[0] = saved;
+    if (smarts[i].f_0d8 > 32600)
         id = 0x2c5;
-    else if (g_7090[i].f_0d8 > 25000)
+    else if (smarts[i].f_0d8 > 25000)
         id = 0x2c6;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[10] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[10] * 100))
         id = 0x2c7;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[9] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[9] * 100))
         id = 0x2c8;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[8] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[8] * 100))
         id = 0x2c9;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[7] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[7] * 100))
         id = 0x2ca;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[6] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[6] * 100))
         id = 0x2cb;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[5] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[5] * 100))
         id = 0x2cc;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[4] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[4] * 100))
         id = 0x2cd;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[3] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[3] * 100))
         id = 0x2ce;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[2] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[2] * 100))
         id = 0x2cf;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[1] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[1] * 100))
         id = 0x2d0;
-    else if (g_7090[i].f_0d8 > (int16_t)(g_0956[0] * 100))
+    else if (smarts[i].f_0d8 > (int16_t)(g_0956[0] * 100))
         id = 0x2d1;
     else
         id = 0x2d2;
@@ -2134,25 +2134,25 @@ void fn_17_5008(void)
     SetBkMode(main_dc, TRANSPARENT);
     SetTextAlign(main_dc, 0);
     if (g_93aa == 2) {
-        if (g_9460 != 0 && (int16_t)(g_9468 + 1) % 2 != 0)
+        if (help_window != 0 && (int16_t)(g_9468 + 1) % 2 != 0)
             SendMessage(g_947a[4], CB_GETLBTEXT, g_9468, (LPARAM)(LPSTR)buf);
         else
         {
-            if (g_9460)
+            if (help_window)
                 t = (int16_t)(g_9468 - 1) / 2;
             else
                 t = g_9322;
-            fn_09_955c(t + 0x2e4, buf);
+            load_lang_string(t + 0x2e4, buf);
         }
     } else if (g_93aa == 0x10 && g_9468 == 0) {
-        fn_09_955c(0x39d, buf);
+        load_lang_string(0x39d, buf);
     } else {
         SendMessage(g_947a[4], CB_GETLBTEXT, g_9468, (LPARAM)(LPSTR)buf);
     }
     if (g_93aa == 0x10 && g_9468 != 0)
         fn_17_7c2a();
     oldtc = SetTextColor(main_dc, PALETTERGB(0, 0xd6, 0xff));
-    if (g_93aa == 2 && (g_9460 == 0 || (int16_t)(g_9468 + 1) % 2 == 0))
+    if (g_93aa == 2 && (help_window == 0 || (int16_t)(g_9468 + 1) % 2 == 0))
         x = g_6084.right - 280;
     else if (g_93aa == 2)
         x = 20;
@@ -2195,11 +2195,11 @@ void fn_17_7c2a(void)
     pt.x = g_6084.left + 30;
     fn_14_3eda();
     if (g_9468 != g_93a2) {
-        lstrcpy(buf, g_9078);
+        lstrcpy(buf, local_dir);
         if (g_6af8[g_9468 - 1].f_30 == 0)
-            lstrcat(buf, g_96b8);
+            lstrcat(buf, games_dir);
         else
-            lstrcat(buf, g_96c5);
+            lstrcat(buf, dead_dir);
         lstrcat(buf, g_6af8[g_9468 - 1].f_26);
         switch (g_6af8[g_9468 - 1].f_30) {
         case 0:
@@ -2222,7 +2222,7 @@ void fn_17_7c2a(void)
     h = GlobalReAlloc(h, size, GHND);
     p = (REC_SAVE_seg17 *)GlobalLock(h);
     if (g_9468 != g_93a2) {
-        fn_14_4006(fh, (char *)p, size);
+        lread_all(fh, (char *)p, size);
         _lclose(fh);
     } else {
         fn_06_8eea((REC_SAVE_seg06b *)p);
@@ -2236,17 +2236,17 @@ void fn_17_7c2a(void)
     TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
     pt.y += 18;
     LoadString(lang_module, 0x835, line, 40);
-    fn_13_218a(g_96d2[g_7090[g_9464].f_04e].f_38, buf);
+    get_team_name(g_96d2[smarts[g_9464].f_04e].f_38, buf);
     lstrcat(line, buf);
     TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
     pt.y += 36;
     LoadString(lang_module, 0x836, line, 40);
-    fn_06_0eb8(p->f_01e, buf);
+    long_to_str(p->f_01e, buf);
     lstrcat(line, buf);
     TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
     pt.y += 18;
     LoadString(lang_module, 0x837, line, 40);
-    fn_06_0f1a(g_9468, buf);
+    int_to_str(g_9468, buf);
     lstrcat(line, buf);
     TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
     pt.y += 18;
@@ -2268,22 +2268,22 @@ void fn_17_7c2a(void)
     TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
     pt.y += 18;
     LoadString(lang_module, 0x83c, line, 40);
-    fn_06_0f1a(p->f_018 + 1, buf);
+    int_to_str(p->f_018 + 1, buf);
     lstrcat(line, buf);
     lstrcat(line, "/");
-    fn_06_0f1a(p->f_019, buf);
+    int_to_str(p->f_019, buf);
     lstrcat(line, buf);
     lstrcat(line, "/");
-    fn_06_0f1a(p->f_01a, buf);
+    int_to_str(p->f_01a, buf);
     lstrcat(line, buf);
     lstrcat(line, " - ");
-    fn_06_0f1a(p->f_01b + 1, buf);
+    int_to_str(p->f_01b + 1, buf);
     lstrcat(line, buf);
     lstrcat(line, "/");
-    fn_06_0f1a(p->f_01c, buf);
+    int_to_str(p->f_01c, buf);
     lstrcat(line, buf);
     lstrcat(line, "/");
-    fn_06_0f1a(p->f_01d, buf);
+    int_to_str(p->f_01d, buf);
     lstrcat(line, buf);
     TextOut(main_dc, pt.x, pt.y, line, lstrlen(line));
     pt.y += 18;
@@ -2314,13 +2314,13 @@ void fn_17_8270(void)
     LPSTR p;
     OFSTRUCT of;
 
-    lstrcpy(g_6078, "");
+    lstrcpy(text_buf, "");
     if (g_9468 != g_93a2) {
-        lstrcpy(path, g_9078);
+        lstrcpy(path, local_dir);
         if (g_6af8[g_9468 - 1].f_30 == 0)
-            lstrcat(path, g_96b8);
+            lstrcat(path, games_dir);
         else
-            lstrcat(path, g_96c5);
+            lstrcat(path, dead_dir);
         lstrcat(path, g_6af8[g_9468 - 1].f_26);
         switch (g_6af8[g_9468 - 1].f_30) {
         case 0:
@@ -2343,17 +2343,17 @@ void fn_17_8270(void)
     h = GlobalReAlloc(h, size, GHND);
     p = GlobalLock(h);
     if (g_9468 != g_93a2) {
-        fn_14_4006(fh, p, size);
+        lread_all(fh, p, size);
         _lclose(fh);
     } else {
         fn_06_8eea((REC_SAVE_seg06b *)p);
     }
-    fn_10_a118((REC_PILOT *)p, g_6078);
+    fn_10_a118((REC_PILOT *)p, text_buf);
     if (g_9468 != g_93a2)
         _lclose(fh);
     GlobalUnlock(h);
     GlobalFree(h);
-    fn_11_3fd4(g_6078, 1);
+    fn_11_3fd4(text_buf, 1);
 }
 
 /* Owner-drawn list item with tab-positioned columns [inferred]. */
@@ -2441,7 +2441,7 @@ void fn_17_7324(void)
         g_9468 = fn_17_75c6(main_ship) + 1;
     } else if (g_93c6 == 0) {
         g_9466 = 9;
-        t = g_7090[main_ship].f_0b8[g_7090[main_ship].f_018];
+        t = smarts[main_ship].f_0b8[smarts[main_ship].f_018];
         g_9468 = fn_17_7526(t);
         r = fn_17_7526(-1);
         if (t == 0) {
@@ -2552,12 +2552,12 @@ int16_t fn_17_193c(int16_t reset)
         fn_10_9962(0, main_dc, g_6084.right / 2 - 200, g_5002 + 50, 13, 13, g_39e8[0],
                    object_records[2]->f_24, object_records[2]->f_24, object_records[2]->f_22, object_records[2]->f_22, 0xc000caL);
         SelectObject(main_dc, old);
-        if (g_9460 != 0 && g_9474 != 0) {
+        if (help_window != 0 && g_9474 != 0) {
             g_9474 = 0;
             g_5000 = g_6084.right - 320;
             g_5002 = g_6084.top + 30;
             fn_17_2c5a(1, 1);
-        } else if (fn_17_2c5a(0, 0) == 2 && g_9460 == 0) {
+        } else if (fn_17_2c5a(0, 0) == 2 && help_window == 0) {
             g_9462++;
         }
         break;
@@ -2581,7 +2581,7 @@ void fn_17_30b0(int16_t id, int32_t v)
     LPSTR p;
 
     fn_17_306e();
-    if (g_90f4 == 2) {
+    if (game_state == 2) {
         g_9478 = 1;
         id = 2;
     } else {
@@ -2596,8 +2596,8 @@ void fn_17_30b0(int16_t id, int32_t v)
             break;
         }
     }
-    g_948e = GlobalAlloc(GHND, 2000L);
-    g_6078 = GlobalLock(g_948e);
+    text_buf_handle = GlobalAlloc(GHND, 2000L);
+    text_buf = GlobalLock(text_buf_handle);
     switch (id) {
     case 8:
         fn_17_7614(0);
@@ -2621,7 +2621,7 @@ void fn_17_30b0(int16_t id, int32_t v)
         fn_09_6fee();
         break;
     case 11:
-        if (g_9460 != 0 && !(g_9468 & 1))
+        if (help_window != 0 && !(g_9468 & 1))
             flag = 1;
         else
             flag = 0;
@@ -2667,7 +2667,7 @@ void fn_17_30b0(int16_t id, int32_t v)
         hmem = LoadResource(lang_module, hres);
         p = LockResource(hmem);
         for (i = 0; i < size; i++)
-            g_6078[i] = p[i];
+            text_buf[i] = p[i];
         if (hmem) {
             if (p) {
                 GlobalUnlock(hmem);
@@ -2693,9 +2693,9 @@ void fn_17_76e4(void)
     char names[3][10];
     uint16_t best[3][2];
 
-    n = g_9460 ? (int16_t)(g_9468 - 1) / 2 : g_9322;
-    lstrcpy(g_6078, "");
-    if (g_9460 && ((g_9468 + 1) & 1)) {
+    n = help_window ? (int16_t)(g_9468 - 1) / 2 : g_9322;
+    lstrcpy(text_buf, "");
+    if (help_window && ((g_9468 + 1) & 1)) {
         fn_06_8b90((int16_t)(g_9468 - 1) / 2);
         fn_06_8cb2((int16_t)(g_9468 - 1) / 2, main_ship, 0, 0, 1);
         for (i = 0; i < 3; i++)
@@ -2710,66 +2710,66 @@ void fn_17_76e4(void)
                         if (k == 0)
                             lstrcpy(names[j], g_6afc[i].f_14[j]);
                     }
-        fn_09_95ba(0x823);
-        lstrcat(g_6078, "\t185");
+        append_text_string(0x823);
+        lstrcat(text_buf, "\t185");
         fn_11_4928(2, best[0][1], buf);
-        lstrcat(g_6078, buf);
-        lstrcat(g_6078, "\t250");
+        lstrcat(text_buf, buf);
+        lstrcat(text_buf, "\t250");
         fn_11_4928(2, best[0][0], buf);
-        lstrcat(g_6078, buf);
-        lstrcat(g_6078, "\t310");
+        lstrcat(text_buf, buf);
+        lstrcat(text_buf, "\t310");
         fn_11_4928(0, best[1][1], buf);
-        lstrcat(g_6078, buf);
-        lstrcat(g_6078, "\t370");
+        lstrcat(text_buf, buf);
+        lstrcat(text_buf, "\t370");
         fn_11_4928(0, best[1][0], buf);
-        lstrcat(g_6078, buf);
-        lstrcat(g_6078, "\t450");
+        lstrcat(text_buf, buf);
+        lstrcat(text_buf, "\t450");
         fn_11_4928(0, best[2][1], buf);
-        lstrcat(g_6078, buf);
-        lstrcat(g_6078, "\t510");
+        lstrcat(text_buf, buf);
+        lstrcat(text_buf, "\t510");
         fn_11_4928(0, best[2][0], buf);
-        lstrcat(g_6078, buf);
+        lstrcat(text_buf, buf);
         fn_17_42ea(1);
-        lstrcat(g_6078, "\t250");
+        lstrcat(text_buf, "\t250");
         if (best[0][0])
-            lstrcat(g_6078, names[0]);
-        lstrcat(g_6078, "\t370");
+            lstrcat(text_buf, names[0]);
+        lstrcat(text_buf, "\t370");
         if (best[1][0])
-            lstrcat(g_6078, names[1]);
-        lstrcat(g_6078, "\t510");
+            lstrcat(text_buf, names[1]);
+        lstrcat(text_buf, "\t510");
         if (best[2][0])
-            lstrcat(g_6078, names[2]);
+            lstrcat(text_buf, names[2]);
         fn_06_8dfe((int16_t)(g_9468 - 1) / 2);
         fn_06_8eb4();
     } else {
-        fn_09_95ba((n + 800) * 2);
-        lstrcat(g_6078, g_09ee);
-        fn_09_95ba(n * 2 + 0x641);
-        lstrcat(g_6078, g_09ee);
+        append_text_string((n + 800) * 2);
+        lstrcat(text_buf, g_09ee);
+        append_text_string(n * 2 + 0x641);
+        lstrcat(text_buf, g_09ee);
         if (g_094e && (int16_t)(g_094e - 1) / 4 == n) {
             fn_17_42ea(1);
             fn_17_42ea(1);
-            fn_09_95ba(0x824);
-            fn_06_0f1a(g_9ea0, buf);
-            lstrcat(g_6078, buf);
-            fn_09_95ba(0x825);
-            lstrcat(g_6078, g_09ee);
+            append_text_string(0x824);
+            int_to_str(g_9ea0, buf);
+            lstrcat(text_buf, buf);
+            append_text_string(0x825);
+            lstrcat(text_buf, g_09ee);
             switch (g_9ea0) {
             case 1:
-                fn_09_95ba(0x826);
+                append_text_string(0x826);
                 break;
             case 5:
-                fn_09_95ba(0x827);
+                append_text_string(0x827);
                 break;
             case 10:
-                fn_09_95ba(0x828);
+                append_text_string(0x828);
                 break;
             }
-            lstrcat(g_6078, g_09ee);
+            lstrcat(text_buf, g_09ee);
             if (g_4ee0[0]) {
                 if (!g_4ee0[1])
                     g_4ed4[1] = 0;
-                format_string(g_6078, 0xbd2, 0, g_9ebc[n], 0x9db,
+                format_string(text_buf, 0xbd2, 0, g_9ebc[n], 0x9db,
                            g_4d90[g_4ed4[j]].f_12 + 10000, g_4ee0[1],
                            g_4d90[g_4ed4[1]].f_12 + 10000);
             }
@@ -2801,20 +2801,20 @@ int16_t fn_17_7088(int16_t a)
         }
         break;
     case 0:
-        count = g_7090[g_9464].cnt + 1;
-        n = g_96d2[g_7090[g_9464].f_04e].f_38;
+        count = smarts[g_9464].cnt + 1;
+        n = g_96d2[smarts[g_9464].f_04e].f_38;
         fn_17_72aa(a, n + 1, 4);
         fn_17_72aa(a, 0, 8);
-        for (i = 1; i < g_7090[g_9464].cnt; i++) {
-            k = g_7090[g_9464].f_0b8[i];
+        for (i = 1; i < smarts[g_9464].cnt; i++) {
+            k = smarts[g_9464].f_0b8[i];
             fn_17_72aa(a, fn_17_7526(k), 9);
         }
         break;
     case 4:
         if (g_93aa == 13) {
-            for (k = 0; k <= g_9316; k++) {
-                if (object_records[14][k].f_18 == 0 && g_7090[k].flag != 0 &&
-                    g_96d2[g_7090[k].f_04e].f_38 == (int16_t)(g_9468 - 1)) {
+            for (k = 0; k <= last_smart; k++) {
+                if (object_records[14][k].f_18 == 0 && smarts[k].flag != 0 &&
+                    g_96d2[smarts[k].f_04e].f_38 == (int16_t)(g_9468 - 1)) {
                     count++;
                     fn_17_72aa(a, fn_17_75c6(k), 0);
                 }
@@ -2849,10 +2849,10 @@ int16_t fn_17_7088(int16_t a)
         break;
     case 9:
         t = g_9472;
-        for (k = 0; k <= g_9316; k++) {
-            if (object_records[14][k].f_18 == 0 && g_7090[k].flag != 0) {
-                for (i = 0; i < g_7090[k].cnt; i++) {
-                    if (g_7090[k].f_0b8[i] == t) {
+        for (k = 0; k <= last_smart; k++) {
+            if (object_records[14][k].f_18 == 0 && smarts[k].flag != 0) {
+                for (i = 0; i < smarts[k].cnt; i++) {
+                    if (smarts[k].f_0b8[i] == t) {
                         count++;
                         fn_17_72aa(a, fn_17_75c6(k), 0);
                         break;
@@ -2893,7 +2893,7 @@ void pilot_panel_header(int16_t i)
     SetBkMode(main_dc, TRANSPARENT);
     SetTextAlign(main_dc, 0);
     if (i == main_ship) {
-        fn_09_955c(0x20b, buf);
+        load_lang_string(0x20b, buf);
         oldtc = SetTextColor(main_dc, PALETTERGB(0, 0xd6, 0xff));
     } else {
         switch (mood) {
@@ -2911,7 +2911,7 @@ void pilot_panel_header(int16_t i)
     }
     TextOut(main_dc, g_5000 - 330, g_5002, buf, lstrlen(buf));
     format_string(buf, 0x9da, 1, i == main_ship, i != main_ship,
-               g_96d2[g_7090[g_9464].f_04e].f_38 == g_96d2[g_7090[main_ship].f_04e].f_38,
+               g_96d2[smarts[g_9464].f_04e].f_38 == g_96d2[smarts[main_ship].f_04e].f_38,
                0x210020fL);
     TextOut(main_dc, g_5000 - 330, g_5002 + 20, buf, lstrlen(buf));
     SetBkColor(main_dc, oldbk);
@@ -2921,7 +2921,7 @@ void pilot_panel_header(int16_t i)
         DeleteObject(font);
         font = 0;
     }
-    if (g_9460 != 0 && !(g_9468 & 1))
+    if (help_window != 0 && !(g_9468 & 1))
         flag = 1;
     else
         flag = 0;
@@ -2951,18 +2951,18 @@ void ship_status_lines(int16_t flag)
     pt.y = g_5002 + 90;
     if (flag) {
         for (i = 0; i < 3; i++) {
-            fn_09_955c(i + 0x348, buf);
+            load_lang_string(i + 0x348, buf);
             lstrcat(buf, ": ");
-            fn_06_0f1a((&g_7090[g_9464].f_026[0])[i], tmp);
+            int_to_str((&smarts[g_9464].f_026[0])[i], tmp);
             lstrcat(buf, tmp);
             lstrcat(buf, "%");
             TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
             pt.y += 18;
         }
-        if (g_96d2[g_7090[g_9464].f_04e].f_28 != -1) {
-            fn_09_955c(0x34b, buf);
+        if (g_96d2[smarts[g_9464].f_04e].f_28 != -1) {
+            load_lang_string(0x34b, buf);
             lstrcat(buf, ": ");
-            fn_06_0f1a(g_7090[g_9464].f_026[3], tmp);
+            int_to_str(smarts[g_9464].f_026[3], tmp);
             lstrcat(buf, tmp);
             lstrcat(buf, "%");
             TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
@@ -2974,39 +2974,39 @@ void ship_status_lines(int16_t flag)
         pt.y += 54;
         lstrcpy(buf, "");
         if (g_9464 != main_ship) {
-            if (g_96d2[g_7090[g_9464].f_04e].f_38 == g_96d2[g_7090[main_ship].f_04e].f_38) {
-                fn_09_9580(0x147, buf);
+            if (g_96d2[smarts[g_9464].f_04e].f_38 == g_96d2[smarts[main_ship].f_04e].f_38) {
+                append_lang_string(0x147, buf);
             } else {
                 fn_03_1542(0, 14, g_9464, tmp, 3);
                 lstrcat(buf, tmp);
             }
-            fn_09_9580(0x136, buf);
+            append_lang_string(0x136, buf);
             TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
             lstrcpy(buf, "");
         } else {
             pt.y += 18;
-            if (flow_interactive != 0 && (g_91f8 == 0 || (g_91f8 < 2 && g_9460 != 0))) {
-                fn_09_955c(0x803, buf);
+            if (flow_interactive != 0 && (g_91f8 == 0 || (g_91f8 < 2 && help_window != 0))) {
+                load_lang_string(0x803, buf);
                 TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
                 lstrcpy(buf, "");
                 pt.y += 18;
-                fn_09_955c(0x804, buf);
+                load_lang_string(0x804, buf);
                 lstrcat(buf, ". ");
                 TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
                 lstrcpy(buf, "");
             } else {
-                fn_09_955c(0x805, buf);
+                load_lang_string(0x805, buf);
                 TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
             }
         }
         pt.y += 18;
-        if (flow_interactive == 0 || g_9464 != main_ship || g_91f8 > 1 || (g_91f8 != 0 && g_9460 == 0)) {
-            format_string(buf, 0x9e0, 1, g_7090[g_9464].f_05d + 0xf6,
-                       g_7090[g_9464].f_05d > 2, 0x21e021dL);
+        if (flow_interactive == 0 || g_9464 != main_ship || g_91f8 > 1 || (g_91f8 != 0 && help_window == 0)) {
+            format_string(buf, 0x9e0, 1, smarts[g_9464].f_05d + 0xf6,
+                       smarts[g_9464].f_05d > 2, 0x21e021dL);
             TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
             pt.y += 18;
-            format_string(buf, 0x9dc, 1, g_7090[g_9464].f_05e + 0xfa,
-                       g_7090[g_9464].f_05e > 2, 0x21e021dL);
+            format_string(buf, 0x9dc, 1, smarts[g_9464].f_05e + 0xfa,
+                       smarts[g_9464].f_05e > 2, 0x21e021dL);
             TextOut(main_dc, pt.x, pt.y, buf, lstrlen(buf));
             pt.y += 18;
         }
@@ -3025,9 +3025,9 @@ void fn_17_03b2(void)
 {
     int16_t k;
 
-    fn_10_744c(0x6e);
+    play_sound(0x6e);
     g_9462 = 0;
-    if (g_93aa >= 18 && g_9134 == 0)
+    if (g_93aa >= 18 && play_mode == 0)
         g_93aa = 1;
     PatBlt(main_dc, g_6084.left, g_6084.top, g_6084.right - g_6084.left, g_6084.bottom - g_6084.top, BLACKNESS);
     switch (g_93aa) {
@@ -3035,15 +3035,15 @@ void fn_17_03b2(void)
         fn_17_0600(1);
         break;
     case 3:
-        if (g_91f8 == 0 || g_9460 != 0)
+        if (g_91f8 == 0 || help_window != 0)
             fn_17_0d22(1);
         break;
     case 4:
-        if ((g_91f8 == 0 && g_92ec[3] != 0) || g_9460 != 0)
+        if ((g_91f8 == 0 && g_92ec[3] != 0) || help_window != 0)
             fn_17_1b3e(1, 3);
         break;
     case 5:
-        if ((g_094e == 0 && g_91f8 == 1) || g_9460 != 0)
+        if ((g_094e == 0 && g_91f8 == 1) || help_window != 0)
             fn_17_1b3e(1, 7);
         break;
     case 6:
@@ -3051,11 +3051,11 @@ void fn_17_03b2(void)
             fn_17_1b3e(1, 9);
         break;
     case 7:
-        if ((g_91f8 == 1 || g_9460 != 0) && g_92ec[2] != 0)
+        if ((g_91f8 == 1 || help_window != 0) && g_92ec[2] != 0)
             fn_17_193c(1);
         break;
     case 10:
-        if (g_9460 != 0 && fn_10_5586(g_9472))
+        if (help_window != 0 && fn_10_5586(g_9472))
             fn_17_16cc(1, g_9472);
         break;
     case 8:
@@ -3083,15 +3083,15 @@ void fn_17_03b2(void)
         }
         break;
     case 12:
-        if (g_9460 != 0)
+        if (help_window != 0)
             fn_17_108c(1);
         break;
     case 14:
-        if (g_9460 != 0)
+        if (help_window != 0)
             fn_17_1260(1);
         break;
     case 2:
-        if (g_9460 != 0 || g_094e != 0)
+        if (help_window != 0 || g_094e != 0)
             fn_17_13ca(1);
         if (g_947a[7]) {
             ShowWindow(g_947a[7], SW_HIDE);
@@ -3100,11 +3100,11 @@ void fn_17_03b2(void)
         break;
     case 15:
     case 17:
-        if (g_9460 != 0)
+        if (help_window != 0)
             fn_17_12f6(1);
         break;
     case 16:
-        if (g_9460 != 0)
+        if (help_window != 0)
             fn_17_15c6(1);
         if (g_947a[7]) {
             ShowWindow(g_947a[7], SW_HIDE);
@@ -3112,7 +3112,7 @@ void fn_17_03b2(void)
         }
         break;
     case 13:
-        if (g_9460 != 0)
+        if (help_window != 0)
             fn_17_1174(1);
         break;
     case 11:
@@ -3147,7 +3147,7 @@ int16_t fn_17_0600(int16_t reset)
     else
         step = 70;
     if (reset) {
-        if (!g_91fc && !g_9460) {
+        if (!g_91fc && !help_window) {
             g_91f8++;
             fn_09_6624();
             g_91f8--;
@@ -3177,7 +3177,7 @@ int16_t fn_17_0600(int16_t reset)
             SetBkMode(main_dc, TRANSPARENT);
             SetTextAlign(main_dc, TA_CENTER);
             oldtext = SetTextColor(main_dc, RGB(0, 255, 255));
-            fn_09_955c(0x143, buf);
+            load_lang_string(0x143, buf);
             TextOut(main_dc, (int16_t)(g_6084.right - g_6084.left) / 2 + g_6084.left, (int16_t)(g_6084.top - g_6084.bottom) / 2 + g_6084.bottom + 52,
                     buf, lstrlen(buf));
             SetBkColor(main_dc, oldbk);
@@ -3196,7 +3196,7 @@ int16_t fn_17_0600(int16_t reset)
                        (sz + org) * g_1880 + org, org, sz, sz, SRCCOPY);
             g_1882 += 3;
             if (g_1882 == 12)
-                fn_10_754a(0x13, x, y, 4);
+                play_sound_at(0x13, x, y, 4);
             if (g_1882 > 60) {
                 fn_17_0c2e(g_1880, x, y);
                 do
@@ -3218,7 +3218,7 @@ int16_t fn_17_0600(int16_t reset)
         }
         break;
     case 1:
-        if (g_9460 && g_9474) {
+        if (help_window && g_9474) {
             g_9474 = 0;
             y = (int16_t)(g_6084.top - g_6084.bottom) / 2 + g_6084.bottom + 20;
             g_5000 = (int16_t)(g_6084.right - g_6084.left) / 2 + g_6084.left - 265;
@@ -3248,11 +3248,11 @@ int16_t fn_17_0600(int16_t reset)
             g_91f8++;
             fn_09_6624();
             g_91f8--;
-        } else if (r == 2 && !g_9460) {
+        } else if (r == 2 && !help_window) {
             g_1880 = 0;
             g_9462++;
             g_1882 = g_1884 = 60;
-            fn_10_754a(0x15, x, y, 4);
+            play_sound_at(0x15, x, y, 4);
         }
         break;
     case 2:
@@ -3265,11 +3265,11 @@ int16_t fn_17_0600(int16_t reset)
         g_1884 = g_1882;
         g_1882 -= 4;
         if (g_1882 == 48) {
-            fn_10_744c(0x6e);
+            play_sound(0x6e);
             if (!g_1880)
-                fn_10_744c(0x15);
+                play_sound(0x15);
             else
-                fn_10_754a(0x15, x, y, 4);
+                play_sound_at(0x15, x, y, 4);
         }
         if (g_1882 <= 0) {
             x = g_1880 * step + left + g_6084.left;
@@ -3296,7 +3296,7 @@ int16_t fn_17_0d22(int16_t reset)
     int16_t r;
 
     if (reset) {
-        fn_10_744c(0x13);
+        play_sound(0x13);
         g_1886 = 0;
         g_188a = 1;
     }
@@ -3326,7 +3326,7 @@ int16_t fn_17_0d22(int16_t reset)
         }
         break;
     case 1:
-        if (g_9460 != 0 && g_9474 != 0) {
+        if (help_window != 0 && g_9474 != 0) {
             g_9474 = 0;
             a = object_records[4]->f_24;
             b = object_records[4]->f_22;
@@ -3342,9 +3342,9 @@ int16_t fn_17_0d22(int16_t reset)
             if (r == 1) {
                 fn_10_3a2e();
                 fn_10_3ea2();
-            } else if (r == 2 && g_9460 == 0) {
+            } else if (r == 2 && help_window == 0) {
                 g_188c = g_188a = 40;
-                fn_10_744c(0x15);
+                play_sound(0x15);
                 g_9462++;
             }
         }
@@ -3419,8 +3419,8 @@ int16_t fn_17_1b3e(int16_t reset, int16_t kind)
         break;
     }
     if (reset) {
-        fn_10_744c(0x6e);
-        fn_10_744c(0x13);
+        play_sound(0x6e);
+        play_sound(0x13);
         g_18b6 = 0;
         g_18c0 = g_18ba = 1;
     }
@@ -3453,7 +3453,7 @@ int16_t fn_17_1b3e(int16_t reset, int16_t kind)
         }
         break;
     case 1:
-        if (g_9460 && g_9474) {
+        if (help_window && g_9474) {
             g_9474 = 0;
             sz = object_records[kind][idx].f_22;
             org = object_records[kind][idx].f_24;
@@ -3485,8 +3485,8 @@ int16_t fn_17_1b3e(int16_t reset, int16_t kind)
         }
         if ((r = fn_17_2c5a(0, 0)) == 1)
             fn_10_565a();
-        else if (r == 2 && !g_9460) {
-            fn_10_744c(0x15);
+        else if (r == 2 && !help_window) {
+            play_sound(0x15);
             g_18bc = g_18ba = 110;
             g_9462++;
         }
@@ -3537,14 +3537,14 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
     int16_t mult;
 
     obj = g_9464;
-    bmp = g_7090[obj].f_050 + 0x28;
-    if (g_90ee < 8)
+    bmp = smarts[obj].f_050 + 0x28;
+    if (color_bits < 8)
         mult = 2;
     else
         mult = 3;
-    if (reset && g_946c == g_9464 && g_9460) {
-        if (g_7090[g_9464].f_0d6 >= 0)
-            size = g_6e24[g_7090[g_9464].f_0d6].f_7a;
+    if (reset && g_946c == g_9464 && help_window) {
+        if (smarts[g_9464].f_0d6 >= 0)
+            size = g_6e24[smarts[g_9464].f_0d6].f_7a;
         else
             size = object_records[14][g_9464].f_22;
         g_9462 = 1;
@@ -3568,19 +3568,19 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
         if (b)
             g_9462 = 0;
         else if (a) {
-            if (++g_9464 > g_9316) {
+            if (++g_9464 > last_smart) {
                 g_18c2 = now_ms + 100;
                 return 1;
             }
             g_9462 = 0;
         } else
             g_9464 = 0;
-        if (g_9464 > g_9316) {
+        if (g_9464 > last_smart) {
             g_18c2 = now_ms + 100;
             return 1;
         }
-        if (g_7090[g_9464].f_0d6 != -1)
-            size = g_6e24[g_7090[g_9464].f_0d6].f_7a;
+        if (smarts[g_9464].f_0d6 != -1)
+            size = g_6e24[smarts[g_9464].f_0d6].f_7a;
         else
             size = object_records[14][g_9464].f_22;
         object_records[14][g_9464].f_1a = 1;
@@ -3602,7 +3602,7 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
         g_18d6 = g_18d2 + (int16_t)((g_6084.right - g_6084.left) * 11) / 3;
         g_1902 = g_18d2 / 10;
         g_1904 = g_18ea;
-        fn_10_754a(0x13, 100, HI16(g_90ea) / 2, 4);
+        play_sound_at(0x13, 100, HI16(view_size) / 2, 4);
         g_18c2 = 0;
     }
     if (g_39e8[bmp] == 0)
@@ -3612,8 +3612,8 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
             return 1;
         return 0;
     }
-    if (g_7090[g_9464].f_0d6 != -1)
-        size = g_6e24[g_7090[g_9464].f_0d6].f_7a;
+    if (smarts[g_9464].f_0d6 != -1)
+        size = g_6e24[smarts[g_9464].f_0d6].f_7a;
     else
         size = object_records[14][g_9464].f_22;
     switch (g_9462) {
@@ -3679,7 +3679,7 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
         break;
     case 1:
         g_946c = g_9464;
-        if (g_9460 && g_9474) {
+        if (help_window && g_9474) {
             g_9474 = 0;
             pc = object_records[14][g_946c].f_22;
             pe = object_records[14][g_946c].f_24;
@@ -3694,7 +3694,7 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
         }
         if ((r = fn_17_2c5a(0, 0)) == 1)
             fn_10_565a();
-        else if (r == 2 && !g_9460) {
+        else if (r == 2 && !help_window) {
             g_9462++;
             PatBlt(main_dc, g_5000, g_5002, g_6084.right - g_5000, g_6084.bottom - g_5002, BLACKNESS);
             PatBlt(main_dc, g_6084.left, g_5002, g_5000 - 100, g_6084.bottom - g_5002, BLACKNESS);
@@ -3742,11 +3742,11 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
             g_18da = 0;
             g_18c6++;
             if (g_18c6 <= 1)
-                fn_10_754a(0x15, g_6084.right / 2 + 250, HI16(g_90ea) / 2, 4);
+                play_sound_at(0x15, g_6084.right / 2 + 250, HI16(view_size) / 2, 4);
             else {
                 g_9464++;
                 PatBlt(main_dc, g_6084.left, g_6084.top, g_6084.right - g_6084.left, g_6084.bottom - g_6084.top, BLACKNESS);
-                if (g_9464 <= g_9316) {
+                if (g_9464 <= last_smart) {
                     object_records[14][g_9464].f_1a = 1;
                     fn_11_b09c(g_9464, 1);
                     object_records[14][g_9464].f_1a = 0;
@@ -3767,7 +3767,7 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
                     g_18d6 = g_18d2 + (int16_t)((g_6084.right - g_6084.left) * 11) / 3;
                     g_1902 = g_6084.left + 40;
                     g_1904 = g_18ea;
-                    fn_10_754a(0x13, 100, HI16(g_90ea) / 2, 4);
+                    play_sound_at(0x13, 100, HI16(view_size) / 2, 4);
                 } else
                     g_18c2 = now_ms + 1000;
             }
@@ -3823,7 +3823,7 @@ int16_t fn_17_16cc(int16_t reset, int16_t n)
         DeleteDC(hdc);
         break;
     case 1:
-        if (g_9460 != 0 && g_9474 != 0) {
+        if (help_window != 0 && g_9474 != 0) {
             fn_17_55e2(n);
             hdc = CreateCompatibleDC(main_dc);
             old = SelectObject(hdc, g_9490);
@@ -3840,7 +3840,7 @@ int16_t fn_17_16cc(int16_t reset, int16_t n)
             fn_17_2c5a(1, 1);
         } else {
             r = fn_17_2c5a(0, 0);
-            if (r == 2 && g_9460 == 0)
+            if (r == 2 && help_window == 0)
                 g_9462++;
         }
         break;
@@ -3865,7 +3865,7 @@ void fn_17_8572(HWND hDlg)
     RECT rc;
 
     g_948c = hDlg;
-    fn_10_744c(0x13);
+    play_sound(0x13);
     GetWindowRect(hDlg, &rc);
     w = rc.right - rc.left;
     h = rc.bottom - rc.top;
@@ -3911,7 +3911,7 @@ void fn_17_6116(void)
     int16_t i;
     HPALETTE old;
 
-    GetClientRect(g_9460, &rc);
+    GetClientRect(help_window, &rc);
     g_6084.top = 0;
     g_607c.left = g_6084.left = 6;
     g_607c.right = g_6084.right = rc.right - g_6084.left;
@@ -3931,30 +3931,30 @@ void fn_17_6116(void)
     g_6094[0] = CreateFont(12, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0x22, g_06b0);
     g_6094[1] = CreateFont(14, 7, 0, 0, 730, 0, 0, 0, 0, 0, 0, 2, 0x22, g_06b0);
     if (g_6084.right > 670) {
-        fn_09_955c(0x88a, buf);
+        load_lang_string(0x88a, buf);
         g_947a[1] = CreateWindow("button", buf, WS_CHILD | WS_VISIBLE | WS_TABSTOP,
-                                 9, rc.bottom - 30, 60, 23, g_9460, 0x65, g_8e66, NULL);
-        fn_09_955c(0x88b, buf);
+                                 9, rc.bottom - 30, 60, 23, help_window, 0x65, app_instance, NULL);
+        load_lang_string(0x88b, buf);
         g_947a[0] = CreateWindow("button", buf, WS_CHILD | WS_VISIBLE | WS_TABSTOP,
-                                 0x49, rc.bottom - 30, 60, 23, g_9460, 0x64, g_8e66, NULL);
-        fn_09_955c(0x88c, buf);
+                                 0x49, rc.bottom - 30, 60, 23, help_window, 0x64, app_instance, NULL);
+        load_lang_string(0x88c, buf);
         g_947a[2] = CreateWindow("button", buf, WS_CHILD | WS_VISIBLE | WS_TABSTOP,
-                                 0x89, rc.bottom - 30, 60, 23, g_9460, 0x66, g_8e66, NULL);
+                                 0x89, rc.bottom - 30, 60, 23, help_window, 0x66, app_instance, NULL);
     } else {
         g_947a[1] = CreateWindow("button", "&?", WS_CHILD | WS_VISIBLE | WS_TABSTOP,
-                                 9, rc.bottom - 30, 30, 23, g_9460, 0x65, g_8e66, NULL);
+                                 9, rc.bottom - 30, 30, 23, help_window, 0x65, app_instance, NULL);
         g_947a[0] = CreateWindow("button", "<<", WS_CHILD | WS_VISIBLE | WS_TABSTOP,
-                                 0x2b, rc.bottom - 30, 40, 23, g_9460, 0x64, g_8e66, NULL);
+                                 0x2b, rc.bottom - 30, 40, 23, help_window, 0x64, app_instance, NULL);
         g_947a[2] = CreateWindow("button", ">>", WS_CHILD | WS_VISIBLE | WS_TABSTOP,
-                                 0x57, rc.bottom - 30, 40, 23, g_9460, 0x66, g_8e66, NULL);
+                                 0x57, rc.bottom - 30, 40, 23, help_window, 0x66, app_instance, NULL);
     }
     SendMessage(g_947a[0], WM_SETFONT, g_6094[1], 1L);
     SendMessage(g_947a[2], WM_SETFONT, g_6094[1], 1L);
     SendMessage(g_947a[1], WM_SETFONT, g_6094[1], 1L);
     fn_17_7324();
-    fn_09_955c(0x88d, buf);
+    load_lang_string(0x88d, buf);
     g_947a[8] = CreateWindow("button", buf, WS_CHILD | WS_VISIBLE | WS_TABSTOP,
-                             rc.right - 55, rc.bottom - 30, 45, 23, g_9460, 0x69, g_8e66, NULL);
+                             rc.right - 55, rc.bottom - 30, 45, 23, help_window, 0x69, app_instance, NULL);
     SendMessage(g_947a[8], WM_SETFONT, g_6094[1], 1L);
     if (g_947a[7])
         SetFocus(g_947a[7]);
@@ -3963,7 +3963,7 @@ void fn_17_6116(void)
     g_608c = g_6084.right;
     g_608e = g_6084.bottom;
     now_ms = GetCurrentTime();
-    main_dc = GetDC(g_9460);
+    main_dc = GetDC(help_window);
     if (game_palette)
         old = SelectPalette(main_dc, game_palette, 0);
     fn_17_0000(0, 1);
@@ -3975,7 +3975,7 @@ void fn_17_6116(void)
 
 /* Window procedure of the race/records window [inferred]. */
 /* 17:5782 */
-LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+LRESULT help_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT ps;
     HDC hdc;
@@ -4001,15 +4001,15 @@ LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         g_1920 = GetCurrentTime();
         g_191e = GetStockObject(2);
         EnableWindow(main_window, 0);
-        g_90f4 = 7;
-        g_9460 = hwnd;
+        game_state = 7;
+        help_window = hwnd;
         fn_17_6116();
         break;
     case WM_MOVE:
-        GetWindowRect(g_9460, &wr);
-        if (wr.left != g_1dc4 || wr.top != g_1dc6) {
-            CopyRect((LPRECT)&g_1dc4, &wr);
-            g_0128 = 1;
+        GetWindowRect(help_window, &wr);
+        if (wr.left != help_left || wr.top != help_top) {
+            CopyRect((LPRECT)&help_left, &wr);
+            help_window_moved = 1;
         }
         break;
     case WM_DRAWITEM:
@@ -4047,7 +4047,7 @@ LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         break;
     }
     case WM_CTLCOLOR:
-        if (g_0024 && (r = fn_02_1a5a(msg, wParam, lParam)) != 0)
+        if (ctl3d_module && (r = call_ctl3d_ctl_color_ex(msg, wParam, lParam)) != 0)
             return (UINT)r;
         return DefWindowProc(hwnd, msg, wParam, lParam);
     case WM_COMMAND:
@@ -4057,7 +4057,7 @@ LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             fn_17_67e6();
             break;
         case 101:
-            res = DialogBox(lang_module, MAKEINTRESOURCE(0x194), g_9460, (DLGPROC)fn_17_8418);
+            res = DialogBox(lang_module, MAKEINTRESOURCE(0x194), help_window, (DLGPROC)help_search_dlg_proc);
             if (res) {
                 SendMessage(g_947a[3], 0x40e, g_9466 = res / 100 - 1, 0L);
                 fn_17_65da();
@@ -4071,7 +4071,7 @@ LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             fn_17_67e6();
             break;
         case IDOK: case IDCANCEL: case 105:
-            PostMessage(g_9460, WM_CLOSE, 0, 0L);
+            PostMessage(help_window, WM_CLOSE, 0, 0L);
             break;
         case 107:
             idx = (int16_t)SendMessage(g_947a[5], 0x407, 0, 0L);
@@ -4083,10 +4083,10 @@ LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             fn_17_67e6();
             break;
         case 103:
-            fn_17_6742(g_9460, wParam, (HWND)LOWORD(lParam), HIWORD(lParam));
+            fn_17_6742(help_window, wParam, (HWND)LOWORD(lParam), HIWORD(lParam));
             break;
         case 104:
-            fn_17_6792(g_9460, wParam, (HWND)LOWORD(lParam), HIWORD(lParam));
+            fn_17_6792(help_window, wParam, (HWND)LOWORD(lParam), HIWORD(lParam));
             break;
         case 108:
             if (g_9466 == 8)
@@ -4104,44 +4104,44 @@ LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         int16_t x;
 
         if (GetCurrentTime() > g_1920 + 500 || g_93aa == 16 || g_93aa == 2) {
-            fn_10_744c(20);
+            play_sound(20);
             g_9474 = 1;
         }
         InvalidateRect(hwnd, NULL, TRUE);
         GetClientRect(hwnd, &rc);
         main_dc = hdc = BeginPaint(hwnd, &ps);
-        fn_11_1774(2, 0, -5, g_1dc8 - g_1dc4 - 2, g_1dca - GetSystemMetrics(SM_CYCAPTION) - g_1dc6 - 2);
+        fn_11_1774(2, 0, -5, g_1dc8 - help_left - 2, g_1dca - GetSystemMetrics(SM_CYCAPTION) - help_top - 2);
         if (g_93aa == 16 && g_9468 == 0) {
             fn_11_1774(4, x = 0x27, 0x4c, 0x26f, 0x124);
             fn_11_1774(-1, x, 0x4c, 0x26f, 0x5a);
-            fn_09_955c(0x80e, buf);
+            load_lang_string(0x80e, buf);
             fn_09_8bec(main_dc, 0x3b, 0x4d, 0xd, 0, 0, buf);
-            fn_09_955c(0x80f, buf);
+            load_lang_string(0x80f, buf);
             fn_09_8bec(main_dc, 0x10d, 0x4d, 0xd, 0, 0, buf);
-            fn_09_955c(0x810, buf);
+            load_lang_string(0x810, buf);
             fn_09_8bec(main_dc, 0x14b, 0x4d, 0xd, 0, 0, buf);
-            fn_09_955c(0x811, buf);
+            load_lang_string(0x811, buf);
             fn_09_8bec(main_dc, 0x1c6, 0x4d, 0xd, 0, 0, buf);
-            fn_09_955c(0x812, buf);
+            load_lang_string(0x812, buf);
             fn_09_8bec(main_dc, 0x202, 0x4d, 0xd, 0, 0, buf);
         }
-        if (g_9460) {
+        if (help_window) {
             if (g_93aa == 2 && ((g_9468 + 1) & 1)) {
                 fn_11_1774(4, x = 0x14, 0x4c, 0x264, 0x124);
                 fn_11_1774(-1, x, 0x4c, 0x264, 0x5a);
-                fn_09_955c(0x80e, buf);
+                load_lang_string(0x80e, buf);
                 fn_09_8bec(main_dc, 0x28, 0x4d, 0xd, 0, 0, buf);
-                fn_09_955c(0x813, buf);
+                load_lang_string(0x813, buf);
                 fn_09_8bec(main_dc, 0xcd, 0x4d, 0xd, 0, 0, buf);
-                fn_09_955c(0x816, buf);
+                load_lang_string(0x816, buf);
                 fn_09_8bec(main_dc, 0x10e, 0x4d, 0xd, 0, 0, buf);
-                fn_09_955c(0x814, buf);
+                load_lang_string(0x814, buf);
                 fn_09_8bec(main_dc, 0x14a, 0x4d, 0xd, 0, 0, buf);
-                fn_09_955c(0x816, buf);
+                load_lang_string(0x816, buf);
                 fn_09_8bec(main_dc, 0x186, 0x4d, 0xd, 0, 0, buf);
-                fn_09_955c(0x815, buf);
+                load_lang_string(0x815, buf);
                 fn_09_8bec(main_dc, 0x1d6, 0x4d, 0xd, 0, 0, buf);
-                fn_09_955c(0x816, buf);
+                load_lang_string(0x816, buf);
                 fn_09_8bec(main_dc, 0x212, 0x4d, 0xd, 0, 0, buf);
             }
         }
@@ -4157,11 +4157,11 @@ LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         SetBkMode(main_dc, TRANSPARENT);
         SetTextAlign(main_dc, 0);
         oldtc = SetTextColor(main_dc, PALETTERGB(0, 0, 0));
-        fn_09_955c(0x211, text);
+        load_lang_string(0x211, text);
         TextOut(main_dc, xt = g_6084.right > 0x29e ? rc.left + 0xca : rc.left + 0x84,
                 rc.bottom - 0x1a, text, lstrlen(text));
         SetTextAlign(main_dc, 2);
-        fn_09_955c(0x212, text);
+        load_lang_string(0x212, text);
         if (g_6084.right <= 0x29e) {
             text[3] = ':';
             text[4] = 0;
@@ -4182,14 +4182,14 @@ LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         break;
     }
     case WM_CLOSE:
-        if (g_9460) {
+        if (help_window) {
             fn_06_717a();
             fn_17_6036();
             SetActiveWindow(main_window);
             EnableWindow(main_window, 1);
-            g_90f4 = 1;
-            DestroyWindow(g_9460);
-            g_9460 = 0;
+            game_state = 1;
+            DestroyWindow(help_window);
+            help_window = 0;
             fn_10_7480(-3, 1);
             SetActiveWindow(main_window);
         }

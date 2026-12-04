@@ -5,7 +5,7 @@
                                        
                                        
 
-#define SC(n) ((int16_t)((n) << g_9156) >> 1)
+#define SC(n) ((n) << display_size >> 1)
                                        
                                        
 
@@ -34,7 +34,7 @@ void fn_10_3864(void)
 /* 10:01fe */
 int16_t fn_10_01fe(void)
 {
-    switch (g_90f4) {
+    switch (game_state) {
     case 0:
         fn_15_5932();
         break;
@@ -59,9 +59,9 @@ void fn_10_022e(int16_t a)
     fn_15_14be();
     fn_10_0136();
     fn_10_3864();
-    fn_11_02f0();
+    destroy_panel_windows();
     if (a)
-        fn_10_7d8e();
+        sound_end_once();
     for (i = 0; i <= 14; i++)
         for (j = 0; j < g_92ec[i]; j++)
             fn_12_26a4(i, j);
@@ -85,16 +85,16 @@ void fn_10_022e(int16_t a)
 }
 
 /* 10:0522 */
-void fn_10_0522(int16_t a)
+void free_mem_dcs(int16_t a)
 {
     int16_t i;
 
     for (i = 0; i < 58; i++)
-        fn_10_0552(i, a);
+        free_mem_dc(i, a);
 }
 
 /* 10:0552 */
-void fn_10_0552(int16_t i, int16_t force)
+void free_mem_dc(int16_t i, int16_t force)
 {
     if (g_39e8[i]) {
         if (!force) {
@@ -212,8 +212,8 @@ void fn_10_1620(int16_t i)
     w = g_96d2[i].f_2a;
     r = g_96d2[i].f_02;
     for (j = 0, ang = 270; j < 16; j++, ang -= j % 2 + 22) {
-        g_7ba0[i][j].x = (int16_t)(fn_06_720c(ang) * r) / 127 + w / 2;
-        g_7ba0[i][j].y = w / 2 + (int16_t)(fn_06_71b2(ang) * r) / -127;
+        g_7ba0[i][j].x = (int16_t)(cos_deg(ang) * r) / 127 + w / 2;
+        g_7ba0[i][j].y = w / 2 + (int16_t)(sin_deg(ang) * r) / -127;
     }
 }
 
@@ -228,8 +228,8 @@ void fn_10_1460(int16_t i)
     w = g_96d2[i].f_2a;
     r = g_96d2[i].f_00 + 3;
     for (j = 0, ang = 450; j < 16; j++, ang -= j % 2 + 22) {
-        g_7b60[i][j].x = (int16_t)(fn_06_720c(ang) * r) / 128 + w / 2;
-        g_7b60[i][j].y = w / 2 - (int16_t)(fn_06_71b2(ang) * r) / 128;
+        g_7b60[i][j].x = (int16_t)(cos_deg(ang) * r) / 128 + w / 2;
+        g_7b60[i][j].y = w / 2 - (int16_t)(sin_deg(ang) * r) / 128;
     }
 }
 
@@ -269,7 +269,7 @@ void fn_10_0136(void)
 
     fn_10_7480(-1, 1);
     fn_15_1328(1);
-    fn_10_0522(0);
+    free_mem_dcs(0);
     fn_06_626c();
     fn_18_0ba0();
     if (g_929a) {
@@ -305,10 +305,10 @@ void fn_10_38e0(void)
     int16_t *p;
 
     p = 0;
-    hr = FindResource(g_9210, MAKEINTRESOURCE(0x87), MAKEINTRESOURCE(0x15e0));
+    hr = FindResource(ispace_dll, MAKEINTRESOURCE(0x87), MAKEINTRESOURCE(0x15e0));
     if (hr) {
-        SizeofResource(g_9210, hr);
-        hg = LoadResource(g_9210, hr);
+        SizeofResource(ispace_dll, hr);
+        hg = LoadResource(ispace_dll, hr);
         if (hg)
             p = (int16_t *)LockResource(hg);
     }
@@ -373,8 +373,8 @@ void fn_10_1502(int16_t i)
     }
     for (k = 0; k < 2; k++) {
         for (ang = j = 0; j < 16; j++, ang += j % 2 + 22) {
-            g_7be0[i][k][j].x = w / 2 + (int16_t)(fn_06_720c(ang) * rx[k] - fn_06_71b2(ang) * ry[k]) / 128;
-            g_7be0[i][k][j].y = (int16_t)(fn_06_720c(ang) * ry[k] + fn_06_71b2(ang) * rx[k]) / 128 + w / 2;
+            g_7be0[i][k][j].x = w / 2 + (int16_t)(cos_deg(ang) * rx[k] - sin_deg(ang) * ry[k]) / 128;
+            g_7be0[i][k][j].y = (int16_t)(cos_deg(ang) * ry[k] + sin_deg(ang) * rx[k]) / 128 + w / 2;
         }
     }
 }
@@ -1406,22 +1406,22 @@ int16_t fn_10_0000(void)
     int16_t i;
 
     subgame_active = 0;
-    if (g_90f4 == 0) {
+    if (game_state == 0) {
         fn_15_5786();
         return 1;
     }
-    if (g_90f4 == 1) {
+    if (game_state == 1) {
         g_1016 = g_001a = 0;
         fn_10_6e76(8L);
-        fn_10_6e4c();
-        fn_10_0522(0);
+        animate_game_palette();
+        free_mem_dcs(0);
         fn_10_5c42();
         fn_10_1fb2();
-        fn_10_73e2();
-        if (g_9134 && !flow_interactive)
-            lstrcpy(g_380c, "Otto-Pilot");
+        sound_start();
+        if (play_mode && !flow_interactive)
+            lstrcpy(player_name, "Otto-Pilot");
         else
-            GetPrivateProfileString(app_name, "ThePlayer", "", g_380c, 12, ini_name);
+            GetPrivateProfileString(app_name, "ThePlayer", "", player_name, 12, ini_name);
         t = GetCurrentTime() + 2000;
         fn_15_6640();
         g_92e6 = 0;
@@ -1466,10 +1466,10 @@ void fn_10_0736(int16_t n)
         object_records[0][n].f_00.y = object_records[0][n].f_08.y = -1000;
         object_records[0][n].f_2f = 0;
         again = 0;
-        SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(g_90ea) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 - HI16(g_90ea) / 2) << g_9150,
-                (LO16(g_90ea) / 2 + (LO16(g_05a0)) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 + HI16(g_90ea) / 2) << g_9150);
+        SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(view_size) / 2) << g_9150,
+                ((HI16(g_05a0)) / 2 - HI16(view_size) / 2) << g_9150,
+                (LO16(view_size) / 2 + (LO16(g_05a0)) / 2) << g_9150,
+                ((HI16(g_05a0)) / 2 + HI16(view_size) / 2) << g_9150);
         if (PtInRect(&rc, object_records[0][n].f_04))
             again = 1;
     } while (again);
@@ -1494,10 +1494,10 @@ void fn_10_0a26(int16_t n)
         object_records[9][n].f_18 = 0;
         object_records[9][n].f_2e = 0;
         object_records[9][n].f_26 = rand() % 900;
-        SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(g_90ea) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 - HI16(g_90ea) / 2) << g_9150,
-                ((LO16(g_05a0)) / 2 + LO16(g_90ea) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 + HI16(g_90ea) / 2) << g_9150);
+        SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(view_size) / 2) << g_9150,
+                ((HI16(g_05a0)) / 2 - HI16(view_size) / 2) << g_9150,
+                ((LO16(g_05a0)) / 2 + LO16(view_size) / 2) << g_9150,
+                ((HI16(g_05a0)) / 2 + HI16(view_size) / 2) << g_9150);
         again = 0;
         if (PtInRect(&rc, object_records[9][n].f_04))
             again = 1;
@@ -1521,17 +1521,17 @@ void fn_10_0864(int16_t n)
         object_records[3][n].f_00.y = object_records[3][n].f_08.y = -1000;
         object_records[3][n].f_0c = 25 - rand() % 50;
         object_records[3][n].f_0e = 25 - rand() % 50;
-        if (fn_09_88ba(object_records[3][n].f_0c) < 10 && fn_09_88ba(object_records[3][n].f_0e) < 10)
+        if (abs_int16(object_records[3][n].f_0c) < 10 && abs_int16(object_records[3][n].f_0e) < 10)
             object_records[3][n].f_0c += 20;
         object_records[3][n].f_18 = 0;
         object_records[3][n].f_2f = 0;
         object_records[3][n].f_2e = 0;
         object_records[3][n].f_6a = 0;
         object_records[3][n].f_26 = rand() % 1700;
-        SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(g_90ea) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 - HI16(g_90ea) / 2) << g_9150,
-                ((LO16(g_05a0)) / 2 + LO16(g_90ea) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 + HI16(g_90ea) / 2) << g_9150);
+        SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(view_size) / 2) << g_9150,
+                ((HI16(g_05a0)) / 2 - HI16(view_size) / 2) << g_9150,
+                ((LO16(g_05a0)) / 2 + LO16(view_size) / 2) << g_9150,
+                ((HI16(g_05a0)) / 2 + HI16(view_size) / 2) << g_9150);
         again = 0;
         if (PtInRect(&rc, object_records[3][n].f_04))
             again = 1;
@@ -1585,13 +1585,13 @@ void fn_10_0330(void)
         g_95be = g_95c2 = 0;
     }
     for (i = 0; i <= 14; i++) {
-        if (g_9100[i]) {
+        if (object_record_handles[i]) {
             if (object_records[i]) {
-                GlobalUnlock(g_9100[i]);
+                GlobalUnlock(object_record_handles[i]);
                 object_records[i] = 0;
             }
-            GlobalFree(g_9100[i]);
-            g_9100[i] = 0;
+            GlobalFree(object_record_handles[i]);
+            object_record_handles[i] = 0;
         }
     }
     fn_10_061a();
@@ -1603,7 +1603,7 @@ void fn_10_0330(void)
     }
     if (g_912a) {
         GlobalUnlock(g_912a);
-        g_1e4c = 0;
+        joystick_reading = 0;
         GlobalFree(g_912a);
         g_912a = 0;
     }
@@ -1628,9 +1628,9 @@ void fn_10_16ba(int16_t i)
     int16_t a;
 
     if (subgame_active)
-        w = (int16_t)(g_96d2[i].f_2a * (g_9156 * 2 + 1)) / 3;
+        w = (int16_t)(g_96d2[i].f_2a * (display_size * 2 + 1)) / 3;
     else
-        w = (int16_t)(g_96d2[i].f_2a << g_9156) >> 1;
+        w = (int16_t)(g_96d2[i].f_2a << display_size) >> 1;
     r0 = (g_96d2[i].f_04 + 1) * 2;
     for (j = 0; j < 5; j++) {
         r = r0;
@@ -1654,7 +1654,7 @@ void fn_10_16ba(int16_t i)
             break;
         case 4:
             a = 8;
-            if (g_9156 < 2)
+            if (display_size < 2)
                 a = 6;
             b = 9;
             break;
@@ -1662,15 +1662,15 @@ void fn_10_16ba(int16_t i)
         if (subgame_active) {
             /* u1, u2 are never read: the assignments only fix CL's
              * evaluation order (no stores are emitted) */
-            g_96d2[i].f_50[j].x = (int16_t)((int16_t)(g_06d6[j] * r) / 256 * (g_9156 * 2 + 1)) / 6 +
-                                 (int16_t)((u1 = -1 - g_9156 * 2) * a) / 6 + w / 2;
-            g_96d2[i].f_50[j].y = (int16_t)((-1 - g_9156 * 2) * b) / 6 -
-                                 (u2 = (int16_t)((int16_t)(g_06e0[j] * r) / 256 * (g_9156 * 2 + 1)) / 6) + w / 2;
+            g_96d2[i].f_50[j].x = (int16_t)((int16_t)(g_06d6[j] * r) / 256 * (display_size * 2 + 1)) / 6 +
+                                 (int16_t)((u1 = -1 - display_size * 2) * a) / 6 + w / 2;
+            g_96d2[i].f_50[j].y = (int16_t)((-1 - display_size * 2) * b) / 6 -
+                                 (u2 = (int16_t)((int16_t)(g_06e0[j] * r) / 256 * (display_size * 2 + 1)) / 6) + w / 2;
         } else {
-            g_96d2[i].f_50[j].x = ((int16_t)(g_06d6[j] * r) / 256 >> (2 - g_9156)) -
-                                 (a >> (2 - g_9156)) + w / 2;
-            g_96d2[i].f_50[j].y = w / 2 - ((int16_t)(g_06e0[j] * r) / 256 >> (2 - g_9156)) -
-                                 (b >> (2 - g_9156));
+            g_96d2[i].f_50[j].x = ((int16_t)(g_06d6[j] * r) / 256 >> (2 - display_size)) -
+                                 (a >> (2 - display_size)) + w / 2;
+            g_96d2[i].f_50[j].y = w / 2 - ((int16_t)(g_06e0[j] * r) / 256 >> (2 - display_size)) -
+                                 (b >> (2 - display_size));
         }
     }
 }
@@ -2070,18 +2070,18 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
         GetObject(bm0, 14, &bmp);
         dc0 = CreateCompatibleDC(main_dc);
         old0 = SelectObject(dc0, bm0);
-        sz0 = fn_10_86ca();
+        sz0 = image_height();
     } else {
         sz0 = 0;
         dc0 = 0;
     }
     cell = object_records[8]->f_24;
-    if (g_90f4 == 1 && ((HI16(g_1e68)) || (LO16(g_1e68)))) {
-        if (g_931e == 1 || g_931e == 2)
+    if (game_state == 1 && ((HI16(g_1e68)) || (LO16(g_1e68)))) {
+        if (ini_quick == 1 || ini_quick == 2)
             mode = 1;
         else
             mode = 0;
-    } else if (g_931e == 2)
+    } else if (ini_quick == 2)
         mode = 1;
     else
         mode = 0;
@@ -2093,13 +2093,13 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
         col = 12;
     fn_10_6ee6(28, k2, "", 1, 100, type, type, 1, -1, col, col, 0, mode);
     SelectObject(g_39e8[28], g_3974[28]);
-    bm1 = fn_10_6ec6(g_3ad0[28]);
+    bm1 = make_dll_mask(g_3ad0[28]);
     SelectObject(g_39e8[28], g_3ad0[28]);
     dc1 = CreateCompatibleDC(main_dc);
     old1 = SelectObject(dc1, bm1);
     bm2 = fn_10_6c02(k2, 0, -1);
     GetObject(bm2, 14, &bmp);
-    sz = fn_10_86ca();
+    sz = image_height();
     DeleteObject(bm2);
     if ((int16_t)(sz * 2) > sz0 && !flag)
         m = sz * 2 - 1;
@@ -2139,8 +2139,8 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
     r = half = sz / 2;
     if (!flag) {
         for (i = 0, ang = 270; i < 16; i++, ang -= i % 2 + 22) {
-            d.x = (int16_t)(fn_06_720c(ang) * r) / 128 + half;
-            d.y = half - (int16_t)(fn_06_71b2(ang) * r) / 128;
+            d.x = (int16_t)(cos_deg(ang) * r) / 128 + half;
+            d.y = half - (int16_t)(sin_deg(ang) * r) / 128;
             BitBlt(g_39e8[free], (cell + m) * i + m / 2 - d.x + cell, m / 2 - d.y + cell,
                    sz, sz, dc1, i * sz, 0, SRCAND);
             BitBlt(g_39e8[free], (cell + m) * i + m / 2 - d.x + cell, m / 2 - d.y + cell,
@@ -2151,7 +2151,7 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
             BitBlt(g_39e8[free], (cell + m) * i + (int16_t)(m - sz) / 2 + cell, (int16_t)(m - sz) / 2 + cell,
                    sz, sz, g_39e8[28], i * sz, 0, SRCCOPY);
     }
-    fn_10_0552(28, 0);
+    free_mem_dc(28, 0);
     SelectObject(dc1, old1);
     DeleteDC(dc1);
     DeleteObject(bm1);
@@ -2236,11 +2236,11 @@ void fn_10_0b94(void)
             object_records[3][i].f_62 = fn_11_3914;
             object_records[3][i].f_2c = 200;
             object_records[3][i].f_24 = SC(4);
-            if (g_9156 == 2)
+            if (display_size == 2)
                 object_records[3][i].f_24 = 4;
-            if (g_9156 == 1 && g_0740)
+            if (display_size == 1 && g_0740)
                 object_records[3][i].f_24 = 2;
-            if (g_9156 == 0 && g_0740)
+            if (display_size == 0 && g_0740)
                 object_records[3][i].f_24 = 1;
         }
         object_records[3][i].f_48 = 9;

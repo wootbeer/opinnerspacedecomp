@@ -49,7 +49,7 @@ void fn_09_0156(LPSTR file)
 
     w = 32;
     h = 6;
-    n = (int16_t)ExtractIcon(g_8e66, file, -1);
+    n = (int16_t)ExtractIcon(app_instance, file, -1);
     if (n) {
         for (i = 0; g_9206 <= 9 && i < n; i++) {
             if (fn_09_0ac4(g_9200, 0))
@@ -58,7 +58,7 @@ void fn_09_0156(LPSTR file)
                 slot = fn_09_094c();
                 if (slot == -1)
                     return;
-                icon = ExtractIcon(g_8e66, file, i);
+                icon = ExtractIcon(app_instance, file, i);
                 if ((UINT)icon > 1) {
                     PatBlt((HDC)g_3a02, (h + w) * slot + h, h, w, w, BLACKNESS);
                     DrawIcon((HDC)g_3a02, (h + w) * slot + h, h, icon);
@@ -71,7 +71,7 @@ void fn_09_0156(LPSTR file)
             }
         }
     } else {
-        n = (int16_t)ExtractIcon(g_8e66, file, 0);
+        n = (int16_t)ExtractIcon(app_instance, file, 0);
         if (n == 0)
             fn_09_0278(0, -1);
         else

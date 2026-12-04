@@ -2,85 +2,85 @@
 #include "game.h"
 
 /* 10:6d38 */
-int16_t fn_10_6d38(LPCSTR s)
+int16_t load_dll_bitmap(LPCSTR s)
 {
-    return g_fp_3c2c(s);
+    return dll_load_bitmap(s);
 }
 
 /* 10:6e26 */
-void fn_10_6e26(void)
+void destroy_game_palette(void)
 {
-    g_fp_3c50(game_palette, 0, 0, 0, 0, 0, 2);
+    dll_palette(game_palette, 0, 0, 0, 0, 0, 2);
 }
 
 /* 10:6ec6 */
-HBITMAP fn_10_6ec6(int16_t a)
+HBITMAP make_dll_mask(int16_t a)
 {
-    return (g_fp_3c40)(game_palette, a, main_dc);
+    return (dll_make_mask)(game_palette, a, main_dc);
 }
 
 /* 10:6b54 */
 int16_t fn_10_6b54(void)
 {
-    return g_fp_3c84(0, g_1e4c);
+    return dll_joystick(0, joystick_reading);
 }
 
 /* 10:7db8 */
-void fn_10_7db8(void)
+void free_sound_waves(void)
 {
-    g_fp_3c54(g_05a0, 2);
+    dll_sound_control(g_05a0, 2);
 }
 
 /* 10:8686 */
 void fn_10_8686(void)
 {
     g_8e5c = 0;
-    g_fp_3c54(g_05a0, 3);
+    dll_sound_control(g_05a0, 3);
 }
 
 /* 10:86ca */
-int16_t fn_10_86ca(void)
+int16_t image_height(void)
 {
 
-    return g_fp_3c4c();
+    return dll_image_height();
 }
 
 /* 10:86a8 */
 void fn_10_86a8(void)
 {
     g_8e5c = 1;
-    g_fp_3c54(g_05a0, 4);
+    dll_sound_control(g_05a0, 4);
 }
 
 /* 10:6e00 */
-void fn_10_6e00(void)
+void create_game_palette(void)
 {
-    game_palette = g_fp_3c50(0, 0, 0, 0, 0, 0, 0);
+    game_palette = dll_palette(0, 0, 0, 0, 0, 0, 0);
 }
 
 /* 10:6ea0 */
 void fn_10_6ea0(uint16_t a)
 {
-    g_fp_3c50(game_palette, 0, 0, 0, 0, a, 7);
+    dll_palette(game_palette, 0, 0, 0, 0, a, 7);
 }
 
 /* 10:6e4c */
-void fn_10_6e4c(void)
+void animate_game_palette(void)
 {
-    g_fp_3c50(game_palette, main_window, main_dc, 0, 0, 0, 3);
+    dll_palette(game_palette, main_window, main_dc, 0, 0, 0, 3);
 }
 
 /* 10:6e76 */
 void fn_10_6e76(int32_t a)
 {
-    g_fp_3c50(game_palette, 0, 0, 0, HI16(a), LO16(a), 1);
-    fn_10_6e4c();
+    dll_palette(game_palette, 0, 0, 0, HI16(a), LO16(a), 1);
+    animate_game_palette();
 }
 
 /* 10:464a */
 void fn_10_464a(void)
 {
-    g_928a = fn_10_6d38("DEF");
+    g_928a = load_dll_bitmap("DEF");
     fn_10_4672(0, 3);
 }
 
@@ -145,7 +145,7 @@ void fn_10_4672(int16_t a, int16_t b)
                            SRCCOPY);
             }
         }
-        fn_10_740c();
+        pump_sound();
     }
     SelectObject(dc, ob);
     if (pal)
@@ -165,38 +165,38 @@ void fn_10_5c1a(void)
 }
 
 /* 10:6d52 */
-void fn_10_6d52(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f)
+void draw_gauge(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f)
 {
-    g_fp_3c80(a, b, c, d, e, f);
+    dll_gauge(a, b, c, d, e, f);
 }
 
 /* 10:949c */
-void fn_10_949c(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f)
+void draw_bevel(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f)
 {
-    g_fp_3c70(a, b, c, d, e, f);
+    dll_bevel(a, b, c, d, e, f);
 }
 
 /* 10:993a */
 void fn_10_993a(int16_t a, int16_t b)
 {
-    g_fp_3c7c(game_palette, a, b, main_window, main_dc);
+    dll_pal_scale(game_palette, a, b, main_window, main_dc);
 }
 
 /* 10:73e2 */
-void fn_10_73e2(void)
+void sound_start(void)
 {
-    if (!g_9228) {
-        g_9228 = 1;
-        g_fp_3c54(g_05a0, 0);
+    if (!sound_started) {
+        sound_started = 1;
+        dll_sound_control(g_05a0, 0);
     }
 }
 
 /* 10:7d8e */
-void fn_10_7d8e(void)
+void sound_end_once(void)
 {
-    if (g_9228) {
-        g_9228 = 0;
-        g_fp_3c54(g_05a0, 1);
+    if (sound_started) {
+        sound_started = 0;
+        dll_sound_control(g_05a0, 1);
     }
 }
 
@@ -204,21 +204,21 @@ void fn_10_7d8e(void)
 void fn_10_6d7a(int16_t a, int16_t b, int16_t c)
 {
 
-    g_fp_3c50(game_palette, 0, 0, a, b, c, 6);
+    dll_palette(game_palette, 0, 0, a, b, c, 6);
 }
 
 /* 10:6da6 */
 void fn_10_6da6(int16_t a, int16_t b)
 {
-    g_fp_3c50(game_palette, 0, main_dc, 0, a, b, 4);
-    fn_10_6e4c();
+    dll_palette(game_palette, 0, main_dc, 0, a, b, 4);
+    animate_game_palette();
 }
 
 /* 10:6dd4 */
 void fn_10_6dd4(int16_t a)
 {
-    g_fp_3c50(game_palette, 0, main_dc, 0, a, 0, 5);
-    fn_10_6e4c();
+    dll_palette(game_palette, 0, main_dc, 0, a, 0, 5);
+    animate_game_palette();
 }
 
 /* 10:946a */
@@ -227,17 +227,17 @@ int16_t fn_10_946a(char *p)
     char buf[20];
     int16_t r;
 
-    r = g_fp_3c68(p, buf, 10);
+    r = dll_check(p, buf, 10);
     p[0x30] = 0;
     return r;
 }
 
 /* 10:744c */
-void fn_10_744c(int16_t a)
+void play_sound(int16_t a)
 {
-    fn_10_754a(0x69, 0, 0, 0);
+    play_sound_at(0x69, 0, 0, 0);
     if (a != 0x69)
-        fn_10_754a(a, 0, 0, 0);
+        play_sound_at(a, 0, 0, 0);
 }
 
 /* 10:80a8 */
@@ -248,7 +248,7 @@ int16_t fn_10_80a8(void)
     if (g_921e < 20) {
         g_921e++;
         fn_10_80dc();
-        r = fn_10_82a2(8);
+        r = run_ispace_dialog(8);
         fn_10_81b6();
     }
     return r;
@@ -258,7 +258,7 @@ int16_t fn_10_80a8(void)
 HBITMAP fn_10_7370(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g)
 {
 
-    return g_fp_3c44(main_dc, a, b, c, d, e, game_palette, f, g);
+    return dll_cut(main_dc, a, b, c, d, e, game_palette, f, g);
 }
 
 /* 10:7d58 */
@@ -266,10 +266,10 @@ void fn_10_7d58(int16_t x, int16_t y)
 {
     POINT p;
 
-    if (g_9210) {
+    if (ispace_dll) {
         p.x = x;
         p.y = y;
-        g_fp_3c58(p, -10, -10, g_90ea);
+        dll_sound_follow(p, -10, -10, view_size);
     }
 }
 
@@ -277,13 +277,13 @@ void fn_10_7d58(int16_t x, int16_t y)
 void fn_10_6bca(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, int16_t h,
                     int16_t i, int16_t j, int32_t k)
 {
-    g_fp_3c48(a, b, c, d, e, f, g, h, i, j, k);
+    dll_blit_double(a, b, c, d, e, f, g, h, i, j, k);
 }
 
 /* 10:73a6 */
 int16_t fn_10_73a6(int16_t a, char *b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, char h, char i)
 {
-    return g_fp_3c34(game_palette, a, b, main_dc, c, d, e, f, g, h, i);
+    return dll_smooth_image(game_palette, a, b, main_dc, c, d, e, f, g, h, i);
 }
 
 /* Plays sound a at a position given by mode d (0 none, 1 object c of
@@ -291,7 +291,7 @@ int16_t fn_10_73a6(int16_t a, char *b, int16_t c, int16_t d, int16_t e, int16_t 
  * through g_fp_3c5c [inferred]. Some sounds set a follow-up in g_9292
  * due at g_3c88. vx/vy are computed and then overwritten [sic]. */
 /* 10:754a */
-void fn_10_754a(int16_t a, int16_t b, int16_t c, int16_t d)
+void play_sound_at(int16_t a, int16_t b, int16_t c, int16_t d)
 {
     int16_t r;
     POINT p;
@@ -366,11 +366,11 @@ void fn_10_754a(int16_t a, int16_t b, int16_t c, int16_t d)
         q.p.b = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].f_04, 0).pt.x - ((int16_t)g_90ea / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].f_04, 0).pt.x - ((int16_t)view_size / 2 << g_9150)) >> 3;
         q.p.a = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].f_04, 0).pt.y - (HI16(g_90ea) / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].f_04, 0).pt.y - (HI16(view_size) / 2 << g_9150)) >> 3;
     }
     switch (d) {
     case 1:
@@ -419,19 +419,19 @@ void fn_10_754a(int16_t a, int16_t b, int16_t c, int16_t d)
     }
     if (d != 0 && d != 4 && d != 5) {
         p = fn_08_29ea(p);
-        if (g_9156 != 1 && !subgame_active) {
+        if (display_size != 1 && !subgame_active) {
             dd.x = p.x - object_records[g_9324][main_ship].f_00.x;
             dd.y = p.y - object_records[g_9324][main_ship].f_00.y;
-            p.x = ((int16_t)(dd.x * 2) >> g_9156) + object_records[g_9324][main_ship].f_00.x;
-            p.y = ((int16_t)(dd.y * 2) >> g_9156) + object_records[g_9324][main_ship].f_00.y;
+            p.x = ((int16_t)(dd.x * 2) >> display_size) + object_records[g_9324][main_ship].f_00.x;
+            p.y = ((int16_t)(dd.y * 2) >> display_size) + object_records[g_9324][main_ship].f_00.y;
         }
     }
     q.l = 0x10001L;
     if (subgame_active)
         pos = VIEW(int32_t_u, g_88c0, 0);
     else
-        pos = g_90ea;
-    if (g_fp_3c5c(a, p, r, q.l, pos, now_ms, "")) {
+        pos = view_size;
+    if (dll_sound_play(a, p, r, q.l, pos, now_ms, "")) {
         g_921c = a;
         g_928c = b;
         g_928e = c;
@@ -461,11 +461,11 @@ void fn_10_7944(int16_t a, int16_t b, int16_t c, int16_t d, LPCSTR e)
         q.p.a = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].f_04, 0).pt.x - ((int16_t)g_90ea / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].f_04, 0).pt.x - ((int16_t)view_size / 2 << g_9150)) >> 3;
         q.p.b = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].f_04, 0).pt.y - (HI16(g_90ea) / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].f_04, 0).pt.y - (HI16(view_size) / 2 << g_9150)) >> 3;
     }
     switch (d) {
     case 1:
@@ -500,16 +500,16 @@ void fn_10_7944(int16_t a, int16_t b, int16_t c, int16_t d, LPCSTR e)
     q.p.b = 1;
     if (d != 0) {
         p = fn_08_29ea(p);
-        if (g_9156 != 1) {
+        if (display_size != 1) {
             dd.x = p.x - object_records[g_9324][main_ship].f_00.x;
             dd.y = p.y - object_records[g_9324][main_ship].f_00.y;
-            p.x = ((int16_t)(dd.x * 2) >> g_9156) + object_records[g_9324][main_ship].f_00.x;
-            p.y = ((int16_t)(dd.y * 2) >> g_9156) + object_records[g_9324][main_ship].f_00.y;
+            p.x = ((int16_t)(dd.x * 2) >> display_size) + object_records[g_9324][main_ship].f_00.x;
+            p.y = ((int16_t)(dd.y * 2) >> display_size) + object_records[g_9324][main_ship].f_00.y;
         }
     }
-    if (b == g_9324 && c == main_ship && g_7090[main_ship].flag)
-        g_fp_3c5c(0x69, p, 1, MAKELONG(q.p.b, q.p.a), g_90ea, now_ms, "");
-    if (g_fp_3c5c(a, p, r, MAKELONG(q.p.b, q.p.a), g_90ea, now_ms, e)) {
+    if (b == g_9324 && c == main_ship && smarts[main_ship].flag)
+        dll_sound_play(0x69, p, 1, MAKELONG(q.p.b, q.p.a), view_size, now_ms, "");
+    if (dll_sound_play(a, p, r, MAKELONG(q.p.b, q.p.a), view_size, now_ms, e)) {
         g_921c = a;
         g_928c = b;
         g_928e = c;
@@ -532,17 +532,17 @@ void fn_10_7b48(void)
     q.a = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].f_04, 0).pt.x - ((int16_t)g_90ea / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].f_04, 0).pt.x - ((int16_t)view_size / 2 << g_9150)) >> 3;
     q.b = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].f_04, 0).pt.y - (HI16(g_90ea) / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].f_04, 0).pt.y - (HI16(view_size) / 2 << g_9150)) >> 3;
     if (g_3c88 && GetCurrentTime() > g_3c88) {
-        if (g_920a > 1 || (g_9218 == 14 && g_921a == main_ship)
+        if (ini_mix_channels > 1 || (g_9218 == 14 && g_921a == main_ship)
             || (g_921c == g_9216 && g_9218 == g_928c && g_921a == g_928e)
             || g_9292 == 0x66 || g_9216 >= 0x38) {
-            fn_10_754a(0x69, g_928c, g_928e, g_9290);
-            fn_10_754a(g_9292, g_928c, g_928e, g_9290);
+            play_sound_at(0x69, g_928c, g_928e, g_9290);
+            play_sound_at(g_9292, g_928c, g_928e, g_9290);
             g_9216 = 0;
         }
         g_3c88 = 0;
@@ -581,14 +581,14 @@ void fn_10_7b48(void)
     q.b = 1;
     if (g_9290 != 0) {
         p = fn_08_29ea(p);
-        if (g_9156 != 1) {
+        if (display_size != 1) {
             dd.x = p.x - object_records[g_9324][main_ship].f_00.x;
             dd.y = p.y - object_records[g_9324][main_ship].f_00.y;
-            p.x = ((int16_t)(dd.x * 2) >> g_9156) + object_records[g_9324][main_ship].f_00.x;
-            p.y = ((int16_t)(dd.y * 2) >> g_9156) + object_records[g_9324][main_ship].f_00.y;
+            p.x = ((int16_t)(dd.x * 2) >> display_size) + object_records[g_9324][main_ship].f_00.x;
+            p.y = ((int16_t)(dd.y * 2) >> display_size) + object_records[g_9324][main_ship].f_00.y;
         }
     }
-    if (g_fp_3c58(p, q.a, q.b, g_90ea))
+    if (dll_sound_follow(p, q.a, q.b, view_size))
         g_3b98 = p;
 }
 
@@ -610,7 +610,7 @@ void fn_10_80dc(void)
         lstrcat(buf, "\\");
     lstrcat(buf, "WIN.INI");
     stat(buf, &g_924c);
-    lstrcpy(buf, g_8f7a);
+    lstrcpy(buf, game_dir);
     lstrcat(buf, "IGRAPHIC.DLL");
     stat(buf, &g_926a);
 }
@@ -634,7 +634,7 @@ void fn_10_81b6(void)
     lstrcat(buf, "WIN.INI");
     g_3c10[1].modtime = g_924c.st_mtime;
     utime(buf, &g_3c10[1]);
-    lstrcpy(buf, g_8f7a);
+    lstrcpy(buf, game_dir);
     lstrcat(buf, "IGRAPHIC.DLL");
     g_3c10[2].modtime = g_926a.st_mtime;
     utime(buf, &g_3c10[2]);
@@ -644,7 +644,7 @@ void fn_10_81b6(void)
  * pass today's date (days since 1993); mode 1 reloads the INI player
  * settings. -100 is mode 6 owned by g_9532. Returns the dialog's result. */
 /* 10:82a2 */
-int16_t fn_10_82a2(int16_t a)
+int16_t run_ispace_dialog(int16_t a)
 {
     int16_t r;
     char buf[20];
@@ -665,10 +665,10 @@ int16_t fn_10_82a2(int16_t a)
         tm = localtime(&t);
         yr = tm->tm_year - 93;
         v0 = day = yr * 365 + tm->tm_yday;
-        g_fp_3c64(0, 0, tm->tm_mday, tm->tm_mon + 1, tm->tm_year, 0, 15);
+        dll_dialog(0, 0, tm->tm_mday, tm->tm_mon + 1, tm->tm_year, 0, 15);
         if (a == 10) {
             fn_10_80dc();
-            g_fp_3c64(0, 0, 0, day, 0x9d, 0, 9);
+            dll_dialog(0, 0, 0, day, 0x9d, 0, 9);
             fn_10_81b6();
             fn_10_885e(0);
             return 1;
@@ -681,7 +681,7 @@ int16_t fn_10_82a2(int16_t a)
         hwnd = main_window;
     }
     if (a == 5 || a == 7) {
-        v1 = g_90f4;
+        v1 = game_state;
         v0 = flow_interactive;
     } else if (a == 6) {
         v1 = flow_interactive;
@@ -701,7 +701,7 @@ int16_t fn_10_82a2(int16_t a)
         else
             v0 = 0;
     }
-    r = g_fp_3c64(hwnd, g_39e8[5], game_palette, v1, v0, 0, a);
+    r = dll_dialog(hwnd, g_39e8[5], game_palette, v1, v0, 0, a);
     now_ms = GetCurrentTime();
     g_3b94 = GetCurrentTime() + 500;
     fn_10_7f88();
@@ -711,7 +711,7 @@ int16_t fn_10_82a2(int16_t a)
     }
     if (a == 12) {
         if (r) {
-            fn_10_744c(0x13);
+            play_sound(0x13);
             fn_10_80a8();
         }
         return r;
@@ -723,8 +723,8 @@ int16_t fn_10_82a2(int16_t a)
             int16_t flag;
             int16_t i;
 
-            g_9134 = GetPrivateProfileInt(app_name, "PlayMode", 0, ini_name);
-            GetPrivateProfileString(app_name, "ThePlayer", "", g_380c, 20, ini_name);
+            play_mode = GetPrivateProfileInt(app_name, "PlayMode", 0, ini_name);
+            GetPrivateProfileString(app_name, "ThePlayer", "", player_name, 20, ini_name);
             GetPrivateProfileString(app_name, "Restore", "", buf, 9, ini_name);
             flag = 0;
             for (i = 0; lstrlen(buf) > i; i++)
@@ -768,27 +768,27 @@ void fn_10_6ee6(int16_t a, int16_t b, char *s, int16_t c, int16_t d, int16_t e, 
 
     flag = 1;
     if (g_39e8[a])
-        fn_10_0552(a, 0);
+        free_mem_dc(a, 0);
     if (d >= 100) {
         d -= 100;
         flag = 0;
     }
-    if ((g_9156 >= 2 && h != -1 && !l) || h > 1)
+    if ((display_size >= 2 && h != -1 && !l) || h > 1)
         h = 1;
     else
         h = 0;
-    g_3ad0[a] = g_fp_3c30(game_palette, b, s, main_dc, c, d, e, f, g, h,
+    g_3ad0[a] = dll_build_surface(game_palette, b, s, main_dc, c, d, e, f, g, h,
                           (char)i, (char)j, (char)k, l);
     g_39e8[a] = CreateCompatibleDC(main_dc);
     g_3974[a] = SelectObject(g_39e8[a], g_3ad0[a]);
     if (game_palette)
         g_3a5c[a] = SelectPalette(g_39e8[a], game_palette, 0);
-    if (!subgame_active && flag && (g_9156 != 2 || l))
+    if (!subgame_active && flag && (display_size != 2 || l))
         fn_10_6308(a, -1, -1, -1);
 }
 
 /* 10:740c */
-void fn_10_740c(void)
+void pump_sound(void)
 {
     HWND h;
     HTASK t;
@@ -796,7 +796,7 @@ void fn_10_740c(void)
     h = GetActiveWindow();
     t = GetWindowTask(main_window);
     if (GetWindowTask(h) == t)
-        g_fp_3c54(g_05a0, 9);
+        dll_sound_control(g_05a0, 9);
 }
 
 /* 10:5cfa */
@@ -816,20 +816,20 @@ void fn_10_5cfa(void)
 HBITMAP fn_10_9526(RECT *a, HGLOBAL b, int16_t c, int32_t d, int16_t e, int32_t f,
     int16_t g, int16_t h, int16_t i, int16_t x, int16_t y, int16_t k)
 {
-    return g_fp_3c78(main_dc, game_palette, a, b, c, d, e, f, g, h, i, x, y, k);
+    return dll_room(main_dc, game_palette, a, b, c, d, e, f, g, h, i, x, y, k);
 }
 
 /* 10:6fec */
 HBITMAP fn_10_6fec(int16_t a, char *b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, int16_t h,
     char i, char j, char k, int16_t l)
 {
-    return g_fp_3c30(game_palette, a, b, main_dc, c, d, e, f, g, h, i, j, k, l);
+    return dll_build_surface(game_palette, a, b, main_dc, c, d, e, f, g, h, i, j, k, l);
 }
 
 /* 10:7dd4 */
 int16_t fn_10_7dd4(int16_t *a, int16_t *b, int16_t *c, int16_t *d, int16_t *e, int16_t *f, int16_t *g, int16_t *h, int16_t i, int16_t j, int16_t k, int16_t l, int16_t *m, int16_t *n)
 {
-    return g_fp_3c6c(a, b, c, d, e, f, g, h, i, j, k, l, m, n);
+    return dll_collide(a, b, c, d, e, f, g, h, i, j, k, l, m, n);
 }
 
 /* 10:7328 */
@@ -837,19 +837,19 @@ void fn_10_7328(int16_t a, char *b, int16_t c, int16_t d, char e, char f, int16_
     char i, char m)
 {
 
-    g_fp_3c38(game_palette, a, b, main_dc, m, c, d, e, f, g, h, i, g_9156);
+    dll_quick_draw(game_palette, a, b, main_dc, m, c, d, e, f, g, h, i, display_size);
 }
 
 /* 10:6b70 */
-void fn_10_6b70(int16_t a)
+void free_dlls(int16_t a)
 {
-    if (g_9210) {
+    if (ispace_dll) {
         if (!a) {
-            g_fp_3c54(g_05a0, 6);
-            g_fp_3c54(g_05a0, 8);
+            dll_sound_control(g_05a0, 6);
+            dll_sound_control(g_05a0, 8);
         }
-        FreeLibrary(g_9210);
-        g_9210 = 0;
+        FreeLibrary(ispace_dll);
+        ispace_dll = 0;
     }
     if (lang_module) {
         FreeLibrary(lang_module);
@@ -877,7 +877,7 @@ int32_t fn_10_804c(int16_t a)
 }
 
 /* 10:94c4 */
-void fn_10_94c4(int16_t a, int16_t b, int32_t c, int16_t d, int16_t e, char *f)
+void draw_letters(int16_t a, int16_t b, int32_t c, int16_t d, int16_t e, char *f)
 {
     int32_t l;
 
@@ -892,7 +892,7 @@ void fn_10_94c4(int16_t a, int16_t b, int32_t c, int16_t d, int16_t e, char *f)
         l = 0xa0009L;
         break;
     }
-    g_fp_3c74(main_dc, game_palette, l, b, c, d, e, f);
+    dll_letters(main_dc, game_palette, l, b, c, d, e, f);
 }
 
 /* 10:9764 */
@@ -918,10 +918,10 @@ int16_t fn_10_9764(int16_t a)
 void fn_10_7f18(void)
 {
     g_0592 = 2;
-    fn_10_744c(0x6e);
+    play_sound(0x6e);
     fn_10_7480(-2, 1);
-    g_fp_3c64(main_window, 0, 0, g_8ffa, g_8ffc, 0, 0);
-    fn_06_0b3e();
+    dll_dialog(main_window, 0, 0, game_speed, g_8ffc, 0, 0);
+    read_game_settings();
     fn_10_7f88();
     now_ms = GetCurrentTime();
     g_3b94 = GetCurrentTime() + 500;
@@ -954,8 +954,8 @@ void fn_10_7480(int16_t a, int16_t b)
         if (g_2384 < now_ms)
             g_2384 = now_ms + 9000;
     }
-    if (g_9210)
-        g_fp_3c54(MAKELONG(pt.x, pt.y), 11);
+    if (ispace_dll)
+        dll_sound_control(MAKELONG(pt.x, pt.y), 11);
 }
 
 /* 10:7f88 */
@@ -965,7 +965,7 @@ void fn_10_7f88(void)
     int16_t nw;
     HPALETTE pal;
 
-    old = g_9156;
+    old = display_size;
     nw = GetPrivateProfileInt(app_name, "Size", 1, ini_name);
     if (nw != old) {
         if (g_39e8[40]) {
@@ -1002,10 +1002,10 @@ void fn_10_87de(void)
         n++;
         if (n > 12) {
             n = 0;
-            g_90f4 = 9;
-            fn_10_82a2(14);
+            game_state = 9;
+            run_ispace_dialog(14);
         }
-        fn_06_0f1a(n, buf);
+        int_to_str(n, buf);
         WritePrivateProfileString(app_name, "PlusCount", buf, ini_name);
     }
 }
@@ -1014,7 +1014,7 @@ void fn_10_87de(void)
 void fn_10_39a8(int16_t a)
 {
     if (!g_39e8[5]) {
-        g_3ad0[5] = g_fp_3c30(game_palette, -1000, "", main_dc,
+        g_3ad0[5] = dll_build_surface(game_palette, -1000, "", main_dc,
                               0, 6, 0, 0, 0, 0, 0, 0, 0, 0);
         g_39e8[5] = CreateCompatibleDC(main_dc);
         if (game_palette)
@@ -1045,17 +1045,17 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
 
     if (!g_39e8[a] && a != -1)
         return 0;
-    if (g_9156 == 1 && d != 2)
+    if (display_size == 1 && d != 2)
         return c;
     if (a != -1)
         c = g_3ad0[a];
-    if (g_9156 == 2) {
+    if (display_size == 2) {
         if (a == 9)
             return 0;
         if (a == 8)
             return 0;
         if (a == 7) {
-            fn_10_0552(9, 1);
+            free_mem_dc(9, 1);
             g_39e8[9] = g_39e8[7];
             g_3ad0[9] = g_3ad0[7];
             g_3974[9] = g_3974[7];
@@ -1063,7 +1063,7 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
             g_0740 = 1;
         }
         if (a == 6) {
-            fn_10_0552(8, 1);
+            free_mem_dc(8, 1);
             g_39e8[8] = g_39e8[6];
             g_3ad0[8] = g_3ad0[6];
             g_3974[8] = g_3974[6];
@@ -1077,9 +1077,9 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
     if (a != -1) {
         dc1 = CreateCompatibleDC(g_39e8[a]);
         dc2 = CreateCompatibleDC(g_39e8[a]);
-        nbm = CreateCompatibleBitmap(g_39e8[a], (int16_t)(w << g_9156) >> 1,
-                                     (int16_t)(h << g_9156) >> 1);
-        if ((a != 7 && a != 6) || g_9156 != 2) {
+        nbm = CreateCompatibleBitmap(g_39e8[a], (int16_t)(w << display_size) >> 1,
+                                     (int16_t)(h << display_size) >> 1);
+        if ((a != 7 && a != 6) || display_size != 2) {
             SelectObject(g_39e8[a], g_3974[a]);
             if (game_palette && g_3a5c[a])
                 SelectPalette(g_39e8[a], g_3a5c[a], 0);
@@ -1090,8 +1090,8 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
     } else {
         dc1 = CreateCompatibleDC(main_dc);
         dc2 = CreateCompatibleDC(main_dc);
-        nbm = CreateCompatibleBitmap(main_dc, (int16_t)(w << g_9156) >> 1,
-                                     (int16_t)(h << g_9156) >> 1);
+        nbm = CreateCompatibleBitmap(main_dc, (int16_t)(w << display_size) >> 1,
+                                     (int16_t)(h << display_size) >> 1);
     }
     if (game_palette)
         pal1 = SelectPalette(dc1, game_palette, 0);
@@ -1099,18 +1099,18 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
         pal2 = SelectPalette(dc2, game_palette, 0);
     ob2 = SelectObject(dc2, c);
     ob1 = SelectObject(dc1, nbm);
-    PatBlt(dc1, 0, 0, (int16_t)(w << g_9156) >> 1, (int16_t)(h << g_9156) >> 1, BLACKNESS);
+    PatBlt(dc1, 0, 0, (int16_t)(w << display_size) >> 1, (int16_t)(h << display_size) >> 1, BLACKNESS);
     if (a != 8 && a != 6)
         SetStretchBltMode(dc1, 3);
     else
         SetStretchBltMode(dc1, 2);
-    fn_10_9962(1, dc1, 0, 0, (int16_t)(w << g_9156) >> 1, (int16_t)(h << g_9156) >> 1, dc2,
+    fn_10_9962(1, dc1, 0, 0, (int16_t)(w << display_size) >> 1, (int16_t)(h << display_size) >> 1, dc2,
                0, 0, w, h, SRCCOPY);
     SelectObject(dc2, ob2);
     if (game_palette)
         SelectPalette(dc2, pal2, 0);
     DeleteDC(dc2);
-    if ((a != 7 && a != 6) || g_9156 != 2) {
+    if ((a != 7 && a != 6) || display_size != 2) {
         DeleteObject(c);
     } else if (a == 7) {
         g_3974[9] = SelectObject(g_39e8[9], g_3ad0[9]);
@@ -1139,11 +1139,11 @@ int16_t fn_10_5586(int16_t a)
 
     if (a == 3 && g_92ec[9])
         return 1;
-    for (i = 0; i <= g_9316; i++) {
-        if (!g_7090[i].flag)
+    for (i = 0; i <= last_smart; i++) {
+        if (!smarts[i].flag)
             continue;
-        for (j = 0; j < g_7090[i].cnt; j++) {
-            if (g_7090[i].f_0b8[j] == a)
+        for (j = 0; j < smarts[i].cnt; j++) {
+            if (smarts[i].f_0b8[j] == a)
                 return 1;
         }
     }
@@ -1168,7 +1168,7 @@ int16_t fn_10_6c02(int16_t a, int16_t b, int16_t c)
         if (game_palette)
             old = SelectPalette(main_dc, game_palette, 0);
     }
-    r = g_fp_3c28(game_palette, a, g_07de, main_dc, b, c);
+    r = dll_load_image(game_palette, a, g_07de, main_dc, b, c);
     if (got) {
         if (old)
             SelectPalette(main_dc, old, 0);
@@ -1213,7 +1213,7 @@ int16_t fn_10_6c96(int16_t a, char *b, int16_t c, int16_t d, int16_t e)
     }
     if (e)
         c -= 150;
-    r = g_fp_3c28(game_palette, a, b, main_dc, c, d - 150);
+    r = dll_load_image(game_palette, a, b, main_dc, c, d - 150);
     if (got) {
         if (old)
             SelectPalette(main_dc, old, 0);
@@ -1245,7 +1245,7 @@ void sprite_dc_release(void)
 
     for (i = 0; i < 58; i++) {
         if (g_39e8[i]) {
-            if (i != g_7090[main_ship].f_004 && i != 10 && i != 12 && i != 34
+            if (i != smarts[main_ship].f_004 && i != 10 && i != 12 && i != 34
                 && i != 7 && i != 6 && i != 9 && i != 8) {
                 g_3b9c[i] = 1;
                 SelectObject(g_39e8[i], g_3974[i]);
@@ -1297,9 +1297,9 @@ void fn_10_5c42(void)
     int16_t n;
 
     if (subgame_active)
-        n = g_9156 * 6 + 3;
+        n = display_size * 6 + 3;
     else
-        n = (int16_t)(9 << g_9156) >> 1;
+        n = (int16_t)(9 << display_size) >> 1;
     if (g_3c60[0])
         fn_10_5cfa();
     g_3c60[0] = (HGDIOBJ)fn_10_7032(0, 16, 0);
@@ -1331,12 +1331,12 @@ int16_t fn_10_7032(int16_t a, int16_t b, int16_t c)
     int16_t s;
     int16_t t;
 
-    bm = g_fp_3c3c(game_palette, 1, 1, a, 5, c);
+    bm = dll_sprite_sheet(game_palette, 1, 1, a, 5, c);
     if (subgame_active) {
-        s = g_9156 * 6 + 3;
+        s = display_size * 6 + 3;
         t = 9;
     } else {
-        s = (int16_t)(9 << g_9156) >> 1;
+        s = (int16_t)(9 << display_size) >> 1;
         bm = fn_10_6308(-1, -1, bm, -1);
         t = s;
     }
@@ -1415,32 +1415,32 @@ void fn_10_9a2a(int16_t d)
     char buf1[40];
     char buf2[30];
 
-    if (g_90f4 != 1 || subgame_active) {
+    if (game_state != 1 || subgame_active) {
         g_103c = 1;
         return;
     }
-    saved = g_931e;
-    g_931e = 0;
-    if ((int16_t)(d + g_9156) > 2 || (int16_t)(d + g_9156) < 0) {
+    saved = ini_quick;
+    ini_quick = 0;
+    if ((int16_t)(d + display_size) > 2 || (int16_t)(d + display_size) < 0) {
         MessageBeep(0);
         return;
     }
-    if (g_934c == 0) {
+    if (graphics_wait_dialog == 0) {
         g_9518 = 1;
-        g_934c = CreateDialog(lang_module, MAKEINTRESOURCE(0x65), main_window, fn_09_90fe);
+        graphics_wait_dialog = CreateDialog(lang_module, MAKEINTRESOURCE(0x65), main_window, graphics_wait_dlg_proc);
     }
-    if ((nz = d + g_9156) == 1 && d == 1)
+    if ((nz = d + display_size) == 1 && d == 1)
         g_103a = flag = 1;
-    else if (nz == 1 && d == -1 && g_8fe8 && !g_90f0)
+    else if (nz == 1 && d == -1 && ini_enhance && !colors_256)
         g_103a = flag = 1;
     else
         flag = 0;
-    g_9156 = d + 1;
+    display_size = d + 1;
     if (!flag) {
         for (i = 0; i < 0x3a; i++) {
             if (i == 0x20)
                 continue;
-            if (g_9156 == 2 && i > 0x27 && i < 0x30 && flag)
+            if (display_size == 2 && i > 0x27 && i < 0x30 && flag)
                 continue;
             fn_10_6308(i, -1, -1, -2);
         }
@@ -1451,50 +1451,50 @@ void fn_10_9a2a(int16_t d)
     for (i = 0; i < g_9406[1]; i++)
         if (g_4e94[i])
             g_4e94[i] = fn_10_6308(-1, -1, g_4e94[i], -1);
-    g_9156 = nz;
+    display_size = nz;
     g_9150 = 4 - nz;
-    fn_10_0552(0x22, 1);
+    free_mem_dc(0x22, 1);
     fn_10_5c42();
     for (i = g_9326; i <= g_9324; i++) {
         for (j = 0; j < (&g_92ec[0])[i]; j++) {
-            if (g_9156 == 0 && i == g_9324 && (object_records[i][j].f_22 & 1)) {
+            if (display_size == 0 && i == g_9324 && (object_records[i][j].f_22 & 1)) {
                 object_records[i][j].f_22++;
                 object_records[i][j].f_24--;
             }
             object_records[i][j].f_22 = (int16_t)(object_records[i][j].f_22 << (d + 1)) >> 1;
             object_records[i][j].f_24 = (int16_t)(object_records[i][j].f_24 << (d + 1)) >> 1;
-            if (i == 3 && d == 1 && g_9156 > 0
-                && object_records[i][j].f_22 < (int16_t)(12 << g_9156))
+            if (i == 3 && d == 1 && display_size > 0
+                && object_records[i][j].f_22 < (int16_t)(12 << display_size))
                 object_records[i][j].f_24 = 4;
-            if (i == 3 && g_9156 == 1 && object_records[i][j].f_22 < (int16_t)(12 << g_9156)
-                && g_8fe8 && !g_90f0)
+            if (i == 3 && display_size == 1 && object_records[i][j].f_22 < (int16_t)(12 << display_size)
+                && ini_enhance && !colors_256)
                 object_records[i][j].f_24 = 4;
             object_records[i][j].f_12 = object_records[i][j].f_24;
         }
     }
-    if (flag || (g_9156 == 2 && g_8fe8)) {
+    if (flag || (display_size == 2 && ini_enhance)) {
         for (i = 0x30; i < 0x3a; i++)
-            fn_10_0552(i, 1);
-        for (i = 0; i <= g_9316; i++) {
-            fn_10_0552(i + 0x28, 1);
-            a = g_7090[i].f_0ac;
-            b = g_7090[i].f_0ad;
+            free_mem_dc(i, 1);
+        for (i = 0; i <= last_smart; i++) {
+            free_mem_dc(i + 0x28, 1);
+            a = smarts[i].f_0ac;
+            b = smarts[i].f_0ad;
             lstrcpy(buf1, "Loading Ship # ");
-            fn_06_0f1a(i, buf2);
+            int_to_str(i, buf2);
             lstrcat(buf1, buf2);
             fn_14_11a8(i);
-            if (g_7090[i].f_0d6 != -1) {
-                v = g_6e24[g_7090[i].f_0d6].f_7a;
-                g_96d2[g_7090[i].f_04e].f_2a = v;
-                w = g_6e24[g_7090[i].f_0d6].f_7b;
+            if (smarts[i].f_0d6 != -1) {
+                v = g_6e24[smarts[i].f_0d6].f_7a;
+                g_96d2[smarts[i].f_04e].f_2a = v;
+                w = g_6e24[smarts[i].f_0d6].f_7b;
             } else {
                 v = object_records[g_9324][i].f_22;
-                g_96d2[g_7090[i].f_04e].f_2a = v;
+                g_96d2[smarts[i].f_04e].f_2a = v;
                 w = object_records[g_9324][i].f_24;
             }
             g_92e4 = 1;
-            object_records[g_9324][i].f_22 = (int16_t)(v << g_9156) >> 1;
-            object_records[g_9324][i].f_24 = (int16_t)(w << g_9156) >> 1;
+            object_records[g_9324][i].f_22 = (int16_t)(v << display_size) >> 1;
+            object_records[g_9324][i].f_24 = (int16_t)(w << display_size) >> 1;
             object_records[g_9324][i].f_12 = object_records[g_9324][i].f_24;
             if (!a)
                 fn_08_2cd8(i, 0);
@@ -1503,7 +1503,7 @@ void fn_10_9a2a(int16_t d)
             g_92e4 = 0;
         }
         for (i = 0x17; i < 0x1c; i++) {
-            fn_10_0552(i, 1);
+            free_mem_dc(i, 1);
             g_381a[i].f_04 = g_381a[i].f_00 = g_381a[i].f_02 = -1;
         }
         for (i = 0; i < g_9406[8]; i++) {
@@ -1517,8 +1517,8 @@ void fn_10_9a2a(int16_t d)
                         t = 0;
                     res = fn_10_18b0(g_3d50[i].f_22, g_3d50[i].f_20, g_3d50[i].f_2a,
                                      t, g_3d50[i].f_30);
-                    object_records[8][i].f_24 = (int16_t)(g_4d90[g_3d50[i].f_30].f_09 << g_9156) >> 1;
-                    object_records[8][i].f_22 = (int16_t)(g_4d90[g_3d50[i].f_30].f_08 << g_9156) >> 1;
+                    object_records[8][i].f_24 = (int16_t)(g_4d90[g_3d50[i].f_30].f_09 << display_size) >> 1;
+                    object_records[8][i].f_22 = (int16_t)(g_4d90[g_3d50[i].f_30].f_08 << display_size) >> 1;
                     object_records[8][i].f_20 = object_records[8][i].f_22 << 3;
                     if (g_3d50[i].f_0a > 0 && g_2f4c[g_3d50[i].f_0a].f_12)
                         fn_10_533a(g_3d50[i].f_0a);
@@ -1529,7 +1529,7 @@ void fn_10_9a2a(int16_t d)
     }
     if (flag) {
         fn_10_9568();
-        fn_10_0552(0xd, 1);
+        free_mem_dc(0xd, 1);
         fn_10_5b30();
         for (i = 0; i < g_92ec[0]; i++)
             BitBlt(g_3a02, i * 0x26 + 6, 6, 0x20, 0x20, g_3a28, i << 5, 0, SRCCOPY);
@@ -1537,35 +1537,35 @@ void fn_10_9a2a(int16_t d)
         for (i = 0; i < g_92ec[0]; i++)
             fn_07_233c(0, i, 0);
     }
-    for (i = 0; i <= g_9316; i++) {
-        v = g_96d2[g_7090[i].f_04e].f_2a;
+    for (i = 0; i <= last_smart; i++) {
+        v = g_96d2[smarts[i].f_04e].f_2a;
         if (v & 1)
             w = 5;
         else
             w = 6;
-        if (g_9156 == 0 && (v & 1)) {
+        if (display_size == 0 && (v & 1)) {
             v++;
             w = 4;
         }
-        g_96d2[g_7090[i].f_04e].f_02 = g_96d2[g_7090[i].f_04e].f_00 = (int16_t)((v >> g_9156) * 2) / 2;
-        if (g_96d2[g_7090[i].f_04e].f_04 < 0)
-            g_96d2[g_7090[i].f_04e].f_04 = 4 - g_96d2[g_7090[i].f_04e].f_04 - v / 2;
-        fn_10_1502(g_7090[i].f_04e);
+        g_96d2[smarts[i].f_04e].f_02 = g_96d2[smarts[i].f_04e].f_00 = (int16_t)((v >> display_size) * 2) / 2;
+        if (g_96d2[smarts[i].f_04e].f_04 < 0)
+            g_96d2[smarts[i].f_04e].f_04 = 4 - g_96d2[smarts[i].f_04e].f_04 - v / 2;
+        fn_10_1502(smarts[i].f_04e);
         fn_10_5d3c(i);
     }
-    fn_06_0f1a(g_9156, buf3);
+    int_to_str(display_size, buf3);
     WritePrivateProfileString(app_name, "Size", buf3, ini_name);
     if (flow_interactive)
         WritePrivateProfileString(app_name, "SetSize", buf3, ini_name);
-    if (g_934c) {
+    if (graphics_wait_dialog) {
         g_8f64 = 0;
-        DestroyWindow(g_934c);
+        DestroyWindow(graphics_wait_dialog);
         g_9518 = 0;
-        g_934c = 0;
+        graphics_wait_dialog = 0;
         PostMessage(main_window, 0x978, 0, 0L);
     }
-    PatBlt(main_dc, 0, 0, g_90ea, HI16(g_90ea), BLACKNESS);
-    g_931e = saved;
+    PatBlt(main_dc, 0, 0, view_size, HI16(view_size), BLACKNESS);
+    ini_quick = saved;
 }
 
 /* StretchBlt, or fn_10_6bca (g_fp_3c48) for an exact 2x stretch or a
@@ -1586,7 +1586,7 @@ void fn_10_9962(int16_t unused, HDC dst, int16_t x, int16_t y, int16_t w, int16_
     if (b.bmPlanes * b.bmBitsPixel == 1 || (int16_t)(b.bmPlanes * b.bmBitsPixel) > 8)
         flag = 1;
     DeleteObject(bm);
-    if (g_0742 && !flag &&
+    if (ini_bad_video && !flag &&
         (((int16_t)(ws * 2) == w && (int16_t)(hs * 2) == h) || w < 0 || h < 0))
         fn_10_6bca(dst, x, y, w, h, src, xs, ys, ws, hs, rop);
     else
@@ -1657,10 +1657,10 @@ void fn_10_7e1c(int16_t d)
     int16_t q;
     int16_t r;
 
-    if (g_0a7c) {
+    if (info_window_210) {
         g_870c = now_ms + 5000;
         g_0a76 = 4;
-        PostMessage(g_0a7c, WM_PAINT, 0, 0L);
+        PostMessage(info_window_210, WM_PAINT, 0, 0L);
     }
     frame_rate += d * 2;
     if (d < 0 && frame_rate > 1000)
@@ -1675,7 +1675,7 @@ void fn_10_7e1c(int16_t d)
     if (r > 4)
         frame_ms++;
     frame_min_ms = frame_ms - 1;
-    fn_06_0f1a(frame_rate, buf);
+    int_to_str(frame_rate, buf);
     WritePrivateProfileString(app_name, "FrameRateSet", buf, ini_name);
 }
 
@@ -1689,12 +1689,12 @@ void fn_10_86e2(int16_t i)
     int16_t n;
     int16_t s;
 
-    w = g_96d2[g_7090[i].f_04e].f_2a;
+    w = g_96d2[smarts[i].f_04e].f_2a;
     n = object_records[g_9324]->f_24;
     d = i + 40;
-    s = g_7090[i].f_050 + 40;
+    s = smarts[i].f_050 + 40;
     if (g_39e8[d])
-        fn_10_0552(d, 0);
+        free_mem_dc(d, 0);
     g_3ad0[d] = CreateCompatibleBitmap(main_dc, w * 16 + n * 17, n * 2 + w);
     g_39e8[d] = CreateCompatibleDC(main_dc);
     g_3974[d] = SelectObject(g_39e8[d], g_3ad0[d]);
@@ -1716,11 +1716,11 @@ void fn_10_5102(void)
 
     if (!g_39e8[10] || !g_39e8[11]) {
         for (i = 0; i < 2; i++) {
-            fn_10_740c();
+            pump_sound();
             if (i == 0) {
                 n = 10;
                 id = 0xaa;
-                if (g_8fe8)
+                if (ini_enhance)
                     x = 2;
                 else
                     x = 0;
@@ -1739,7 +1739,7 @@ void fn_10_5102(void)
                 g_3974[n] = SelectObject(g_39e8[n], g_3ad0[n]);
                 if (game_palette)
                     g_3a5c[n] = SelectPalette(g_39e8[n], game_palette, 0);
-                fn_10_740c();
+                pump_sound();
                 fn_10_6308(n, -1, -1, -1);
             }
         }
@@ -1781,8 +1781,8 @@ void fn_10_3ea2(void)
             GetObject(bm2, sizeof(BITMAP), &bmp);
             g_3ad0[1] = CreateCompatibleBitmap(main_dc, w * 4 + m * 5, m * 2 + w);
         } else {
-            bm1 = fn_10_6d38("BW_BLOCKS");
-            bm2 = fn_10_6d38("BW_MBLOCKS");
+            bm1 = load_dll_bitmap("BW_BLOCKS");
+            bm2 = load_dll_bitmap("BW_MBLOCKS");
             g_3ad0[2] = CreateBitmap(w * 4 + m * 5, m * 2 + w, 1, 1, NULL);
         }
         ob1 = SelectObject(dc1, bm1);
@@ -1829,7 +1829,7 @@ void fn_10_3ea2(void)
         fn_10_9962(0, g_39e8[i + 1], (m + w) * 2 - 1, m, 5 - w, w,
                    g_39e8[i + 1], (m + 2) * 2 + w, m, w - 5, w, SRCCOPY);
     }
-    bm1 = fn_10_6d38("OUT_SIGN");
+    bm1 = load_dll_bitmap("OUT_SIGN");
     dc1 = CreateCompatibleDC(main_dc);
     ob1 = SelectObject(dc1, bm1);
     if (game_palette)
@@ -1868,7 +1868,7 @@ void fn_10_58ce(int16_t a)
         return;
     w = 0x25;
     m = 5;
-    if (g_8fe8)
+    if (ini_enhance)
         v = 3;
     else
         v = 0;
@@ -1887,17 +1887,17 @@ void fn_10_58ce(int16_t a)
         for (i = 0; i < 9; i++)
             BitBlt(g_39e8[22], (m + w) * i + m, m, w, w, dc, w * i, 0, SRCCOPY);
     } else {
-        g_9658 = CreateCompatibleBitmap(main_dc, 0xfc / (int16_t)(4 - g_9156 * 3),
-                                        0x1c / (int16_t)(4 - g_9156 * 3));
+        g_9658 = CreateCompatibleBitmap(main_dc, 0xfc / (int16_t)(4 - display_size * 3),
+                                        0x1c / (int16_t)(4 - display_size * 3));
         g_9656 = CreateCompatibleDC(main_dc);
         g_965a = SelectObject(g_9656, g_9658);
         if (game_palette)
             g_965c = SelectPalette(g_9656, game_palette, 0);
-        PatBlt(g_9656, 0, 0, 0xfc / (int16_t)(4 - g_9156 * 3), 0x1c / (int16_t)(4 - g_9156 * 3),
+        PatBlt(g_9656, 0, 0, 0xfc / (int16_t)(4 - display_size * 3), 0x1c / (int16_t)(4 - display_size * 3),
                BLACKNESS);
         SetStretchBltMode(g_9656, 3);
-        fn_10_9962(0, g_9656, 0, 0, 0xfc / (int16_t)(4 - g_9156 * 3),
-                   0x1c / (int16_t)(4 - g_9156 * 3), dc, 0, 0, w * 9, w, SRCCOPY);
+        fn_10_9962(0, g_9656, 0, 0, 0xfc / (int16_t)(4 - display_size * 3),
+                   0x1c / (int16_t)(4 - display_size * 3), dc, 0, 0, w * 9, w, SRCCOPY);
     }
     SelectObject(dc, ob);
     if (pal)
@@ -1927,7 +1927,7 @@ void fn_10_565a(void)
     if (g_39e8[4]) {
         if (last == g_9214)
             return;
-        fn_10_0552(4, 1);
+        free_mem_dc(4, 1);
     }
     n = 1;
     last = g_9214;
@@ -2051,7 +2051,7 @@ void fn_10_3a2e(void)
     a = 0x2b;
     b = 0x15;
     m = 5;
-    if (g_90f0 || g_8fe8) {
+    if (colors_256 || ini_enhance) {
         bm1 = fn_10_6c02(0x32, 3, -1);
         dc1 = CreateCompatibleDC(main_dc);
         ob1 = SelectObject(dc1, bm1);
@@ -2059,7 +2059,7 @@ void fn_10_3a2e(void)
             pal1 = SelectPalette(dc1, game_palette, 0);
     }
     g_0740 = 0;
-    bm2 = fn_10_6d38("ROCKS");
+    bm2 = load_dll_bitmap("ROCKS");
     dc2 = CreateCompatibleDC(main_dc);
     ob2 = SelectObject(dc2, bm2);
     g_3ad0[6] = CreateBitmap(m * 19 + a * 18, m * 2 + a, 1, 1, NULL);
@@ -2086,8 +2086,8 @@ void fn_10_3a2e(void)
         fn_10_9962(0, g_39e8[8], (b + m) * i + m, m, b, b, dc2, a * i, 0, a, a,
                    SRCCOPY);
     }
-    fn_10_740c();
-    if (g_90f0 || g_8fe8) {
+    pump_sound();
+    if (colors_256 || ini_enhance) {
         for (i = 0; i < 18; i++) {
             BitBlt(g_39e8[7], (m + a) * i + m, m, a, a, dc1, a * i, 0, SRCCOPY);
             SetStretchBltMode(g_39e8[9], 3);
@@ -2104,7 +2104,7 @@ void fn_10_3a2e(void)
         DeleteObject(SelectObject(g_39e8[7], br1));
         DeleteObject(SelectObject(g_39e8[9], br2));
     }
-    if (g_90f0 || g_8fe8) {
+    if (colors_256 || ini_enhance) {
         if (pal1)
             SelectPalette(dc1, pal1, 0);
         SelectObject(dc1, ob1);
@@ -2199,32 +2199,32 @@ void race_marker_strip(void)
 /* 10:9568 */
 void fn_10_9568(void)
 {
-    fn_10_0552(1, 1);
-    fn_10_0552(2, 1);
+    free_mem_dc(1, 1);
+    free_mem_dc(2, 1);
     fn_10_3ea2();
-    fn_10_0552(22, 1);
+    free_mem_dc(22, 1);
     fn_10_58ce(1);
-    fn_10_0552(4, 1);
+    free_mem_dc(4, 1);
     fn_10_565a();
-    fn_10_0552(12, 1);
+    free_mem_dc(12, 1);
     fn_10_5202();
-    fn_10_0552(5, 1);
+    free_mem_dc(5, 1);
     fn_10_39a8(1);
-    fn_10_0552(6, 1);
-    fn_10_0552(8, 1);
-    fn_10_0552(7, 1);
-    fn_10_0552(9, 1);
+    free_mem_dc(6, 1);
+    free_mem_dc(8, 1);
+    free_mem_dc(7, 1);
+    free_mem_dc(9, 1);
     fn_10_3a2e();
-    fn_10_0552(10, 1);
-    fn_10_0552(11, 1);
+    free_mem_dc(10, 1);
+    free_mem_dc(11, 1);
     fn_10_5102();
-    fn_10_0552(29, 1);
+    free_mem_dc(29, 1);
     fn_10_42ee();
-    fn_10_0552(3, 1);
+    free_mem_dc(3, 1);
     fn_10_561a();
-    fn_10_0552(0, 1);
+    free_mem_dc(0, 1);
     fn_10_464a();
-    fn_10_0552(30, 1);
+    free_mem_dc(30, 1);
     if (g_9320 == 6)
         race_marker_strip();
 }
@@ -2259,7 +2259,7 @@ void fn_10_a118(REC_PILOT *src, LPSTR dst)
     for (i = sum = 0; i < 8; i++)
         sum += src->f_146[i];
     lstrcpy(name, src->f_004);
-    same = lstrcmp(src->f_004, g_380c) == 0;
+    same = lstrcmp(src->f_004, player_name) == 0;
     fn_11_3fd4(name, 1);
     if (src->f_032 == src->f_160) {
         if (src->f_160 == 1)
@@ -2276,8 +2276,8 @@ void fn_10_a118(REC_PILOT *src, LPSTR dst)
     if (src->f_15a || src->f_15c)
         format_string(dst, 0xbb9, 0, src->f_156 + src->f_158, 0x9d3, src->f_15a,
                    src->f_15a, 0x9d3, src->f_15c, src->f_15c, 0x9d3);
-    format_string(dst, 0xbba, 0, v / 10, fn_09_88ba(v % 10), src->f_15e + 0x137);
-    if (g_9460)
+    format_string(dst, 0xbba, 0, v / 10, abs_int16(v % 10), src->f_15e + 0x137);
+    if (help_window)
         format_string(dst, 0xbd3, 0, same, !same, (LPSTR)name, !sum, sum, sum,
                    0x130);
 }
@@ -2372,7 +2372,7 @@ void format_string(LPSTR out, int16_t id, int16_t n, ...)
             case 'l':
                 l = va_arg(ap, int32_t);
                 if (on) {
-                    fn_06_0eb8(l, buf);
+                    long_to_str(l, buf);
                     out[outpos] = 0;
                     lstrcat(out + outpos, buf);
                     outpos += lstrlen(buf);
@@ -2383,7 +2383,7 @@ void format_string(LPSTR out, int16_t id, int16_t n, ...)
             case 'd':
                 val = (int16_t)va_arg(ap, int);
                 if (on) {
-                    fn_06_0f1a(val, buf);
+                    int_to_str(val, buf);
                     out[outpos] = 0;
                     lstrcat(out + outpos, buf);
                     outpos += lstrlen(buf);
@@ -2514,7 +2514,7 @@ int16_t fn_10_a96c(void)
 
     v = GetPrivateProfileInt(app_name, "StratAsk", 0, ini_name);
     if (v == 0 || v == 1) {
-        fn_10_744c(0x2c);
+        play_sound(0x2c);
         LoadString(lang_module, 0xb22, b1, 200);
         LoadString(lang_module, 0xb23, b2, 200);
         lstrcat(b1, b2);
@@ -2525,7 +2525,7 @@ int16_t fn_10_a96c(void)
         r = MessageBox(main_window, b1, app_name, MB_YESNO | MB_ICONEXCLAMATION);
         if (r != IDYES)
             return 0;
-        fn_06_0f1a(v += 10, b1);
+        int_to_str(v += 10, b1);
         WritePrivateProfileString(app_name, "StratAsk", b1, ini_name);
     }
     return 1;
@@ -2540,10 +2540,10 @@ void fn_10_546e(int16_t a)
     int16_t j;
     int16_t s;
 
-    for (i = 0; i <= g_9316; i++) {
-        if (g_7090[i].flag) {
-            for (j = 0; j < g_7090[i].cnt; j++)
-                if (g_2f4c[(int)g_7090[i].f_0b8[j]].f_04 == g_2f4c[a].f_04)
+    for (i = 0; i <= last_smart; i++) {
+        if (smarts[i].flag) {
+            for (j = 0; j < smarts[i].cnt; j++)
+                if (g_2f4c[(int)smarts[i].f_0b8[j]].f_04 == g_2f4c[a].f_04)
                     return;
         }
     }
@@ -2590,9 +2590,9 @@ int16_t fn_10_8568(int16_t a)
         }
     }
     if (ask) {
-        fn_10_744c(0x6e);
-        fn_10_744c(0x13);
-        r = g_fp_3c64(main_window, g_39e8[5], game_palette, 0, 0, 0, 3);
+        play_sound(0x6e);
+        play_sound(0x13);
+        r = dll_dialog(main_window, g_39e8[5], game_palette, 0, 0, 0, 3);
         now_ms = GetCurrentTime();
         g_3b94 = GetCurrentTime() + 500;
     } else
@@ -2705,12 +2705,12 @@ void fn_10_533a(int16_t a)
             if (g_2f4c[a].f_0e == 4) {
                 fn_10_4412(i, 6, g_2f4c[a].f_06, g_2f4c[a].f_2e);
             } else {
-                if (g_90f4 == 1 && g_1e68) {
-                    if (g_931e == 1 || g_931e == 2)
+                if (game_state == 1 && g_1e68) {
+                    if (ini_quick == 1 || ini_quick == 2)
                         f = 1;
                     else
                         f = 0;
-                } else if (g_931e == 2)
+                } else if (ini_quick == 2)
                     f = 1;
                 else
                     f = 0;
@@ -2743,25 +2743,25 @@ void fn_10_97ce(char *s)
         pm = 0;
     if (h == 0)
         h = 12;
-    fn_06_0f1a(h, buf);
+    int_to_str(h, buf);
     lstrcat(s, buf);
     lstrcat(s, ":");
     if (tm->tm_min < 10)
         lstrcat(s, "0");
-    fn_06_0f1a(tm->tm_min, buf);
+    int_to_str(tm->tm_min, buf);
     lstrcat(s, buf);
     if (pm)
         lstrcat(s, "PM");
     else
         lstrcat(s, "AM");
     lstrcat(s, " ");
-    fn_06_0f1a(tm->tm_mon + 1, buf);
+    int_to_str(tm->tm_mon + 1, buf);
     lstrcat(s, buf);
     lstrcat(s, "/");
-    fn_06_0f1a(tm->tm_mday, buf);
+    int_to_str(tm->tm_mday, buf);
     lstrcat(s, buf);
     lstrcat(s, "/");
-    fn_06_0f1a(tm->tm_year, buf);
+    int_to_str(tm->tm_year, buf);
     lstrcat(s, buf);
 }
 
@@ -2933,7 +2933,7 @@ int16_t fn_10_885e(int16_t a)
     if (a != 0) {
         GetProfileString(app_name, "CDDrive", "", drv, 40);
         if (drv[0]) {
-            r = g_fp_3c68(drv, buf, 21);
+            r = dll_check(drv, buf, 21);
             if (r == 0) {
                 g_920c = -1;
                 g_11aa = 1;
@@ -2941,13 +2941,13 @@ int16_t fn_10_885e(int16_t a)
             }
             switch (r) {
             case 1:
-                fn_02_094c(0x9ef);
+                load_msg_string(0x9ef);
                 break;
             case 2:
-                fn_02_094c(0x9f0);
+                load_msg_string(0x9f0);
                 break;
             }
-            wsprintf(msg, g_8e68, (LPSTR)drv);
+            wsprintf(msg, msg_buf, (LPSTR)drv);
             MessageBox(0, msg, app_name, MB_ICONEXCLAMATION);
             return -10;
         }
@@ -2958,7 +2958,7 @@ int16_t fn_10_885e(int16_t a)
         g_920c = 3;
         return 0;
     }
-    r2 = g_fp_3c68(msg, buf, 2);
+    r2 = dll_check(msg, buf, 2);
     if (r2 == 0 && flag == 0) {
         g_920c = -1;
         if (fn_10_946a(msg))
@@ -3005,7 +3005,7 @@ int16_t fn_10_885e(int16_t a)
 /* Stores GetProcAddress(g_9210, ord) into the function pointer fp and
  * clears ok when the DLL lacks it. */
 #define GETPROC(fp, ord) \
-    *(FARPROC *)&(fp) = GetProcAddress((HINSTANCE)g_9210, MAKEINTRESOURCE(ord)); \
+    *(FARPROC *)&(fp) = GetProcAddress((HINSTANCE)ispace_dll, MAKEINTRESOURCE(ord)); \
     if (!(fp)) \
         ok = 0
 
@@ -3014,7 +3014,7 @@ int16_t fn_10_885e(int16_t a)
  * points by ordinal; returns 0 after a message box when anything fails.
  * A missing ISPACE.DLL only warns [sic]. */
 /* 10:6656 */
-int16_t fn_10_6656(void)
+int16_t load_dlls(void)
 {
     OFSTRUCT of;
     int16_t ok;
@@ -3022,7 +3022,7 @@ int16_t fn_10_6656(void)
     char text[150];
     char msg[40];
 
-    lstrcpy(path, g_8f7a);
+    lstrcpy(path, game_dir);
     GetPrivateProfileString(app_name, "Language", "", text, 5, ini_name);
     lstrcat(path, text);
     lstrcat(path, "_LANG.DLL");
@@ -3040,7 +3040,7 @@ int16_t fn_10_6656(void)
         MessageBox(0, text, app_name, MB_ICONEXCLAMATION);
         return 0;
     }
-    lstrcpy(path, g_8f7a);
+    lstrcpy(path, game_dir);
     lstrcat(path, "ISPACE.DLL");
     if (OpenFile(path, &of, OF_EXIST) == -1) {
         LoadString(lang_module, 0x845, text, 40);
@@ -3048,8 +3048,8 @@ int16_t fn_10_6656(void)
         lstrcat(text, "!");
         MessageBox(0, text, app_name, MB_ICONEXCLAMATION);
     }
-    g_9210 = LoadLibrary(path);
-    if ((HINSTANCE)g_9210 < 32) {
+    ispace_dll = LoadLibrary(path);
+    if ((HINSTANCE)ispace_dll < 32) {
         lstrcpy(text, path);
         LoadString(lang_module, 0x7ea, msg, 40);
         lstrcat(text, msg);
@@ -3057,29 +3057,29 @@ int16_t fn_10_6656(void)
         return 0;
     }
     ok = 1;
-    GETPROC(g_fp_3c28, 1);
-    GETPROC(g_fp_3c2c, 3);
-    GETPROC(g_fp_3c30, 2);
-    GETPROC(g_fp_3c3c, 0x12);
-    GETPROC(g_fp_3c38, 0x11);
-    GETPROC(g_fp_3c50, 4);
-    GETPROC(g_fp_3c4c, 5);
-    GETPROC(g_fp_3c40, 6);
-    GETPROC(g_fp_3c34, 0xc);
-    GETPROC(g_fp_3c44, 0xf);
-    GETPROC(g_fp_3c54, 7);
-    GETPROC(g_fp_3c68, 0x18);
-    GETPROC(g_fp_3c58, 8);
-    GETPROC(g_fp_3c5c, 9);
-    GETPROC(g_fp_3c6c, 0x1d);
-    GETPROC(g_fp_3c70, 0x22);
-    GETPROC(g_fp_3c74, 0x21);
-    GETPROC(g_fp_3c64, 0xa);
-    GETPROC(g_fp_3c7c, 0xe);
-    GETPROC(g_fp_3c48, 0x24);
-    GETPROC(g_fp_3c80, 0x23);
-    GETPROC(g_fp_3c78, 0x20);
-    GETPROC(g_fp_3c84, 0x29);
+    GETPROC(dll_load_image, 1);
+    GETPROC(dll_load_bitmap, 3);
+    GETPROC(dll_build_surface, 2);
+    GETPROC(dll_sprite_sheet, 0x12);
+    GETPROC(dll_quick_draw, 0x11);
+    GETPROC(dll_palette, 4);
+    GETPROC(dll_image_height, 5);
+    GETPROC(dll_make_mask, 6);
+    GETPROC(dll_smooth_image, 0xc);
+    GETPROC(dll_cut, 0xf);
+    GETPROC(dll_sound_control, 7);
+    GETPROC(dll_check, 0x18);
+    GETPROC(dll_sound_follow, 8);
+    GETPROC(dll_sound_play, 9);
+    GETPROC(dll_collide, 0x1d);
+    GETPROC(dll_bevel, 0x22);
+    GETPROC(dll_letters, 0x21);
+    GETPROC(dll_dialog, 0xa);
+    GETPROC(dll_pal_scale, 0xe);
+    GETPROC(dll_blit_double, 0x24);
+    GETPROC(dll_gauge, 0x23);
+    GETPROC(dll_room, 0x20);
+    GETPROC(dll_joystick, 0x29);
     if (!ok) {
         lstrcpy(text, path);
         LoadString(lang_module, 0x7ea, msg, 40);
@@ -3088,8 +3088,8 @@ int16_t fn_10_6656(void)
         return 0;
     }
     /* g_fp_3c54 returns int here */
-    if (!g_fp_3c54(g_05a0, 5)
-        || !g_fp_3c54(g_05a0, 7))
+    if (!dll_sound_control(g_05a0, 5)
+        || !dll_sound_control(g_05a0, 7))
         return 0;
     return 1;
 }
@@ -3123,36 +3123,36 @@ void fn_10_5d3c(int16_t n)
 
     sz = 9;
     if (subgame_active) {
-        sz = g_9156 * 6 + 3;
+        sz = display_size * 6 + 3;
         lst = 20;
     } else {
-        sz = (int16_t)(sz << g_9156) >> 1;
+        sz = (int16_t)(sz << display_size) >> 1;
         lst = g_9324;
     }
     i = 0;
     w = object_records[lst][n].f_22;
-    v = g_96d2[g_7090[n].f_04e].f_44;
+    v = g_96d2[smarts[n].f_04e].f_44;
     dc1[i] = CreateCompatibleDC(main_dc);
     if (game_palette)
         pal1[i] = SelectPalette(dc1[i], game_palette, 0);
-    old1[i] = SelectObject(dc1[i], bm[i] = fn_10_6ec6(g_3c60[i]));
+    old1[i] = SelectObject(dc1[i], bm[i] = make_dll_mask(g_3c60[i]));
     dc2[i] = CreateCompatibleDC(main_dc);
     old2[i] = SelectObject(dc2[i], g_3c60[i]);
     if (game_palette)
         pal2[i] = SelectPalette(dc2[i], game_palette, 0);
-    if (g_7090[n].f_0e4) {
-        fn_10_16ba(g_7090[n].f_04e);
+    if (smarts[n].f_0e4) {
+        fn_10_16ba(smarts[n].f_04e);
         for (i = 0; i < 5; i++) {
             if (i < 5)
-                pt = g_96d2[g_7090[n].f_04e].f_50[i];
+                pt = g_96d2[smarts[n].f_04e].f_50[i];
             BitBlt(g_39e8[34], sz * i, sz * n * 2, sz, sz, g_39e8[40 + n],
                    object_records[g_9324][n].f_24 + (object_records[g_9324][n].f_24 + w) * i + pt.x,
                    object_records[g_9324][n].f_24 + pt.y, SRCCOPY);
         }
-        if (g_96d2[g_7090[n].f_04e].f_48) {
+        if (g_96d2[smarts[n].f_04e].f_48) {
             BitBlt(g_39e8[34], 0, (n * 2 + 1) * sz, sz * 5, sz, dc2[0], 0, v * sz, SRCCOPY);
             SelectObject(g_39e8[34], g_3974[34]);
-            bm3 = fn_10_6ec6(g_3ad0[34]);
+            bm3 = make_dll_mask(g_3ad0[34]);
             dc3 = CreateCompatibleDC(main_dc);
             old3 = SelectObject(dc3, bm3);
             g_3974[34] = SelectObject(g_39e8[34], g_3ad0[34]);
@@ -3168,7 +3168,7 @@ void fn_10_5d3c(int16_t n)
         }
         for (i = 0; i < 5; i++) {
             if (i < 5)
-                pt = g_96d2[g_7090[n].f_04e].f_50[i];
+                pt = g_96d2[smarts[n].f_04e].f_50[i];
             PatBlt(g_39e8[34], sz * i, (n * 2 + 1) * sz, sz, max((int16_t)(-pt.y), 0), BLACKNESS);
             PatBlt(g_39e8[34], sz * i, (n * 2 + 1) * sz, max((int16_t)(-pt.x), 0), sz, BLACKNESS);
             PatBlt(g_39e8[34], sz * i, (n * 2 + 1) * sz + max((int16_t)(w - pt.y), 0), sz,
@@ -3220,7 +3220,7 @@ void fn_10_5d3c(int16_t n)
                                                                          
                                                                       
                                                                                 
-#define SC(n) ((int16_t)((n) << g_9156) >> 1)
+#define SC(n) ((n) << display_size >> 1)
                                                                         
 
 /* World map of map `map`, scaled to w x h. c == -1 (and !e): into a new

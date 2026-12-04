@@ -9,7 +9,7 @@ void fn_16_7210(void)
 
     switch (g_92be) {
     case 0:
-        fn_11_02f0();
+        destroy_panel_windows();
         g_1e58 += 50000;
         fn_06_885c(1, 2);
         fn_15_302e();
@@ -28,7 +28,7 @@ void fn_16_7210(void)
     case 4:
         t = GetCurrentTime();
         do
-            fn_10_740c();
+            pump_sound();
         while (GetCurrentTime() < t + 1500);
         fn_16_7396();
         g_92be++;
@@ -37,10 +37,10 @@ void fn_16_7210(void)
         fn_15_1584(0);
         break;
     case 6:
-        fn_10_744c(0x66);
+        play_sound(0x66);
         t = GetCurrentTime();
         do
-            fn_10_740c();
+            pump_sound();
         while (GetCurrentTime() < t + 3500);
         g_92be++;
         break;
@@ -53,12 +53,12 @@ void fn_16_7210(void)
         if (g_1c68 == 0) {
             g_1c68 = GetCurrentTime() + 7000;
         } else if (GetCurrentTime() > g_1c68) {
-            PatBlt(main_dc, 0, 0, LO16(g_90ea), g_0010, BLACKNESS);
+            PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
             g_92be++;
         }
         break;
     case 9:
-        PatBlt(main_dc, 0, 0, LO16(g_90ea), g_0010, BLACKNESS);
+        PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
         fn_15_1328(1);
         fn_15_14be();
         fn_10_6e76(8L);
@@ -95,7 +95,7 @@ void fn_16_7396(void)
     LoadString(lang_module, 0x84e, buf184, 40);
     lstrcat(g_4fcc, buf184);
     lstrcat(g_4fcc, g_09f2);
-    lstrcat(g_4fcc, g_380c);
+    lstrcat(g_4fcc, player_name);
     lstrcat(g_4fcc, "!!");
     lstrcat(g_4fcc, "\r\n");
     h = GlobalAlloc(GHND, 0x1a9L);
@@ -130,7 +130,7 @@ void fn_16_7396(void)
         if (m != 10)
             lstrcat(buf184, "S");
     } else {
-        fn_06_0f1a(days, bufbc);
+        int_to_str(days, bufbc);
         lstrcpy(buf184, bufbc);
         LoadString(lang_module, 0x851, buf2a6, 200);
         lstrcat(buf184, buf2a6);
@@ -150,10 +150,10 @@ void fn_16_7396(void)
     s = t - mins * 60;
     if (hours >= 1)
         format_string(g_4fcc, 0xbe4, 0, (int16_t)hours, (int16_t)hours, g_09f2, (int16_t)c, 0x9ce,
-                   (LPSTR)buf184, 4, 0x2b0, (LPSTR)g_380c);
+                   (LPSTR)buf184, 4, 0x2b0, (LPSTR)player_name);
     else
         format_string(g_4fcc, 0xbe4, 0, (int16_t)mins, (int16_t)mins, 0x9ce, (int16_t)s, 0x9cf,
-                   (LPSTR)buf184, 4, 0x2b0, (LPSTR)g_380c);
+                   (LPSTR)buf184, 4, 0x2b0, (LPSTR)player_name);
     GlobalUnlock(h);
     GlobalFree(h);
     fn_11_3fd4(g_4fcc, 1);
