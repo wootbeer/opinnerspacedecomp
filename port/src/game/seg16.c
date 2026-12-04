@@ -205,16 +205,16 @@ void fn_16_00a2(void)
         if (g_9e4d == 0 && g_9e51 < 2) {
             idx = fn_08_2658(7, 0, seg, obj);
             v = VIEW(POINT_u, (*object_records[7]).f_0c, 0);
-            dd.x = (g_1050[idx].x * 500 - v.x * 40) / object_records[7]->f_44;
-            dd.y = (g_1050[idx].y * 500 - v.y * 40) / object_records[7]->f_44;
+            dd.x = (int16_t)(g_1050[idx].x * 500 - v.x * 40) / object_records[7]->f_44;
+            dd.y = (int16_t)(g_1050[idx].y * 500 - v.y * 40) / object_records[7]->f_44;
             object_records[7]->f_0c += dd.x;
             object_records[7]->f_0e += dd.y;
             if (g_9e49 == 0) {
                 for (i = 0; i < g_9318; i++) {
                     d = fn_08_285a(&a, &b, object_records[12][i * 2 + 1].f_04, object_records[7]->f_04);
                     if (d < 150) {
-                        object_records[7]->f_0c -= g_1050[idx].x * 3 / 4;
-                        object_records[7]->f_0e -= g_1050[idx].y * 3 / 4;
+                        object_records[7]->f_0c -= (int16_t)(g_1050[idx].x * 3) / 4;
+                        object_records[7]->f_0e -= (int16_t)(g_1050[idx].y * 3) / 4;
                         object_records[7]->f_0c += (int16_t)(a * 42) / d;
                         object_records[7]->f_0e += (int16_t)(b * 42) / d;
                         object_records[7]->f_0c += (int16_t)(b * -25) / d;
@@ -291,7 +291,7 @@ int16_t fn_16_3e80(int16_t i)
 {
     int16_t d;
 
-    d = (g_96d2[g_7090[i].f_04e].f_1e - g_7090[i].f_01e) / 7;
+    d = (int16_t)(g_96d2[g_7090[i].f_04e].f_1e - g_7090[i].f_01e) / 7;
     if (g_92e4 == 0)
         g_7090[i].f_01e = g_96d2[g_7090[i].f_04e].f_1e;
     return d / 10 * 10;
@@ -885,7 +885,7 @@ void fn_16_44fa(HWND hDlg)
             fn_16_68d6(g_9532, 0x910, 0x911);
             ok = 0;
         }
-        if (hDlg == g_959c)
+        if (hDlg == (uint16_t)g_959c)
             ok = 1;
         if (ok && (v <= g_9e57 || buf[0] == ' ')) {
             if (hDlg == g_9532) {
@@ -1162,7 +1162,7 @@ int16_t fn_16_3468(int16_t idx, int16_t j)
         && (j != 3 || g_3a38[idx] != 0))
         return 0;
     if (j == 0 && g_7090[idx].f_026[0] < 40)
-        g_5078 = g_5078 * (g_7090[idx].f_026[0] + 200) / 300;
+        g_5078 = g_5078 * (int16_t)(g_7090[idx].f_026[0] + 200) / 300;
     r = 100 - g_7090[idx].f_026[j];
     if (g_92e4 == 0)
         g_7090[idx].f_026[j] = 100;
@@ -1253,14 +1253,14 @@ void fn_16_3b18(int16_t idx, int16_t flag)
         g_953e = 1;
         for (i = 0; i < 3; i++) {
             g_9e55 += 100 - g_7090[idx].f_026[i];
-            money -= 100 - g_7090[idx].f_026[i];
+            money -= (int16_t)(100 - g_7090[idx].f_026[i]);
         }
     }
     if ((g_96d2[g_7090[idx].f_04e].f_1e / 5 > g_7090[idx].f_01e && g_9406[4] < 7)
         || g_96d2[g_7090[idx].f_04e].f_1e / 12 > g_7090[idx].f_01e) {
         g_9540 = 1;
-        g_9e55 += (g_96d2[g_7090[idx].f_04e].f_1e - g_7090[idx].f_01e) / 70 * 10;
-        money -= (g_96d2[g_7090[idx].f_04e].f_1e - g_7090[idx].f_01e) / 70 * 10;
+        g_9e55 += (int16_t)(g_96d2[g_7090[idx].f_04e].f_1e - g_7090[idx].f_01e) / 70 * 10;
+        money -= (int16_t)(g_96d2[g_7090[idx].f_04e].f_1e - g_7090[idx].f_01e) / 70 * 10;
     }
     if (money > 100) {
         if (g_91f8 > 2 && g_7090[idx].f_00a < 2) {
@@ -1507,7 +1507,7 @@ int16_t fn_16_0b4e(int16_t i)
         object_records[7]->f_18 = 0;
         object_records[7]->f_2e = 0;
         best = 20000;
-        for (k = 0; k < g_9318 * 2; k += 2) {
+        for (k = 0; k < (int16_t)(g_9318 * 2); k += 2) {
             d = fn_08_285a(&b, &a, object_records[g_9324][g_952e].f_04, object_records[12][k].f_04);
             if (d < best) {
                 bk = k;
@@ -1586,7 +1586,7 @@ void fn_16_0cfe(int16_t a)
                            + (g_6e24[g_7090[main_ship].f_0d6].f_7b - 6) / 2) * 4) / 2;
         BitBlt(main_dc, p.x, p.y = g_92d6 + 2, w, w, g_3cdc[1], 0, g_3ce8[1], SRCAND);
         BitBlt(main_dc, p.x, p.y, w, w, g_3cdc[0], 0, g_3ce8[1], SRCPAINT);
-        w = object_records[14][main_ship].f_22 << 3 >> g_959e;
+        w = (int16_t)(object_records[14][main_ship].f_22 << 3) >> g_959e;
         if (!g_953c)
             g_953c = CreateCompatibleBitmap(main_dc, g_3ce6, w + 0x43);
         dc = CreateCompatibleDC(main_dc);
@@ -1884,7 +1884,7 @@ void fn_16_0cfe(int16_t a)
             i = 4;
             if (g_96d2[g_7090[main_ship].f_04e].f_1e > g_7090[g_952e].f_01e) {
                 g_7090[g_952e].f_01e = min(g_96d2[g_7090[main_ship].f_04e].f_1e,
-                                           g_7090[g_952e].f_01e + 16);
+                                           (int16_t)(g_7090[g_952e].f_01e + 16));
                 fn_10_6d52(main_dc, g_3d48 + 0x3b,
                            i * 25 + g_3d4a + g_3ca8.bottom + 0x16,
                            g_3ca8.right - 0x50, 10,
@@ -2170,23 +2170,23 @@ void fn_16_1f78(void)
     HPALETTE oldpal;
 
     g_3ca8.top = g_3ca8.left = 0;
-    g_3ca8.right = (LO16(g_90ea) - g_3ce6) / 2 - 20;
+    g_3ca8.right = (int16_t)(LO16(g_90ea) - g_3ce6) / 2 - 20;
     g_3ca8.right = min(g_3ca8.right, 260);
     g_3ca8.bottom = 200;
     g_3d48 = LO16(g_90ea) - g_3ca8.right;
-    g_3d4a = min(g_0010 * 2 / 5, g_0010 - 370);
+    g_3d4a = min((int16_t)(g_0010 * 2) / 5, (int16_t)(g_0010 - 370));
     g_6dac = g_3ca8.right;
     g_6db2 = g_6db6 = g_3d4a;
     if (LO16(g_90ea) > 700)
         g_6db6 = g_6db2 = g_3d4a - 10;
     g_6dae = max(g_0010 / 2, 370);
-    g_6db0 = min(LO16(g_90ea) / 13 + LO16(g_90ea) / 2 + 90, LO16(g_90ea) - g_6dac);
-    g_6db4 = max(LO16(g_90ea) / 2 - LO16(g_90ea) / 13 - g_6dac - 90, 0);
+    g_6db0 = min(LO16(g_90ea) / 13 + LO16(g_90ea) / 2 + 90, (int16_t)(LO16(g_90ea) - g_6dac));
+    g_6db4 = max((int16_t)(LO16(g_90ea) / 2 - LO16(g_90ea) / 13 - g_6dac - 90), 0);
     g_3d48 = g_6db0;
     g_3d4a = g_6db2;
     fn_16_27ea();
     fn_16_2144();
-    h = (object_records[14][main_ship].f_22 << 3) >> g_959e;
+    h = (int16_t)(object_records[14][main_ship].f_22 << 3) >> g_959e;
     if (g_953c == 0)
         g_953c = CreateCompatibleBitmap(main_dc, g_3ce6, h + 0x43);
     hdc = CreateCompatibleDC(main_dc);
@@ -2399,7 +2399,7 @@ void fn_16_2144(void)
     SelectObject(dc2, oldbm2);
     DeleteDC(dc2);
     if (g_953c) {
-        h = (object_records[14][main_ship].f_22 << 3) >> g_959e;
+        h = (int16_t)(object_records[14][main_ship].f_22 << 3) >> g_959e;
         if (g_914a >= 63 || (g_914a == -1 && g_958c >= 63)) {
             BitBlt(hdc, LO16(g_90ea) / 2 - g_3ce6 / 2, g_0010 - g_3c9a - 52,
                    g_3ce6, g_3c9a + 52, g_92b6, 0, 0, SRCCOPY);
@@ -2465,8 +2465,8 @@ void fn_16_5f78(int16_t i, int16_t v)
         a++;
         b = 4;
     }
-    object_records[g_9324][i].f_22 = (a << g_9156) >> 1;
-    object_records[g_9324][i].f_24 = (b << g_9156) >> 1;
+    object_records[g_9324][i].f_22 = (int16_t)(a << g_9156) >> 1;
+    object_records[g_9324][i].f_24 = (int16_t)(b << g_9156) >> 1;
     SelectObject(g_3a38[i], g_39c4[i]);
     GetObject(g_3b20[i], sizeof(BITMAP), &bm);
     SelectObject(g_3a38[i], g_3b20[i]);
@@ -2641,7 +2641,7 @@ void fn_16_6afe(void)
             cnt++;
             money += g_116a[i];
             if (d > 1)
-                money += (d - 1) * (g_116a[i] / 5);
+                money += (int16_t)((d - 1) * (g_116a[i] / 5));
         }
     }
     lstrcat(g_4fcc, g_09ee);
@@ -2785,7 +2785,7 @@ void fn_16_4bd8(HWND hDlg)
         }
     }
     if (flow_interactive || g_96d2[g_7090[main_ship].f_04e].f_1e / 4 > g_7090[main_ship].f_01e) {
-        v = (g_96d2[g_7090[main_ship].f_04e].f_1e - g_7090[main_ship].f_01e) / 7;
+        v = (int16_t)(g_96d2[g_7090[main_ship].f_04e].f_1e - g_7090[main_ship].f_01e) / 7;
         format_string(buf2, 0x498, 1, 0);
         if (flow_interactive == 0)
             k = 2;
@@ -3046,7 +3046,7 @@ void self_destruct_ship(int16_t unused, int16_t i)
                 else
                     g_1e90[j].f_0a = 1;
                 g_1e90[j].f_00 = 1;
-                g_1e90[j].f_10 = now_ms + k * 20;
+                g_1e90[j].f_10 = now_ms + (int16_t)(k * 20);
                 g_1e90[j].f_02 = 10;
                 g_1e90[j].f_06 = g_9324;
                 g_1e90[j].f_08 = i;
@@ -3173,7 +3173,7 @@ void fn_16_2e3c(int16_t a, int16_t b)
                 g_1c5c = 0;
             }
             g_1c5e++;
-            if (g_6e18.y + g_6e14.y + g_3d4a - 13 <= g_1c54.y) {
+            if ((int16_t)(g_6e18.y + g_6e14.y + g_3d4a - 13) <= g_1c54.y) {
                 SetRect(&rc, g_6e18.x + g_3d48 + 6, g_6e18.y + g_3d4a + 7,
                         g_6e18.x + g_6e14.x + g_3d48 + 3, g_6e18.y + g_6e14.y + g_3d4a + 3);
                 for (w = 0; w < 12; w++)

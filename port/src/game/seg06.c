@@ -44,11 +44,11 @@ void fn_06_0000(void)
     g_1dde = GetPrivateProfileInt(app_name, "WatchTop", 0, ini_name);
     g_1de0 = GetPrivateProfileInt(app_name, "WatchRight", g_1ddc + 280, ini_name);
     g_1de4.left = GetPrivateProfileInt(app_name, "IconLeft", GetSystemMetrics(SM_CXSCREEN) - 48, ini_name);
-    if (GetSystemMetrics(SM_CXSCREEN) - 10 < g_1de4.left)
+    if ((int16_t)(GetSystemMetrics(SM_CXSCREEN) - 10) < g_1de4.left)
         g_1de4.left = GetSystemMetrics(SM_CXSCREEN) - 10;
     g_1de4.top = GetPrivateProfileInt(app_name, "IconTop", 0, ini_name);
     g_1dec = GetPrivateProfileInt(app_name, "SmLeft", 0, ini_name);
-    if (GetSystemMetrics(SM_CXSCREEN) - 10 < g_1dec)
+    if ((int16_t)(GetSystemMetrics(SM_CXSCREEN) - 10) < g_1dec)
         g_1dec = GetSystemMetrics(SM_CXSCREEN) - 10;
     g_1dee = GetPrivateProfileInt(app_name, "SmTop", 0, ini_name);
     g_1dc4 = GetPrivateProfileInt(app_name, "HelpLeft", 0, ini_name);
@@ -490,7 +490,7 @@ void fn_06_11ec(void)
         break;
     }
     if (g_91f8 < 10)
-        g_932a = min(g_932a / 2 + g_91f8 * g_932a / 20, g_932a);
+        g_932a = min(g_932a / 2 + (int16_t)(g_91f8 * g_932a) / 20, g_932a);
 }
 
 /* 6:1290 */

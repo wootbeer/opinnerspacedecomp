@@ -1153,7 +1153,12 @@ class Pass:
         return self.macro_cache[key]
 
 
+DGROUP_GLOBAL = re.compile(r'^#define\s+(\w+)\s+DGROUP_AT\((.*?)\(\*\)(.*?),\s*0x[0-9a-f]+\)', re.M)
+
+
 def header_text():
+    """Header text to parse and the object-like macros.  Globals defined
+    as DGROUP_AT views become extern declarations of their type."""
     parts = [PRELUDE]
     macros = {}
     for h in ('win16api.h', 'game.h'):
@@ -1162,6 +1167,10 @@ def header_text():
         for m in re.finditer(r'^#define\s+(\w+)\s+(.*)$', t, re.M):
             macros[m.group(1)] = m.group(2).strip()
         parts.append(strip_pp(t))
+        for m in DGROUP_GLOBAL.finditer(t):
+            name, base, dims = m.groups()
+            del macros[name]
+            parts.append('extern %s %s%s;' % (base.strip(), name, dims.strip()))
     text = '\n'.join(parts)
     return text, macros
 

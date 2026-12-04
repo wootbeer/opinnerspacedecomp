@@ -58,7 +58,7 @@ int16_t WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmd, int16_t show)
         }
 dispatch:
         handled = 0;
-        if (GetActiveWindow() == main_window)
+        if (GetActiveWindow() == (uint16_t)main_window)
             handled = TranslateAccelerator(main_window, acc, &msg);
         if (!handled) {
             if (g_9460 && IsDialogMessage(g_9460, &msg))
@@ -445,7 +445,7 @@ void fn_02_11f8(void)
                 fn_10_8686();
         } else if (!g_8e5c && !IsIconic(main_window))
             fn_10_86a8();
-        if (act != main_window && act != g_934c && act != g_0d1e) {
+        if (act != (uint16_t)main_window && act != g_934c && act != g_0d1e) {
             if (g_8f68)
                 fn_02_09c4();
         } else if (!g_8f68 && !IsIconic(main_window))
