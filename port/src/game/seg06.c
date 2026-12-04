@@ -489,8 +489,8 @@ void fn_06_11ec(void)
         g_9000 = 2;
         break;
     }
-    if (g_91f8 < 10)
-        g_932a = min(g_932a / 2 + (int16_t)(g_91f8 * g_932a) / 20, g_932a);
+    if (wave_number < 10)
+        g_932a = min(g_932a / 2 + (int16_t)(wave_number * g_932a) / 20, g_932a);
 }
 
 /* 6:1290 */

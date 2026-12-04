@@ -739,7 +739,6 @@ def load_names():
         for line in f:
             line = line.split('#', 1)
             text = line[0].strip()
-            comment = line[1] if len(line) > 1 else ''
             m = re.match(r'([0-9a-f]{4}):([0-9a-f]{4})\s+(\S+)(\s+\[inferred\])?', text)
             if not m:
                 continue
@@ -751,7 +750,27 @@ def load_names():
     return confirmed, inferred
 
 
+def load_field_names():
+    """Record field names: {(record type, offset): name}, from the lines
+    `struct TYPE+OFF name  # evidence` of the names file (TYPE as game.h
+    names the merged record, OFF the field's byte offset in hex)."""
+    names = {}
+    with open(NAMES) as f:
+        for line in f:
+            text = line.split('#', 1)[0].strip()
+            m = re.match(r'struct\s+(\w+)\+([0-9a-f]+)\s+([a-z_][a-z0-9_]*)$', text)
+            if m:
+                key = (m.group(1), int(m.group(2), 16))
+                if key in names:
+                    raise ValueError('field named twice: %s+%x' % key)
+                names[key] = m.group(3)
+            elif text.startswith('struct'):
+                raise ValueError('bad field name line: %s' % text)
+    return names
+
+
 CONFIRMED, INFERRED = load_names()
+FIELD_NAMES = load_field_names()
 NAME_ADDR = {n: o for n, (s, o) in CONFIRMED.items() if s == 0x1090}
 ADDR_NAME = {o: n for n, o in NAME_ADDR.items()}
 FUNC_NAME = {((s - 0x1000) // 8 + 1, o): n for n, (s, o) in CONFIRMED.items() if s != 0x1090}
@@ -1205,6 +1224,7 @@ class Merge:
         self.merge_kinds()
         self.merge_globals()
         self.name_kinds()
+        self.name_fields()
 
     def add_view(self, k, t, delta, fn, src=None):
         for v in self.type_views[id(t)]:
@@ -1509,6 +1529,21 @@ class Merge:
                         k.name = '%s_P%04X' % (stem, k.key[1])
                     else:
                         k.name = '%s_%s' % (name, k.views[0].file.replace('.c', ''))
+
+    def name_fields(self):
+        """Apply the names file's field names to the merged records."""
+        kinds = {k.name: k for k in self.kinds}
+        for (kn, off), name in sorted(FIELD_NAMES.items()):
+            k = kinds.get(kn)
+            f = [f for f in k.fields if f.off == off] if k is not None else []
+            if not f:
+                raise ValueError('names file: no field %s+%x' % (kn, off))
+            if any(g.name == name for g in k.fields):
+                raise ValueError('names file: %s already has a field %s' % (kn, name))
+            if name in CONFIRMED:
+                # globals are macros in game.h: a field may not share a name
+                raise ValueError('names file: field %s+%x has a global name %s' % (kn, off, name))
+            f[0].name = name
 
     # -- DGROUP globals -----------------------------------------------------
     def merge_globals(self):

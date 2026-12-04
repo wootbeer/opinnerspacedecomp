@@ -17,12 +17,12 @@ void fn_08_0764(int16_t a, int16_t b)
     int16_t i;
     POINT pt;
 
-    for (i = 0; i < g_6098[a].count; i++) {
-        pt.x = (&g_6098[a].f_30[i][0])[b];
-        pt.y = (&g_6098[a].f_48[i][0])[b];
+    for (i = 0; i < gun_shots[a].count; i++) {
+        pt.x = (&gun_shots[a].pos_x[i][0])[b];
+        pt.y = (&gun_shots[a].pos_y[i][0])[b];
         pt = fn_08_29ea(pt);
-        (&g_6098[a].x[i][0])[b] = pt.x;
-        (&g_6098[a].y[i][0])[b] = pt.y;
+        (&gun_shots[a].x[i][0])[b] = pt.x;
+        (&gun_shots[a].y[i][0])[b] = pt.y;
     }
 }
 
@@ -79,36 +79,36 @@ int16_t fn_08_0b76(WORD ref, int16_t mode, HDC dc, int16_t c)
     tween_sprite_begin();
     type = HIBYTE(ref);
     idx = LOBYTE(ref);
-    if (object_records[type][idx].f_1a == 0 && type != 7 && mode != 4 && mode != 5
-        && object_records[type][idx].f_32 == -1)
+    if (object_records[type][idx].on_screen == 0 && type != 7 && mode != 4 && mode != 5
+        && object_records[type][idx].tether_type == -1)
         goto hidden;
     if (type != g_9324 || idx != main_ship || g_951a != 0 || g_238e != 0) {
         if (type != g_9324 || idx != main_ship || g_951a != 0) {
-            object_records[type][idx].f_08.x = object_records[type][idx].f_00.x;
-            object_records[type][idx].f_08.y = object_records[type][idx].f_00.y;
-            object_records[type][idx].f_00 = fn_08_29ea(object_records[type][idx].f_04);
+            object_records[type][idx].prev_screen_pos.x = object_records[type][idx].screen_pos.x;
+            object_records[type][idx].prev_screen_pos.y = object_records[type][idx].screen_pos.y;
+            object_records[type][idx].screen_pos = fn_08_29ea(object_records[type][idx].pos);
         } else if (g_238c == 0) {
-            object_records[type][idx].f_00.x = LO16(view_size) / 2;
-            object_records[type][idx].f_00.y = HI16(view_size) / 2;
+            object_records[type][idx].screen_pos.x = LO16(view_size) / 2;
+            object_records[type][idx].screen_pos.y = HI16(view_size) / 2;
             g_238e = 0;
         }
         if (mode == 4)
             goto done;
-        if (mode == 5 && object_records[type][idx].f_1a == 0)
+        if (mode == 5 && object_records[type][idx].on_screen == 0)
             goto done;
-        object_records[type][idx].f_3a = dc;
+        object_records[type][idx].sprite_dc = dc;
         if (object_records[type][idx].f_2e != 0) {
-            dc = object_records[type][idx].f_3c;
-            object_records[type][idx].f_10 = object_records[type][idx].f_24;
-            object_records[type][idx].f_12 = object_records[type][idx].f_24;
+            dc = object_records[type][idx].mem_dc;
+            object_records[type][idx].src_x = object_records[type][idx].frame_gap;
+            object_records[type][idx].src_y = object_records[type][idx].frame_gap;
             if (object_records[type][idx].f_2e <= -1)
                 draw = 0;
         }
         if (g_9e49 == 3 || (g_9e49 == 6 && g_9e47 == 15)) {
             if ((type == g_9324 && idx == g_952e) || type == 7) {
-                dc = object_records[type][idx].f_3c;
-                object_records[type][idx].f_10 = object_records[type][idx].f_24;
-                object_records[type][idx].f_12 = object_records[type][idx].f_24;
+                dc = object_records[type][idx].mem_dc;
+                object_records[type][idx].src_x = object_records[type][idx].frame_gap;
+                object_records[type][idx].src_y = object_records[type][idx].frame_gap;
             }
         }
         if (c != 0)
@@ -116,103 +116,103 @@ int16_t fn_08_0b76(WORD ref, int16_t mode, HDC dc, int16_t c)
         else
             rop = SRCCOPY;
         if (mode == 6 && draw) {
-            BitBlt(main_dc, object_records[type][idx].f_00.x, object_records[type][idx].f_00.y,
-                   object_records[type][idx].f_22, object_records[type][idx].f_22, dc,
-                   object_records[type][idx].f_10, object_records[type][idx].f_12, 0xee0086);
+            BitBlt(main_dc, object_records[type][idx].screen_pos.x, object_records[type][idx].screen_pos.y,
+                   object_records[type][idx].size, object_records[type][idx].size, dc,
+                   object_records[type][idx].src_x, object_records[type][idx].src_y, 0xee0086);
         } else if (mode == 7) {
-            PatBlt(main_dc, object_records[type][idx].f_00.x, object_records[type][idx].f_00.y,
+            PatBlt(main_dc, object_records[type][idx].screen_pos.x, object_records[type][idx].screen_pos.y,
                    3, 3, WHITENESS);
         } else if (draw) {
-            d.x = object_records[type][idx].f_00.x - object_records[type][idx].f_08.x;
-            d.y = object_records[type][idx].f_00.y - object_records[type][idx].f_08.y;
+            d.x = object_records[type][idx].screen_pos.x - object_records[type][idx].prev_screen_pos.x;
+            d.y = object_records[type][idx].screen_pos.y - object_records[type][idx].prev_screen_pos.y;
             if (rop == 0xc000ca) {
                 if (d.x < 0)
                     d.x -= 2;
                 if (d.y < 0)
                     d.y -= 2;
             }
-            if (object_records[type][idx].f_24 < abs_int16(d.x)
-                || object_records[type][idx].f_24 < abs_int16(d.y)) {
-                if (object_records[type][idx].f_22 > abs_int16(d.x)
-                    && object_records[type][idx].f_22 > abs_int16(d.y)) {
+            if (object_records[type][idx].frame_gap < abs_int16(d.x)
+                || object_records[type][idx].frame_gap < abs_int16(d.y)) {
+                if (object_records[type][idx].size > abs_int16(d.x)
+                    && object_records[type][idx].size > abs_int16(d.y)) {
                     if (d.x < 0) {
                         if (d.y < 0) {
-                            PatBlt(main_dc, object_records[type][idx].f_22 + object_records[type][idx].f_00.x,
-                                   object_records[type][idx].f_00.y, -d.x,
-                                   object_records[type][idx].f_22 - d.y, BLACKNESS);
-                            PatBlt(main_dc, object_records[type][idx].f_00.x,
-                                   object_records[type][idx].f_00.y + object_records[type][idx].f_22,
-                                   object_records[type][idx].f_22, -d.y, BLACKNESS);
+                            PatBlt(main_dc, object_records[type][idx].size + object_records[type][idx].screen_pos.x,
+                                   object_records[type][idx].screen_pos.y, -d.x,
+                                   object_records[type][idx].size - d.y, BLACKNESS);
+                            PatBlt(main_dc, object_records[type][idx].screen_pos.x,
+                                   object_records[type][idx].screen_pos.y + object_records[type][idx].size,
+                                   object_records[type][idx].size, -d.y, BLACKNESS);
                         } else {
-                            PatBlt(main_dc, object_records[type][idx].f_22 + object_records[type][idx].f_00.x,
-                                   object_records[type][idx].f_00.y - d.y, -d.x,
-                                   object_records[type][idx].f_22 + d.y, BLACKNESS);
-                            PatBlt(main_dc, object_records[type][idx].f_00.x,
-                                   object_records[type][idx].f_00.y - d.y,
-                                   object_records[type][idx].f_22, d.y, BLACKNESS);
+                            PatBlt(main_dc, object_records[type][idx].size + object_records[type][idx].screen_pos.x,
+                                   object_records[type][idx].screen_pos.y - d.y, -d.x,
+                                   object_records[type][idx].size + d.y, BLACKNESS);
+                            PatBlt(main_dc, object_records[type][idx].screen_pos.x,
+                                   object_records[type][idx].screen_pos.y - d.y,
+                                   object_records[type][idx].size, d.y, BLACKNESS);
                         }
                     } else {
                         if (d.y < 0) {
-                            PatBlt(main_dc, object_records[type][idx].f_00.x - d.x,
-                                   object_records[type][idx].f_00.y, d.x,
-                                   object_records[type][idx].f_22 - d.y, BLACKNESS);
-                            PatBlt(main_dc, object_records[type][idx].f_00.x,
-                                   object_records[type][idx].f_00.y + object_records[type][idx].f_22,
-                                   object_records[type][idx].f_22, -d.y, BLACKNESS);
+                            PatBlt(main_dc, object_records[type][idx].screen_pos.x - d.x,
+                                   object_records[type][idx].screen_pos.y, d.x,
+                                   object_records[type][idx].size - d.y, BLACKNESS);
+                            PatBlt(main_dc, object_records[type][idx].screen_pos.x,
+                                   object_records[type][idx].screen_pos.y + object_records[type][idx].size,
+                                   object_records[type][idx].size, -d.y, BLACKNESS);
                         } else {
-                            PatBlt(main_dc, object_records[type][idx].f_00.x - d.x,
-                                   object_records[type][idx].f_00.y - d.y, d.x,
-                                   object_records[type][idx].f_22 + d.y, BLACKNESS);
-                            PatBlt(main_dc, object_records[type][idx].f_00.x,
-                                   object_records[type][idx].f_00.y - d.y,
-                                   object_records[type][idx].f_22, d.y, BLACKNESS);
+                            PatBlt(main_dc, object_records[type][idx].screen_pos.x - d.x,
+                                   object_records[type][idx].screen_pos.y - d.y, d.x,
+                                   object_records[type][idx].size + d.y, BLACKNESS);
+                            PatBlt(main_dc, object_records[type][idx].screen_pos.x,
+                                   object_records[type][idx].screen_pos.y - d.y,
+                                   object_records[type][idx].size, d.y, BLACKNESS);
                         }
                     }
                 } else {
-                    PatBlt(main_dc, object_records[type][idx].f_08.x, object_records[type][idx].f_08.y,
-                           object_records[type][idx].f_22, object_records[type][idx].f_22, BLACKNESS);
+                    PatBlt(main_dc, object_records[type][idx].prev_screen_pos.x, object_records[type][idx].prev_screen_pos.y,
+                           object_records[type][idx].size, object_records[type][idx].size, BLACKNESS);
                 }
-                BitBlt(main_dc, object_records[type][idx].f_00.x, object_records[type][idx].f_00.y,
-                       object_records[type][idx].f_22, object_records[type][idx].f_22, dc,
-                       object_records[type][idx].f_10, object_records[type][idx].f_12, rop);
+                BitBlt(main_dc, object_records[type][idx].screen_pos.x, object_records[type][idx].screen_pos.y,
+                       object_records[type][idx].size, object_records[type][idx].size, dc,
+                       object_records[type][idx].src_x, object_records[type][idx].src_y, rop);
             } else {
-                BitBlt(main_dc, object_records[type][idx].f_00.x - (d.x < 0 ? 0 : d.x),
-                       object_records[type][idx].f_00.y - (d.y < 0 ? 0 : d.y),
-                       abs_int16(d.x) + object_records[type][idx].f_22,
-                       abs_int16(d.y) + object_records[type][idx].f_22, dc,
-                       object_records[type][idx].f_10 - (d.x < 0 ? 0 : d.x),
-                       object_records[type][idx].f_12 - (d.y < 0 ? 0 : d.y), rop);
+                BitBlt(main_dc, object_records[type][idx].screen_pos.x - (d.x < 0 ? 0 : d.x),
+                       object_records[type][idx].screen_pos.y - (d.y < 0 ? 0 : d.y),
+                       abs_int16(d.x) + object_records[type][idx].size,
+                       abs_int16(d.y) + object_records[type][idx].size, dc,
+                       object_records[type][idx].src_x - (d.x < 0 ? 0 : d.x),
+                       object_records[type][idx].src_y - (d.y < 0 ? 0 : d.y), rop);
             }
         }
     } else {
-        object_records[type][idx].f_3a = dc;
+        object_records[type][idx].sprite_dc = dc;
         if (object_records[type][idx].f_2e != 0 && object_records[type][idx].f_2e != -2) {
-            dc = object_records[type][idx].f_3c;
-            object_records[type][idx].f_10 = object_records[type][idx].f_24;
-            object_records[type][idx].f_12 = object_records[type][idx].f_24;
+            dc = object_records[type][idx].mem_dc;
+            object_records[type][idx].src_x = object_records[type][idx].frame_gap;
+            object_records[type][idx].src_y = object_records[type][idx].frame_gap;
             if (object_records[type][idx].f_2e == -1)
                 draw = 0;
         }
         if (g_952e == main_ship && (g_9e49 == 3 || (g_9e49 == 6 && g_9e47 == 15))) {
-            dc = object_records[type][idx].f_3c;
-            object_records[type][idx].f_10 = object_records[type][idx].f_24;
-            object_records[type][idx].f_12 = object_records[type][idx].f_24;
+            dc = object_records[type][idx].mem_dc;
+            object_records[type][idx].src_x = object_records[type][idx].frame_gap;
+            object_records[type][idx].src_y = object_records[type][idx].frame_gap;
         }
         if (g_913a == 2 || g_913c == 2) {
-            dc = object_records[type][idx].f_3c;
-            object_records[type][idx].f_10 = object_records[type][idx].f_24;
-            object_records[type][idx].f_12 = object_records[type][idx].f_24;
+            dc = object_records[type][idx].mem_dc;
+            object_records[type][idx].src_x = object_records[type][idx].frame_gap;
+            object_records[type][idx].src_y = object_records[type][idx].frame_gap;
         }
         if (draw) {
             HBRUSH old;
 
-            BitBlt(main_dc, object_records[type][idx].f_00.x, object_records[type][idx].f_00.y,
-                   object_records[type][idx].f_22, object_records[type][idx].f_22, dc,
-                   object_records[type][idx].f_10, object_records[type][idx].f_12, SRCCOPY);
+            BitBlt(main_dc, object_records[type][idx].screen_pos.x, object_records[type][idx].screen_pos.y,
+                   object_records[type][idx].size, object_records[type][idx].size, dc,
+                   object_records[type][idx].src_x, object_records[type][idx].src_y, SRCCOPY);
             if (object_records[type][idx].f_2e == -2) {
                 old = SelectObject(main_dc, g_5ea8[0]);
-                PatBlt(main_dc, object_records[type][idx].f_00.x, object_records[type][idx].f_00.y,
-                       object_records[type][idx].f_22, object_records[type][idx].f_22, 0xa000c9);
+                PatBlt(main_dc, object_records[type][idx].screen_pos.x, object_records[type][idx].screen_pos.y,
+                       object_records[type][idx].size, object_records[type][idx].size, 0xa000c9);
                 SelectObject(main_dc, old);
             }
         }
@@ -245,19 +245,19 @@ void fn_08_0000(void)
     s.x = LO16(view_size) << g_9150;
     s.y = HI16(view_size) << g_9150;
     if (g_951a == 0) {
-        g_2400 = object_records[g_9324][main_ship].f_04.x - s.x / 2;
-        g_2402 = object_records[g_9324][main_ship].f_04.y - s.y / 2;
+        g_2400 = object_records[g_9324][main_ship].pos.x - s.x / 2;
+        g_2402 = object_records[g_9324][main_ship].pos.y - s.y / 2;
     } else {
-        if (object_records[g_9324][main_ship].f_18 != 0 || smarts[main_ship].flag == 0)
+        if (object_records[g_9324][main_ship].removed != 0 || smarts[main_ship].flag == 0)
             fn_11_aece();
-        pos.x = object_records[g_9324][main_ship].f_04.x;
-        pos.y = object_records[g_9324][main_ship].f_04.y;
+        pos.x = object_records[g_9324][main_ship].pos.x;
+        pos.y = object_records[g_9324][main_ship].pos.y;
         dist = fn_08_285a(&dx, &dy, g_6b50, pos);
         if (dist < 16) {
-            g_2400 = object_records[g_9324][main_ship].f_04.x - s.x / 2;
-            g_2402 = object_records[g_9324][main_ship].f_04.y - (int16_t)((k << g_9150) + s.y) / 2;
-            PatBlt(main_dc, object_records[g_9324][main_ship].f_00.x, object_records[g_9324][main_ship].f_00.y,
-                   object_records[g_9324][main_ship].f_22, object_records[g_9324][main_ship].f_22, BLACKNESS);
+            g_2400 = object_records[g_9324][main_ship].pos.x - s.x / 2;
+            g_2402 = object_records[g_9324][main_ship].pos.y - (int16_t)((k << g_9150) + s.y) / 2;
+            PatBlt(main_dc, object_records[g_9324][main_ship].screen_pos.x, object_records[g_9324][main_ship].screen_pos.y,
+                   object_records[g_9324][main_ship].size, object_records[g_9324][main_ship].size, BLACKNESS);
             fn_07_11cc();
             switch (play_mode) {
             case 2:
@@ -292,9 +292,9 @@ void fn_08_0000(void)
                 g_6b50.y -= HI16(g_05a0) * 8;
             g_2400 = g_6b50.x - s.x / 2;
             g_2402 = g_6b50.y - s.y / 2;
-            if (object_records[g_9324][main_ship].f_18 != 0) {
+            if (object_records[g_9324][main_ship].removed != 0) {
                 g_1e80 = now_ms + 2000;
-                if (object_records[g_9324][main_ship].f_18 == 1)
+                if (object_records[g_9324][main_ship].removed == 1)
                     g_1e84 = now_ms + 1500;
             }
         }
@@ -316,15 +316,15 @@ void fn_08_0000(void)
             g_238e = 6;
         g_2402 += g_2392 * 8;
         g_2400 += g_2390 * 8;
-        object_records[g_9324][main_ship].f_08.x = object_records[g_9324][main_ship].f_00.x;
-        object_records[g_9324][main_ship].f_08.y = object_records[g_9324][main_ship].f_00.y;
-        object_records[g_9324][main_ship].f_00.y += g_2392;
-        object_records[g_9324][main_ship].f_00.x += g_2390;
+        object_records[g_9324][main_ship].prev_screen_pos.x = object_records[g_9324][main_ship].screen_pos.x;
+        object_records[g_9324][main_ship].prev_screen_pos.y = object_records[g_9324][main_ship].screen_pos.y;
+        object_records[g_9324][main_ship].screen_pos.y += g_2392;
+        object_records[g_9324][main_ship].screen_pos.x += g_2390;
         fn_07_1208();
         if (g_2408 < now_ms) {
             g_238c = 0;
-            object_records[g_9324][main_ship].f_08.x = object_records[g_9324][main_ship].f_00.x;
-            object_records[g_9324][main_ship].f_08.y = object_records[g_9324][main_ship].f_00.y;
+            object_records[g_9324][main_ship].prev_screen_pos.x = object_records[g_9324][main_ship].screen_pos.x;
+            object_records[g_9324][main_ship].prev_screen_pos.y = object_records[g_9324][main_ship].screen_pos.y;
             fn_07_1208();
         }
     } else {
@@ -333,7 +333,7 @@ void fn_08_0000(void)
     g_2404 = s.x + g_2400;
     g_2406 = s.y + g_2402;
     if (g_951a == 0)
-        c = object_records[g_9324][main_ship].f_04;
+        c = object_records[g_9324][main_ship].pos;
     else
         c = g_6b50;
     w.x = (LO16(g_05a0)) * 8;
@@ -464,17 +464,17 @@ void fn_08_2cd8(int16_t a, int16_t b)
         smarts[a].f_0ad = 0;
     if (g_95a6 == 0) {
         fn_14_3eda();
-        if (smarts[a].f_0d6 >= 0)
-            g_96d2[smarts[a].f_04e].f_3c =
-                ((int16_t)(g_6e1c[g_6e20[g_6e24[smarts[a].f_0d6].f_00].f_21].f_1a << display_size) >> 1) / 2;
+        if (smarts[a].pilot >= 0)
+            ship_classes[smarts[a].cls].f_3c =
+                ((int16_t)(bod_records[shp_records[pilots[smarts[a].pilot].ship].body].f_1a << display_size) >> 1) / 2;
         else
-            g_96d2[smarts[a].f_04e].f_3c =
-                ((int16_t)(g_6e1c[g_6e20[g_4ed8[(int)smarts[a].f_05e]].f_21].f_1a << display_size) >> 1) / 2;
+            ship_classes[smarts[a].cls].f_3c =
+                ((int16_t)(bod_records[shp_records[g_4ed8[(int)smarts[a].enemy_attitude]].body].f_1a << display_size) >> 1) / 2;
         fn_14_4074();
     }
     if (g_92e4 == 0) {
         for (i = 0; i <= last_smart; i++) {
-            if (smarts[i].f_032.a == g_9324 && smarts[i].f_032.b == a && smarts[i].f_038 == 1) {
+            if (smarts[i].goal.a == g_9324 && smarts[i].goal.b == a && smarts[i].f_038 == 1) {
                 if (smarts[i].f_0ac == smarts[a].f_0ac && smarts[i].f_0ad == smarts[a].f_0ad)
                     fn_03_06ec(i, g_9324, a, 0x1b);
                 else if (smarts[a].f_0ac != 0 || smarts[a].f_0ad != 0) {
@@ -495,23 +495,23 @@ void fn_08_2cd8(int16_t a, int16_t b)
                 if (subgame_active == 0) {
                     sz = 0x100;
                     h = 0x100 >> g_9150;
-                    r = g_96d2[smarts[a].f_04e].f_3c / 2 * 8
-                        + (int16_t)(object_records[g_9324][a].f_20 - g_96d2[smarts[a].f_04e].f_3c * 8) / 4;
+                    r = ship_classes[smarts[a].cls].f_3c / 2 * 8
+                        + (int16_t)(object_records[g_9324][a].world_size - ship_classes[smarts[a].cls].f_3c * 8) / 4;
                 } else {
                     h = (int16_t)((display_size << 6) + 32) / 3;
                     sz = (int16_t)(h * g_88cc / g_88c0.x);
-                    r = (int16_t)(g_96d2[smarts[a].f_04e].f_3c / 2 * g_88cc / g_88c0.x)
-                        + (int16_t)(object_records[g_9324][a].f_20
-                           - (int16_t)(g_96d2[smarts[a].f_04e].f_3c * g_88cc / g_88c0.x)) / 4;
+                    r = (int16_t)(ship_classes[smarts[a].cls].f_3c / 2 * g_88cc / g_88c0.x)
+                        + (int16_t)(object_records[g_9324][a].world_size
+                           - (int16_t)(ship_classes[smarts[a].cls].f_3c * g_88cc / g_88c0.x)) / 4;
                 }
                 g_915c[i].f_1a = 1;
                 g_915c[i].f_1c = 0x46;
-                g_915c[i].f_1e = object_records[g_9324][a].f_20;
-                g_915c[i].f_00 = object_records[g_9324][a].f_04;
+                g_915c[i].f_1e = object_records[g_9324][a].world_size;
+                g_915c[i].f_00 = object_records[g_9324][a].pos;
                 g_915c[i].f_04.x = -1000;
                 g_915c[i].f_04.y = -1000;
-                dir = object_records[g_9324][a].f_28;
-                g_915c[i].f_08 = VIEW(POINT_u, object_records[g_9324][a].f_0c, 0);   /* velocity */
+                dir = object_records[g_9324][a].heading;
+                g_915c[i].f_08 = VIEW(POINT_u, object_records[g_9324][a].vx, 0);   /* velocity */
                 g_915c[i].f_08.x += g_1050[(int16_t)(dir + 4) % 16].x / 2;
                 g_915c[i].f_08.y += g_1050[(int16_t)(dir + 4) % 16].y / 2;
                 if (flag) {
@@ -529,9 +529,9 @@ void fn_08_2cd8(int16_t a, int16_t b)
                 o.y = max((int16_t)(sz / 2 - p.y), 0);
                 g_915c[i].f_00.x += p.x - sz / 2;
                 g_915c[i].f_00.y += p.y - sz / 2;
-                bmp = fn_10_7370(g_3a38[a], flag, object_records[g_9324][a].f_22,
-                                 g_96d2[smarts[a].f_04e].f_3c, object_records[g_9324][a].f_24,
-                                 object_records[g_9324][a].f_28, 1);
+                bmp = fn_10_7370(g_3a38[a], flag, object_records[g_9324][a].size,
+                                 ship_classes[smarts[a].cls].f_3c, object_records[g_9324][a].frame_gap,
+                                 object_records[g_9324][a].heading, 1);
                 dc = CreateCompatibleDC(main_dc);
                 oldbmp = SelectObject(dc, bmp);
                 if (game_palette != 0)
@@ -576,9 +576,9 @@ void fn_08_2cd8(int16_t a, int16_t b)
         }
     }
     if (done == 0)
-        fn_10_7370(g_3a38[a], flag, object_records[g_9324][a].f_22,
-                   g_96d2[smarts[a].f_04e].f_3c, object_records[g_9324][a].f_24,
-                   object_records[g_9324][a].f_28, 0);
+        fn_10_7370(g_3a38[a], flag, object_records[g_9324][a].size,
+                   ship_classes[smarts[a].cls].f_3c, object_records[g_9324][a].frame_gap,
+                   object_records[g_9324][a].heading, 0);
 }
 
 /* Clamp an object's velocity to [-v, v] [inferred]. */
@@ -590,14 +590,14 @@ void fn_08_1cbe(OBJREF r, int16_t v)
 
     type = r.type;
     idx = r.idx;
-    if (object_records[type][idx].f_0c > v)
-        object_records[type][idx].f_0c = v;
-    if (object_records[type][idx].f_0e > v)
-        object_records[type][idx].f_0e = v;
-    if (object_records[type][idx].f_0c < (int16_t)(-v))
-        object_records[type][idx].f_0c = -v;
-    if (object_records[type][idx].f_0e < (int16_t)(-v))
-        object_records[type][idx].f_0e = -v;
+    if (object_records[type][idx].vx > v)
+        object_records[type][idx].vx = v;
+    if (object_records[type][idx].vy > v)
+        object_records[type][idx].vy = v;
+    if (object_records[type][idx].vx < (int16_t)(-v))
+        object_records[type][idx].vx = -v;
+    if (object_records[type][idx].vy < (int16_t)(-v))
+        object_records[type][idx].vy = -v;
 }
 
 /* Direction 0..15 of the vector (dx, dy) from the slope dy/dx
@@ -677,29 +677,29 @@ void fn_08_1b54(WORD r, int16_t n)
     idx = LOBYTE(r);
     if (type == 14 && object_records[14][idx].f_54 != 0 && g_92e8 != 0 && g_9e49 == 10)
         return;
-    if (object_records[type][idx].f_32 != -1 && type != 10)
+    if (object_records[type][idx].tether_type != -1 && type != 10)
         fn_08_1e32(type, idx);
     if (type == g_9328) {
         saved = g_9006;
         g_9006 = 10;
     }
     if (n == 1) {
-        object_records[type][idx].f_04.x += object_records[type][idx].f_0c;
-        object_records[type][idx].f_04.y += object_records[type][idx].f_0e;
+        object_records[type][idx].pos.x += object_records[type][idx].vx;
+        object_records[type][idx].pos.y += object_records[type][idx].vy;
     } else {
-        object_records[type][idx].f_04.x += object_records[type][idx].f_0c * n;
-        object_records[type][idx].f_04.y += object_records[type][idx].f_0e * n;
+        object_records[type][idx].pos.x += object_records[type][idx].vx * n;
+        object_records[type][idx].pos.y += object_records[type][idx].vy * n;
     }
     if (subgame_active)
         return;
-    if (object_records[type][idx].f_04.x > (int16_t)((LO16(g_05a0)) * 8))
-        object_records[type][idx].f_04.x = 0;
-    if (object_records[type][idx].f_04.x < 0)
-        object_records[type][idx].f_04.x = (LO16(g_05a0)) * 8;
-    if (object_records[type][idx].f_04.y > (int16_t)(HI16(g_05a0) * 8))
-        object_records[type][idx].f_04.y = 0;
-    if (object_records[type][idx].f_04.y < 0)
-        object_records[type][idx].f_04.y = HI16(g_05a0) * 8;
+    if (object_records[type][idx].pos.x > (int16_t)((LO16(g_05a0)) * 8))
+        object_records[type][idx].pos.x = 0;
+    if (object_records[type][idx].pos.x < 0)
+        object_records[type][idx].pos.x = (LO16(g_05a0)) * 8;
+    if (object_records[type][idx].pos.y > (int16_t)(HI16(g_05a0) * 8))
+        object_records[type][idx].pos.y = 0;
+    if (object_records[type][idx].pos.y < 0)
+        object_records[type][idx].pos.y = HI16(g_05a0) * 8;
     if (type == g_9328)
         g_9006 = saved;
 }
@@ -739,41 +739,41 @@ void fn_08_1e32(int16_t type, int16_t idx)
     g_915a++;
     if (g_915a > 3)
         g_915a = 0;
-    bi = object_records[type][idx].f_30;
+    bi = object_records[type][idx].tether;
     if (g_65cc[bi].f_0a == 2)
         heavy = 1;
     else
         heavy = 0;
-    object_records[type][idx].f_04.x -= object_records[type][idx].f_0c;
-    object_records[type][idx].f_04.y -= object_records[type][idx].f_0e;
-    t2 = object_records[type][idx].f_32;
-    i2 = object_records[type][idx].f_34;
+    object_records[type][idx].pos.x -= object_records[type][idx].vx;
+    object_records[type][idx].pos.y -= object_records[type][idx].vy;
+    t2 = object_records[type][idx].tether_type;
+    i2 = object_records[type][idx].tether_idx;
     /* bare label: resets CL's register tracking (layout only) */
     k = 0;
     rest = 300;
-    c.x = object_records[t2][i2].f_20 / 2 + object_records[t2][i2].f_04.x;
-    c.y = object_records[t2][i2].f_20 / 2 + object_records[t2][i2].f_04.y;
-    g_65cc[bi].f_10 = fn_08_29ea(object_records[type][idx].f_04);
-    g_65cc[bi].f_18 = fn_08_29ea(object_records[t2][i2].f_04);
-    dist = fn_08_285a(&px, &py, object_records[type][idx].f_04, c);
+    c.x = object_records[t2][i2].world_size / 2 + object_records[t2][i2].pos.x;
+    c.y = object_records[t2][i2].world_size / 2 + object_records[t2][i2].pos.y;
+    g_65cc[bi].f_10 = fn_08_29ea(object_records[type][idx].pos);
+    g_65cc[bi].f_18 = fn_08_29ea(object_records[t2][i2].pos);
+    dist = fn_08_285a(&px, &py, object_records[type][idx].pos, c);
     if (dist == 0)
         dist = 1;
     if (t2 == 14) {
         int16_t m;
         int16_t per;
 
-        m = object_records[type][idx].f_44;
+        m = object_records[type][idx].mass;
         per = m / -200 + 8 < 3 ? 3 : m / -200 + 8;
         if (g_1e68 % per == 0) {
-            smarts[i2].f_01e -= 3;
-            if (smarts[i2].f_01e <= 0)
+            smarts[i2].fuel -= 3;
+            if (smarts[i2].fuel <= 0)
                 dist = 1000;
         }
     }
     if ((int16_t)(heavy * 100 + 350) < dist
-        || object_records[object_records[type][idx].f_32][object_records[type][idx].f_34].f_18 != 0
+        || object_records[object_records[type][idx].tether_type][object_records[type][idx].tether_idx].removed != 0
         || type == 7) {
-        object_records[type][idx].f_32 = -1;
+        object_records[type][idx].tether_type = -1;
         if (g_65cc[bi].f_04 >= 0) object_records[g_65cc[bi].f_04][g_65cc[bi].f_06].f_36 = -1;
         g_65cc[bi].f_00 = -1;
         g_65cc[bi].f_04 = -1;
@@ -788,8 +788,8 @@ void fn_08_1e32(int16_t type, int16_t idx)
     if (dist > 40) {
         if (heavy == 0) {
             if (rest < dist) {
-                dv.x = object_records[type][idx].f_0c - object_records[t2][i2].f_0c;
-                dv.y = object_records[type][idx].f_0e - object_records[t2][i2].f_0e;
+                dv.x = object_records[type][idx].vx - object_records[t2][i2].vx;
+                dv.y = object_records[type][idx].vy - object_records[t2][i2].vy;
                 len = (int16_t)fn_08_1290((int32_t)(int16_t)(dv.x * dv.x + dv.y * dv.y),
                                       (int32_t)(int16_t)(abs_int16(dv.x) + abs_int16(dv.y)));
                 dp.x = g_65cc[bi].f_18.x - g_65cc[bi].f_10.x;
@@ -801,8 +801,8 @@ void fn_08_1e32(int16_t type, int16_t idx)
                     len = 1;
                 u = (int16_t)((w = (int16_t)(dot * -100 / ((int32_t)dist * len))) * (int32_t)len / 100);
                 force = min((int16_t)(dist - rest), 60) * 50;
-                m1 = object_records[type][idx].f_44;
-                m2 = object_records[t2][i2].f_44;
+                m1 = object_records[type][idx].mass;
+                m2 = object_records[t2][i2].mass;
                 if (k != 0)
                     m1 /= 3;
                 if (rest < 300)
@@ -820,40 +820,40 @@ void fn_08_1e32(int16_t type, int16_t idx)
                 } else
                     f1 = f2 = 0;
                 f1 += m1 ? force / m1 : 0;
-                object_records[type][idx].f_0c += (int16_t)((g_17bc / 3 + f1) * dp.x) / dist;
-                object_records[type][idx].f_0e += (int16_t)((g_17bc / 3 + f1) * dp.y) / dist;
+                object_records[type][idx].vx += (int16_t)((g_17bc / 3 + f1) * dp.x) / dist;
+                object_records[type][idx].vy += (int16_t)((g_17bc / 3 + f1) * dp.y) / dist;
                 f2 += m2 ? force / m2 : 0;
-                object_records[t2][i2].f_0c -= (int16_t)((g_17be / 3 + f2) * dp.x) / dist;
-                object_records[t2][i2].f_0e -= (int16_t)((g_17be / 3 + f2) * dp.y) / dist;
+                object_records[t2][i2].vx -= (int16_t)((g_17be / 3 + f2) * dp.x) / dist;
+                object_records[t2][i2].vy -= (int16_t)((g_17be / 3 + f2) * dp.y) / dist;
                 g_17bc = f1;
                 g_17be = f2;
                 if (rest < 300)
                     fn_08_1cbe((OBJREF){idx, type}, 80);
             }
         } else if (object_records[type][idx].f_53 == 1) {
-            object_records[type][idx].f_0c += px >> 2;
-            object_records[type][idx].f_0e += py >> 2;
+            object_records[type][idx].vx += px >> 2;
+            object_records[type][idx].vy += py >> 2;
         } else if (g_65cc[bi].f_0e != 0) {
-            object_records[type][idx].f_0c = (int16_t)(180L * py / dist) + (int16_t)(px << 3) / dist;
-            object_records[type][idx].f_0e = (int16_t)(-180L * px / dist) + (int16_t)(py << 3) / dist;
+            object_records[type][idx].vx = (int16_t)(180L * py / dist) + (int16_t)(px << 3) / dist;
+            object_records[type][idx].vy = (int16_t)(-180L * px / dist) + (int16_t)(py << 3) / dist;
         } else {
-            object_records[type][idx].f_0c = (int16_t)(-180L * py / dist) + (int16_t)(px << 3) / dist;
-            object_records[type][idx].f_0e = (int16_t)(180L * px / dist) + (int16_t)(py << 3) / dist;
+            object_records[type][idx].vx = (int16_t)(-180L * py / dist) + (int16_t)(px << 3) / dist;
+            object_records[type][idx].vy = (int16_t)(180L * px / dist) + (int16_t)(py << 3) / dist;
         }
     }
-    object_records[type][idx].f_04.x += object_records[type][idx].f_0c;
-    object_records[type][idx].f_04.y += object_records[type][idx].f_0e;
+    object_records[type][idx].pos.x += object_records[type][idx].vx;
+    object_records[type][idx].pos.y += object_records[type][idx].vy;
     fn_07_1208();
     old = SelectObject(main_dc, GetStockObject(BLACK_PEN));
     fn_12_7256(main_dc, g_65cc[bi].f_1c, g_65cc[bi].f_14);
     SelectObject(main_dc, old);
-    if (object_records[type][idx].f_32 != -1) {
-        g_65cc[bi].f_10 = fn_08_29ea(object_records[type][idx].f_04);
-        g_65cc[bi].f_10.x += (object_records[type][idx].f_0c >> g_9150) + object_records[type][idx].f_22 / 2;
-        g_65cc[bi].f_10.y += (object_records[type][idx].f_0e >> g_9150) + object_records[type][idx].f_22 / 2;
-        g_65cc[bi].f_18 = fn_08_29ea(object_records[t2][i2].f_04);
-        g_65cc[bi].f_18.x += object_records[t2][i2].f_22 / 2;
-        g_65cc[bi].f_18.y += object_records[t2][i2].f_22 / 2;
+    if (object_records[type][idx].tether_type != -1) {
+        g_65cc[bi].f_10 = fn_08_29ea(object_records[type][idx].pos);
+        g_65cc[bi].f_10.x += (object_records[type][idx].vx >> g_9150) + object_records[type][idx].size / 2;
+        g_65cc[bi].f_10.y += (object_records[type][idx].vy >> g_9150) + object_records[type][idx].size / 2;
+        g_65cc[bi].f_18 = fn_08_29ea(object_records[t2][i2].pos);
+        g_65cc[bi].f_18.x += object_records[t2][i2].size / 2;
+        g_65cc[bi].f_18.y += object_records[t2][i2].size / 2;
         if (g_8ff2 != 0)
             old = SelectObject(main_dc, GetStockObject(WHITE_PEN));
         else
@@ -878,25 +878,25 @@ void fn_08_1d54(OBJREF r, int16_t v)
 
     type = r.type;
     idx = r.idx;
-    if (object_records[type][idx].f_0c > 0) {
-        sum = object_records[type][idx].f_0c;
+    if (object_records[type][idx].vx > 0) {
+        sum = object_records[type][idx].vx;
         sx = 1;
     } else {
-        sum = -object_records[type][idx].f_0c;
+        sum = -object_records[type][idx].vx;
         sx = -1;
     }
-    if (object_records[type][idx].f_0e > 0) {
-        sum += object_records[type][idx].f_0e;
+    if (object_records[type][idx].vy > 0) {
+        sum += object_records[type][idx].vy;
         sy = 1;
     } else {
-        sum -= object_records[type][idx].f_0e;
+        sum -= object_records[type][idx].vy;
         sy = -1;
     }
     if (sum >= v) {
-        if (object_records[type][idx].f_0c != 0)
-            object_records[type][idx].f_0c -= sx;
-        if (object_records[type][idx].f_0e != 0)
-            object_records[type][idx].f_0e -= sy;
+        if (object_records[type][idx].vx != 0)
+            object_records[type][idx].vx -= sx;
+        if (object_records[type][idx].vy != 0)
+            object_records[type][idx].vy -= sy;
     }
 }
 
@@ -913,23 +913,23 @@ void fn_08_348e(int16_t type, int16_t idx, int16_t type2, int16_t idx2, int16_t 
     int16_t vy;
     int16_t d;
 
-    p1 = fn_08_29ea(object_records[type][idx].f_04);
-    p2 = fn_08_29ea(object_records[type2][idx2].f_04);
+    p1 = fn_08_29ea(object_records[type][idx].pos);
+    p2 = fn_08_29ea(object_records[type2][idx2].pos);
     p1.x <<= g_9150;
     p1.y <<= g_9150;
     p2.x <<= g_9150;
     p2.y <<= g_9150;
-    p2.x += object_records[type2][idx2].f_20 / 2;
-    p2.y += object_records[type2][idx2].f_20 / 2;
+    p2.x += object_records[type2][idx2].world_size / 2;
+    p2.y += object_records[type2][idx2].world_size / 2;
     dx = p2.x - p1.x;
     dy = p2.y - p1.y;
-    vx = object_records[type2][idx2].f_0c;
-    vy = object_records[type2][idx2].f_0e;
+    vx = object_records[type2][idx2].vx;
+    vy = object_records[type2][idx2].vy;
     d = approx_hypot(dx, dy);
     vx += (int32_t)dx * speed / d;
     vy += (int32_t)dy * speed / d;
-    object_records[type][idx].f_0c = vx;
-    object_records[type][idx].f_0e = vy;
+    object_records[type][idx].vx = vx;
+    object_records[type][idx].vy = vy;
 }
 
 /* Redraw map object i, masked when something overlaps it [inferred]. */
@@ -957,9 +957,9 @@ void fn_08_08a6(int16_t i)
     SetRect(&r1, g_915c[i].f_04.x, g_915c[i].f_04.y,
             g_915c[i].f_04.x + size, g_915c[i].f_04.y + size);
     for (k = 0; k < g_9146; k++) {
-        SetRect(&r2, object_records[(int)g_507c[k]][(int)g_50e0[k]].f_00.x, object_records[(int)g_507c[k]][(int)g_50e0[k]].f_00.y,
-                object_records[(int)g_507c[k]][(int)g_50e0[k]].f_22 + object_records[(int)g_507c[k]][(int)g_50e0[k]].f_00.x,
-                object_records[(int)g_507c[k]][(int)g_50e0[k]].f_22 + object_records[(int)g_507c[k]][(int)g_50e0[k]].f_00.y);
+        SetRect(&r2, object_records[(int)g_507c[k]][(int)g_50e0[k]].screen_pos.x, object_records[(int)g_507c[k]][(int)g_50e0[k]].screen_pos.y,
+                object_records[(int)g_507c[k]][(int)g_50e0[k]].size + object_records[(int)g_507c[k]][(int)g_50e0[k]].screen_pos.x,
+                object_records[(int)g_507c[k]][(int)g_50e0[k]].size + object_records[(int)g_507c[k]][(int)g_50e0[k]].screen_pos.y);
         if (IntersectRect(&r3, &r2, &r1)) {
             hit = 1;
             if (g_507c[k] == g_9324 && g_50e0[k] == main_ship)
@@ -998,12 +998,12 @@ void fn_08_1320(int16_t still)
 {
     int16_t i;
 
-    if (object_records[g_9324][main_ship].f_18 == 1) {
-        object_records[g_9324][main_ship].f_0c = 0;
-        object_records[g_9324][main_ship].f_0e = 0;
+    if (object_records[g_9324][main_ship].removed == 1) {
+        object_records[g_9324][main_ship].vx = 0;
+        object_records[g_9324][main_ship].vy = 0;
     }
-    if (still == 0 && g_238c == 0 && object_records[g_9324][main_ship].f_0c == 0
-        && object_records[g_9324][main_ship].f_0e == 0)
+    if (still == 0 && g_238c == 0 && object_records[g_9324][main_ship].vx == 0
+        && object_records[g_9324][main_ship].vy == 0)
         return;
     for (i = 0; i < g_9152; i++) {
         if (g_91c2[i])
@@ -1013,8 +1013,8 @@ void fn_08_1320(int16_t still)
                 g_2398[i].x -= (int16_t)(g_2394 << display_size) >> 2;
                 g_2398[i].y -= (int16_t)(g_2396 << display_size) >> 2;
             } else {
-                g_2398[i].x -= (int16_t)(object_records[g_9324][main_ship].f_0c << display_size) >> 2;
-                g_2398[i].y -= (int16_t)(object_records[g_9324][main_ship].f_0e << display_size) >> 2;
+                g_2398[i].x -= (int16_t)(object_records[g_9324][main_ship].vx << display_size) >> 2;
+                g_2398[i].y -= (int16_t)(object_records[g_9324][main_ship].vy << display_size) >> 2;
             }
             if (g_238c) {
                 g_2398[i].x += (int16_t)(g_2390 << display_size) >> 2;
@@ -1096,10 +1096,10 @@ void fn_08_158a(int16_t still)
         maxsz = 2;
     else
         maxsz = 3;
-    if (object_records[g_9324][main_ship].f_18 == 1
+    if (object_records[g_9324][main_ship].removed == 1
         || (object_records[g_9324][main_ship].f_54 != 0 && g_92e8 != 0)) {
-        object_records[g_9324][main_ship].f_0c = 0;
-        object_records[g_9324][main_ship].f_0e = 0;
+        object_records[g_9324][main_ship].vx = 0;
+        object_records[g_9324][main_ship].vy = 0;
     }
     for (i = 0; i < g_9152; i++) {
         if (g_91c2[i])
@@ -1111,8 +1111,8 @@ void fn_08_158a(int16_t still)
                 g_2398[i].x -= (int16_t)(g_2394 << t1) >> t2;
                 g_2398[i].y -= (int16_t)(g_2396 << t1) >> t2;
             } else {
-                g_2398[i].x -= (int16_t)(object_records[g_9324][main_ship].f_0c << t1) >> t2;
-                g_2398[i].y -= (int16_t)(object_records[g_9324][main_ship].f_0e << t1) >> t2;
+                g_2398[i].x -= (int16_t)(object_records[g_9324][main_ship].vx << t1) >> t2;
+                g_2398[i].y -= (int16_t)(object_records[g_9324][main_ship].vy << t1) >> t2;
             }
             if (g_238c) {
                 g_2398[i].x += (int16_t)(g_2390 << t1) >> t2;
@@ -1334,9 +1334,9 @@ int16_t fn_08_2658(int16_t t1, int16_t i1, int16_t t2, int16_t i2)
     int16_t dy;
     int16_t r;
 
-    dist = fn_08_285a(&dx, &dy, object_records[t1][i1].f_04, object_records[t2][i2].f_04);
-    side = (int32_t)object_records[t2][i2].f_0c * dy / dist - (int32_t)object_records[t2][i2].f_0e * dx / dist;
-    speed = approx_hypot(object_records[t1][i1].f_0c, object_records[t1][i1].f_0e);
+    dist = fn_08_285a(&dx, &dy, object_records[t1][i1].pos, object_records[t2][i2].pos);
+    side = (int32_t)object_records[t2][i2].vx * dy / dist - (int32_t)object_records[t2][i2].vy * dx / dist;
+    speed = approx_hypot(object_records[t1][i1].vx, object_records[t1][i1].vy);
     if (speed < 30)
         speed = 50;
     if (speed < side)

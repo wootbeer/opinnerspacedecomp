@@ -27,7 +27,7 @@ void fn_09_5cca(void)
     g_93b0 = 0;
     g_8710 = g_8714 = 0;
     fn_09_22b4(g_9e5b = 1);
-    object_records[7][0].f_18 = 1;
+    object_records[7][0].removed = 1;
     g_9e49 = 10;
     g_952e = -1;
     g_1e88 = 0;
@@ -47,7 +47,7 @@ void fn_09_5cca(void)
         g_938a[i] = -1;
         g_9392[i] = 0;
         g_937a[i] = 0;
-        if (object_records[0][i].f_18 == 0)
+        if (object_records[0][i].removed == 0)
             n++;
     }
     g_0992 += n * 4;
@@ -55,9 +55,9 @@ void fn_09_5cca(void)
         g_8680[i] = -1;
     g_9680 = g_9682 = 0;
     g_8e00 = g_8e04 = 0;
-    g_91f8++;
+    wave_number++;
     fn_09_6624();
-    g_91f8--;
+    wave_number--;
     if (n != 0) {
         if ((int16_t)(n * g_932e * 4 + g_0992) > (int16_t)(g_932a + 10))
             g_932e = max(0, (int16_t)(g_932a - g_0992 + 20) / (int16_t)(n * 4));
@@ -67,7 +67,7 @@ void fn_09_5cca(void)
         g_932e = min(g_932e, 1);
     else if (ini_complex == 1)
         g_932e = min(g_932e, 2);
-    g_932e = port_defenders_per_icon(g_932e, g_91f8 + 1);
+    g_932e = port_defenders_per_icon(g_932e, wave_number + 1);
     g_0992 += n * g_932e * 4;
     g_92ec[2] = g_932e * 8;
     if (g_92e8) {
@@ -79,7 +79,7 @@ void fn_09_5cca(void)
     } else if (g_0950) {
         g_93b4 = LoadResource(lang_module, FindResource(lang_module, MAKEINTRESOURCE(0x68), MAKEINTRESOURCE(5000)));
         g_4fcc = LockResource(g_93b4);
-    } else if (g_91f8 == 0) {
+    } else if (wave_number == 0) {
         g_93b4 = LoadResource(lang_module, FindResource(lang_module, MAKEINTRESOURCE(0x65), MAKEINTRESOURCE(5000)));
         g_4fcc = LockResource(g_93b4);
     } else {
@@ -95,7 +95,7 @@ void fn_09_5cca(void)
         DeleteObject(g_93c8);
         g_93c8 = g_93d0 = 0;
     }
-    g_91f8++;
+    wave_number++;
     if (g_9320 == 6) {
         g_93c8 = world_map(g_0a72, g_0a74, 0, g_9322, -1, -1, 0);
         g_93d0 = CreateCompatibleDC(main_dc);
@@ -108,7 +108,7 @@ void fn_09_5cca(void)
         BitBlt(g_93ce, 0, 0, g_0a72, g_0a74, g_93d0, 0, 0, SRCCOPY);
         if (flow_interactive)
             play_mode = 0;
-        g_94ca = g_91f8;
+        g_94ca = wave_number;
     }
     if (g_92e8 && flow_interactive)
         play_mode = 0;
@@ -148,63 +148,63 @@ void fn_09_60bc(void)
     g_a197 = 0;
     g_913e = 0;
     if (g_9334 > 4 && g_92e8 == 0 && g_9320 != 6 && g_9320 != 7 && g_920c != 0 && g_920c != 3
-        && ((int16_t)(g_0992 + 30) < g_932a || (int16_t)(g_91f8 - g_93ac) > 15)) {
-        for (i = cnt = 0; i < smarts[main_ship].cnt; i++) {
-            w = smarts[main_ship].f_0b8[i];
+        && ((int16_t)(g_0992 + 30) < g_932a || (int16_t)(wave_number - g_93ac) > 15)) {
+        for (i = cnt = 0; i < smarts[main_ship].weapon_count; i++) {
+            w = smarts[main_ship].weapon[i];
             if (w == 0x18 || w == 0x19 || w == 0x17 || w == 0x16)
                 cnt++;
             if (w == 0x1a)
                 cnt += 2;
         }
-        if ((int16_t)(g_91f8 - g_93ac) > 4 && cnt < 4) {
-            chance = ((g_91f8 - g_93ac - 3) * 2 + g_9334) * 2;
-            for (i = 1; i <= smarts[main_ship].cnt; i++)
-                if (smarts[main_ship].f_0b8[i] >= 0x16 && smarts[main_ship].f_0b8[i] <= 0x1a)
+        if ((int16_t)(wave_number - g_93ac) > 4 && cnt < 4) {
+            chance = ((wave_number - g_93ac - 3) * 2 + g_9334) * 2;
+            for (i = 1; i <= smarts[main_ship].weapon_count; i++)
+                if (smarts[main_ship].weapon[i] >= 0x16 && smarts[main_ship].weapon[i] <= 0x1a)
                     chance = (int16_t)(chance * 4) / 5;
             if (rand() % 100 < chance)
                 g_913e = 1;
         }
     }
     for (i = 0; i <= last_smart; i++) {
-        object_records[14][i].f_00.y = -100;
+        object_records[14][i].screen_pos.y = -100;
         hit = 0;
         if (g_94b0 == 0) {
             for (t = 0; t <= 8; t++)
-                if (i != main_ship && g_69f4[g_94a2].f_1c0[t] == smarts[i].f_0d6)
+                if (i != main_ship && g_69f4[g_94a2].f_1c0[t] == smarts[i].pilot)
                     hit = 1;
         }
         if (hit != 0 && g_9320 != 6) {
             do {
-                object_records[14][i].f_04.x = rand() % (LO16(g_05a0)) * 8;
-                object_records[14][i].f_04.y = rand() % (HI16(g_05a0)) * 8;
-                SetRect(&r1, object_records[14][i].f_04.x, object_records[14][i].f_04.y,
-                        object_records[14][i].f_04.x + object_records[14][i].f_20, object_records[14][i].f_04.y + object_records[14][i].f_20);
+                object_records[14][i].pos.x = rand() % (LO16(g_05a0)) * 8;
+                object_records[14][i].pos.y = rand() % (HI16(g_05a0)) * 8;
+                SetRect(&r1, object_records[14][i].pos.x, object_records[14][i].pos.y,
+                        object_records[14][i].pos.x + object_records[14][i].world_size, object_records[14][i].pos.y + object_records[14][i].world_size);
                 for (t = hit = 0; t < 14; t++)
                     for (j = 0; j < (&g_9406[0])[t]; j++) {
-                        SetRect(&r2, object_records[t][j].f_04.x, object_records[t][j].f_04.y,
-                                object_records[t][j].f_04.x + object_records[t][j].f_20,
-                                object_records[t][j].f_04.y + object_records[t][j].f_20);
+                        SetRect(&r2, object_records[t][j].pos.x, object_records[t][j].pos.y,
+                                object_records[t][j].pos.x + object_records[t][j].world_size,
+                                object_records[t][j].pos.y + object_records[t][j].world_size);
                         if (IntersectRect(&r3, &r1, &r2))
                             hit = 1;
                     }
             } while (hit);
-            object_records[14][i].f_18 = 0;
-            object_records[14][i].f_0c = rand() % 60 - 30;
-            object_records[14][i].f_0e = rand() % 60 - 30;
+            object_records[14][i].removed = 0;
+            object_records[14][i].vx = rand() % 60 - 30;
+            object_records[14][i].vy = rand() % 60 - 30;
             smarts[i].f_088 = GetCurrentTime();
         } else {
-            object_records[14][i].f_04.x = -1000;
-            object_records[14][i].f_04.y = (-10 - i) * 100;
+            object_records[14][i].pos.x = -1000;
+            object_records[14][i].pos.y = (-10 - i) * 100;
             if (i == main_ship) {
-                object_records[14][i].f_04 = object_records[12][0].f_04;
+                object_records[14][i].pos = object_records[12][0].pos;
                 fn_08_0000();
             }
-            object_records[14][i].f_18 = 100;
+            object_records[14][i].removed = 100;
             smarts[i].f_088 = GetCurrentTime() + (int32_t)i * 500000;
-            object_records[14][i].f_0c = 0;
-            object_records[14][i].f_0e = -30;
+            object_records[14][i].vx = 0;
+            object_records[14][i].vy = -30;
         }
-        if (g_96d2[smarts[i].f_04e].f_38 != 7 || smarts[i].f_05e != 0)
+        if (ship_classes[smarts[i].cls].team != 7 || smarts[i].enemy_attitude != 0)
             smarts[i].f_0cd = -1;
     }
     fn_08_4d94((int32_t *)&smarts[main_ship].f_088, (int32_t *)&smarts[0].f_088);
@@ -212,18 +212,18 @@ void fn_09_60bc(void)
     fn_11_3cc2(main_ship);
     g_0a76 = 2;
     g_9648 = 0;
-    if (g_91f8 <= 1) {
+    if (wave_number <= 1) {
         for (i = 0; i < 2; i++)
-            (&smarts[main_ship].f_05d)[i] = 2;
-        smarts[main_ship].f_0d0 = smarts[main_ship].f_0d2 = 0;
+            (&smarts[main_ship].friend_attitude)[i] = 2;
+        smarts[main_ship].destroyed = smarts[main_ship].captured = 0;
     }
     if (g_9320 == 7)
         g_6670[0].f_1a = 0;
-    g_9370 = smarts[main_ship].f_0d2;
-    g_9372 = smarts[main_ship].f_0d0;
+    g_9370 = smarts[main_ship].captured;
+    g_9372 = smarts[main_ship].destroyed;
     for (i = g_964c = g_934e = 0; i < 2; i++)
-        g_9374[i] = (&smarts[main_ship].f_05d)[i];
-    cls = g_96d2[smarts[main_ship].f_04e].f_38;
+        g_9374[i] = (&smarts[main_ship].friend_attitude)[i];
+    cls = ship_classes[smarts[main_ship].cls].team;
     for (i = 0; i < 8; i++)
         g_9350[i] = g_3824[i][cls];
     for (i = 0; i < 8; i++)
@@ -273,15 +273,15 @@ void fn_09_6a12(void)
         return;
     load_lang_string(0x145, buf);
     draw_letters(0, 6, 0x020080ffL, LO16(view_size) / 2, client_height / 2 - 175, buf);
-    format_string(buf, 0x9e4, 1, g_91f8);
+    format_string(buf, 0x9e4, 1, wave_number);
     draw_letters(0, 0, 0x8000L, LO16(view_size) / 2 - 240, client_height / 2 - 115, buf);
     format_string(buf, 0x9e5, 1);
     draw_letters(0, 0, 0x8000L, LO16(view_size) / 2 - 240, client_height / 2 - 85, buf);
-    format_string(buf, 0x9e6, 1, smarts[main_ship].f_0d2);
+    format_string(buf, 0x9e6, 1, smarts[main_ship].captured);
     draw_letters(0, 2, 0x8000L, LO16(view_size) / 2 + 124, client_height / 2 - 85, buf);
-    format_string(buf, 0x9e7, 1, smarts[main_ship].f_0d0);
+    format_string(buf, 0x9e7, 1, smarts[main_ship].destroyed);
     draw_letters(0, 2, 0x8000L, LO16(view_size) / 2 + 124, client_height / 2 - 55, buf);
-    format_string(buf, 0x9e8, 1, g_1e58);
+    format_string(buf, 0x9e8, 1, game_score);
     draw_letters(0, 6, 0xffL, LO16(view_size) / 2, client_height / 2 + 65, buf);
 }
 
@@ -295,11 +295,11 @@ void fn_09_6bc2(void)
     g_1e74 = 0;
     if (g_9320 == 6) {
         for (i = 0; i <= last_smart; i++) {
-            if (smarts[i].f_032.a == 0 && i != main_ship) {
+            if (smarts[i].goal.a == 0 && i != main_ship) {
                 for (j = 0; j < g_9406[0]; j++) {
-                    if (object_records[0][j].f_18 == 0) {
-                        smarts[i].f_0ce += (int16_t)(object_records[0][j].f_1e * -90) / 210 + 100;
-                        smarts[i].f_0d2++;
+                    if (object_records[0][j].removed == 0) {
+                        smarts[i].resources += (int16_t)(object_records[0][j].damage * -90) / 210 + 100;
+                        smarts[i].captured++;
                         fn_07_5ae8(j, 1);
                     }
                 }
@@ -312,7 +312,7 @@ void fn_09_6bc2(void)
         fn_16_6928(0);
         g_9346 = -1;
         for (i = 0; i <= last_smart; i++) {
-            if (g_96d2[smarts[i].f_04e].f_38 == 7 && smarts[i].f_05e == 0
+            if (ship_classes[smarts[i].cls].team == 7 && smarts[i].enemy_attitude == 0
                 && smarts[i].f_056 == main_ship)
                 smarts[i].flag = 0;
         }
@@ -361,7 +361,7 @@ void fn_09_6db0(void)
     int16_t i;
 
     for (i = 0; i <= last_smart; i++)
-        smarts[i].f_01e = g_96d2[smarts[i].f_04e].f_1e;
+        smarts[i].fuel = ship_classes[smarts[i].cls].fuel_max;
 }
 
 /* 9:6dec */
@@ -382,7 +382,7 @@ void fn_09_6dec(int16_t force)
         right = min((int16_t)(g_6084.right + 6), LO16(view_size));
         fn_11_1774(2, g_6084.left - 6, g_6084.top - 15, g_6084.right + 6, g_6084.bottom + 6);
         fn_11_1774(-1, left, g_6084.top - 15, right, g_6084.top + 10);
-        format_string(buf, 0xbbb, 1, g_91f8);
+        format_string(buf, 0xbbb, 1, wave_number);
         fn_09_8bec(main_dc, left + 5, g_6084.top - 13, 22, 10, 0, buf);
         load_lang_string(0x8be, buf);
         fn_09_8bec(main_dc, right - 7, g_6084.top - 6, 14, 0, 2, buf);
@@ -451,9 +451,9 @@ void fn_09_6fee(void)
     (void)rank;
 
     lstrcpy(text_buf, "");
-    cls = g_96d2[smarts[main_ship].f_04e].f_38;
-    dx = smarts[main_ship].f_0d2 - g_9370;
-    dy = smarts[main_ship].f_0d0 - g_9372;
+    cls = ship_classes[smarts[main_ship].cls].team;
+    dx = smarts[main_ship].captured - g_9370;
+    dy = smarts[main_ship].destroyed - g_9372;
     if (g_38c8[1] != ':' && g_9320 == 6) {
         append_text_string(0x8bf);
         show = 1;
@@ -469,16 +469,16 @@ void fn_09_6fee(void)
     append_text_string(0x221);
     lstrcat(text_buf, g_38c8);
     fn_17_42ea(1);
-    format_string(text_buf, 0xbbc, 0, g_094e == 0, g_1e58);
+    format_string(text_buf, 0xbbc, 0, g_094e == 0, game_score);
     if (g_38c8[1] == ':' && g_9320 != 6) {
-        v = g_94a6 - g_69f4[g_94a2].f_14e - g_69f4[g_94a2].f_150;
+        v = g_94a6 - g_69f4[g_94a2].icons_destroyed - g_69f4[g_94a2].icons_captured;
         if (g_69f4[g_94a2].f_1d0 == 2) {
             format_string(text_buf, 0xbbd, 0, (LPSTR)g_38c8, (LPSTR)player_name, g_94a6 > 20,
                        g_94a6 < 50, 0x8c2, 0x8c3);
-            format_string(text_buf, 0xbbe, 0, g_94a6 > 1, g_94a6, 0x9d3, g_69f4[g_94a2].f_150,
-                       0x9ca, g_69f4[g_94a2].f_14e, 0x9ca);
+            format_string(text_buf, 0xbbe, 0, g_94a6 > 1, g_94a6, 0x9d3, g_69f4[g_94a2].icons_captured,
+                       0x9ca, g_69f4[g_94a2].icons_destroyed, 0x9ca);
         } else {
-            format_string(text_buf, 0xbbf, 0, g_69f4[g_94a2].f_150, 0x9cb, g_69f4[g_94a2].f_14e,
+            format_string(text_buf, 0xbbf, 0, g_69f4[g_94a2].icons_captured, 0x9cb, g_69f4[g_94a2].icons_destroyed,
                        0x9cb, v == 1, 0x9cd, 0x9cc, v, 0x9d3);
         }
         fn_17_42ea(1);
@@ -516,7 +516,7 @@ void fn_09_6fee(void)
                 if (times[order[j]] > times[order[j + 1]])
                     swap16(&order[j], &order[j + 1]);
         for (i = 0; i <= n4; i++) {
-            if (g_96d2[smarts[i].f_04e].f_38 != 7) {
+            if (ship_classes[smarts[i].cls].team != 7) {
                 if (object_records[14][order[i]].f_51 == 2) {
                     fn_11_4928(0, g_9e60[order[i]], buf);
                     lstrcat(text_buf, buf);
@@ -744,9 +744,9 @@ void fn_09_6fee(void)
                 append_text_string(0x7cc);
                 f3 = 0;
             }
-            if (smarts[main_ship].f_026[0] < 40)
+            if (smarts[main_ship].system_pct[0] < 40)
                 append_text_string(f3 + 0x646);
-            else if (smarts[main_ship].f_026[0] < 70)
+            else if (smarts[main_ship].system_pct[0] < 70)
                 append_text_string(f3 + 0x648);
             else
                 append_text_string(f3 + 0x64a);
@@ -756,13 +756,13 @@ void fn_09_6fee(void)
         for (i = 0; i < 8; i++)
             used[i] = -1;
         for (j = f3 = count2 = 0; j <= last_smart; j++)
-            if (g_96d2[smarts[j].f_04e].f_38 == 7 && object_records[14][j].f_18 != 100) {
+            if (ship_classes[smarts[j].cls].team == 7 && object_records[14][j].removed != 100) {
                 f3 = 1;
                 break;
             }
         if (f3) {
             for (i = 0; i < 3; i++)
-                if (g_4eec[7][i] == g_931c && g_4fd0[7][i] == g_91f8)
+                if (g_4eec[7][i] == g_931c && g_4fd0[7][i] == wave_number)
                     count2++;
             if (count2) {
                 get_team_name(7, buf);
@@ -770,10 +770,10 @@ void fn_09_6fee(void)
             }
         }
         for (i = count2 = 0; i <= last_smart; i++) {
-            if (g_96d2[smarts[i].f_04e].f_38 != 7 && smarts[i].flag == 0) {
+            if (ship_classes[smarts[i].cls].team != 7 && smarts[i].flag == 0) {
                 fn_03_1542(0, 14, i, buf, 1);
-                format_string(text_buf, 0xbc6, 0, g_96d2[smarts[i].f_04e].f_38 == cls, (LPSTR)buf,
-                           g_96d2[smarts[i].f_04e].f_38 == cls);
+                format_string(text_buf, 0xbc6, 0, ship_classes[smarts[i].cls].team == cls, (LPSTR)buf,
+                           ship_classes[smarts[i].cls].team == cls);
                 /* The three copies of the lstrcat tail are merged by the
                  * compiler; one shared tail (join or goto) gives other code. */
                 if (smarts[i].f_006 != 14 || smarts[i].f_008 != i) {
@@ -810,7 +810,7 @@ void fn_09_6fee(void)
                 int16_t sum;
                 int16_t ok;
 
-                if (i != main_ship && g_96d2[smarts[i].f_04e].f_38 != 7) {
+                if (i != main_ship && ship_classes[smarts[i].cls].team != 7) {
                     for (j = sum = 0; j < 8; j++)
                         sum += smarts[i].f_0f6[main_ship][j];
                     if (score[k] < sum && i != idx[0] && i != idx[1] &&
@@ -863,9 +863,9 @@ void fn_09_6fee(void)
                     break;
                 }
                 fn_03_1542(0, 14, idx[i], buf, 1);
-                get_team_name(g_96d2[smarts[idx[i]].f_04e].f_38, buf3);
-                format_string(text_buf, 0xbc9, 0, strid, g_96d2[smarts[idx[i]].f_04e].f_38 == cls,
-                           (LPSTR)buf, g_96d2[smarts[idx[i]].f_04e].f_38 != cls, (LPSTR)buf3);
+                get_team_name(ship_classes[smarts[idx[i]].cls].team, buf3);
+                format_string(text_buf, 0xbc9, 0, strid, ship_classes[smarts[idx[i]].cls].team == cls,
+                           (LPSTR)buf, ship_classes[smarts[idx[i]].cls].team != cls, (LPSTR)buf3);
                 if ((smarts[idx[i]].f_062 + 8)[main_ship] > 5)
                     fn_09_8838(idx[i]);
             }
@@ -878,9 +878,9 @@ void fn_09_6fee(void)
         }
         for (i = 0; i < 8; i++)
             for (j = has[i] = 0; j <= last_smart; j++)
-                if (g_96d2[smarts[j].f_04e].f_38 == i)
+                if (ship_classes[smarts[j].cls].team == i)
                     has[i] = 1;
-        cls = g_96d2[smarts[main_ship].f_04e].f_38;
+        cls = ship_classes[smarts[main_ship].cls].team;
         for (j = count = 0; j < 2; j++)
             for (i = 0; i < 8; i++) {
                 if (i != cls && has[i] && (j == 0 || best[0] != i)) {
@@ -896,7 +896,7 @@ void fn_09_6fee(void)
                     else
                         rank[j] = 0;
                     for (k = cnt[j] = 0; k < 3; k++)
-                        if (g_4eec[i][k] == g_931c && g_4fd0[i][k] == g_91f8)
+                        if (g_4eec[i][k] == g_931c && g_4fd0[i][k] == wave_number)
                             cnt[j]++;
                     if (abs_int16(diff - cnt[j] * 50) > abs_int16(val[j]) || cnt[j] != 0) {
                         best2[j] = cnt[j];
@@ -1045,7 +1045,7 @@ void draw_briefing_panel_with_esc_prompt(int16_t a)
         fn_11_1774(2, g_6084.left, g_6084.top - 15, g_6084.right, g_607c.bottom);
         fn_11_1774(-1, left, g_6084.top - 15, right, g_6084.top + 10);
         fn_11_1774(-1, left, g_607c.top + 20, right, g_607c.top + 40);
-        format_string(buf, 0x9e9, 1, g_91f8);
+        format_string(buf, 0x9e9, 1, wave_number);
         fn_09_8bec(main_dc, left + 5, g_6084.top - 13, 22, 10, 0, buf);
         load_lang_string(0x8dc, buf);
         fn_09_8bec(main_dc, right - 7, g_6084.top - 6, 14, 0, 2, buf);
@@ -1320,18 +1320,18 @@ void fn_09_6624(void)
     g_9510 = 0x65;
     for (i = 0; i < g_92ec[6]; i++) {
         g_6670[i + 4].r.right = 0x191;
-        object_records[6][i].f_18 = 1;
+        object_records[6][i].removed = 1;
     }
     for (i = 0; i < g_92ec[10]; i++) {
-        object_records[10][i].f_18 = 1;
+        object_records[10][i].removed = 1;
         g_65cc[i].f_04 = g_65cc[i].f_00 = -1;
     }
     for (i = 0; i < 4; i++)
         g_221c[i].type = -1;
     g_9430 = g_9456 = 0;
     for (i = 0; i < 9; i++) {
-        g_6098[i].z[1][5] = -1;
-        g_6098[i].z[1][4] = 50;
+        gun_shots[i].z[1][5] = -1;
+        gun_shots[i].z[1][4] = 50;
     }
     for (i = 0; i < 45; i++)
         g_1e90[i].f_00 = -1;
@@ -1341,7 +1341,7 @@ void fn_09_6624(void)
         g_6670[i + 4].f_04.x = -1;
     for (i = 0; i < g_92ec[g_9328]; i++) {
         g_5a4c[i].f_00 = -1;
-        object_records[g_9328][i].f_18 = 1;
+        object_records[g_9328][i].removed = 1;
     }
     for (i = 0; i < 10; i++)
         for (j = 0; j < 4; j++) {
@@ -1362,7 +1362,7 @@ void fn_09_6624(void)
     now_ms = GetCurrentTime();
     g_9e45 = g_9e4b = g_9e5b = 0;
     g_9e49 = 10;
-    object_records[7][0].f_18 = 1;
+    object_records[7][0].removed = 1;
     g_9406[7] = 0;
     fn_14_3eda();
     fn_14_0000(-1);
@@ -1370,9 +1370,9 @@ void fn_09_6624(void)
     g_9140 = 1;
     for (i = 0; i <= 14; i++)
         for (j = 0; j < g_92ec[i]; j++) {
-            object_records[i][j].f_12 = object_records[i][j].f_24;
+            object_records[i][j].src_y = object_records[i][j].frame_gap;
             object_records[i][j].f_2e = 0;
-            object_records[i][j].f_32 = -1;
+            object_records[i][j].tether_type = -1;
             object_records[i][j].f_36 = -1;
         }
     if (g_9320 == 6) {
@@ -1383,7 +1383,7 @@ void fn_09_6624(void)
     }
     g_1e6c = now_ms + 10000;
     g_6da8 = 0;
-    if (g_91f8 == 1 || g_92e4 != 0) {
+    if (wave_number == 1 || g_92e4 != 0) {
         fn_11_ae94();
         fn_11_2f8c();
     }

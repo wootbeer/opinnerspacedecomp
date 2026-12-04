@@ -16,8 +16,8 @@ void fn_15_0760(void)
         if ((g_929c >= 2 || g_92a2 >= 1) && g_92d6 != -1) {
             BitBlt(main_dc, 0, 0, LO16(view_size), client_height, g_929a, 0, 0, SRCCOPY);
             if ((g_92a2 != 1 || g_92d8 == -1) && g_929c <= 6) {
-                r.size = (g_6e24[smarts[main_ship].f_0d6].f_7a
-                        + (g_6e24[smarts[main_ship].f_0d6].f_7b - 6) / 2) * 4;
+                r.size = (pilots[smarts[main_ship].pilot].f_7a
+                        + (pilots[smarts[main_ship].pilot].f_7b - 6) / 2) * 4;
                 r.px = LO16(view_size) / 2 - r.size / 2;
                 BitBlt(main_dc, r.px, r.py = g_92d6 + 5, r.size, r.size, g_3cdc[1], 0, g_3ce8[1], SRCAND);
                 BitBlt(main_dc, r.px, r.py, r.size, r.size, g_3cdc[0], 0, g_3ce8[1], SRCPAINT);
@@ -403,7 +403,7 @@ void fn_15_10be(void)
             fn_10_6dd4(0);
             g_95b8 = 7;
             if (!g_92e4)
-                g_91f8 = 0;
+                wave_number = 0;
             fn_06_1d9a();
             open_nav_window(1);
         } else if (game_state == 6)
@@ -577,10 +577,10 @@ void fn_15_1eac(void)
         scale = 4;
     else
         scale = 2;
-    size = (g_6e24[smarts[main_ship].f_0d6].f_7a + (g_6e24[smarts[main_ship].f_0d6].f_7b - 6) / 2) * scale;
+    size = (pilots[smarts[main_ship].pilot].f_7a + (pilots[smarts[main_ship].pilot].f_7b - 6) / 2) * scale;
     for (i = g_3ce8[0] = h = 0; i < 2; i++) {
-        g_3d08[i].x = g_3d08[i].y = (g_6e24[smarts[main_ship].f_0d6].f_7a
-                                     + (g_6e24[smarts[main_ship].f_0d6].f_7b - 6) / 2) * 4;
+        g_3d08[i].x = g_3d08[i].y = (pilots[smarts[main_ship].pilot].f_7a
+                                     + (pilots[smarts[main_ship].pilot].f_7b - 6) / 2) * 4;
         g_3ce8[i] = h;
         h += g_3d08[i].y;
         dc[i] = CreateCompatibleDC(main_dc);
@@ -675,8 +675,8 @@ void fn_15_1a42(void)
         mult = 4;
     else
         mult = 2;
-    g_92a4 = size = (g_6e24[smarts[main_ship].f_0d6].f_7a
-                     + (g_6e24[smarts[main_ship].f_0d6].f_7b - 6) / 2) * mult;
+    g_92a4 = size = (pilots[smarts[main_ship].pilot].f_7a
+                     + (pilots[smarts[main_ship].pilot].f_7b - 6) / 2) * mult;
     if (game_state != 9 || !g_92be || g_92be == 2)
         fn_15_20ca();
     g_3d08[0].x = g_92c6;
@@ -794,7 +794,7 @@ int16_t fn_15_374c(int16_t a)
     int16_t h;
     HGDIOBJ old;
 
-    sz = (g_6e24[smarts[main_ship].f_0d6].f_7a + (g_6e24[smarts[main_ship].f_0d6].f_7b - 6) / 2) * 4;
+    sz = (pilots[smarts[main_ship].pilot].f_7a + (pilots[smarts[main_ship].pilot].f_7b - 6) / 2) * 4;
     if (a) {
         if (game_state == 6) {
             g_9580 = CreateCompatibleDC(main_dc);
@@ -977,30 +977,30 @@ int16_t fn_15_2a08(void)
     if (g_92b0[0] == 0) {
         GetPrivateProfileString(app_name, "MainShip", "EAGLE", buf, 20, ini_name);
         for (i = 0; i < g_95aa; i++)
-            if (lstrcmp(g_6e20[i].f_0a, buf) == 0)
+            if (lstrcmp(shp_records[i].name, buf) == 0)
                 break;
-        if (g_6e1c[g_6e20[i].f_21].f_20 & 4)
+        if (bod_records[shp_records[i].body].flags & 4)
             be = 1;
         else
             be = 0;
-        v19 = g_6e1c[g_6e20[i].f_21].f_19;
-        if (g_6e1c[g_6e20[i].f_21].f_20 & 1)
+        v19 = bod_records[shp_records[i].body].f_19;
+        if (bod_records[shp_records[i].body].flags & 1)
             c2 = 0;
         else
             c2 = 1;
-        if (g_6e20[i].f_09 & 1)
+        if (shp_records[i].flags & 1)
             c4 = 0;
         else
             c4 = 1;
-        lstrcpy(name, g_6e1c[g_6e20[i].f_21].f_23);
-        id = g_6e1c[g_6e20[i].f_21].f_21;
-        c7 = g_6e20[i].f_07;
-        c8 = g_6e20[i].f_08;
-        if (g_6e1c[g_6e20[i].f_21].f_20 & 8)
+        lstrcpy(name, bod_records[shp_records[i].body].f_23);
+        id = bod_records[shp_records[i].body].f_21;
+        c7 = shp_records[i].f_07;
+        c8 = shp_records[i].f_08;
+        if (bod_records[shp_records[i].body].flags & 8)
             c0 = 1;
         else
             c0 = 0;
-        v1a = g_6e1c[g_6e20[i].f_21].f_1a;
+        v1a = bod_records[shp_records[i].body].f_1a;
         g_92b0[0] = fn_10_73a6(id, name, -2, -2, 2, 0, 1, (char)c7, (char)c8);
         GetObject(g_92b0[0], sizeof(BITMAP), &bm);
         sz = bm.bmHeight / sc;
@@ -1012,16 +1012,16 @@ int16_t fn_15_2a08(void)
         g_3cc8[1] = make_dll_mask(g_3cc8[0]);
         display_size = save;
     } else {
-        if (g_96d2[smarts[main_ship].f_04e].f_28 == 3)
+        if (ship_classes[smarts[main_ship].cls].f_28 == 3)
             be = 1;
         else
             be = 0;
-        c4 = g_96d2[smarts[main_ship].f_04e].f_44;
+        c4 = ship_classes[smarts[main_ship].cls].f_44;
         GetObject(g_92b0[0], sizeof(BITMAP), &bm);
         sz = bm.bmHeight / sc;
-        c0 = g_96d2[smarts[main_ship].f_04e].f_48;
+        c0 = ship_classes[smarts[main_ship].cls].f_48;
         c2 = smarts[main_ship].f_0e4;
-        v19 = g_6e1c[g_6e20[g_6e24[smarts[main_ship].f_0d6].f_00].f_21].f_19;
+        v19 = bod_records[shp_records[pilots[smarts[main_ship].pilot].ship].body].f_19;
     }
     fn_14_4074();
     if (g_92b0[2]) {
@@ -1069,11 +1069,11 @@ int16_t fn_15_2a08(void)
         BitBlt(dcs1[1], 0, 0, sc * sz, sc * sz, dcs1[0], 0, 0, SRCPAINT);
     }
     if (g_92e4) {
-        if (!g_6e24[g_931c].f_72 && be) {
+        if (!pilots[g_931c].f_72 && be) {
             PatBlt(dcs1[1], 0, 0, sc * off, sc * sz, BLACKNESS);
             PatBlt(dcs1[0], 0, 0, sc * off, sc * sz, BLACKNESS);
         }
-        if (!g_6e24[g_931c].f_73 && be) {
+        if (!pilots[g_931c].f_73 && be) {
             PatBlt(dcs1[1], (sz - off) * sc, 0, sc * off, sc * sz, BLACKNESS);
             PatBlt(dcs1[0], (sz - off) * sc, 0, sc * off, sc * sz, BLACKNESS);
         }
@@ -1889,14 +1889,14 @@ void fn_15_20ca(void)
         sc = 4;
     else
         sc = 2;
-    if (g_96d2[smarts[main_ship].f_04e].f_44)
+    if (ship_classes[smarts[main_ship].cls].f_44)
         be = 1;
     else
         be = 0;
-    sz = g_6e24[smarts[main_ship].f_0d6].f_7a + (g_6e24[smarts[main_ship].f_0d6].f_7b - 6) / 2;
-    g_92b0[0] = fn_10_73a6(g_96d2[smarts[main_ship].f_04e].f_36, g_96d2[smarts[main_ship].f_04e].f_84,
-                           -2, -2, 2, 0, 1, LO8(g_96d2[smarts[main_ship].f_04e].f_18),
-                           LO8(g_96d2[smarts[main_ship].f_04e].f_1a));
+    sz = pilots[smarts[main_ship].pilot].f_7a + (pilots[smarts[main_ship].pilot].f_7b - 6) / 2;
+    g_92b0[0] = fn_10_73a6(ship_classes[smarts[main_ship].cls].f_36, ship_classes[smarts[main_ship].cls].f_84,
+                           -2, -2, 2, 0, 1, LO8(ship_classes[smarts[main_ship].cls].f_18),
+                           LO8(ship_classes[smarts[main_ship].cls].f_1a));
     g_92b0[1] = CreateCompatibleBitmap(main_dc, sc * sz, sc * sz);
     g_92b0[2] = CreateCompatibleBitmap(main_dc, sc * sz, sc * sz);
     bmp = make_dll_mask(g_92b0[0]);
@@ -1918,16 +1918,16 @@ void fn_15_20ca(void)
         pal2[i] = SelectPalette(dcs2[i], game_palette, 0);
     }
     fn_14_3eda();
-    if (!g_96d2[smarts[main_ship].f_04e].f_48) {
+    if (!ship_classes[smarts[main_ship].cls].f_48) {
         if (game_state == 9)
             fn_10_9962(0, dcs1[1], 0, sc * sz - 1, sc * sz, -(sc * sz), dcs1[0], 0, 0, sc * sz,
                        sc * sz, SRCCOPY);
         else
             BitBlt(dcs1[1], 0, 0, sc * sz, sc * sz, dcs1[0], 0, 0, SRCCOPY);
-        off = sz / 2 - g_6e1c[g_6e20[g_6e24[smarts[main_ship].f_0d6].f_00].f_21].f_1a / 2;
-        if (!smarts[main_ship].f_0ac && g_96d2[smarts[main_ship].f_04e].f_28 == 3)
+        off = sz / 2 - bod_records[shp_records[pilots[smarts[main_ship].pilot].ship].body].f_1a / 2;
+        if (!smarts[main_ship].f_0ac && ship_classes[smarts[main_ship].cls].f_28 == 3)
             PatBlt(dcs1[1], 0, 0, sc * off, sc * sz, BLACKNESS);
-        if (!smarts[main_ship].f_0ad && g_96d2[smarts[main_ship].f_04e].f_28 == 3)
+        if (!smarts[main_ship].f_0ad && ship_classes[smarts[main_ship].cls].f_28 == 3)
             PatBlt(dcs1[1], (sz - off) * sc, 0, sc * off, sc * sz, BLACKNESS);
         BitBlt(dcs1[2], 0, 0, sc * sz, sc * sz, dcs1[1], 0, 0, SRCCOPY);
         if (!g_9e5b)
@@ -1935,14 +1935,14 @@ void fn_15_20ca(void)
     }
     if (smarts[main_ship].f_0e4) {
         pt.x = sz / 2 - 4;
-        pt.y = g_6e1c[g_6e20[g_6e24[smarts[main_ship].f_0d6].f_00].f_21].f_19;
+        pt.y = bod_records[shp_records[pilots[smarts[main_ship].pilot].ship].body].f_19;
         if (game_state == 9)
             pt.y = sz - pt.y;
-        if (sc == 4 && g_96d2[smarts[main_ship].f_04e].f_44)
+        if (sc == 4 && ship_classes[smarts[main_ship].cls].f_44)
             off14 = 18;
         else
             off14 = 0;
-        if (g_96d2[smarts[main_ship].f_04e].f_48)
+        if (ship_classes[smarts[main_ship].cls].f_48)
             PatBlt(dcs1[1], 0, 0, sc * sz, sc * sz, BLACKNESS);
         if (colors_256 == 0) {
             if (game_state == 9) {
@@ -1967,7 +1967,7 @@ void fn_15_20ca(void)
         }
     }
     fn_14_4074();
-    if (g_96d2[smarts[main_ship].f_04e].f_48) {
+    if (ship_classes[smarts[main_ship].cls].f_48) {
         if (game_state == 9) {
             fn_10_9962(0, dcs1[1], 0, sc * sz, sc * sz, -(sc * sz), mdc, 0, 0, sc * sz, sc * sz,
                        SRCAND);
@@ -1981,13 +1981,13 @@ void fn_15_20ca(void)
             BitBlt(dcs1[2], 0, 0, sc * sz, sc * sz, dcs1[0], 0, 0, SRCCOPY);
         }
         fn_14_3eda();
-        off = sz / 2 - g_6e1c[g_6e20[g_6e24[smarts[main_ship].f_0d6].f_00].f_21].f_1a / 2;
+        off = sz / 2 - bod_records[shp_records[pilots[smarts[main_ship].pilot].ship].body].f_1a / 2;
         fn_14_4074();
-        if (!smarts[main_ship].f_0ac && g_96d2[smarts[main_ship].f_04e].f_28 == 3) {
+        if (!smarts[main_ship].f_0ac && ship_classes[smarts[main_ship].cls].f_28 == 3) {
             PatBlt(dcs1[1], 0, 0, sc * off, sc * sz, BLACKNESS);
             PatBlt(dcs1[2], 0, 0, sc * off, sc * sz, BLACKNESS);
         }
-        if (!smarts[main_ship].f_0ad && g_96d2[smarts[main_ship].f_04e].f_28 == 3) {
+        if (!smarts[main_ship].f_0ad && ship_classes[smarts[main_ship].cls].f_28 == 3) {
             PatBlt(dcs1[1], (sz - off) * sc, 0, sc * off, sc * sz, BLACKNESS);
             PatBlt(dcs1[2], (sz - off) * sc, 0, sc * off, sc * sz, BLACKNESS);
         }

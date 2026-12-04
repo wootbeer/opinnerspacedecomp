@@ -61,7 +61,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                 fn_12_3e98(i);
             for (i = 0; i <= last_smart; i++) {
                 smarts[i].f_148 = (char)0xfe;
-                VIEW(int32_t_u, smarts[i].f_032.a, 0) = 12;
+                VIEW(int32_t_u, smarts[i].goal.a, 0) = 12;
                 smarts[i].f_03a = smarts[i].f_036 = 2;
                 object_records[14][i].f_51 = 1;
             }
@@ -80,7 +80,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
         pause = 1;
     else
         pause = 0;
-    if ((smarts[main_ship].f_084 > now_ms || object_records[g_9324][main_ship].f_18) && !pause)
+    if ((smarts[main_ship].f_084 > now_ms || object_records[g_9324][main_ship].removed) && !pause)
         return;
     if (msg == 0x99e || GetKeyState(VK_CONTROL) & 0x8000)
         ctrl = 1;
@@ -120,9 +120,9 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             break;
         case VK_CAPITAL:
             if (!play_mode) {
-                if (smarts[main_ship].f_0e9)
+                if (smarts[main_ship].has_shield)
                     fn_11_4b00(main_ship);
-                else if (smarts[main_ship].f_0e7)
+                else if (smarts[main_ship].has_cloak)
                     fn_11_4c72(main_ship);
             }
             break;
@@ -161,7 +161,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             break;
         case VK_RETURN:
         case 'Z':
-            if (!play_mode && smarts[main_ship].f_0b8[smarts[main_ship].f_018] == 0xd)
+            if (!play_mode && smarts[main_ship].weapon[smarts[main_ship].weapon_sel] == 0xd)
                 fn_11_ac86();
             break;
         case 'H':
@@ -172,7 +172,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             else if (!ctrl && flow_interactive) {
                 if (fn_16_0b4e(main_ship))
                     fn_03_06ec(main_ship, 7, 0, 7);
-                else if ((int16_t)((u4 = LO16(smarts[main_ship].f_0dc)) + smarts[main_ship].f_0ce) < -300)
+                else if ((int16_t)((u4 = LO16(smarts[main_ship].credit)) + smarts[main_ship].resources) < -300)
                     fn_03_06ec(main_ship, 7, 0, 0x84);
                 else
                     fn_03_06ec(main_ship, 7, 0, 8);
@@ -206,7 +206,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             if (ctrl)
                 fn_13_8570(main_ship);
             if (alt)
-                fn_13_9a18(main_ship, LO16(smarts[main_ship].f_03e), HI16(smarts[main_ship].f_03e));
+                fn_13_9a18(main_ship, LO16(smarts[main_ship].target), HI16(smarts[main_ship].target));
             else if (!ctrl)
                 fn_13_a186();
             break;

@@ -323,7 +323,7 @@ int16_t fn_06_301a(void)
         }
     }
     g_0d1c = g_94b4;
-    if (!g_91f8 || g_92e4)
+    if (!wave_number || g_92e4)
         g_968e = g_13de = 1;
     else {
         g_1e74 = 0;
@@ -1197,7 +1197,7 @@ void fn_06_5524(void)
                 } else {
                     nexe += ndll;
                     if (!notfound && (g_69f4[idx].f_1d0 == 2 ||
-                                      (int16_t)(g_69f4[idx].f_14e + g_69f4[idx].f_150) > g_94a6)) {
+                                      (int16_t)(g_69f4[idx].icons_destroyed + g_69f4[idx].icons_captured) > g_94a6)) {
                         LoadString(lang_module, 0x2fd, buf, 400);
                         lstrcat(buf, g_09ee);
                         if (g_69f4[idx].f_1d0 != 2) {
@@ -1224,8 +1224,8 @@ void fn_06_5524(void)
                         lstrcat(buf, str);
                         lstrcat(buf, g_09ee);
                     } else
-                        format_string(buf, 0xbd5, 0, g_69f4[idx].f_150, 0x9ca,
-                                   g_69f4[idx].f_14e, 0x9ca);
+                        format_string(buf, 0xbd5, 0, g_69f4[idx].icons_captured, 0x9ca,
+                                   g_69f4[idx].icons_destroyed, 0x9ca);
                     lstrcpy(g_6a24, buf);
                     fn_06_5b4c(0, 0);
                 }
@@ -1635,7 +1635,7 @@ void fn_06_37ca(void)
     }
     SendMessage(list, WM_SETREDRAW, 1, 0L);
     cnt = 0;
-    if (g_91f8) {
+    if (wave_number) {
         lstrcpy(g_6990, g_69f4[g_94a2].f_152);
         if (g_6990[1] != ':') {
             lstrcpy(s, g_6990);

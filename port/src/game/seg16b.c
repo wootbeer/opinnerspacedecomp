@@ -10,7 +10,7 @@ void fn_16_7210(void)
     switch (g_92be) {
     case 0:
         destroy_panel_windows();
-        g_1e58 += 50000;
+        game_score += 50000;
         fn_06_885c(1, 2);
         fn_15_302e();
         g_92be++;

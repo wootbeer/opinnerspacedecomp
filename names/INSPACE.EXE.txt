@@ -1,6 +1,6 @@
 # Names for INSPACE.EXE, by selector:offset (selector of segment n = 0x1000 + 8*(n-1)).
 # From HANDOFF.md ("Selected names (confirmed)") unless noted. Names tagged
-# [inferred] are not certain. Format: SEL:OFF name
+# [inferred] are not certain. Format: SEL:OFF name; record fields: struct TYPE+OFF name (see below)
 #
 # Functions
 1050:72e0 handle_cheat_key  # keys match the SDi website's cheat list (F3-F9 arrive as 'r'-'x')
@@ -274,3 +274,151 @@
 1090:90f4 game_state  # the screen/state switch (HANDOFF states: 4 GAME OVER, 5 champions); game_frame traces only in state 1, help_wnd_proc sets 7
 1090:90ea view_size  # play view: low word client width, high word client height minus the panel (main_on_size)
 1090:0010 client_height  # main window client height clipped to the screen (main_on_size)
+# --- data: record tables (fields below)
+1090:2f4c weapon_types  # weapon definitions: record k's f_08 is string 186 + k (186 NO WEAPON ... 212 INNER FORCE), the ambulance lists weapon k as string k + 0xba (16:541c); smarts' weapon slots index it
+1090:6e24 pilots  # far pointer to the pilot records (0x7c), written to the game file after the 0x1a9 header (6:885c); smarts[].pilot indexes it
+1090:6e20 shp_records  # far pointer to MASTER.SHP read whole (14:3eda, ShipPath)
+1090:6e1c bod_records  # far pointer to MASTER.BOD read whole (14:3db6, ShipPath)
+1090:96d2 ship_classes  # filled per ship from its MASTER.SHP and MASTER.BOD records (14:1b84); smarts[].cls indexes it
+1090:6098 gun_shots  # the shots spawn_gun_shot starts (object type 0x1e in the damage code, 8:5df2)
+1090:1e58 game_score  # "SCORE: %l" (string 2536, game over) and "SCORE : %l" (3035, pilot panel)
+1090:91f8 wave_number  # "WAVE %d" (string 3035) and "LAST WAVE: %d" (2532)
+#
+# Record fields: struct TYPE+OFF name, TYPE as game.h names the merged record,
+# OFF the byte offset in hex. port_merge.py renames the field in game.h and
+# in every access the translator writes.
+# --- REC_70: object records (object_records[type][idx])
+struct REC_70+00 screen_pos  # x, y of every BitBlt/PatBlt of the sprite to main_dc (8:0b76, 7:2e02); fn_08_29ea(pos) each frame
+struct REC_70+04 pos  # += (vx, vy) each frame and wrapped at the map size * 8 (8:1b54); mapped to screen_pos for drawing
+struct REC_70+08 prev_screen_pos  # takes screen_pos just before screen_pos is recomputed (8:0b76)
+struct REC_70+0c vx  # added to pos.x each frame (8:1b54); thrust changes it by (dir.x * thrust - drag * vx) / mass (11:63b4)
+struct REC_70+0e vy  # added to pos.y each frame (8:1b54); as vx
+struct REC_70+10 src_x  # source x of the sprite's BitBlt to main_dc (8:0b76)
+struct REC_70+12 src_y  # source y of the sprite's BitBlt to main_dc (8:0b76)
+struct REC_70+18 removed  # set to 1 where the object is taken out of play and its sprite erased with BLACKNESS (7:26c4, 7:2e02); the per-object loops skip it when nonzero
+struct REC_70+20 world_size  # extent in pos units: the centre is pos + world_size / 2 (8:1e32), the box (pos, pos + world_size) (4:0bde), world_size + 2 in object_sizes (8:6afa)
+struct REC_70+24 frame_gap  # the sprite's frame k starts at x (size + frame_gap) * k, and mem_bitmap is size + 2 * frame_gap square (12:2556)
+struct REC_70+30 tether  # g_65cc index of the tether 8:1e32 pulls and draws
+struct REC_70+32 tether_type  # type of the object at the other end of the tether, -1 for none: 8:1b54 runs 8:1e32 (spring force, line) when it is not -1
+struct REC_70+34 tether_idx  # index of that object (8:1e32)
+struct REC_70+1a on_screen  # 1 when pos is inside a view rectangle, -1 the pass after it leaves, then 0 with screen_pos -1000 (8:4e14); 8:0b76 skips drawing when 0
+struct REC_70+1e damage  # on_damage handlers add the amount; above max_damage on_destroy is called (7:2652)
+struct REC_70+22 size  # width and height of every BitBlt/PatBlt of the sprite (8:0b76, 7:2e02); object_sizes in the collision code
+struct REC_70+28 heading  # 0-15: set by steer_toward_direction and from the velocity's direction (8:19b0); g_1050[heading] is the thrust direction (11:63b4) and it picks the sprite frame (12:2556)
+struct REC_70+2c max_damage  # damage above it destroys the object (7:2652); 200 for ships (14:1b84)
+struct REC_70+3a sprite_dc  # the DC the sprite is drawn from (8:0b76 stores its dc argument); source of 12:2556's copy to mem_dc
+struct REC_70+3c mem_dc  # CreateCompatibleDC(main_dc) (12:2556), DeleteDC (12:26a4)
+struct REC_70+3e mem_bitmap  # CreateCompatibleBitmap selected into mem_dc (12:2556), DeleteObject (12:26a4)
+struct REC_70+40 old_bitmap  # SelectObject(mem_dc, mem_bitmap)'s result, selected back before DeleteDC (12:26a4)
+struct REC_70+42 hit_sound  # play_sound_at(hit_sound, type, idx) when the object is hit (8:5df2); ships: MASTER.SHP sound (14:1b84)
+struct REC_70+44 mass  # copied to object_masses for collisions (8:6afa); divides the thrust (11:63b4)
+struct REC_70+46 radar_brush  # radar blip brush g_5004[radar_brush] (11:37a0, the ships' draw_radar)
+struct REC_70+5e on_damage  # called (type, idx, amount) when the object is hit (8:5df2, 12:4f4e); 7:2652 adds the amount to damage
+struct REC_70+62 draw_radar  # called (type, idx, radar DC g_93ce) for each object by the radar redraw (11:367c, 11:33cc); 11:37a0 draws a blip
+struct REC_70+66 on_destroy  # called (type, idx) when damage passes max_damage (7:2652); self_destruct_ship for ships (14:1b84)
+struct REC_70+6e old_palette  # SelectPalette(mem_dc, game_palette)'s result, selected back before DeleteDC (12:26a4)
+# --- REC_15A: smarts (ships)
+struct REC_15A+00c thrust  # ship_classes thrust (14:1b84); the thrust force of 11:63b4 (dv = (dir * thrust * throttle - drag * v) / mass), cut when system_pct[2] (THRUST) is low
+struct REC_15A+00e drag  # ship_classes drag (14:1b84); 11:63b4 subtracts drag * velocity
+struct REC_15A+018 weapon_sel  # TAB steps it through the weapon slots (11:adf0); Enter/Z fire weapon[weapon_sel] (11:6b64); the panel prints ammo[weapon_sel] (11:238e)
+struct REC_15A+01c throttle  # multiplies thrust (11:63b4); 5 while Ctrl (turbo) is held, which costs 25 fuel
+struct REC_15A+01e fuel  # 40 * MASTER.SHP fuel tank (14:1430); turbo and the auto-repair (11:1d7c) spend it, cloaking needs 0x78 (11:4c72); the gauge shows fuel / (fuel_max / 60) (11:0978)
+struct REC_15A+026 system_pct  # [0-3] ENGINE, GUN, THRUST, WINGS percent ("ENGINE: n%", strings 840-843, 17:3ba6); 100 when new, hits subtract (8:5df2), auto-repair adds (11:1d7c); [4] is a state (1, 2), not a percent
+struct REC_15A+032 goal  # (type, idx) of what the ship goes for: 4:0bde steers at it; its messages print it ("I'm Getting %D Leave It To Me.", string 693; "Hey, I Wanted That %D!", 654; 3:06ec)
+struct REC_15A+03e target  # low word type, high word index (3:00f4); the target display shows "NO TARGETS AVAILABLE" for type -1
+struct REC_15A+04e cls  # index of the ship's ship_classes record (14:0000); pilot panel compares ship_classes[cls].team
+struct REC_15A+05d friend_attitude  # MASTER.SHP attitude[0] (14:1430); pilot panel "%S %? ALLIES AND" with string 246 + it (LOYAL, HELPFUL, FRIENDLY; 17:3ba6)
+struct REC_15A+05e enemy_attitude  # MASTER.SHP attitude[1] (14:1430); pilot panel "%S %? ENEMIES." with string 250 + it (PSYCHOPATHIC, HOSTILE, UNFRIENDLY; 17:3ba6)
+struct REC_15A+0ae ammo  # per weapon slot: one less per shot of a weapon without fuel_cost (11:7c12); refill price (20 - ammo) * 10 (16:4bd8)
+struct REC_15A+0b8 weapon  # per slot: weapon_types index (the ambulance names slot k's weapon string weapon + 0xba, 16:541c); pilots' weapon (14:1430)
+struct REC_15A+0cb weapon_count  # slots in use: TAB wraps at it (11:adf0); pilots' weapon_count (14:1430)
+struct REC_15A+0ce resources  # "RESOURCES : %s ICONS" (string 3035/3038, 17:33ee); pilots' resources (14:1430)
+struct REC_15A+0d0 destroyed  # "DESTROYED: %d" (string 2535, 9:6a12) and "DESTROYED : %#" (3035, 17:33ee)
+struct REC_15A+0d2 captured  # "CAPTURED: %d" (string 2534, 9:6a12) and "CAPTURED: %#" (3035, 17:33ee)
+struct REC_15A+0d6 pilot  # pilots index, -1 for none (14:1430); 17:8e60 names the ship by pilots[pilot].name
+struct REC_15A+0d8 strength  # rating 13:33d6 computes; 17:4068 prints "%<YOUR%>%<THIS%> SHIP IS %S." with FEEBLE ... BEYOND REASON by it
+struct REC_15A+0dc credit  # ambulance dialog 194's edit next to "Credit:" shows it (16:541c); "CREDIT : %s ICONS" (string 3035); purchases subtract weapon_types price (16:3b18)
+struct REC_15A+14a last_seen_pos  # pos when last hit (8:45e0) or when it cloaked (11:4c72); 4:0bde steers at it instead of a cloaked ship's pos
+struct REC_15A+14e last_seen_ms  # now_ms when last_seen_pos was taken (8:45e0, 11:4c72, 11:4e0a)
+struct REC_15A+0e7 has_cloak  # ship_classes has_cloak (14:1b84); CAPSLOCK cloaks only when set (11:6b64, 11:4c72)
+struct REC_15A+0e8 cloaked  # toggled by 11:4c72 (CAPSLOCK), which needs fuel 0x78 to cloak (help: the cloak uses fuel)
+struct REC_15A+0e9 has_shield  # ship_classes has_shield (14:1b84); CAPSLOCK shields when set (11:6b64, 11:4b00)
+struct REC_15A+0ea shielded  # toggled by 11:4b00 (CAPSLOCK) without fuel (help: the shield does not use fuel), rebuilding the sprite with the shield frames; hits do less damage (8:5df2)
+# --- REC_AD: ship_classes
+struct REC_AD+08 engine_shot_armor  # divides gun-shot damage to system_pct[0] ENGINE (8:5df2, ints at +08 indexed by system); MASTER.SHP armor / 4
+struct REC_AD+0a gun_shot_armor  # as engine_shot_armor, system 1 GUN
+struct REC_AD+0c thrust_shot_armor  # as engine_shot_armor, system 2 THRUST
+struct REC_AD+0e wing_shot_armor  # as engine_shot_armor, system 3 WINGS
+struct REC_AD+10 engine_armor  # divides other damage to system_pct[0] ENGINE (8:5df2); 13:33d6 pairs it with the pilot's engine_armor powerup
+struct REC_AD+12 gun_armor  # as engine_armor, system 1 GUN; pilot's gun_armor (13:33d6)
+struct REC_AD+14 thrust_armor  # as engine_armor, system 2 THRUST; pilot's thrust_armor (13:33d6)
+struct REC_AD+16 wing_armor  # as engine_armor, system 3 WINGS; pilot's wing_armor (13:33d6)
+struct REC_AD+1e fuel_max  # 40 * MASTER.SHP fuel tank (14:1b84); caps fuel (14:1430), the gauge's full scale (11:0978)
+struct REC_AD+2e hit_sound  # MASTER.SHP sound (14:1b84), copied to the object's hit_sound
+struct REC_AD+32 mass  # 10 * MASTER.BOD mass scaled by armor (14:1b84); the object's mass is fuel / 20 + it (11:1bcc)
+struct REC_AD+38 team  # get_team_name(team) names the ship's team in the target display (3:00f4); MASTER.SHP team or the pilot's (14:1430)
+struct REC_AD+3e thrust  # 5 * MASTER.SHP thrust (14:1b84), copied to smarts thrust
+struct REC_AD+40 drag  # MASTER.BOD drag (14:1b84), copied to smarts drag
+struct REC_AD+4a has_cloak  # MASTER.SHP flags & 8 (14:1b84), copied to smarts has_cloak
+struct REC_AD+4c has_repair  # MASTER.SHP flags & 4 (14:1b84); the auto-repair (11:1d7c) runs only when set
+struct REC_AD+70 name  # lstrcpy of the MASTER.SHP name (14:1b84)
+struct REC_AD+a4 attitude  # MASTER.SHP attitude (14:1b84), copied to smarts friend_attitude/enemy_attitude (14:1430)
+struct REC_AD+a7 has_shield  # MASTER.BOD flags & 2 (14:1b84): only bodies drawn with shield frames (help "Shielding"); copied to smarts has_shield
+# --- REC_41: MASTER.SHP records (shp_records)
+struct REC_41+00 fuel_tank  # 40 * it is the fuel capacity (14:1b84) and a new ship's fuel (14:1430); Ship Handling dialog 139 "Fuel Tank"
+struct REC_41+01 thrust  # 5 * it is the ship's thrust (14:1b84); dialog 139 "Thruster"
+struct REC_41+02 armor  # the damage divisors are armor / 4 and armor / 5, and it scales the mass (14:1b84); dialog 139 "Armor"
+struct REC_41+03 team  # the ship's team without a pilot record (14:1430), a new pilot's team (14:0dd6); dialog 169 "Team:"
+struct REC_41+04 attitude  # [0] to friends, [1] to enemies (smarts friend_attitude, enemy_attitude); dialog 169 "To Friends:", "To Enemies:"
+struct REC_41+06 weapon  # weapon of slot 2 without a pilot record (14:1430), a new pilot's slot 1 (14:0dd6); dialog 169 "Inital Weapon:"
+struct REC_41+09 flags  # bit 4 the repair system, bit 8 the cloak (14:1b84; dialog 139 "Repair System", "Cloak")
+struct REC_41+0a name  # the ship's name (TRANSFORMER, FIREBIRD, ... in MASTER.SHP), copied to ship_classes name
+struct REC_41+1f sound  # ship_classes hit_sound (14:1b84)
+struct REC_41+21 body  # MASTER.BOD record index: bod_records[body] (14:1b84)
+# --- REC2C: MASTER.BOD records (bod_records)
+struct REC2C+1b mass  # 10 * it, scaled by the armor, is the ship's mass (14:1b84)
+struct REC2C+1c drag  # the ship's drag (14:1b84)
+struct REC2C+20 flags  # bit 2: shield frames, ship_classes has_shield (14:1b84)
+# --- REC_7C: pilots (saved in the game file)
+struct REC_7C+00 ship  # MASTER.SHP record index: shp_records[ship] (14:1430)
+struct REC_7C+02 credit_tens  # smarts credit / 10 (9:2828, 6:99b6), credit = 10 * it (14:1430)
+struct REC_7C+04 resources  # smarts resources (14:1430)
+struct REC_7C+1c fuel_40ths  # smarts fuel = 40 * it (14:1430)
+struct REC_7C+1d weapon_count  # smarts weapon_count (14:1430)
+struct REC_7C+1e ammo  # smarts ammo per slot (14:1430)
+struct REC_7C+28 weapon  # smarts weapon per slot (14:1430)
+struct REC_7C+32 gun_powerup  # ambulance "POWERUP " + string 1973 + i, i = 0 (GUNS) for +32 (16:4bd8)
+struct REC_7C+33 thrust_powerup  # POWERUP THRUSTERS (string 1974); scales the thrust (11:63b4)
+struct REC_7C+34 engine_armor  # POWERUP ENGINE ARMOUR (1975); reduces damage to system 0 (8:5df2)
+struct REC_7C+35 gun_armor  # POWERUP GUN ARMOUR (1976); system 1 (8:5df2)
+struct REC_7C+36 thrust_armor  # POWERUP THRUST ARMOUR (1977); system 2 (8:5df2)
+struct REC_7C+37 wing_armor  # POWERUP WING ARMOUR (1978); system 3 (8:5df2)
+struct REC_7C+38 system_pct  # smarts system_pct[0-3] (14:1430)
+struct REC_7C+64 team  # the ship's team when it has a pilot (14:1430)
+struct REC_7C+65 name  # the ship's name shown for the target (17:8e60)
+struct REC_7C+77 waves_played  # one more when last_wave is not the wave (14:1430); "YOU HAVE MET %D %d TIMES" with waves_played - 1 (string 3034, 17:33ee)
+struct REC_7C+79 last_wave  # set to wave_number (14:1430)
+# --- REC_50: weapon_types
+struct REC_50+04 surface  # surface slot of the weapon's sprite: g_39e8[surface] is its memory DC (7:2e02)
+struct REC_50+08 name_id  # string id of the name: record k has 186 + k (NO WEAPON, RING OF DEATH, ...; 10:1fb2)
+struct REC_50+36 fuel_cost  # fuel a shot takes; 0: the shot takes ammo instead (11:7c12)
+struct REC_50+3c price  # the ambulance price: compared with and subtracted from credit (16:3b18, 16:541c)
+# --- REC_94: gun_shots
+struct REC_94+30 pos_x  # mapped with pos_y through fn_08_29ea (as an object's pos) into x (8:0764)
+struct REC_94+48 pos_y  # as pos_x, into y (8:0764)
+struct REC_94+7a shooter_type  # spawn_gun_shot(s, k) stores s (13:1fc2); 8:5df2 credits the damage to smarts[shooter_idx] for the ship type
+struct REC_94+7c shooter_idx  # spawn_gun_shot(s, k) stores k (13:1fc2)
+# --- REC_297: directory records (g_69f4, saved in the game file)
+struct REC_297+14e icons_destroyed  # one more per icon destroyed in the directory (7:5ae8); "THUS FAR, %# CAPTURED AND %# DESTROYED." (string 3007, 9:6fee)
+struct REC_297+150 icons_captured  # one more per icon captured there (7:5ae8); the CAPTURED count of string 3007 (9:6fee)
+# --- REC_SAVE_seg06b: the game file's 0x1a9-byte header, filled by 6:8eea and written first by 6:885c
+struct REC_SAVE_seg06b+01e score  # game_score (6:8eea)
+struct REC_SAVE_seg06b+022 ship  # the player's pilot record's ship (6:8eea)
+struct REC_SAVE_seg06b+024 wave  # wave_number (6:8eea)
+struct REC_SAVE_seg06b+026 friend_attitude  # the player's smarts friend_attitude (6:8eea)
+struct REC_SAVE_seg06b+028 enemy_attitude  # the player's smarts enemy_attitude (6:8eea)
+struct REC_SAVE_seg06b+15a captured  # the player's smarts captured (6:8eea)
+struct REC_SAVE_seg06b+15c destroyed  # the player's smarts destroyed (6:8eea)
+struct REC_SAVE_seg06b+162 credit_tens  # the player's smarts credit / 10 (6:8eea)
+struct REC_SAVE_seg06b+164 resources  # the player's smarts resources (6:8eea)
+struct REC_SAVE_seg06b+172 weapon_sel  # the player's smarts weapon_sel (6:8eea)

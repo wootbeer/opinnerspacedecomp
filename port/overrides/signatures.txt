@@ -106,7 +106,7 @@ fn fn_15_80b0: void far fn_15_80b0(POINT a, POINT b)
 
 # --- The record's position is read through a long/POINT union; the
 # callee takes the POINT.  (Arguments in port terms.)
-call seg10.c:1668 fn_08_285a: &i, &j, pt, g_1df8[g_9324][main_ship].f_04
+call seg10.c:1668 fn_08_285a: &i, &j, pt, g_1df8[g_9324][main_ship].pos
 
 # --- Functions stored in REC_70.f_5e, which is called as
 # f_5e(type, idx, amount): these two ignore the trailing arguments.

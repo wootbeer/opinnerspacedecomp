@@ -144,7 +144,7 @@ void tween_sprite(int ref, int mode)
     if (!tw.enabled || !s->on || tw.sprite_mark == gdi_screen_drawn() || s->n == MAX_SPRITES)
         return;
     r = &object_records[ref >> 8 & 0xff][ref & 0xff];
-    size = mode == 7 ? 3 : r->f_22;
+    size = mode == 7 ? 3 : r->size;
     if (!(d = screen_dc(main_dc)) || size <= 0)
         return;
     if (s->used + (size_t)size * size > s->cap) {
@@ -160,8 +160,8 @@ void tween_sprite(int ref, int mode)
     p->nth = 0;
     for (i = 0; i < s->n - 1; i++)
         p->nth += s->sprite[i].ref == p->ref;
-    p->x = DX(d, r->f_00.x);
-    p->y = DY(d, r->f_00.y);
+    p->x = DX(d, r->screen_pos.x);
+    p->y = DY(d, r->screen_pos.y);
     p->size = size;
     p->at = s->used;
     for (i = 0; i < size * size; i++)

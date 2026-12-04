@@ -400,8 +400,8 @@ void fn_02_0ba4(void)
     client_height = rc.bottom < GetSystemMetrics(SM_CYSCREEN) ? rc.bottom : GetSystemMetrics(SM_CYSCREEN);
     g_0a70 = 0x55;
     HI16(view_size) = client_height - 0x55;
-    PatBlt(main_dc, object_records[14][main_ship].f_00.x - 20, object_records[14][main_ship].f_00.y - 20,
-           object_records[14][main_ship].f_22 + 40, object_records[14][main_ship].f_22 + 40, BLACKNESS);
+    PatBlt(main_dc, object_records[14][main_ship].screen_pos.x - 20, object_records[14][main_ship].screen_pos.y - 20,
+           object_records[14][main_ship].size + 40, object_records[14][main_ship].size + 40, BLACKNESS);
     fn_07_11cc();
     fn_07_1208();
     g_8e58 = 0;

@@ -729,7 +729,7 @@ void fn_15_5962(int16_t a)
         play_mode = 1;
         g_95b8 = 7;
         g_05b4 = GetCurrentTime() + 120000L;
-        g_91f8 = 0;
+        wave_number = 0;
         if (g_90f8) {
             demo_type = GetPrivateProfileInt(app_name, "DemoType", 0x207, ini_name);
             if (demo_type == 0x207)
@@ -744,7 +744,7 @@ void fn_15_5962(int16_t a)
                 }
                 if ((k = fn_15_5d14()) != -1) {
                     fn_14_3eda();
-                    lstrcpy(buf2, g_6e20[k].f_0a);
+                    lstrcpy(buf2, shp_records[k].name);
                     fn_14_4074();
                 }
                 if (lstrcmp(buf, buf2) || k == -1) {

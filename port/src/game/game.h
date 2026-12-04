@@ -99,30 +99,30 @@ typedef struct {
     int16_t f_006;
     int16_t f_008;
     int16_t f_00a;
-    int16_t f_00c;
-    int16_t f_00e;
+    int16_t thrust;
+    int16_t drag;
     int16_t f_010;
     int16_t f_012;
     int16_t f_014;
     int16_t f_016;
-    int16_t f_018;
+    int16_t weapon_sel;
     uint8_t pad_1a[0x2];
-    int16_t f_01c;
-    int16_t f_01e;
+    int16_t throttle;
+    int16_t fuel;
     int16_t f_020;
     int16_t f_022;
     int16_t f_024;
-    int16_t f_026[5];
+    int16_t system_pct[5];
     int16_t f_030;
-    PAIR f_032;
+    PAIR goal;
     int16_t f_036;
     int16_t f_038;
     int16_t f_03a;
     int16_t f_03c;
-    int32_t f_03e;
+    int32_t target;
     uint8_t pad_42[0x2];
     int16_t f_044[5];
-    int16_t f_04e;
+    int16_t cls;
     int16_t f_050;
     int16_t f_052;
     int16_t f_054;
@@ -131,8 +131,8 @@ typedef struct {
     char f_05a;
     char f_05b;
     char f_05c;
-    char f_05d;
-    char f_05e;
+    char friend_attitude;
+    char enemy_attitude;
     char f_05f;
     char f_060;
     char f_061;
@@ -150,21 +150,21 @@ typedef struct {
     DWORD f_0a8;
     char f_0ac;
     char f_0ad;
-    char f_0ae[10];
-    char f_0b8[10];
+    char ammo[10];
+    char weapon[10];
     char f_0c2[8];
     char f_0ca;
-    char cnt;
+    char weapon_count;
     char f_0cc;
     char f_0cd;
-    int16_t f_0ce;
-    int16_t f_0d0;
-    int16_t f_0d2;
+    int16_t resources;
+    int16_t destroyed;
+    int16_t captured;
     int16_t f_0d4;
-    int16_t f_0d6;
-    int16_t f_0d8;
+    int16_t pilot;
+    int16_t strength;
     int16_t f_0da;
-    int32_t f_0dc;
+    int32_t credit;
     char f_0e0;
     char f_0e1;
     char f_0e2;
@@ -172,10 +172,10 @@ typedef struct {
     char f_0e4;
     char f_0e5;
     char f_0e6;
-    char f_0e7;
-    char f_0e8;
-    char f_0e9;
-    char f_0ea;
+    char has_cloak;
+    char cloaked;
+    char has_shield;
+    char shielded;
     char f_0eb;
     char flag;
     char f_0ed;
@@ -186,8 +186,8 @@ typedef struct {
     char f_147;
     char f_148;
     char f_149;
-    POINT f_14a;
-    DWORD f_14e;
+    POINT last_seen_pos;
+    DWORD last_seen_ms;
     uint32_t f_152;
     DWORD f_156;
 } REC_15A;
@@ -200,18 +200,18 @@ typedef struct {
     int16_t f_02;
     int16_t f_04;
     char pad_m12[2];
-    int16_t f_08;
-    int16_t f_0a;
-    int16_t f_0c;
-    int16_t f_0e;
-    int16_t f_10;
-    int16_t f_12;
-    int16_t f_14;
-    int16_t f_16;
+    int16_t engine_shot_armor;
+    int16_t gun_shot_armor;
+    int16_t thrust_shot_armor;
+    int16_t wing_shot_armor;
+    int16_t engine_armor;
+    int16_t gun_armor;
+    int16_t thrust_armor;
+    int16_t wing_armor;
     int16_t f_18;
     int16_t f_1a;
     uint8_t pad_1c[0x2];
-    int16_t f_1e;
+    int16_t fuel_max;
     int16_t f_20;
     int16_t f_22;
     int16_t f_24;
@@ -219,22 +219,22 @@ typedef struct {
     int16_t f_28;
     int16_t f_2a;
     int16_t f_2c;
-    int16_t f_2e;
+    int16_t hit_sound;
     int16_t f_30;
-    int16_t f_32;
+    int16_t mass;
     uint8_t pad_34[0x2];
     int16_t f_36;
-    int16_t f_38;
+    int16_t team;
     int16_t f_3a;
     int16_t f_3c;
-    int16_t f_3e;
-    int16_t f_40;
+    int16_t thrust;
+    int16_t drag;
     int16_t f_42;
     int16_t f_44;
     int16_t f_46;
     int16_t f_48;
-    int16_t f_4a;
-    int16_t f_4c;
+    int16_t has_cloak;
+    int16_t has_repair;
     int16_t f_4e;
     POINT f_50[5];
     int16_t f_64;
@@ -243,14 +243,14 @@ typedef struct {
     int16_t f_6a;
     int16_t f_6c;
     int16_t f_6e;
-    char f_70[0x14];
+    char name[0x14];
     char f_84[15];
     char f_93[15];
     char f_a2;
     char f_a3;
-    char f_a4[2];
+    char attitude[2];
     char f_a6;
-    int16_t f_a7;
+    int16_t has_shield;
     int32_t f_a9;
 } REC_AD;
 #pragma pack(pop)
@@ -355,9 +355,9 @@ typedef struct {
 typedef struct {
     int16_t f_00;
     int16_t f_02;
-    int16_t f_04;
+    int16_t surface;
     int16_t f_06;
-    int16_t f_08;
+    int16_t name_id;
     int16_t f_0a;
     int16_t f_0c;
     int16_t f_0e;
@@ -380,10 +380,10 @@ typedef struct {
     int16_t f_30;
     int16_t f_32;
     int16_t f_34;
-    int16_t f_36;
+    int16_t fuel_cost;
     int16_t f_38;
     int16_t f_3a;
-    int16_t f_3c;
+    int16_t price;
     int16_t f_3e;
     int16_t f_40;
     int16_t f_42;
@@ -460,12 +460,12 @@ typedef struct {
 typedef struct {
     int16_t x[2][6];
     int16_t y[2][6];
-    int16_t f_30[2][6];
-    int16_t f_48[2][6];
+    int16_t pos_x[2][6];
+    int16_t pos_y[2][6];
     int16_t z[2][6];
     int16_t count;
-    int16_t f_7a;
-    int16_t f_7c;
+    int16_t shooter_type;
+    int16_t shooter_idx;
     int16_t f_7e;
     int16_t f_80;
     int16_t f_82;
@@ -570,41 +570,41 @@ typedef struct {
 /* 0x70 bytes; reached through the far pointer(s) at DS:1df8. */
 #pragma pack(push, 1)
 typedef struct {
-    POINT f_00;
-    POINT f_04;
-    POINT f_08;
-    int16_t f_0c;
-    int16_t f_0e;
-    int16_t f_10;
-    int16_t f_12;
+    POINT screen_pos;
+    POINT pos;
+    POINT prev_screen_pos;
+    int16_t vx;
+    int16_t vy;
+    int16_t src_x;
+    int16_t src_y;
     int16_t f_14;
     int16_t f_16;
-    int16_t f_18;
-    int16_t f_1a;
+    int16_t removed;
+    int16_t on_screen;
     int16_t f_1c;
-    int16_t f_1e;
-    int16_t f_20;
-    int16_t f_22;
-    int16_t f_24;
+    int16_t damage;
+    int16_t world_size;
+    int16_t size;
+    int16_t frame_gap;
     int16_t f_26;
-    int16_t f_28;
+    int16_t heading;
     int16_t f_2a;
-    int16_t f_2c;
+    int16_t max_damage;
     char f_2e;
     char f_2f;
-    char f_30;
+    char tether;
     char f_31;
-    int16_t f_32;
-    int16_t f_34;
+    int16_t tether_type;
+    int16_t tether_idx;
     int16_t f_36;
     int16_t f_38;
-    HDC f_3a;
-    HDC f_3c;
-    HBITMAP f_3e;
-    HBITMAP f_40;
-    int16_t f_42;
-    int16_t f_44;
-    int16_t f_46;
+    HDC sprite_dc;
+    HDC mem_dc;
+    HBITMAP mem_bitmap;
+    HBITMAP old_bitmap;
+    int16_t hit_sound;
+    int16_t mass;
+    int16_t radar_brush;
     int16_t f_48;
     int16_t f_4a;
     DWORD f_4c;
@@ -614,11 +614,11 @@ typedef struct {
     char f_53;
     char f_54;
     char f_55[9];
-    int16_t (*f_5e)(int16_t type, int16_t idx, int16_t dmg);
-    void (*f_62)(int16_t type, int16_t n, HDC dc);
-    void (*f_66)(int16_t type, int16_t idx);
+    int16_t (*on_damage)(int16_t type, int16_t idx, int16_t dmg);
+    void (*draw_radar)(int16_t type, int16_t n, HDC dc);
+    void (*on_destroy)(int16_t type, int16_t idx);
     DWORD f_6a;
-    HPALETTE rest;
+    HPALETTE old_palette;
 } REC_70;
 #pragma pack(pop)
 
@@ -634,8 +634,8 @@ typedef struct {
     char f_0ad;
     int16_t f_0ae[0x28];
     int16_t f_0fe[0x28];
-    int16_t f_14e;
-    int16_t f_150;
+    int16_t icons_destroyed;
+    int16_t icons_captured;
     char f_152[0x6e];
     char f_1c0[0x10];
     char f_1d0;
@@ -754,12 +754,12 @@ typedef struct {
     int16_t f_17;
     char f_19;
     char f_1a;
-    char f_1b;
-    char f_1c;
+    char mass;
+    char drag;
     char f_1d;
     char f_1e;
     char f_1f;
-    char f_20;
+    char flags;
     int16_t f_21;
     char f_23[9];
 } REC2C;
@@ -768,18 +768,18 @@ typedef struct {
 /* 0x41 bytes; reached through the far pointer(s) at DS:6e20. */
 #pragma pack(push, 1)
 typedef struct {
-    char f_00;
-    char f_01;
-    char f_02;
-    char f_03;
-    char f_04[2];
-    char f_06;
+    char fuel_tank;
+    char thrust;
+    char armor;
+    char team;
+    char attitude[2];
+    char weapon;
     char f_07;
     char f_08;
-    char f_09;
-    char f_0a[0x15];
-    int16_t f_1f;
-    int16_t f_21;
+    char flags;
+    char name[0x15];
+    int16_t sound;
+    int16_t body;
     uint8_t pad_23[0x15];
     char f_38[9];
 } REC_41;
@@ -788,35 +788,35 @@ typedef struct {
 /* 0x7c bytes; reached through the far pointer(s) at DS:6e24. */
 #pragma pack(push, 1)
 typedef struct {
-    int16_t f_00;
-    int16_t f_02;
-    int16_t f_04;
+    int16_t ship;
+    int16_t credit_tens;
+    int16_t resources;
     int16_t f_06;
     int16_t f_08[5];
     char f_12[5];
     char f_17[5];
-    uint8_t f_1c;
-    char f_1d;
-    char f_1e[10];
-    char f_28[10];
-    char f_32;
-    char f_33;
-    char f_34;
-    char f_35;
-    char f_36;
-    char f_37;
-    char f_38[4];
+    uint8_t fuel_40ths;
+    char weapon_count;
+    char ammo[10];
+    char weapon[10];
+    char gun_powerup;
+    char thrust_powerup;
+    char engine_armor;
+    char gun_armor;
+    char thrust_armor;
+    char wing_armor;
+    char system_pct[4];
     char f_3c[0x28];
-    char f_64;
-    char f_65[13];
+    char team;
+    char name[13];
     char f_72;
     char f_73;
     char f_74;
     char f_75;
     char f_76;
-    char f_77;
+    char waves_played;
     char f_78;
-    char f_79;
+    char last_wave;
     char f_7a;
     char f_7b;
 } REC_7C;
@@ -998,11 +998,11 @@ typedef struct {
     char f_01b;
     char f_01c;
     char f_01d;
-    int32_t f_01e;
-    int16_t f_022;
-    int16_t f_024;
-    int16_t f_026;
-    int16_t f_028;
+    int32_t score;
+    int16_t ship;
+    int16_t wave;
+    int16_t friend_attitude;
+    int16_t enemy_attitude;
     int16_t f_02a;
     int16_t f_02c;
     int16_t f_02e;
@@ -1016,12 +1016,12 @@ typedef struct {
     int16_t f_146[8];
     int16_t f_156;
     int16_t f_158;
-    int16_t f_15a;
-    int16_t f_15c;
+    int16_t captured;
+    int16_t destroyed;
     int16_t f_15e;
     int16_t f_160;
-    int16_t f_162;
-    int16_t f_164;
+    int16_t credit_tens;
+    int16_t resources;
     int16_t f_166;
     int16_t f_168;
     int32_t f_16a;
@@ -1029,7 +1029,7 @@ typedef struct {
     char f_16f;
     char f_170;
     char f_171;
-    char f_172;
+    char weapon_sel;
     char f_173;
     char f_174[10];
     char f_17e[10];
@@ -1421,7 +1421,7 @@ extern REC_70 *object_records[0x15]; /* DS:1df8 */
 extern char *joystick_reading; /* DS:1e4c */
 #define now_ms DGROUP_AT(DWORD_u (*), 0x1e50) /* DS:1e50 */
 #define g_1e54 DGROUP_AT(DWORD_u (*), 0x1e54) /* DS:1e54 */
-#define g_1e58 DGROUP_AT(int32_t_u (*), 0x1e58) /* DS:1e58 */
+#define game_score DGROUP_AT(int32_t_u (*), 0x1e58) /* DS:1e58 */
 #define g_1e5c DGROUP_AT(RECT_u (*), 0x1e5c) /* DS:1e5c */
 #define g_1e64 DGROUP_AT(DWORD_u (*), 0x1e64) /* DS:1e64 */
 #define g_1e68 DGROUP_AT(DWORD_u (*), 0x1e68) /* DS:1e68 */
@@ -1462,7 +1462,7 @@ typedef REC_1_2414 __attribute__((aligned(1))) REC_1_2414_u;
 typedef COLORREF __attribute__((aligned(1))) COLORREF_u;
 #define g_2f04 DGROUP_AT(COLORREF_u (*)[], 0x2f04) /* DS:2f04 */
 typedef REC_50 __attribute__((aligned(1))) REC_50_u;
-#define g_2f4c DGROUP_AT(REC_50_u (*)[], 0x2f4c) /* DS:2f4c */
+#define weapon_types DGROUP_AT(REC_50_u (*)[], 0x2f4c) /* DS:2f4c */
 #define player_name DGROUP_AT(char (*)[], 0x380c) /* DS:380c */
 typedef REC_6_381A __attribute__((aligned(1))) REC_6_381A_u;
 #define g_381a DGROUP_AT(REC_6_381A_u (*)[], 0x381a) /* DS:381a */
@@ -1641,7 +1641,7 @@ extern char *text_buf; /* DS:6078 */
 #define g_6090 DGROUP_AT(int32_t_u (*), 0x6090) /* DS:6090 */
 #define g_6094 DGROUP_AT(HGDIOBJ_u (*)[], 0x6094) /* DS:6094 */
 typedef REC_94 __attribute__((aligned(1))) REC_94_u;
-#define g_6098 DGROUP_AT(REC_94_u (*)[], 0x6098) /* DS:6098 */
+#define gun_shots DGROUP_AT(REC_94_u (*)[], 0x6098) /* DS:6098 */
 typedef REC_20 __attribute__((aligned(1))) REC_20_u;
 #define g_65cc DGROUP_AT(REC_20_u (*)[], 0x65cc) /* DS:65cc */
 #define g_666c DGROUP_AT(int32_t_u (*), 0x666c) /* DS:666c */
@@ -1684,9 +1684,9 @@ extern REC_6DA4 *g_6da4; /* DS:6da4 */
 #define g_6e10 DGROUP_AT(DWORD_u (*), 0x6e10) /* DS:6e10 */
 #define g_6e14 DGROUP_AT(POINT_u (*), 0x6e14) /* DS:6e14 */
 #define g_6e18 DGROUP_AT(POINT_u (*), 0x6e18) /* DS:6e18 */
-extern REC2C *g_6e1c; /* DS:6e1c */
-extern REC_41 *g_6e20; /* DS:6e20 */
-extern REC_7C *g_6e24; /* DS:6e24 */
+extern REC2C *bod_records; /* DS:6e1c */
+extern REC_41 *shp_records; /* DS:6e20 */
+extern REC_7C *pilots; /* DS:6e24 */
 #define g_6e28 DGROUP_AT(DWORD_u (*), 0x6e28) /* DS:6e28 */
 #define g_6e2c DGROUP_AT(int32_t_u (*), 0x6e2c) /* DS:6e2c */
 #define g_6e30 DGROUP_AT(RECT_u (*), 0x6e30) /* DS:6e30 */
@@ -1843,7 +1843,7 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_91c2 DGROUP_AT(char (*)[], 0x91c2) /* DS:91c2 */
 #define g_91d4 DGROUP_AT(char (*)[], 0x91d4) /* DS:91d4 */
 #define g_91e6 DGROUP_AT(char (*)[], 0x91e6) /* DS:91e6 */
-#define g_91f8 DGROUP_AT(int16_t_u (*), 0x91f8) /* DS:91f8 */
+#define wave_number DGROUP_AT(int16_t_u (*), 0x91f8) /* DS:91f8 */
 #define g_91fa DGROUP_AT(int16_t_u (*), 0x91fa) /* DS:91fa */
 #define g_91fc DGROUP_AT(int16_t_u (*), 0x91fc) /* DS:91fc */
 #define g_91fe DGROUP_AT(int16_t_u (*), 0x91fe) /* DS:91fe */
@@ -2220,7 +2220,7 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define games_dir DGROUP_AT(char (*)[], 0x96b8) /* DS:96b8 */
 #define dead_dir DGROUP_AT(char (*)[], 0x96c5) /* DS:96c5 */
 typedef REC_AD __attribute__((aligned(1))) REC_AD_u;
-#define g_96d2 DGROUP_AT(REC_AD_u (*)[], 0x96d2) /* DS:96d2 */
+#define ship_classes DGROUP_AT(REC_AD_u (*)[], 0x96d2) /* DS:96d2 */
 typedef struct {
         int16_t f_00;
         int16_t f_02;

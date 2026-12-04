@@ -50,9 +50,9 @@ REC_2E *g_6b04;
 REC_229 *g_6b08;
 REC_4B0 *g_6b0c;
 REC_6DA4 *g_6da4;
-REC2C *g_6e1c;
-REC_41 *g_6e20;
-REC_7C *g_6e24;
+REC2C *bod_records;
+REC_41 *shp_records;
+REC_7C *pilots;
 
 /* Near pointers into DGROUP, by DS offset of the pointer. */
 const NearPtrInit game_near_ptrs[] = {
