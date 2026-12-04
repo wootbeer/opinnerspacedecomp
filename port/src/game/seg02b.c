@@ -33,7 +33,6 @@ int16_t fn_02_1ac8(void)
 /* 2:1b96 */
 void fn_02_1b96(void)
 {
-    int16_t u;
     HPALETTE old;
 
     main_dc = GetDC(main_window);
@@ -54,7 +53,6 @@ void fn_02_1b96(void)
 /* 2:1c08 */
 void fn_02_1c08(void)
 {
-    char pad[18];
     HPALETTE pal;
     char buf[20];
     HWND hwnd;
@@ -100,8 +98,6 @@ void fn_02_1c08(void)
 /* 2:1d58 */
 void fn_02_1d58(void)
 {
-    int16_t u1;
-    int16_t u2;
 
     main_dc = GetDC(main_window);
     SelectClipRgn(main_dc, g_0012);

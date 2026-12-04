@@ -57,7 +57,6 @@ int16_t fn_14_4520(int16_t key, int16_t last)
 /* 14:3db6 */
 int16_t fn_14_3db6(void)
 {
-    int16_t u;
     HFILE fh;
     OFSTRUCT of;
     uint32_t len;
@@ -93,7 +92,6 @@ int16_t fn_14_3db6(void)
 /* 14:3eda */
 int16_t fn_14_3eda(void)
 {
-    int16_t u;
     HFILE fh;
     OFSTRUCT of;
     uint32_t len;
@@ -173,7 +171,7 @@ int16_t fn_14_40d8(int16_t n)
     u1 = 22 * g_6e1c[g_6e20[n].f_21].f_1d / max(g_6e20[n].f_01, 22);
     b = ((10 * g_6e20[n].f_01 - g_6e1c[g_6e20[n].f_21].f_1c)
          / g_6e1c[g_6e20[n].f_21].f_1b - u1) * 2;
-    c = g_1332[g_6e20[n].f_06];
+    c = g_1332[(int)g_6e20[n].f_06];
     if (!(g_6e20[n].f_09 & 4))
         a = (int16_t)(a * 3) / 4;
     if (g_6e20[n].f_09 & 8)
@@ -194,7 +192,6 @@ void fn_14_11a8(int16_t n)
 {
     int16_t slot, c, j, r, v, rec, u;
     char sel;
-    char buf[30];
     int16_t f2, f1;
 
     c = g_7090[n].f_04e;
@@ -245,7 +242,7 @@ void fn_14_11a8(int16_t n)
     if (u != -1)
         rec = g_6e24[u].f_00;
     else
-        rec = g_4ed8[g_7090[n].f_05e];
+        rec = g_4ed8[(int)g_7090[n].f_05e];
     if (g_95a6) {
         g_96d2[c].f_68 = g_6e1c[g_6e20[rec].f_21].f_1e - r / 2 - g_9156;
         g_96d2[c].f_6a = g_6e1c[g_6e20[rec].f_21].f_1f - r / 2;
@@ -255,7 +252,7 @@ void fn_14_11a8(int16_t n)
 done:
     g_7090[n].f_0ac = g_7090[n].f_0ad = 1;
     for (j = 0; j < g_7090[n].cnt; j++)
-        if (g_2f4c[g_7090[n].f_0b8[j]].f_12)
+        if (g_2f4c[(int)g_7090[n].f_0b8[j]].f_12)
             fn_10_533a(g_7090[n].f_0b8[j]);
 }
 
@@ -264,7 +261,7 @@ done:
 /* 14:421c */
 void fn_14_421c(int16_t n)
 {
-    int16_t s2, s1, j, i, m, u, flag, mx2, mx;
+    int16_t s2, s1, j, i, m, flag, mx2, mx;
     char b1, b2, k;
 
     k = g_7090[n].f_0d6;
@@ -273,8 +270,8 @@ void fn_14_421c(int16_t n)
             g_7090[n].f_062[i + 8] = fn_09_88ba(g_7090[n].f_062[i + 8]);
         for (j = 0; j < 5; j++)
             for (i = 0; i <= g_9316; i++)
-                if (g_6e24[k].f_17[j] == g_7090[i].f_0d6)
-                    g_6e24[k].f_08[j] = g_7090[n].f_062[i + 8];
+                if (g_6e24[(int)k].f_17[j] == g_7090[i].f_0d6)
+                    g_6e24[(int)k].f_08[j] = g_7090[n].f_062[i + 8];
         for (j = 0; j <= g_9316; j++) {
             b2 = b1 = 0;
             mx = mx2 = 0;
@@ -318,15 +315,15 @@ void fn_14_421c(int16_t n)
         if (flag) {
             for (i = 0; i <= g_9316; i++)
                 for (j = 0; j < 5; j++)
-                    if (g_6e24[k].f_08[j] < g_7090[n].f_062[i + 8]) {
+                    if (g_6e24[(int)k].f_08[j] < g_7090[n].f_062[i + 8]) {
                         for (m = 4; m > j; m--) {
-                            g_6e24[k].f_12[m] = g_6e24[k].f_12[m - 1];
-                            g_6e24[k].f_08[m] = g_6e24[k].f_08[m - 1];
-                            g_6e24[k].f_17[m] = g_6e24[k].f_17[m - 1];
+                            g_6e24[(int)k].f_12[m] = g_6e24[(int)k].f_12[m - 1];
+                            g_6e24[(int)k].f_08[m] = g_6e24[(int)k].f_08[m - 1];
+                            g_6e24[(int)k].f_17[m] = g_6e24[(int)k].f_17[m - 1];
                         }
-                        g_6e24[k].f_12[j] = g_7090[n].f_0ee[i];
-                        g_6e24[k].f_08[j] = g_7090[n].f_062[i + 8];
-                        g_6e24[k].f_17[j] = g_7090[i].f_0d6;
+                        g_6e24[(int)k].f_12[j] = g_7090[n].f_0ee[i];
+                        g_6e24[(int)k].f_08[j] = g_7090[n].f_062[i + 8];
+                        g_6e24[(int)k].f_17[j] = g_7090[i].f_0d6;
                         j = 5;
                     }
         }
@@ -385,8 +382,8 @@ void fn_14_0dd6(int16_t n, int16_t s, int16_t k0)
         }
         if (g_6e20[s].f_06) {
             g_6e24[k].f_1d = 2;
-            if (g_11aa == 0 && g_2f4c[g_6e20[s].f_06].f_3e != -1)
-                g_6e24[k].f_28[1] = g_2f4c[g_6e20[s].f_06].f_3e;
+            if (g_11aa == 0 && g_2f4c[(int)g_6e20[s].f_06].f_3e != -1)
+                g_6e24[k].f_28[1] = g_2f4c[(int)g_6e20[s].f_06].f_3e;
             else
                 g_6e24[k].f_28[1] = g_6e20[s].f_06;
             g_6e24[k].f_1e[1] = 20;
@@ -427,13 +424,13 @@ void fn_14_0dd6(int16_t n, int16_t s, int16_t k0)
 /* 14:1430 */
 void fn_14_1430(int16_t n)
 {
-    int16_t i, u1, t, j, c, g;
+    int16_t i, t, j, c, g;
 
     t = g_7090[n].f_0d6;
     if (t != -1)
         g = g_6e24[t].f_00;
     else
-        g = g_4ed8[g_7090[n].f_05e];
+        g = g_4ed8[(int)g_7090[n].f_05e];
     if (g_95aa - 1 < g) {
         g_6e24[t].f_00 = 0;
         g = g_6e24[t].f_00;
@@ -492,8 +489,8 @@ void fn_14_1430(int16_t n)
     if (t != -1) {
         g_7090[n].cnt = g_6e24[t].f_1d;
         for (j = 1; j < g_6e24[t].f_1d; j++) {
-            if (g_11aa == 0 && g_2f4c[g_6e24[t].f_28[j]].f_3e != -1)
-                g_6e24[t].f_28[j] = g_2f4c[g_6e24[t].f_28[j]].f_3e;
+            if (g_11aa == 0 && g_2f4c[(int)g_6e24[t].f_28[j]].f_3e != -1)
+                g_6e24[t].f_28[j] = g_2f4c[(int)g_6e24[t].f_28[j]].f_3e;
             g_7090[n].f_0b8[j] = g_6e24[t].f_28[j];
             g_7090[n].f_0ae[j] = g_6e24[t].f_1e[j];
         }
@@ -588,6 +585,7 @@ void fn_14_1430(int16_t n)
 void fn_14_1b84(int16_t n, int16_t c, int16_t t, int16_t g)
 {
     int16_t i;
+    (void)t;
 
     g_96d2[c].f_4e = 1;
     g_96d2[c].f_18 = g_6e20[g].f_07;
@@ -731,29 +729,20 @@ void fn_14_1b84(int16_t n, int16_t c, int16_t t, int16_t g)
 void fn_14_0000(int16_t arg)
 {
     /* Frame order matters; pad* are unused slots of the original frame. */
-    int16_t u4, i, j, m, u0c, n, u10, t;
-    int16_t pad14[3];
-    int16_t s1a, s1c, s1e;                  /* saved g_95b0, g_9316, g_9646 */
-    int16_t pad20[2];
+    int16_t i, j, m, n, t;
+    int16_t s1c;                  /* saved g_95b0, g_9316, g_9646 */
     int16_t w, d26;
     int16_t c28, c2a;
-    int16_t pad2c[3];
     int16_t c32;
     int16_t a42[8];                         /* old object still present */
-    int16_t pad44;
     int16_t a54[8];                         /* object needs a new sprite [inferred] */
-    int16_t pad56;
     int16_t f58;
     BITMAP bm;
-    int16_t pad76[8];
     int16_t a86[8];                         /* old f_0d4 per object */
     int16_t h;
-    int16_t pad8a[2];
     int16_t a9c[8];                         /* old f_04c (class) per object */
     int16_t s, t2;
-    int16_t pada2[2];
     int16_t k;
-    int16_t pada8;
     int16_t ab8[8], ac8[8], ad8[8], ae8[8]; /* old sprite DC, bitmap, old bitmap, palette */
     char buf[30];
 
@@ -783,15 +772,12 @@ void fn_14_0000(int16_t arg)
         g_9346 = -1;
     }
     if (arg == -1) {
-        u4 = 0;
         if (g_91f8 > 1) {
-            s1a = g_95b0;
             s1c = g_9316;
-            s1e = main_ship;
             for (i = 0; i <= g_931a; i++)
                 for (j = 0; j <= g_931a; j++) {
-                    t = (g_6e24[i].f_3c[j] * 10 - g_3824[g_6e24[i].f_64][g_6e24[i].f_64]) * 9 / 10;
-                    g_6e24[i].f_3c[j] = (t + g_3824[g_6e24[i].f_64][g_6e24[i].f_64]) / 10;
+                    t = (g_6e24[i].f_3c[j] * 10 - g_3824[(int)g_6e24[i].f_64][(int)g_6e24[i].f_64]) * 9 / 10;
+                    g_6e24[i].f_3c[j] = (t + g_3824[(int)g_6e24[i].f_64][(int)g_6e24[i].f_64]) / 10;
                 }
         } else
             s1c = 0;
@@ -801,8 +787,7 @@ void fn_14_0000(int16_t arg)
             if (session_helper_groups > g_9338)
                 session_helper_groups = g_9338;
         }
-        u10 = g_9338;
-        u0c = n = g_95b0 = 0;
+        n = g_95b0 = 0;
         c2a = c28 = 0;
         if (g_91f8 == 1)
             g_7090[0].f_0d6 = -1;
@@ -841,8 +826,8 @@ void fn_14_0000(int16_t arg)
             }
             if (g_6e20[s].f_06) {
                 g_6e24->f_1d = 2;
-                if (g_11aa == 0 && g_2f4c[g_6e20[s].f_06].f_3e != -1)
-                    g_6e24->f_28[1] = g_2f4c[g_6e20[s].f_06].f_3e;
+                if (g_11aa == 0 && g_2f4c[(int)g_6e20[s].f_06].f_3e != -1)
+                    g_6e24->f_28[1] = g_2f4c[(int)g_6e20[s].f_06].f_3e;
                 else
                     g_6e24->f_28[1] = g_6e20[s].f_06;
                 g_6e24->f_1e[1] = 20;
@@ -881,7 +866,7 @@ void fn_14_0000(int16_t arg)
                     if (g_0994 * 30 + g_0992 > g_932a)
                         break;
                     if (g_69f4[g_94a2].f_1c0[i] != -1)
-                        if (n < 6 && g_6e24[g_69f4[g_94a2].f_1c0[i]].f_78 < 5 && fn_14_455c(g_69f4[g_94a2].f_1c0[i])) {
+                        if (n < 6 && g_6e24[(int)g_69f4[g_94a2].f_1c0[i]].f_78 < 5 && fn_14_455c(g_69f4[g_94a2].f_1c0[i])) {
                         g_7090[n].f_0d6 = g_69f4[g_94a2].f_1c0[i];
                         if (g_92e4 == 0)
                             a54[n] = 0;
@@ -891,7 +876,7 @@ void fn_14_0000(int16_t arg)
                         for (j = 0; j < g_0994; j++)
                             if (g_4f1c[j] == g_7090[n].f_0d6
                                 || g_4f1c[j] == -g_6e24[g_7090[n].f_0d6].f_64
-                                || g_4f1c[j] == 100 && g_6e24[g_7090[n].f_0d6].f_64 == 3)
+                                || (g_4f1c[j] == 100 && g_6e24[g_7090[n].f_0d6].f_64 == 3))
                                 g_4f1c[j] = -120;
                         n++;
                         if (g_0994 * 30 + g_0992 + 40 > g_932a)
@@ -899,7 +884,7 @@ void fn_14_0000(int16_t arg)
                         }
                 }
     }
-    if ((c2a == 0 && session_helper_groups != 0 || g_932c != 0) && arg == -1
+    if (((c2a == 0 && session_helper_groups != 0) || g_932c != 0) && arg == -1
         && g_9320 != 6 && g_9320 != 7 && g_92e8 == 0) {
         g_9338 = n < g_9338 ? g_9338 : n;
         g_9338 = g_9338 > 7 ? 7 : g_9338;
@@ -931,7 +916,7 @@ void fn_14_0000(int16_t arg)
     if (g_9320 != 6 && g_9320 != 7 && g_92e8 == 0)
         if (c32 + n - 1 > g_9338)
             g_9338 = c32 + n - 1;
-    if (g_96d2[g_7090[main_ship].f_04e].f_38 != arg && arg <= 6 || arg == -1)
+    if ((g_96d2[g_7090[main_ship].f_04e].f_38 != arg && arg <= 6) || arg == -1)
         for (i = n; i <= g_9338; i++) {
             s = fn_14_2300(4, n);
             if (arg == -1)
@@ -945,7 +930,7 @@ void fn_14_0000(int16_t arg)
         goto done;
     if (g_92e8 == 0) {
         if (arg == -1 || arg == 20) {
-            if (g_9346 != -1 && fn_14_4520(g_9346, n) != -1 || arg == 20) {
+            if ((g_9346 != -1 && fn_14_4520(g_9346, n) != -1) || arg == 20) {
                 g_4ed8[0] = s = fn_14_2300(5, n);
                 g_7090[n].f_0d6 = -1;
                 g_7090[n].f_05e = 0;
@@ -958,7 +943,7 @@ void fn_14_0000(int16_t arg)
                 }
             }
         }
-        if (g_932c != 0 && arg == -1 && g_4ed8[0] <= 0 && g_0992 + 25 < g_932a
+        if ((g_932c != 0 && arg == -1 && g_4ed8[0] <= 0 && g_0992 + 25 < g_932a)
             || arg == 22) {
             g_4ed8[3] = g_4ed8[2] = s = fn_14_2300(2, n);
             g_7090[n].f_0d6 = -1;
@@ -1106,11 +1091,10 @@ done:
 /* 14:2300 */
 int16_t fn_14_2300(int16_t t, int16_t n)
 {
-    int16_t u4, k, res, i, uc, v, u10, r, best, bk, v18, lvl, c1c, c2, c0, c1, s24, s26, j;
+    int16_t k, i, v, u10, r, best, bk, v18, lvl, c2, c0, c1, s24, s26, j;
     char main[20], ship1[20], ship2[20];
 
     k = rand() % (g_95aa - 1);
-    res = -1;
     best = -1000;
     if (g_931c > g_931a)
         g_931c = 0;
@@ -1145,7 +1129,7 @@ int16_t fn_14_2300(int16_t t, int16_t n)
             best = 20000;
             break;
         } else if (t == 0 && lstrcmp(g_6e20[k].f_0a, main) == 0
-                   && (!g_90f8 || !g_8e5e || g_9320 != 6 && g_9320 != 7)) {
+                   && (!g_90f8 || !g_8e5e || (g_9320 != 6 && g_9320 != 7))) {
             bk = k;
             best = 20000;
             break;
@@ -1203,6 +1187,7 @@ int16_t fn_14_2300(int16_t t, int16_t n)
             case 1:
                 a6a = (int16_t)(a6a * 5) / 4;
                 a72 = (int16_t)(a72 * 5) / 4;
+                /* fall through */
             case 2:
                 r = rand() % 150 - (int16_t)abs32((int32_t)(int16_t)(a6a - a68) * 500 / a6a) + 500;
                 r += 400 - (int16_t)abs32((int32_t)(int16_t)(a72 - a74) * 400 / a72);
@@ -1268,6 +1253,7 @@ int16_t fn_14_2300(int16_t t, int16_t n)
                 a82 = (int16_t)(a82 * 6) / 4;
                 a74 = (int16_t)(a74 * 6) / 4;
                 L96 = L96 * 6 / 4;
+                /* fall through */
             case 2:
                 r = rand() % 150 - (int16_t)abs32((int32_t)(int16_t)(a82 - a86) * 300 / a82) + 300;
                 r += 200 - (int16_t)abs32((int32_t)(int16_t)(a74 - a72) * 200 / a74);
@@ -1320,7 +1306,7 @@ int16_t fn_14_2300(int16_t t, int16_t n)
                    && g_6e20[k].f_03 != 7) {
             lvl = fn_14_40d8(k);
             v = g_6e20[k].f_04[1];
-            v18 = g_3824[g_96d2[g_7090[main_ship].f_04e].f_38][g_6e20[k].f_03];
+            v18 = g_3824[g_96d2[g_7090[main_ship].f_04e].f_38][(int)g_6e20[k].f_03];
             r = 0;
             if (v == g_9332)
                 r = 75;
@@ -1336,7 +1322,6 @@ int16_t fn_14_2300(int16_t t, int16_t n)
                 r += 15;
             if (g_9332 > 2 && g_6e20[k].f_03 == 2)
                 r += 30;
-            c1c = 0;
             if ((g_6e20[k].f_03 == 3 || g_6e20[k].f_03 == 6 || g_6e20[k].f_03 == 1)
                 && g_9432 > 300)
                 r += g_9432 / 20 < 30 ? 30 : g_9432 / 20;
@@ -1354,8 +1339,8 @@ int16_t fn_14_2300(int16_t t, int16_t n)
                 }
             r += 40 - (int16_t)((int32_t)(int16_t)(s26 + 85) * s24 / (int16_t)(s26 + 1));
             for (j = 0; j < g_0994; j++)
-                if (g_4f1c[j] <= 0 && g_4f1c[j] == -g_6e20[k].f_03
-                    || g_4f1c[j] == -100 && g_6e20[k].f_03 == 3) {
+                if ((g_4f1c[j] <= 0 && g_4f1c[j] == -g_6e20[k].f_03)
+                    || (g_4f1c[j] == -100 && g_6e20[k].f_03 == 3)) {
                     r += 2000;
                     g_4f1c[j] = -120;
                 }
@@ -1413,9 +1398,8 @@ int16_t fn_14_2300(int16_t t, int16_t n)
 /* 14:3274 */
 int16_t fn_14_3274(int16_t t, int16_t n)
 {
-    int16_t u4, k, u8, m, uc, ue, u10, r, best, bk, v18, lvl, c2, c0, c1, s22, s24, j;
+    int16_t k, m, uc, ue, u10, r, best, bk, v18, lvl, c2, c0, c1, s22, s24, j;
     int32_t L2a, L2e, L32;
-    int16_t u34;
     int16_t a36, a38, u3a, u3c, me, a40, a42;
     int32_t L46;                           /* never read; see below */
 
@@ -1460,6 +1444,7 @@ int16_t fn_14_3274(int16_t t, int16_t n)
             case 1:
                 a38 = (int16_t)(a38 * 5) / 4;
                 a40 = (int16_t)(a40 * 5) / 4;
+                /* fall through */
             case 2:
                 r = rand() % 150 - (int16_t)abs32((int32_t)(int16_t)(a38 - a36) * 500 / a38) + 450;
                 r += 350 - (int16_t)abs32((int32_t)(int16_t)(a40 - a42) * 400 / a40);
@@ -1527,7 +1512,7 @@ int16_t fn_14_3274(int16_t t, int16_t n)
                    && g_6e24[k].f_64 != 7) {
             lvl = g_6e24[k].f_76;
             v18 = g_6e24[k].f_3c[g_931c] * 10
-                + g_3824[g_96d2[g_7090[main_ship].f_04e].f_38][g_6e24[k].f_64];
+                + g_3824[g_96d2[g_7090[main_ship].f_04e].f_38][(int)g_6e24[k].f_64];
             r = -10;
             ue = g_6e20[g_6e24[k].f_00].f_04[1];
             if (ue == g_9332)
@@ -1565,8 +1550,8 @@ int16_t fn_14_3274(int16_t t, int16_t n)
             }
             r += (int16_t)(L32 / 10 > 60 ? 60 : L32 / 10) + fn_09_88ba(g_6e24[k].f_3c[g_931c]);
             for (j = 0; j < g_0994; j++)
-                if (g_4f1c[j] <= 0 && g_4f1c[j] == -g_6e24[k].f_64
-                    || g_4f1c[j] == -100 && g_6e24[k].f_64 == 3
+                if ((g_4f1c[j] <= 0 && g_4f1c[j] == -g_6e24[k].f_64)
+                    || (g_4f1c[j] == -100 && g_6e24[k].f_64 == 3)
                     || g_4f1c[j] == k) {
                     r += 2000;
                     g_4f1c[j] = -120;

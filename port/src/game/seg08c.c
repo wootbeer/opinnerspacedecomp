@@ -10,7 +10,7 @@
 void fn_08_9028(int16_t i, int16_t a, int16_t kind, int16_t idx)
 {
     if (g_52ec[i].f_18.a == 0xe && (g_52ec[i].f_12 == 0xf
-        || kind == 0xe && g_52ec[i].f_18.b == idx))
+        || (kind == 0xe && g_52ec[i].f_18.b == idx)))
         return;
     if (g_52ec[i].f_18.a == kind && g_52ec[i].f_18.b == idx)
         return;
@@ -40,7 +40,6 @@ void fn_08_90fa(int16_t i)
     int16_t d;
     int16_t dx;
     int16_t dy;
-    POINT pt;
 
     if (g_91f8 < 4 || g_9334 < 5 || g_52ec[i].f_1c.a == 12)
         return;
@@ -51,10 +50,7 @@ void fn_08_90fa(int16_t i)
                 fn_08_0764(k, j);
             }
             if (g_7090[g_52ec[i].f_1c.b].f_0e8) {
-                pt.x = g_7090[g_52ec[i].f_1c.b].f_14a.x;
-                pt.y = g_7090[g_52ec[i].f_1c.b].f_14a.y;
             } else {
-                pt = object_records[g_52ec[i].f_1c.a][g_52ec[i].f_1c.b].f_04;
             }
             d = fn_08_285a(&dx, &dy, object_records[2][i].f_04,
                            object_records[g_52ec[i].f_1c.a][g_52ec[i].f_1c.b].f_04);
@@ -84,6 +80,7 @@ void fn_08_92a0(int16_t type, int16_t idx)
 {
     int16_t k;
     int16_t j;
+    (void)type;
 
     object_records[2][idx].f_18 = 1;
     fn_10_754a(0x16, 2, idx, 1);
@@ -135,6 +132,7 @@ void fn_08_92a0(int16_t type, int16_t idx)
 /* 8:95f2 */
 int16_t fn_08_95f2(int16_t unused, int16_t i, int16_t v)
 {
+    (void)unused;
     if (v > 0)
         v = v < 0x3c ? 0x3c : v;
     else
@@ -156,7 +154,6 @@ void fn_08_9464(void)
 {
     int16_t i;
     int16_t j;
-    int16_t unused;
 
     if (g_92e8 != 0 || g_1048 == 0)
         return;
@@ -168,7 +165,7 @@ void fn_08_9464(void)
                     VIEW(union {
         int32_t l;
         POINT p;
-    }, g_52ec[j].f_00.l, 0).l = 0xff10ffd0L;
+    }, g_52ec[j].f_00.l, 0).l = (int32_t)0xff10ffd0L;
                     object_records[2][j].f_0c = 0x46;
                     object_records[2][j].f_0e = -0x82;
                     object_records[2][j].f_18 = 0;
@@ -246,9 +243,9 @@ void fn_08_99ce(int16_t a, int16_t b, int16_t kind, int16_t idx)
         if (object_records[2][i].f_18 == 0 && (kind == 0xe || kind == 2)) {
             x = idx;
             k = kind;
-            if ((k == 0xe || k == 2 && g_52ec[x].f_12 == 0xf
+            if ((k == 0xe || (k == 2 && g_52ec[x].f_12 == 0xf
                  && !(g_52ec[x].f_18.a == g_52ec[i].f_18.a
-                      && g_52ec[x].f_18.b == g_52ec[i].f_18.b))
+                      && g_52ec[x].f_18.b == g_52ec[i].f_18.b)))
                 && g_52ec[i].f_18.a == a && g_52ec[i].f_18.b == b
                 && !(g_52ec[i].f_18.a == k && g_52ec[i].f_18.b == x)
                 && g_52ec[i].f_12 != 0xf) {
@@ -355,7 +352,6 @@ void fn_08_8256(void)
     int16_t d;
     int16_t t;
     int16_t q;
-    int16_t sy;
     int16_t sx;
     int16_t h;
     int16_t w;
@@ -384,10 +380,10 @@ void fn_08_8256(void)
             g_0b6c = -g_0b6c;
     }
     for (j = 0; j < g_9406[2]; j++) {
-        if (g_52ec[j].f_18.a == 14 && g_52ec[j].f_18.b == main_ship || g_6e38[0].f_1a.b == 2 && j == g_6e38[0].f_1a.a)
+        if ((g_52ec[j].f_18.a == 14 && g_52ec[j].f_18.b == main_ship) || (g_6e38[0].f_1a.b == 2 && j == g_6e38[0].f_1a.a))
             if (now_ms - 2000 > g_1870)
                 g_1870 = now_ms;
-        if (object_records[2][j].f_1a && g_52ec[j].f_12 != 15 && g_52ec[j].f_20 < now_ms)
+        if (object_records[2][j].f_1a && g_52ec[j].f_12 != 15 && (uint32_t)g_52ec[j].f_20 < now_ms)
             object_records[2][j].f_28 = fn_08_19b0(object_records[2][j].f_0c, object_records[2][j].f_0e);
         flag = 1;
         if (object_records[2][j].f_18)
@@ -401,7 +397,7 @@ void fn_08_8256(void)
                 g_52ec[j].f_1c.a = 12;
                 g_52ec[j].f_1c.b = 1;
             }
-            if (g_9452 && g_52ec[j].f_20 < now_ms) {
+            if (g_9452 && (uint32_t)g_52ec[j].f_20 < now_ms) {
                 if (g_52ec[j].f_1c.a == 14 && g_7090[g_52ec[j].f_1c.b].f_0e8) {
                     pt.x = g_7090[g_52ec[j].f_1c.b].f_14a.x;
                     pt.y = g_7090[g_52ec[j].f_1c.b].f_14a.y;
@@ -430,13 +426,12 @@ void fn_08_8256(void)
                     if (object_records[2][j].f_0e < -70)
                         object_records[2][j].f_0e = -70;
                 }
-            } else if (g_52ec[j].f_20 > now_ms) {
+            } else if ((uint32_t)g_52ec[j].f_20 > now_ms) {
                 object_records[2][j].f_28++;
                 if (object_records[2][j].f_28 > 15)
                     object_records[2][j].f_28 = 0;
             }
             if (object_records[2][j].f_1a) {
-                sy = 0;
                 old = SelectObject(main_dc, g_576c[g_52ec[j].f_12 + g_0b6a]);
                 object_records[2][j].f_10 = object_records[2][j].f_28 * (w + h) + w;
                 object_records[2][j].f_12 = g_52ec[j].f_14 * (w + h) + w;
@@ -518,7 +513,6 @@ void fn_08_8256(void)
                 old = SelectObject(main_dc, g_576c[g_52ec[j].f_12 + g_0b6a]);
                 sx = object_records[2][j].f_28 * (w + h);
                 object_records[2][j].f_10 = sx + w;
-                sy = 0;
                 object_records[2][j].f_12 = g_52ec[j].f_14 * (w + h) + w;
                 fn_08_0b76((char)j | 0x200, 3, g_39e8[0], 1);
                 SelectObject(main_dc, old);
@@ -531,7 +525,7 @@ void fn_08_8256(void)
         int32_t l;
         POINT p;
     }, g_52ec[j].f_00.l, 0).p.y;
-            if ((g_1874 == 0 || object_records[2][j].f_1a) && g_52ec[j].f_20 < now_ms) {
+            if ((g_1874 == 0 || object_records[2][j].f_1a) && (uint32_t)g_52ec[j].f_20 < now_ms) {
                 pp.x = VIEW(union {
         int32_t l;
         POINT p;
@@ -585,20 +579,20 @@ void fn_08_8256(void)
                     object_records[2][j].f_0c = -120;
                 if (object_records[2][j].f_0e < -120)
                     object_records[2][j].f_0e = -120;
-            } else if (g_52ec[j].f_20 > now_ms) {
+            } else if ((uint32_t)g_52ec[j].f_20 > now_ms) {
                 object_records[2][j].f_28++;
                 if (object_records[2][j].f_28 > 15)
                     object_records[2][j].f_28 = 0;
             }
             fn_08_1b54((char)j | 0x200, 1);
-            if (VIEW(union {
+            if ((VIEW(union {
         int32_t l;
         POINT p;
-    }, g_52ec[j].f_00.l, 0).p.x < 0 && object_records[2][j].f_0c < 0
-                || VIEW(union {
+    }, g_52ec[j].f_00.l, 0).p.x < 0 && object_records[2][j].f_0c < 0)
+                || (VIEW(union {
         int32_t l;
         POINT p;
-    }, g_52ec[j].f_00.l, 0).p.x > 0 && object_records[2][j].f_0c > 0)
+    }, g_52ec[j].f_00.l, 0).p.x > 0 && object_records[2][j].f_0c > 0))
                 g_52ec[j].f_0e = 100;
             else
                 g_52ec[j].f_0e = 50;

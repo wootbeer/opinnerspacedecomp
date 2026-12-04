@@ -64,7 +64,6 @@ void fn_06_1d9a(void)
 {
     char str[100];
     char buf[80];
-    char unused[46];
 
     fn_10_7480(-1, 1);
     LoadString(lang_module, 0x85d, str, 100);
@@ -81,7 +80,6 @@ void fn_06_1d9a(void)
 /* 6:1e68 */
 void fn_06_1e68(int16_t start)
 {
-    int16_t x;
     char buf[100];
     int16_t r;
 
@@ -92,9 +90,8 @@ void fn_06_1e68(int16_t start)
         g_1c34 = now_ms + 600;
         if (!fn_06_301a()) {
             if (g_94b6 > g_94b4) {
-                x = 0;
                 if ((r = fn_06_5260(buf)) == 1)
-                    x = fn_06_4f46();
+                    fn_06_4f46();
                 g_94b4++;
                 SendMessage(GetDlgItem(g_0d1e, 0x65), 0x407, g_94b4, 0L);
                 fn_06_5318();
@@ -367,8 +364,6 @@ int16_t fn_06_301a(void)
 /* 6:4118 */
 void fn_06_4118(char *s, int16_t a, int16_t b, int16_t c)
 {
-    int16_t unused1;
-    int16_t unused2;
     int16_t n;
 
     lstrcat(s, "0");
@@ -473,14 +468,13 @@ int16_t fn_06_420a(char *dir, char *mask)
     int16_t flag;
     char path[120];
     char line[100];
-    char unused[130];
 
     flag = 0;
     lstrcpy(path, dir);
     if (!path[0] || path[lstrlen(path) - 1] != '\\')
         lstrcat(path, "\\");
     lstrcat(path, mask);
-    r = _dos_findfirst(path, 0, &ft);
+    r = _dos_findfirst(path, 0, (struct _find_t *)&ft);
     if (r)
         return 0;
     n = 1;
@@ -491,7 +485,7 @@ int16_t fn_06_420a(char *dir, char *mask)
     lstrcat(line, "0");
     line[lstrlen(line) - 1] += flag;
     SendMessage(GetDlgItem(g_0d1e, 0x6b), LB_ADDSTRING, 0, (LPARAM)(LPSTR)line);
-    while (_dos_findnext(&ft) == 0) {
+    while (_dos_findnext((struct _find_t *)&ft) == 0) {
         n++;
         fn_06_4368(dir, ft.name);
         lstrcpy(line, "");
@@ -567,7 +561,7 @@ int16_t fn_06_4190(char *dir)
     if (!path[0] || path[lstrlen(path) - 1] != '\\')
         lstrcat(path, "\\");
     lstrcat(path, "*.exe");
-    r = _dos_findfirst(path, 0, &ft);
+    r = _dos_findfirst(path, 0, (struct _find_t *)&ft);
     if (r)
         return 0;
     return 1;
@@ -600,21 +594,20 @@ int16_t fn_06_45be(char *dir)
 int16_t fn_06_4650(char *dir)
 {
     struct find_t ft;
-    int16_t r;
     char path[120];
 
     if (dir[lstrlen(dir) - 1] != '\\')
         lstrcat(dir, "\\");
     lstrcpy(path, dir);
     lstrcat(path, "*.*");
-    r = _dos_findfirst(path, _A_RDONLY | _A_SYSTEM | _A_SUBDIR, &ft);
+    _dos_findfirst(path, _A_RDONLY | _A_SYSTEM | _A_SUBDIR, (struct _find_t *)&ft);
     if ((ft.attrib & _A_SUBDIR) && ft.name[0] != '.') {
         lstrcpy(path, dir);
         lstrcat(path, ft.name);
         if (fn_06_4190(path))
             return 1;
     }
-    while (_dos_findnext(&ft) == 0) {
+    while (_dos_findnext((struct _find_t *)&ft) == 0) {
         if ((ft.attrib & _A_SUBDIR) && ft.name[0] != '.') {
             lstrcpy(path, dir);
             lstrcat(path, ft.name);
@@ -630,7 +623,6 @@ int16_t fn_06_4650(char *dir)
 int16_t fn_06_4748(char *dir)
 {
     struct find_t ft;
-    int16_t unused;
     int16_t r;
     char path[120];
 
@@ -638,10 +630,10 @@ int16_t fn_06_4748(char *dir)
     if (!path[0] || path[lstrlen(path) - 1] != '\\')
         lstrcat(path, "\\");
     lstrcat(path, "*.*");
-    r = _dos_findfirst(path, _A_RDONLY | _A_SYSTEM | _A_SUBDIR, &ft);
+    r = _dos_findfirst(path, _A_RDONLY | _A_SYSTEM | _A_SUBDIR, (struct _find_t *)&ft);
     if (r == 0 && (ft.attrib & _A_SUBDIR) && ft.name[0] != '.')
         return 1;
-    while (_dos_findnext(&ft) == 0) {
+    while (_dos_findnext((struct _find_t *)&ft) == 0) {
         if ((ft.attrib & _A_SUBDIR) && ft.name[0] != '.')
             return 1;
     }
@@ -718,9 +710,7 @@ void fn_06_49c0(DRAWITEMSTRUCT *dis)
     RECT rc2;
     HBRUSH brush;
     HGDIOBJ oldfont;
-    int16_t unused1;
     HDC memdc;
-    int16_t unused2;
     HGDIOBJ oldbmp;
     char buf[80];
     COLORREF oldcolor;
@@ -840,7 +830,6 @@ void fn_06_47e8(DRAWITEMSTRUCT *dis)
     HDC memdc;
     HGDIOBJ oldbmp;
     char buf[80];
-    int16_t unused;
     int16_t kind;
     COLORREF oldcolor;
 
@@ -942,7 +931,6 @@ void fn_06_511c(void)
     int16_t sel;
     int16_t depth;
     int16_t d;
-    int16_t unused1;
     int16_t count;
     char buf[114];
     HWND hwnd;
@@ -975,7 +963,6 @@ int16_t fn_06_4f46(void)
 {
     int16_t sel;
     int16_t depth;
-    int16_t r;
     int16_t a;
     int16_t b;
     int16_t old;
@@ -995,7 +982,7 @@ int16_t fn_06_4f46(void)
     sel++;
     lstrcpy(buf, g_6990);
     lstrcat(buf, "*.*");
-    r = _dos_findfirst(buf, _A_RDONLY | _A_SYSTEM | _A_SUBDIR, &g_69f8);
+    _dos_findfirst(buf, _A_RDONLY | _A_SYSTEM | _A_SUBDIR, (struct _find_t *)&g_69f8);
     do {
         if ((g_69f8.attrib & _A_SUBDIR) && g_69f8.name[0] != '.') {
             lstrcpy(buf, g_6990);
@@ -1011,7 +998,7 @@ int16_t fn_06_4f46(void)
                 g_94b6++;
             }
         }
-    } while (_dos_findnext(&g_69f8) == 0);
+    } while (_dos_findnext((struct _find_t *)&g_69f8) == 0);
     SendMessage(hwnd, WM_SETREDRAW, 1, 0L);
     if (old < g_94b6)
         return 1;
@@ -1053,12 +1040,11 @@ void fn_06_5318(void)
     int16_t sel;
     int16_t depth;
     int16_t dd;
-    int16_t r;
     int16_t found;
 
     SendMessage(GetDlgItem(g_0d1e, 0x6b), WM_SETREDRAW, 0, 0L);
     SendMessage(GetDlgItem(g_0d1e, 0x6b), LB_RESETCONTENT, 0, (LPARAM)(LPSTR)"");
-    r = fn_06_5260(path);
+    fn_06_5260(path);
     sel = (int16_t)SendMessage(GetDlgItem(g_0d1e, 0x65), LB_GETCURSEL, 0, 0L);
     SendMessage(GetDlgItem(g_0d1e, 0x65), LB_GETTEXT, sel, (LPARAM)(LPSTR)buf);
     depth = buf[lstrlen(buf) - 3] - '0';
@@ -1254,15 +1240,12 @@ LRESULT fn_06_1f22(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     PAINTSTRUCT ps;
     HDC hdc;
-    int16_t u26;
     int16_t y;
-    RECT u2a;
     RECT rc;
     DRAWITEMSTRUCT *dis;
     UINT cmd;
     int16_t r;
     MINMAXINFO *mm;
-    char u46[120];
     TEXTMETRIC tm;
     HDC dc;
     HGDIOBJ oldfont;
@@ -1396,10 +1379,8 @@ LRESULT fn_06_1f22(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 /* 6:23d4 */
 void fn_06_23d4(void)
 {
-    int16_t u4;
     int16_t h;
     int16_t sel;
-    int16_t ua;
     RECT rc;
     HWND hwnd;
     HDC hdc;
@@ -1561,7 +1542,6 @@ void fn_06_37ca(void)
     int16_t i;
     int16_t j;
     int16_t n;
-    int16_t r;
     int16_t a;
     int16_t b;
     int16_t cnt;
@@ -1570,7 +1550,6 @@ void fn_06_37ca(void)
     char s[110];
     HWND list;
     int16_t found;
-    int16_t unused;
 
     g_0950 = g_094e = 0;
     g_94bc = GetPrivateProfileInt(app_name, "Tree", 0, ini_name);
@@ -1601,7 +1580,7 @@ void fn_06_37ca(void)
     g_94b6++;
     lstrcpy(buf, g_0d18);
     lstrcat(buf, "*.*");
-    r = _dos_findfirst(buf, _A_RDONLY | _A_SYSTEM | _A_SUBDIR, &g_69f8);
+    _dos_findfirst(buf, _A_RDONLY | _A_SYSTEM | _A_SUBDIR, (struct _find_t *)&g_69f8);
     do {
         if ((g_69f8.attrib & _A_SUBDIR) && g_69f8.name[0] != '.') {
             lstrcpy(buf, g_0d18);
@@ -1618,7 +1597,7 @@ void fn_06_37ca(void)
                 g_94b6++;
             }
         }
-    } while (!_dos_findnext(&g_69f8));
+    } while (!_dos_findnext((struct _find_t *)&g_69f8));
     LoadString(lang_module, 0x2f8, buf, 40);
     b = a = 0;
     if (g_920c != -1 && g_920c != 2)

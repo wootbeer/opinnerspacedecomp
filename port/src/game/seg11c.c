@@ -46,9 +46,10 @@ void fn_11_7798(int16_t code, uint16_t pos)
 /* 11:6b64 */
 void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
 {
-    int16_t u4, u6;
+    int16_t u4;
     OBJREF ref;
-    int16_t ua, uc, ue, i, u12, u14, found, pause, alt, ctrl, u1e;
+    int16_t i, found, pause, alt, ctrl;
+    (void)lparam;
 
     if (msg == WM_KEYUP && (wparam == VK_ESCAPE || (wparam == 'R' && !flow_interactive))) {
         if (g_9320 == 6 && !g_9eb5 && g_9eb4 && g_38c8[1] != ':'
@@ -59,7 +60,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             for (i = g_9318 * 2; i < g_9318 * 2 + g_9ea2 + g_9ea4; i++)
                 fn_12_3e98(i);
             for (i = 0; i <= g_9316; i++) {
-                g_7090[i].f_148 = 0xfe;
+                g_7090[i].f_148 = (char)0xfe;
                 VIEW(int32_t_u, g_7090[i].f_032.a, 0) = 12;
                 g_7090[i].f_03a = g_7090[i].f_036 = 2;
                 object_records[14][i].f_51 = 1;

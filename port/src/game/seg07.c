@@ -7,11 +7,11 @@ int16_t fn_07_233c(int16_t unused, int16_t n, int16_t amount)
 {
     int16_t size;
     int16_t gap;
-    int16_t u;
     int16_t q;
     HDC memdc;
     HGDIOBJ old;
     HBITMAP bmp;
+    (void)unused;
 
     if (g_57a8[n].f_00 == 0 && object_records[0][n].f_2f != -100 && object_records[0][n].f_2f != -2) {
         object_records[0][n].f_1e = min((int16_t)(amount * 3 + object_records[0][n].f_1e), 211);
@@ -98,6 +98,7 @@ int16_t fn_07_2652(int16_t type, int16_t idx, int16_t amount)
 /* 7:26c4 */
 void fn_07_26c4(int16_t unused, int16_t n)
 {
+    (void)unused;
     object_records[0][n].f_1e = -1;
     g_69f4[g_94a2].f_1d2[n] = object_records[0][n].f_1e;
     fn_10_754a(0x1f, 0, n, 1);
@@ -113,10 +114,8 @@ void fn_07_26c4(int16_t unused, int16_t n)
 /* 7:2e02 */
 void fn_07_2e02(int16_t type, int16_t idx)
 {
-    int16_t u;
     int16_t i;
     int16_t j;
-    int16_t u2;
 
     if (object_records[type][idx].f_18 == 0) {
         object_records[type][idx].f_18 = 1;
@@ -194,12 +193,9 @@ void fn_07_3294(int16_t n)
 void fn_07_309c(void)
 {
     int16_t i;
-    int16_t u1;
     int16_t r;
-    int16_t u2;
     int16_t size;
     int16_t gap;
-    int16_t u3[6];
     int16_t flag;
     HDC dc;
 
@@ -260,10 +256,8 @@ void fn_07_309c(void)
 void fn_07_32d0(void)
 {
     int16_t i;
-    int16_t u1;
     int16_t r;
     int16_t size;
-    int16_t u2[6];
     HGDIOBJ old;
 
     size = (6 << g_9156) >> 1;
@@ -306,7 +300,6 @@ void fn_07_342e(int16_t n, int16_t type, int16_t idx)
     int16_t i;
     int16_t j;
     int16_t u;
-    int16_t u2;
 
     u = object_records[type][idx].f_22 / 5;
     for (i = 0; i < 5; i++)
@@ -363,7 +356,6 @@ void fn_07_375a(void)
     int16_t j;
     int16_t t;
     int16_t k;                      /* kept in a register, never stored */
-    int16_t u2;
     int16_t n;
     int16_t m;
 
@@ -466,10 +458,8 @@ void fn_07_3bae(void)
     int16_t i;
     int16_t r;
     int16_t k;
-    int16_t u[10];
     HGDIOBJ old;
     int16_t flag;
-    int16_t u2[2];
     int16_t d;
 
     for (i = 0; i < g_9406[g_934a]; i++) {
@@ -480,7 +470,7 @@ void fn_07_3bae(void)
                         k = 0x24;
                     else
                         k = 6;
-                    old = SelectObject(main_dc, g_3b74[object_records[g_934a][i].f_2f]);
+                    old = SelectObject(main_dc, g_3b74[(int)object_records[g_934a][i].f_2f]);
                     flag = 1;
                     if (object_records[g_934a][i].f_6a < now_ms) {
                         object_records[g_934a][i].f_2f--;
@@ -500,8 +490,8 @@ void fn_07_3bae(void)
                 }
                 if (!subgame_active && object_records[g_934a][i].f_22 < (30 << g_9156 >> 1))
                     k += 2;
-                if (subgame_active && (g_9156 == 0 && object_records[g_934a][i].f_22 < 12
-                               || g_9156 == 1 && object_records[g_934a][i].f_22 < 30))
+                if (subgame_active && ((g_9156 == 0 && object_records[g_934a][i].f_22 < 12)
+                               || (g_9156 == 1 && object_records[g_934a][i].f_22 < 30)))
                     k += 2;
                 fn_08_1d54((OBJREF){i, g_934a}, 0x28);
                 fn_08_1b54((char)i | g_934a << 8, 1);
@@ -674,7 +664,7 @@ void fn_07_5ae8(int16_t a, int16_t b)
     } else {
         g_69f4[g_94a2].f_14e++;
         if (g_57a8[a].f_0a == g_9324)
-            g_7090[g_57a8[a].f_0b].f_0d0++;
+            g_7090[(int)g_57a8[a].f_0b].f_0d0++;
         g_945e++;
     }
     if (g_91fc == 0 && g_69f4[g_94a2].f_1d0 != 1)
@@ -709,6 +699,7 @@ void fn_07_5d6a(int16_t a, int16_t b, int16_t unused, int16_t c, int16_t d)
 {
     int16_t i;
     int16_t pct;
+    (void)unused;
 
     switch (g_9208) {
     case 0:
@@ -776,10 +767,10 @@ void fn_07_5e04(void)
                             g_58bc[i].a.x - (off << g_9156 >> 1) + w,
                             g_58bc[i].a.y - (off << g_9156 >> 1) + w);
                     for (j = 0; j < g_9146; j++) {
-                        SetRect(&r1, object_records[g_507c[j]][g_50e0[j]].f_00.x,
-                                object_records[g_507c[j]][g_50e0[j]].f_00.y,
-                                object_records[g_507c[j]][g_50e0[j]].f_22 + object_records[g_507c[j]][g_50e0[j]].f_00.x,
-                                object_records[g_507c[j]][g_50e0[j]].f_22 + object_records[g_507c[j]][g_50e0[j]].f_00.y);
+                        SetRect(&r1, object_records[(int)g_507c[j]][(int)g_50e0[j]].f_00.x,
+                                object_records[(int)g_507c[j]][(int)g_50e0[j]].f_00.y,
+                                object_records[(int)g_507c[j]][(int)g_50e0[j]].f_22 + object_records[(int)g_507c[j]][(int)g_50e0[j]].f_00.x,
+                                object_records[(int)g_507c[j]][(int)g_50e0[j]].f_22 + object_records[(int)g_507c[j]][(int)g_50e0[j]].f_00.y);
                         if (IntersectRect(&r2, &r3, &r1))
                             flag = 0;
                     }
@@ -860,6 +851,7 @@ LONG fn_07_6184(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             break;
         case SC_CLOSE:
             g_8f72 = 0;
+            /* fall through */
         default:
             return DefWindowProc(hwnd, msg, wp, lp);
         }
@@ -941,7 +933,6 @@ void fn_07_641a(void)
 int16_t fn_07_64ac(HDC dc, int16_t a, int16_t idx)
 {
     int16_t i;
-    int16_t u1, u2;
     int16_t release;
     HPALETTE old;
 
@@ -1001,8 +992,6 @@ void fn_07_63f2(void)
 /* 7:5b68 */
 void fn_07_5b68(int16_t type, int16_t idx, int16_t flag)
 {
-    int16_t u1;
-    int16_t u2;
     int16_t i;
     int16_t r;
     int16_t chance;
@@ -1203,10 +1192,10 @@ void fn_07_4d86(int16_t n)
 
     size = object_records[0]->f_22;
     gap = object_records[0]->f_24;
-    a = (rand() % 12 + 10 << g_9156) >> 1;
-    b = (rand() % 12 + 10 << g_9156) >> 1;
+    a = ((rand() % 12 + 10) << g_9156) >> 1;
+    b = ((rand() % 12 + 10) << g_9156) >> 1;
     c = rand() % 10 << g_9156;
-    d = (rand() % 10 + 22 << g_9156) >> 1;
+    d = ((rand() % 10 + 22) << g_9156) >> 1;
     w = 2 << g_9156 >> 1;
     if (g_57a8[n].f_02 == 0) {
         BitBlt(g_3a02, (size + gap) * n + gap + a, gap, w, size,
@@ -1244,9 +1233,6 @@ void fn_07_4a38(int16_t type, int16_t idx, int16_t n)
 {
     int16_t i;
     int16_t k;                      /* kept in ax, never stored */
-    int16_t u2;
-    int16_t u3;
-    int16_t u4;
 
     if (type == g_9324 && g_96d2[g_7090[idx].f_04e].f_42 && !g_7090[idx].f_0ea
         && !object_records[0][n].f_51)
@@ -1320,6 +1306,7 @@ int16_t fn_07_570a(int16_t type, int16_t idx, int16_t amount)
     int16_t n;
     int16_t j;
     int16_t found;
+    (void)amount;
 
     if (g_5a4c[idx].f_12 == 0 && object_records[type][idx].f_44 == 200) {
         n = -1;
@@ -1508,7 +1495,6 @@ void fn_07_40c4(void)
     int16_t e;
     int16_t t;
     int16_t dci;
-    int16_t unused[9];      /* frame filler */
 
     for (n = 0; n < g_9406[g_9328]; n++) {
         if (g_5a4c[n].f_00 > -1) {

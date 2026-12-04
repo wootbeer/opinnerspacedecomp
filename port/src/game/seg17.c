@@ -48,14 +48,12 @@ void fn_17_8e60(int16_t i, LPSTR buf)
 {
     char tmp[20];
     int16_t a;
-    int16_t b;
     int16_t c;
 
     if (g_7090[i].f_0d6 >= 0) {
         lstrcpy(buf, g_6e24[g_7090[i].f_0d6].f_65);
     } else {
         a = g_7090[i].f_05e;
-        b = i;
         LoadString(lang_module, 0x314, buf, 40);
         c = (int16_t)((i * 2 + 3) * (a + 2) * (i + 6) * (i + 7) * 2) / (int16_t)(a + 3) + 956;
         fn_06_0f1a(c, tmp);
@@ -93,7 +91,6 @@ void fn_17_14fc(void)
 /* 17:7614 */
 void fn_17_7614(int16_t i)
 {
-    int16_t unused;
     int16_t id;
 
     if (g_4ed4[i] == 11)
@@ -106,19 +103,18 @@ void fn_17_7614(int16_t i)
         id = 0x821;
     format_string(g_6078, 0xbd1, 1, g_4d90[g_4ed4[i]].f_12 + 10000, g_4d90[g_4ed4[i]].f_02,
                0x819, 0x818, g_4d90[g_4ed4[i]].f_03 <= 0, g_4d90[g_4ed4[i]].f_03 > 0,
-               g_4d90[g_4ed4[i]].f_03 == 1, g_2f4c[g_4d90[g_4ed4[i]].f_03].f_08, 0x81d,
+               g_4d90[g_4ed4[i]].f_03 == 1, g_2f4c[(int)g_4d90[g_4ed4[i]].f_03].f_08, 0x81d,
                g_4d90[g_4ed4[i]].f_12 + 10000, id);
 }
 
 /* 17:108c */
 int16_t fn_17_108c(int16_t reset)
 {
-    int16_t unused;
 
     if (reset)
         g_1890 = 0;
     if (g_1890) {
-        if (g_1890 < now_ms)
+        if ((uint32_t)g_1890 < now_ms)
             return 1;
         return 0;
     }
@@ -151,12 +147,11 @@ int16_t fn_17_108c(int16_t reset)
 /* 17:1174 */
 int16_t fn_17_1174(int16_t reset)
 {
-    int16_t unused;
 
     if (reset)
         g_1894 = 0;
     if (g_1894) {
-        if (g_1894 < now_ms)
+        if ((uint32_t)g_1894 < now_ms)
             return 1;
         return 0;
     }
@@ -219,12 +214,11 @@ void fn_17_4204(void)
 /* 17:15c6 */
 int16_t fn_17_15c6(int16_t reset)
 {
-    int16_t unused;
 
     if (reset)
         g_18a4 = 0;
     if (g_18a4) {
-        if (g_18a4 < now_ms)
+        if ((uint32_t)g_18a4 < now_ms)
             return 1;
         return 0;
     }
@@ -257,12 +251,11 @@ int16_t fn_17_15c6(int16_t reset)
 /* 17:13ca */
 int16_t fn_17_13ca(int16_t reset)
 {
-    int16_t unused;
 
     if (reset)
         g_18a0 = 0;
     if (g_18a0) {
-        if (g_18a0 < now_ms)
+        if ((uint32_t)g_18a0 < now_ms)
             return 1;
         return 0;
     }
@@ -307,12 +300,11 @@ int16_t fn_17_13ca(int16_t reset)
 /* 17:12f6 */
 int16_t fn_17_12f6(int16_t reset)
 {
-    int16_t unused;
 
     if (reset)
         g_189c = 0;
     if (g_189c) {
-        if (g_189c < now_ms)
+        if ((uint32_t)g_189c < now_ms)
             return 1;
         return 0;
     }
@@ -410,9 +402,6 @@ void fn_17_0c2e(int16_t idx, int16_t x, int16_t y)
 /* 17:32de */
 void fn_17_32de(int16_t flag)
 {
-    int16_t unused1;
-    int16_t unused2;
-    int16_t unused3;
     int16_t saved;
     char a[50];
     char b[50];
@@ -450,9 +439,6 @@ void fn_17_55e2(int16_t n)
     COLORREF oldbk;
     COLORREF oldtext;
     char buf[70];
-    int16_t unused1;
-    int16_t unused2;
-    int16_t unused3;
 
     hfont = CreateFont(15, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0x22, "Arial");
     oldfont = SelectObject(main_dc, hfont);
@@ -489,9 +475,9 @@ void fn_17_60d8(void)
 /* 17:6742 */
 void fn_17_6742(int16_t a, int16_t b, HWND hwnd, int16_t code)
 {
-    int16_t unused;
     int16_t sel;
-    char buf[30];
+    (void)a;
+    (void)b;
 
     switch (code) {
     case CBN_SELCHANGE:
@@ -511,6 +497,8 @@ void fn_17_6742(int16_t a, int16_t b, HWND hwnd, int16_t code)
 void fn_17_6792(int16_t a, int16_t b, HWND hwnd, int16_t code)
 {
     int16_t sel;
+    (void)a;
+    (void)b;
 
     switch (code) {
     case CBN_SELCHANGE:
@@ -585,6 +573,7 @@ void fn_17_84ee(int16_t id, LPARAM lParam)
 {
     char buf[120];
     int16_t sel;
+    (void)id;
 
     switch (HIWORD(lParam)) {
     case LBN_SELCHANGE:
@@ -619,12 +608,11 @@ void fn_17_56fe(int16_t i, LPSTR buf)
 /* 17:1260 */
 int16_t fn_17_1260(int16_t reset)
 {
-    int16_t unused;
 
     if (reset)
         g_1898 = 0;
     if (g_1898) {
-        if (g_1898 < now_ms)
+        if ((uint32_t)g_1898 < now_ms)
             return 1;
         return 0;
     }
@@ -657,7 +645,6 @@ void fn_17_8874(HWND hDlg, int16_t ok)
     char buf[110];
     int16_t sel;
     int16_t v;
-    int16_t unused;
 
     g_948c = 0;
     if (ok) {
@@ -677,7 +664,6 @@ int16_t fn_17_7526(int16_t n)
     char name2[80];
     int16_t i;
     int16_t k;
-    int16_t unused;
 
     if (n >= 0)
         fn_09_955c(n + 0xba, name1);
@@ -776,12 +762,9 @@ void fn_17_646e(void)
 /* 17:65da */
 void fn_17_65da(void)
 {
-    int16_t unused1;
     int16_t h;
     int16_t n;
-    int16_t unused2;
     char s[] = "Test";
-    char unused3[220];
     HFONT old;
     RECT rc;
 
@@ -820,9 +803,7 @@ void fn_17_67e6(void)
     int16_t i;
     int16_t j;
     int16_t r;
-    int16_t unused;
     int16_t sel;
-    int16_t unused2;
     char buf[258];
     char text[110];
 
@@ -1067,7 +1048,6 @@ int16_t fn_17_2c5a(int16_t a, int16_t b)
     char word[54];
     int16_t i;
     int16_t n;
-    int16_t pad[8];
     int16_t hasctl;
     int16_t wrap;
     int16_t margin;
@@ -1286,7 +1266,6 @@ void fn_17_51b0(void)
     char name[70];
     int16_t i;
     int16_t count;
-    int16_t unused;
     int16_t side;
     int16_t rel;
     POINT pt;
@@ -1381,14 +1360,9 @@ void fn_17_51b0(void)
 void fn_17_3746(void)
 {
     int16_t i;
-    int16_t u1;
-    int16_t u2;
-    int16_t u3;
     int16_t idx;
     char buf1[50];
     char buf2[50];
-    int32_t l74;
-    int32_t l78;
     int32_t l7c;
     int32_t l80;
     int32_t l84;
@@ -1410,12 +1384,10 @@ void fn_17_3746(void)
     l90 = g_7090[idx].f_00c;
     if (g_7090[idx].f_0d6 != -1)
         l90 = l90 * ((g_6e24[g_7090[idx].f_0d6].f_33 + 10) * 10) / 100;
-    l78 = l90 * 3456;
     l80 = g_96d2[g_7090[idx].f_04e].f_1e / 2;
     i98 = g_7090[idx].f_00c * 3 / 4;
     ia4 = g_7090[idx].f_00e;
     i9a = (int16_t)(l90 * 69 / ia4);
-    l74 = l78 / ((int16_t)(i9a * 10) / 36);
     l88 = ia4 * -3600L / (int16_t)(object_records[14][idx].f_44 * 3) + 100;
     la2.v = l88 * l88 * l88 / -60000 - l88 * l88 / 200;
     l8c = (la2.v - l88 - 100) * 37 / 100 + 100;
@@ -1540,7 +1512,7 @@ void fn_17_33ee(void)
             lstrcpy(buff2, g_8d38);
             fn_03_1d0a(main_ship, g_9464, 2);
             lstrcpy(g_8db0, g_8d38);
-            ((void (*)(char *))fn_11_3fd4)(g_8db0);
+            fn_11_3fd4(g_8db0, 1);
             fn_03_3498(g_8db0, g_8768, g_87b8);
             fn_06_0f54(g_7090[g_9464].f_0dc, 100, 2, buf3e);
             fn_06_1010(g_7090[g_9464].f_0ce, 100, 2, buf66);
@@ -1672,7 +1644,6 @@ void fn_17_0000(int16_t a, int16_t b)
     int16_t done;
     int16_t v;
     int16_t f;
-    int16_t pad;
 
     if (!g_9460 && (g_8f70 || g_90f8) && g_93aa != 18) {
         g_93aa = 18;
@@ -1744,13 +1715,13 @@ void fn_17_0000(int16_t a, int16_t b)
             done = 1;
         break;
     case 4:
-        if (!g_91f8 && g_92ec[3] || g_9460)
+        if ((!g_91f8 && g_92ec[3]) || g_9460)
             done = fn_17_1b3e(0, 3);
         else
             done = 1;
         break;
     case 5:
-        if (!g_094e && g_91f8 == 1 || g_9460)
+        if ((!g_094e && g_91f8 == 1) || g_9460)
             done = fn_17_1b3e(0, 7);
         else
             done = 1;
@@ -1848,7 +1819,6 @@ int16_t fn_17_8910(int16_t a, HWND hwnd, int16_t b)
     char buf[120];
     int16_t i;
     int16_t k;
-    int16_t unused;
     int16_t count;
     int16_t j;
 
@@ -1873,6 +1843,7 @@ int16_t fn_17_8910(int16_t a, HWND hwnd, int16_t b)
         count = 1;
         if (g_92ec[2] == 0)
             break;
+        /* fall through */
     case 1:
     case 6:
         count = 2;
@@ -1967,7 +1938,6 @@ void fn_17_8a92(int16_t idx, int16_t kind, LPSTR out)
     int16_t i;
     int16_t t;
     int16_t n;
-    int16_t unused;
 
     n = 0;
     switch (kind) {
@@ -2109,7 +2079,6 @@ void fn_17_8a92(int16_t idx, int16_t kind, LPSTR out)
 /* 17:4068 */
 void fn_17_4068(int16_t i, LPSTR buf)
 {
-    char unused[60];
     int16_t saved;
     int16_t id;
 
@@ -2156,10 +2125,7 @@ void fn_17_5008(void)
     COLORREF oldbk;
     COLORREF oldtc;
     char buf[150];
-    int16_t unused;
     int16_t x;
-    int16_t unused2;
-    int16_t unused3;
     int16_t t;
 
     font = CreateFont(15, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0x22, "Arial");
@@ -2212,15 +2178,12 @@ void fn_17_7c2a(void)
     DWORD oldtext;
     char line[80];
     char buf[110];
-    char unused[10];
     HFILE fh;
     POINT pt;
     DWORD size;
-    int32_t unused4;
     HGLOBAL h;
     REC_SAVE_seg17 *p;
     OFSTRUCT of;
-    int16_t r;
 
     hfont = CreateFont(13, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0x22, g_06b0);
     oldfont = SelectObject(main_dc, hfont);
@@ -2259,10 +2222,10 @@ void fn_17_7c2a(void)
     h = GlobalReAlloc(h, size, GHND);
     p = (REC_SAVE_seg17 *)GlobalLock(h);
     if (g_9468 != g_93a2) {
-        r = fn_14_4006(fh, (char *)p, size);
+        fn_14_4006(fh, (char *)p, size);
         _lclose(fh);
     } else {
-        fn_06_8eea((LPSTR)p);
+        fn_06_8eea((REC_SAVE_seg06b *)p);
     }
     LoadString(lang_module, 0x833, line, 40);
     lstrcat(line, p->f_004);
@@ -2344,17 +2307,12 @@ void fn_17_7c2a(void)
 /* 17:8270 */
 void fn_17_8270(void)
 {
-    int16_t unused1;
-    int16_t unused2;
     HFILE fh;
     char path[110];
-    char unused3[30];
     DWORD size;
-    int32_t unused4;
     HGLOBAL h;
     LPSTR p;
     OFSTRUCT of;
-    int16_t r;
 
     lstrcpy(g_6078, "");
     if (g_9468 != g_93a2) {
@@ -2385,12 +2343,12 @@ void fn_17_8270(void)
     h = GlobalReAlloc(h, size, GHND);
     p = GlobalLock(h);
     if (g_9468 != g_93a2) {
-        r = fn_14_4006(fh, p, size);
+        fn_14_4006(fh, p, size);
         _lclose(fh);
     } else {
-        fn_06_8eea(p);
+        fn_06_8eea((REC_SAVE_seg06b *)p);
     }
-    fn_10_a118(p, g_6078);
+    fn_10_a118((REC_PILOT *)p, g_6078);
     if (g_9468 != g_93a2)
         _lclose(fh);
     GlobalUnlock(h);
@@ -2463,7 +2421,6 @@ void fn_17_7324(void)
     int16_t idx;
     int16_t t;
     int16_t k;
-    char unused[82];
     int16_t r;
 
     g_93aa = 11;
@@ -2554,7 +2511,6 @@ void fn_17_7324(void)
 /* 17:193c */
 int16_t fn_17_193c(int16_t reset)
 {
-    int16_t unused;
     int16_t k;
     HGDIOBJ old;
 
@@ -2918,7 +2874,6 @@ void pilot_panel_header(int16_t i)
     COLORREF oldbk;
     COLORREF oldtc;
     char buf[80];
-    char unused[60];
     int16_t mood;
     int16_t rel;
     int16_t flag;
@@ -3176,7 +3131,6 @@ int16_t fn_17_0600(int16_t reset)
     char buf[80];
     DWORD oldtext;
     DWORD oldbk;
-    int16_t unused;
     int16_t total;
     int16_t left;
     int16_t r;
@@ -3252,7 +3206,7 @@ int16_t fn_17_0600(int16_t reset)
                 g_1882 = 0;
             }
         }
-        if (!g_91fc && g_1882 > 10 || g_1880 >= g_91fe) {
+        if ((!g_91fc && g_1882 > 10) || g_1880 >= g_91fe) {
             g_1882 = 0;
             g_9462++;
             g_5000 = (g_6084.right - g_6084.left) / 2 + g_6084.left - 265;
@@ -3340,7 +3294,6 @@ int16_t fn_17_0d22(int16_t reset)
     int16_t b;
     int16_t a;
     int16_t r;
-    int16_t unused[2];
 
     if (reset) {
         fn_10_744c(0x13);
@@ -3579,9 +3532,6 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
     int16_t r;
     int16_t bmp;
     int16_t obj;
-    int16_t u16;
-    int16_t u18;
-    int16_t u1a;
     int16_t h1c;
     int16_t h1e;
     int16_t mult;
@@ -3906,20 +3856,13 @@ int16_t fn_17_16cc(int16_t reset, int16_t n)
 /* 17:8572 */
 void fn_17_8572(HWND hDlg)
 {
-    int16_t unused0;
     char s1[110];
     char s2[110];
     int16_t i;
     int16_t w;
     int16_t h;
-    int16_t unused1;
-    int16_t unused2;
     int16_t y;
     RECT rc;
-    int16_t unused3;
-    int16_t unused4;
-    int16_t unused5;
-    int16_t unused6;
 
     g_948c = hDlg;
     fn_10_744c(0x13);
@@ -4046,10 +3989,7 @@ LRESULT fn_17_5782(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     DWORD oldtc;
     DWORD oldbk;
     HGDIOBJ oldfont;
-    int16_t u10e;
-    int16_t u110;
     DRAWITEMSTRUCT *dis;
-    int16_t u116;
     int16_t res;
     int16_t xt;
     int16_t idx;

@@ -55,7 +55,7 @@
 ## Current state
 
 - 32 files are translated, with 842 functions and one definition each.
-- All 32 files compile without errors (gcc 13, `-std=c99 -Wall -Wextra -pedantic -fsigned-char -fwrapv -fsyntax-only`); 1142 warnings, see 11 and 12 below.
+- All 32 files compile without errors or warnings with the port's flags (`-std=c99 -Wall -Wextra -pedantic -fsigned-char -fwrapv -fno-strict-aliasing`) at `-fsyntax-only` and `-O0` on GCC 13 and MinGW (about 1,070 before tools/port_tidy.py, see 11). Optimised builds and clang still warn (11), so CMakeLists.txt keeps `-w` for the game sources.
 - 1484 casts for 16-bit arithmetic (see `== 16-bit arithmetic casts by kind`). The check evaluates 21885 conditions and assignments: 817 differed from 1994 natively before the pass, none after.
 
 ## Needs human judgement
@@ -92,18 +92,9 @@
    - The `SC(n)` zoom macro now shifts in 16 bits before `>> 1`.
    - Likely overflows in the original (kept, as 1994): `(long)(dv.x * dv.x + dv.y * dv.y)` in fn_08_1e32 (and `w * w - k * k` in seg11.c) wraps for distances above 181; in fn_04_2da2 `(...) * 500` added to the longs `g_5078`/`g_1e58` wraps when the factor exceeds 65; in fn_08_5df2 `dmg * 200 + g_1e50` (a time) wraps for dmg above 163.
 10. **Struct views over plain globals** (`RACEV` at DS:9ea2) are resolved to the individual globals. 8 aliasing casts could not be resolved and are left as they were (`alias kept`).
-11. **Layout-only constructs are not removed yet.** They still show as warnings:
-   - 559 unused locals (mostly frame fillers)
-   - 80 variables set but never used
-   - 8 unused labels
-   - `if (0)` blocks, `(f(), 0) ||` chains and volatile dead loads are still in the code
+11. **Compiler warnings.** tools/port_tidy.py (run by the translator after the int16 pass; counts in translate-notes.txt, `warning clean-up by kind`) removes the classes GCC and MinGW report at `-fsyntax-only`, keeping the semantics: unused locals (frame fillers) dropped; locals only stored to: the stores dropped or reduced to their call, then the declaration (`(void)v;` where a store is the body of an if); `(void)p;` for unused parameters (fixed signatures); unused labels dropped; `(int)` on plain char subscripts (signed, as in 1994); parentheses where GCC/clang ask (`&&` in `||`, + - in shifts and in & | ^ operands, assignment as condition); `{ }` for empty bodies; `(uint32_t)` on the signed side of a comparison with an unsigned long (the 1994 comparison was unsigned too); pointer arguments of another record view cast to the parameter type (`GetCursorPos((POINT *)&g_1d48)`, `fn_06_8eea((REC_SAVE_seg06b *)p)`); GetProcAddress casts through `void (*)(void)`; calls through a cast that only changes integer parameter types or an unused result call directly; constants such as `0xfe` stored to a signed lvalue cast to its type; dead loads dropped; braces for a dangling else; the statements after `if (p.b != 14) return;` in 13:a4f4 dedented (they never were in the if); `/* fall through */` before case labels reached by falling through; `/*` inside comments. Overrides: three `fix` entries (below, "Silent fixes"), `g_fp_3c40` returns HBITMAP, and a `same` entry for `while (GetVersion() < 0)`.
 
-   Removing unused locals is safe and mechanical. The rest needs a per-case look.
-12. **Other warnings:**
-   - 197 `char` array subscripts. The original indexed with a signed char, so the fix is an explicit `(int)` cast, not unsigned.
-   - 95 `&&` within `||` and 31 other precedence warnings.
-   - 49 unused parameters.
-   - 5 calls passing a record pointer of another view's type; see "Far pointers" below.
+    Still reported (so `-w` stays): with `-O2`, GCC 13 gives 178 `-Wmaybe-uninitialized` (frame values read before any store on some path, as the 1994 code did), 6 `-Wreturn-type` (functions that end without a value: the 1994 result was whatever AX held), 6 `-Warray-bounds` (reads past a field into the next one of the record, e.g. `g_7090[].f_0b8[k + 10]`, `g_4fd0[k][3]`) and 1 `-Wstringop-overflow`; clang 18 (`-fsyntax-only`) gives 59 `-Walign-mismatch` (packed record fields passed by pointer), 38 `-Wsometimes-uninitialized`, 11 `-Wuninitialized`, 6 `-Wreturn-type` and 1 `-Wvarargs`. Each needs a per-case decision on the 1994 value (an uninitialised read or a missing result is a value the port has to choose).
 
 13. **Layout tricks added or resolved to make the code compile** (to revisit with the later steps):
    - A long passed for two int parameters is split with `LO16(x), HI16(x)`: `fn_10_6ee6` (3 callers), `fn_10_7328`, `fn_13_9a18`; the long fields (`g_96d2[].f_a9`, `g_7090[].f_03e`) are probably two ints.
@@ -328,6 +319,8 @@ dithered the same way. Brushes on a monochrome bitmap stay solid.
 Memory-safety bugs of the 1994 code, fixed where the translator applies
 the overrides; `src/inspace/` is unchanged.
 
+- **Calls through a cast to another function type (9:8d18, 17:33ee).** 9:8d18 called fn_10_754a (sound at a point, mode 4) through a cast taking a POINT for its x and y words; natively the POINT went in one register, so y read 4 and the mode garbage. It is called with `g_1834.x, g_1834.y`. 17:33ee called fn_11_3fd4 (case conversion) without its mode, so it read a word of the caller's frame in 1994 (a register natively); it is passed 1 (upper case), as by every other caller. GCC's `-Wcast-function-type` showed both.
+- **`c = min(2550, c += step)` (15:4a2e).** The macro evaluates `c += step` twice when c stays below 2550, so the brightness stepped twice per band in 1994; natively c was modified twice without a sequence point (undefined, `-Wsequence-point`). Written `c += step; c = 2550 < c ? 2550 : c + step;`: the same values, defined.
 - **Pilot relation table (seg 13: 13:8570, 13:7ba2, 13:915c, 13:a6bc,
   13:6900, 13:ae68).** The pilot records hold a 9 x 9 table at byte 0xf6
   (the decomp's g_7092[].f_0f4); its last row is also the bytes the

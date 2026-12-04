@@ -12,7 +12,6 @@
 void fn_09_0b2a(void)
 {
     int16_t i;
-    int16_t unused;
 
     for (i = 0; i < g_9406[0]; i++) {
         g_57a8[i].f_06 = -1;
@@ -118,9 +117,7 @@ void fn_09_1092(void)
 PAIR fn_09_225a(int16_t a)
 {
     PAIR v;
-    int16_t idx;
     int16_t t;
-    int16_t unused;
 
     v.a = g_9f40[g_9322][a].a;
     v.b = g_9f40[g_9322][a].b;
@@ -209,10 +206,10 @@ void fn_09_2012(void)
             object_records[8][g_9318 * 2 + i].f_52 = 1;
     }
     for (i = 0; i < g_9eb9[g_9322]; i++) {
-        g_67f8[i].left = min(g_9f40[g_9322][g_9ec2[g_9322][i]].a, g_9f40[g_9322][i].a);
-        g_67f8[i].right = max(g_9f40[g_9322][g_9ec2[g_9322][i]].a, g_9f40[g_9322][i].a);
-        g_67f8[i].top = min(g_9f40[g_9322][g_9ec2[g_9322][i]].b, g_9f40[g_9322][i].b);
-        g_67f8[i].bottom = max(g_9f40[g_9322][g_9ec2[g_9322][i]].b, g_9f40[g_9322][i].b);
+        g_67f8[i].left = min(g_9f40[g_9322][(int)g_9ec2[g_9322][i]].a, g_9f40[g_9322][i].a);
+        g_67f8[i].right = max(g_9f40[g_9322][(int)g_9ec2[g_9322][i]].a, g_9f40[g_9322][i].a);
+        g_67f8[i].top = min(g_9f40[g_9322][(int)g_9ec2[g_9322][i]].b, g_9f40[g_9322][i].b);
+        g_67f8[i].bottom = max(g_9f40[g_9322][(int)g_9ec2[g_9322][i]].b, g_9f40[g_9322][i].b);
     }
 }
 
@@ -221,7 +218,6 @@ void fn_09_2012(void)
 void fn_09_0df6(int16_t n)
 {
     int16_t i;
-    int16_t unused;
     int16_t again;
     RECT rc;
 
@@ -271,16 +267,13 @@ void fn_09_0df6(int16_t n)
 void fn_09_2828(void)
 {
     int16_t n;
-    int16_t u06;
     int16_t mode;
-    int16_t u0a;
     int16_t k;
     int16_t u0e;
     int16_t rank;
     int16_t u12;
     int16_t d;
     int16_t any7;
-    int16_t u18;
     int16_t found;
     int16_t m;
     int16_t a;
@@ -414,7 +407,6 @@ void fn_09_2828(void)
                     break;
                 }
             g_6e24[g_7090[n].f_0d6].f_76 = rank;
-        lbl:    /* bare label: resets register tracking (recompute g_7090[n]) */
             u0e = main_ship;
             if (g_7090[n].flag == 0 || g_7090[n].f_082 < 0 || n == u0e) {
                 for (k = 0; k < 8; k++)
@@ -506,15 +498,12 @@ void fn_09_10d4(void)
     int16_t j;
     int16_t k;
     int16_t t;
-    int16_t u0c;
     int16_t res;
     int16_t sel;
-    int16_t u12;
     int16_t a;
     int16_t b;
     int16_t d;
     int16_t cnt;
-    int16_t u1c;
     RECT rcw;
     RECT rc1;
     RECT rc2;
@@ -522,7 +511,6 @@ void fn_09_10d4(void)
     POINT pos;
     int16_t ok;
     int16_t flag;
-    char pad46[14];             /* frame filler [inferred] */
 
     SetRect(&rcw, (LO16(g_05a0)) / 2 - 150, (HI16(g_05a0)) / 2 - 100,
             (LO16(g_05a0)) / 2 + 150, (HI16(g_05a0)) / 2 + 80);
@@ -820,8 +808,6 @@ void fn_09_10d4(void)
 /* 9:4896 */
 void fn_09_4896(void)
 {
-    int16_t u4;
-    int16_t u6;
     int16_t c;
     int16_t s;
     int16_t total;
@@ -933,7 +919,7 @@ void fn_09_4896(void)
                     if (fn_08_285a(&d1, &d2, ctr[g_9344], object_records[12][i].f_04) < (rad[g_9344] >> 3) + 200)
                         ok = 0;
                 for (i = 0; i < g_9344; i++)
-                    if (fn_08_285a(&d1, &d2, ctr[g_9344], ctr[i]) < (rad[i] + rad[g_9344] >> 3) + 200)
+                    if (fn_08_285a(&d1, &d2, ctr[g_9344], ctr[i]) < ((rad[i] + rad[g_9344]) >> 3) + 200)
                         ok = 0;
             } while (!ok);
             for (i = 0; i < t112; i++) {
@@ -1246,7 +1232,6 @@ void fn_09_3202(void)
     int16_t bestidx2;
     int16_t k;
     int16_t l;
-    char unused[50];            /* never used; sizes the frame */
 
     cost[0] = 1;
     cost[1] = 1;
@@ -1270,7 +1255,7 @@ void fn_09_3202(void)
         for (i = 0; i < 4; i++)
             g_0992 += g_69f4[g_94a2].f_0a0[i] * cost[i];
         for (i = 0; i < 2; i++)
-            g_0992 += g_69f4[g_94a2].f_0a7[i] * (g_4d90[g_69f4[g_94a2].f_0ab[i]].f_05 + 3);
+            g_0992 += g_69f4[g_94a2].f_0a7[i] * (g_4d90[(int)g_69f4[g_94a2].f_0ab[i]].f_05 + 3);
     }
     if (g_932a * 2 / 3 > g_0992) {
         for (k = 0; k < 2; k++) {
@@ -1436,11 +1421,11 @@ void fn_09_3202(void)
         flag = 1;
     else
         flag = 0;
-    if (g_94b0 != 0 && (fn_16_5f0e(g_6990, g_8f7a) != 0 || g_91f8 - g_94ca > 4 && g_38c9 == ':')
-        && g_94a6 < 25 || flag) {
+    if ((g_94b0 != 0 && (fn_16_5f0e(g_6990, g_8f7a) != 0 || (g_91f8 - g_94ca > 4 && g_38c9 == ':'))
+        && g_94a6 < 25) || flag) {
         if (fn_16_5f0e(g_6990, g_8f7a) != 0
-            || rand() % 100 < (g_91f8 - g_94ca - 3) * 2 + g_9334 / 2
-               && g_7090[main_ship].f_026[0] > 50 && g_7090[main_ship].f_026[2] > 50
+            || (rand() % 100 < (g_91f8 - g_94ca - 3) * 2 + g_9334 / 2
+               && g_7090[main_ship].f_026[0] > 50 && g_7090[main_ship].f_026[2] > 50)
             || flag) {
             int16_t kind;
             int16_t sub;
@@ -1469,7 +1454,7 @@ void fn_09_3202(void)
                     g_94aa = 5;
                 if (g_9334 < 9 && g_9000 == 0)
                     g_94aa = 4;
-                else if (g_9334 < 7 && g_9000 == 1 || rand() % 5 == 1)
+                else if ((g_9334 < 7 && g_9000 == 1) || rand() % 5 == 1)
                     g_94aa = 4;
                 else if (g_9334 > 7 && g_9000 == 2 && rand() % 6 < 2) {
                     g_94aa = 1;
@@ -1499,7 +1484,7 @@ void fn_09_3202(void)
                     g_94aa = 2;
                 goto mix;
             } else {
-                if (g_967c <= 6 && g_9000 != 2 || rand() % 6 >= 3)
+                if ((g_967c <= 6 && g_9000 != 2) || rand() % 6 >= 3)
                     g_94aa = 1;
                 else
                     g_94aa = 0;
@@ -1606,8 +1591,8 @@ out:
                     (&g_933a[0])[r] += 3;
                 else if (g_9320 == 4)
                     (&g_933a[0])[r]++;
-                if (g_9320 == 0 && (r == 2 || r == 3 || r == 4)
-                    || g_9320 != 2 && g_9320 != -1 && r == 3 && g_9334 < 3)
+                if ((g_9320 == 0 && (r == 2 || r == 3 || r == 4))
+                    || (g_9320 != 2 && g_9320 != -1 && r == 3 && g_9334 < 3))
                     (&g_933a[0])[r]--;
                 sumcost = 0;
                 for (i = 0; i < 5; i++)
@@ -1912,11 +1897,11 @@ void fn_09_22b4(int16_t a)
 {
     int16_t i;
     int16_t j;
-    int16_t unused;
     char buf[40];
     char buf2[40];
     int16_t cur;
     int16_t v;
+    (void)a;
 
     g_9324 = 14;
     g_9326 = g_0d24 = 0;

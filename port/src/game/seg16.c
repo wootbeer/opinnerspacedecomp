@@ -11,7 +11,6 @@
  * r in registers instead of the single [bp-6] store; best such variant 66%.) */
 int16_t fn_16_0000(LPSTR s)
 {
-    int16_t u0;
     int16_t r;
     int16_t k;
     int16_t u1, u2;
@@ -26,7 +25,7 @@ int16_t fn_16_0000(LPSTR s)
         r = (u1 = (s[k + 2] - 48) * 10) + (u2 = (s[k] - 48) * 100);
     } else {
         r = (s[k] - 48) * 1000;
-lab:    r += (u1 = (s[k + 3] - 48) * 10) + (u2 = (s[k + 1] - 48) * 100);
+r += (u1 = (s[k + 3] - 48) * 10) + (u2 = (s[k + 1] - 48) * 100);
     }
     return r;
 }
@@ -36,9 +35,6 @@ void fn_16_00a2(void)
 {
     int16_t i;
     int16_t idx;
-    int16_t u1;
-    int16_t u2;
-    int16_t u3;
     int16_t s22;
     int16_t s24;
     int16_t seg;
@@ -254,6 +250,9 @@ void fn_16_00a2(void)
 /* 16:085e is the C runtime's ___ExportedStub (library code); kept for reference, not counted */
 int16_t fn_16_085e(int16_t type, int16_t idx, int16_t amount)
 {
+    (void)type;
+    (void)idx;
+    (void)amount;
     return 0;
 }
 
@@ -278,7 +277,6 @@ void fn_16_08a0(void)
 /* 16:64c8 */
 int16_t fn_16_64c8(void)
 {
-    char buf[398];
 
     g_9530 = 3;
     if (g_90f4 == 1)
@@ -470,6 +468,7 @@ int16_t fn_16_3f88(int16_t i)
     int16_t a;
     int16_t b;
     int16_t c;
+    (void)i;
 
     for (a = 24; a <= 25; a++) {
         for (b = 1; b < g_7090[main_ship].cnt; b++) {
@@ -845,7 +844,7 @@ void fn_16_44fa(HWND hDlg)
                     if (buf[k - 1] == '-') {
                         LoadString(lang_module, 0x4a2, buf3, 40);
                         for (c = 0; c < lstrlen(buf3); c++) {
-                            if (buf[c + k + 1] != buf3[c]) {
+                            if (buf[c + k + 1] != buf3[(int)c]) {
                                 flag = 1;
                                 if (hDlg == g_9532)
                                     g_958e++;
@@ -954,7 +953,7 @@ void fn_16_4900(HWND hDlg)
                         if (buf[k - 1] == '-') {
                             LoadString(lang_module, 0x4a2, buf3, 40);
                             for (c = 0; c < lstrlen(buf3); c++) {
-                                if (buf[c + k + 1] != buf3[c]) {
+                                if (buf[c + k + 1] != buf3[(int)c]) {
                                     if (hDlg == g_9532)
                                         g_958e--;
                                     else
@@ -1322,10 +1321,8 @@ void fn_16_3784(int16_t idx, int16_t flag)
     int16_t i;
     int16_t j;
     int16_t k;
-    int16_t unused;
     int32_t saved;
     int16_t m;
-    int16_t unused2;
 
     if (flag == 0) {
         g_7090[idx].f_0dc += g_7090[idx].f_0ce;
@@ -1544,7 +1541,6 @@ void fn_16_0cfe(int16_t a)
     int16_t j;
     int16_t n;
     int16_t s;
-    int16_t r;
     char buf[70];
     int16_t ok;
     int16_t flag;
@@ -1577,6 +1573,7 @@ void fn_16_0cfe(int16_t a)
         fn_15_3590();
     brk:    /* layout-only, see case 3 */
         break;
+    /* fall through */
     case 2: {
         HDC dc;
         HBITMAP old;
@@ -1714,7 +1711,7 @@ void fn_16_0cfe(int16_t a)
         if (!g_9532) {
             t = GetCurrentTime();
             while (GetCurrentTime() - t < 1300)
-                ;
+                { }
             if (!g_953a)
                 g_953a = CreateCompatibleBitmap(main_dc, g_6e14.x - 4, g_6e14.y - 4);
             dc = CreateCompatibleDC(main_dc);
@@ -1738,7 +1735,7 @@ void fn_16_0cfe(int16_t a)
                     fn_16_3b18(main_ship, 0);
             } else {
                 g_9532 = 1;
-                r = fn_10_82a2(6);
+                fn_10_82a2(6);
                 g_953e = g_9540 = g_953f = g_9541 = g_957f = 0;
                 for (j = 1; j < 0x1b; j++) {
                     g_9542[j] = 0;
@@ -1920,7 +1917,7 @@ void fn_16_0cfe(int16_t a)
     case 40:
         t0 = GetCurrentTime();
         do
-            ;
+            { }
         while (GetCurrentTime() - t0 < 800);
         g_914a++;
         break;
@@ -1982,7 +1979,7 @@ void fn_16_0cfe(int16_t a)
             if (g_9564[g_1c4c]) {
                 t0 = GetCurrentTime();
                 while (GetCurrentTime() - t0 < 800)
-                    ;
+                    { }
             }
             g_1c4c++;
             g_914a = 0x30;
@@ -2019,7 +2016,7 @@ void fn_16_0cfe(int16_t a)
             if (g_9542[g_1c4c]) {
                 t0 = GetCurrentTime();
                 while (GetCurrentTime() - t0 < 800)
-                    ;
+                    { }
             }
             g_1c4c++;
             g_914a = 0x33;
@@ -2157,7 +2154,7 @@ void fn_16_0cfe(int16_t a)
         fn_11_0afe();
         break;
     }
-    if (g_958a || g_914a == -1 || g_93a6 && g_914a >= 2) {
+    if (g_958a || g_914a == -1 || (g_93a6 && g_914a >= 2)) {
         g_05a8++;
         g_1e68++;
         fn_16_64fa();
@@ -2319,7 +2316,6 @@ void fn_16_2144(void)
     int16_t i;
     int16_t sy;
     int16_t v;
-    int16_t u;
     int16_t h;
 
     hdc = g_9580 ? g_9580 : main_dc;
@@ -2491,7 +2487,6 @@ void fn_16_5f78(int16_t i, int16_t v)
 /* 16:6928 */
 void fn_16_6928(int16_t a)
 {
-    char unused[96];
     DWORD t;
 
     if ((GetKeyState(VK_CONTROL) & 0x8000) && g_92a2 != 1)
@@ -2617,7 +2612,7 @@ void fn_16_6afe(void)
     fn_17_8e60(g_a162, buf);
     lstrcat(g_4fcc, buf);
     lstrcat(g_4fcc, " (");
-    lstrcat(g_4fcc, g_96d2[g_7090[g_a162].f_04e].f_70);
+    lstrcat(g_4fcc, g_96d2[g_7090[(int)g_a162].f_04e].f_70);
     lstrcat(g_4fcc, ")");
     LoadString(lang_module, 0x391, buf, 150);
     lstrcat(g_4fcc, buf);
@@ -2708,15 +2703,10 @@ void fn_16_6afe(void)
 /* 16:51d6 */
 void fn_16_51d6(HWND hDlg)
 {
-    int16_t unused0;
     char buf[120];
-    int16_t unused1;
     int16_t w;
     int16_t h;
-    int16_t unused2;
-    int16_t unused3;
     int16_t y;
-    int16_t unused4;
     RECT rc;
 
     g_9532 = hDlg;
@@ -2758,11 +2748,8 @@ void fn_16_4bd8(HWND hDlg)
     char buf2[60];
     char buf[60];
     int16_t i;
-    int16_t u1;
-    int16_t u2;
     int16_t v;
     int16_t kind;
-    int16_t u3;
     int16_t cnt;
     int16_t n;
     int16_t k;
@@ -2867,7 +2854,7 @@ void fn_16_4bd8(HWND hDlg)
             for (; k < g_7090[main_ship].cnt; k++) {
                 if (g_7090[main_ship].f_0b8[k] == i) {
                     f1 = 1;
-                    if (g_2f4c[g_7090[main_ship].f_0b8[k]].f_12)
+                    if (g_2f4c[(int)g_7090[main_ship].f_0b8[k]].f_12)
                         f2 = 1;
                     break;
                 }
@@ -2901,9 +2888,7 @@ void fn_16_541c(HWND hDlg)
     int16_t w;
     int16_t h;
     int16_t v;
-    int16_t unused1;
     int16_t y;
-    int16_t unused2;
     RECT rc;
     int16_t k;
     int16_t price;
@@ -2982,7 +2967,7 @@ void fn_16_5b24(HWND hDlg)
     if (flow_interactive == 0) {
         t = GetCurrentTime();
         while (GetCurrentTime() - t < 1500)
-            ;
+            { }
     }
     g_9563 = g_9541 = g_957f = g_953e = g_9540 = g_953f = 0;
     for (j = 1; j < 27; j++)
@@ -3049,6 +3034,7 @@ void self_destruct_ship(int16_t unused, int16_t i)
     int16_t j;
     int16_t dy;
     int16_t dx;
+    (void)unused;
 
     if (g_7090[i].f_147 == 1 && subgame_active == 0)
         return;

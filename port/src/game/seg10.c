@@ -16,7 +16,7 @@ void fn_10_6e26(void)
 /* 10:6ec6 */
 HBITMAP fn_10_6ec6(int16_t a)
 {
-    return ((HBITMAP (*)(int16_t, int16_t, int16_t))g_fp_3c40)(game_palette, a, main_dc);
+    return (g_fp_3c40)(game_palette, a, main_dc);
 }
 
 /* 10:6b54 */
@@ -41,9 +41,7 @@ void fn_10_8686(void)
 /* 10:86ca */
 int16_t fn_10_86ca(void)
 {
-    int16_t r;
 
-    r = 0;
     return g_fp_3c4c();
 }
 
@@ -94,17 +92,13 @@ void fn_10_4672(int16_t a, int16_t b)
 {
     int16_t j;
     int16_t i;
-    int16_t bits;
     int16_t rows;
     int16_t cell;
     int16_t n;
     int16_t ys;
     int16_t yd;
     HDC dc;
-    int16_t u16;
     HBITMAP ob;
-    int16_t u1a;
-    int16_t u1c;
     HPALETTE pal;
     BITMAP bmp;
 
@@ -112,7 +106,6 @@ void fn_10_4672(int16_t a, int16_t b)
     cell = bmp.bmWidth / 5;
     rows = bmp.bmHeight / cell;
     n = 16;
-    bits = bmp.bmPlanes * bmp.bmBitsPixel;
     dc = CreateCompatibleDC(main_dc);
     ob = SelectObject(dc, g_928a);
     if (game_palette)
@@ -210,22 +203,21 @@ void fn_10_7d8e(void)
 /* 10:6d7a */
 void fn_10_6d7a(int16_t a, int16_t b, int16_t c)
 {
-    int16_t r;
 
-    ((FP7I)g_fp_3c50)(game_palette, 0, 0, a, b, c, 6);
+    g_fp_3c50(game_palette, 0, 0, a, b, c, 6);
 }
 
 /* 10:6da6 */
 void fn_10_6da6(int16_t a, int16_t b)
 {
-    ((FP7I)g_fp_3c50)(game_palette, 0, main_dc, 0, a, b, 4);
+    g_fp_3c50(game_palette, 0, main_dc, 0, a, b, 4);
     fn_10_6e4c();
 }
 
 /* 10:6dd4 */
 void fn_10_6dd4(int16_t a)
 {
-    ((FP7I)g_fp_3c50)(game_palette, 0, main_dc, 0, a, 0, 5);
+    g_fp_3c50(game_palette, 0, main_dc, 0, a, 0, 5);
     fn_10_6e4c();
 }
 
@@ -265,7 +257,6 @@ int16_t fn_10_80a8(void)
 /* 10:7370 */
 HBITMAP fn_10_7370(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g)
 {
-    int16_t r;
 
     return g_fp_3c44(main_dc, a, b, c, d, e, game_palette, f, g);
 }
@@ -460,7 +451,6 @@ void fn_10_7944(int16_t a, int16_t b, int16_t c, int16_t d, LPCSTR e)
     POINT saved;
     union { int32_t l; PAIR p; } q;
     POINT dd;
-    int16_t unused[3];
     int16_t k;
 
     if (g_920c == 3)
@@ -609,13 +599,12 @@ void fn_10_7b48(void)
 void fn_10_80dc(void)
 {
     char buf[120];
-    int16_t r;
 
     GetWindowsDirectory(buf, 110);
     if (buf[lstrlen(buf) - 1] != '\\')
         lstrcat(buf, "\\");
     lstrcat(buf, "SYSTEM.INI");
-    r = stat(buf, &g_922e);
+    stat(buf, &g_922e);
     GetWindowsDirectory(buf, 110);
     if (buf[lstrlen(buf) - 1] != '\\')
         lstrcat(buf, "\\");
@@ -623,7 +612,7 @@ void fn_10_80dc(void)
     stat(buf, &g_924c);
     lstrcpy(buf, g_8f7a);
     lstrcat(buf, "IGRAPHIC.DLL");
-    r = stat(buf, &g_926a);
+    stat(buf, &g_926a);
 }
 
 /* Puts back the modification times fn_10_80dc saved for SYSTEM.INI,
@@ -775,7 +764,6 @@ void fn_10_561a(void)
 void fn_10_6ee6(int16_t a, int16_t b, char *s, int16_t c, int16_t d, int16_t e, int16_t f,
                     int16_t g, int16_t h, int16_t i, int16_t j, int16_t k, int16_t l)
 {
-    int16_t u[8];
     int16_t flag;
 
     flag = 1;
@@ -804,7 +792,6 @@ void fn_10_740c(void)
 {
     HWND h;
     HTASK t;
-    int16_t u;
 
     h = GetActiveWindow();
     t = GetWindowTask(main_window);
@@ -849,7 +836,6 @@ int16_t fn_10_7dd4(int16_t *a, int16_t *b, int16_t *c, int16_t *d, int16_t *e, i
 void fn_10_7328(int16_t a, char *b, int16_t c, int16_t d, char e, char f, int16_t g, int16_t h,
     char i, char m)
 {
-    int16_t r;
 
     g_fp_3c38(game_palette, a, b, main_dc, m, c, d, e, f, g, h, i, g_9156);
 }
@@ -946,7 +932,6 @@ void fn_10_7f18(void)
 void fn_10_7480(int16_t a, int16_t b)
 {
     POINT pt;
-    int16_t u;
 
     if ((a == 9 || a == 10) && (g_9220 == 9 || g_9220 == 10))
         return;
@@ -1054,9 +1039,9 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
     HPALETTE pal2;
     HPALETTE pal1;
     BITMAP bmp;
-    int16_t unused;
     int16_t w;
     int16_t h;
+    (void)b;
 
     if (!g_39e8[a] && a != -1)
         return 0;
@@ -1422,7 +1407,6 @@ void fn_10_9a2a(int16_t d)
     int16_t w;
     int16_t res;
     int16_t saved;
-    int16_t unused;         /* never used; keeps the frame */
     int16_t flag;
     int16_t a;
     int16_t b;
@@ -1488,7 +1472,7 @@ void fn_10_9a2a(int16_t d)
             object_records[i][j].f_12 = object_records[i][j].f_24;
         }
     }
-    if (flag || g_9156 == 2 && g_8fe8) {
+    if (flag || (g_9156 == 2 && g_8fe8)) {
         for (i = 0x30; i < 0x3a; i++)
             fn_10_0552(i, 1);
         for (i = 0; i <= g_9316; i++) {
@@ -1594,7 +1578,7 @@ void fn_10_9962(int16_t unused, HDC dst, int16_t x, int16_t y, int16_t w, int16_
     HBITMAP bm;
     BITMAP b;
     int16_t flag;
-    char pad[0x30];
+    (void)unused;
 
     flag = 0;
     bm = CreateCompatibleBitmap(src, 2, 2);
@@ -1669,13 +1653,9 @@ int16_t fn_10_9672(void)
 /* 10:7e1c */
 void fn_10_7e1c(int16_t d)
 {
-    int16_t u;
     char buf[8];
-    int32_t l1;
-    int32_t l2;
     int16_t q;
     int16_t r;
-    int16_t u2;
 
     if (g_0a7c) {
         g_870c = now_ms + 5000;
@@ -1728,15 +1708,11 @@ void fn_10_86e2(int16_t i)
 /* 10:5102 */
 void fn_10_5102(void)
 {
-    int16_t a;
     int16_t i;
-    int16_t b, c, d, e;
     int16_t n;
-    int16_t f;
     int16_t id;
     int16_t x;
     int16_t y;
-    int16_t g, h, k, m;
 
     if (!g_39e8[10] || !g_39e8[11]) {
         for (i = 0; i < 2; i++) {
@@ -1776,16 +1752,11 @@ void fn_10_5102(void)
 /* 10:3ea2 */
 void fn_10_3ea2(void)
 {
-    int16_t u4;
-    int16_t u6;
     HBITMAP ob1;
-    int16_t ua;
     HBITMAP ob2;
     HBITMAP bm1;
-    int16_t u10;
     HBITMAP bm2;
     HDC dc1;
-    int16_t u16;
     HDC dc2;
     HPALETTE pal1;
     HPALETTE pal2;
@@ -1793,10 +1764,7 @@ void fn_10_3ea2(void)
     int16_t j;
     int16_t w;
     int16_t m;
-    int16_t u26;
-    int16_t u28;
     BITMAP bmp;
-    int16_t u;
 
     if (g_39e8[1])
         return;
@@ -1804,7 +1772,6 @@ void fn_10_3ea2(void)
         object_records[8]->f_24 = 6;
         m = object_records[8]->f_24;
         w = object_records[8]->f_22 = 0x22;
-        u = (w + m) * 2;
         g_39e8[i + 1] = CreateCompatibleDC(main_dc);
         dc1 = CreateCompatibleDC(main_dc);
         dc2 = CreateCompatibleDC(main_dc);
@@ -1888,7 +1855,6 @@ void fn_10_3ea2(void)
 void fn_10_58ce(int16_t a)
 {
     int16_t i;
-    int16_t j;
     int16_t w;
     int16_t m;
     int16_t v;
@@ -1900,7 +1866,6 @@ void fn_10_58ce(int16_t a)
         return;
     if (g_9656 && subgame_active)
         return;
-    j = object_records[9]->f_00.x;
     w = 0x25;
     m = 5;
     if (g_8fe8)
@@ -1957,7 +1922,6 @@ void fn_10_565a(void)
     HBITMAP ob;
     HDC dc;
     HPALETTE pal;
-    BITMAP bmp;
     static int16_t last;    /* DS:17c0 */
 
     if (g_39e8[4]) {
@@ -2072,22 +2036,15 @@ void fn_10_3a2e(void)
     HBRUSH br2;
     HBITMAP ob2;
     HBITMAP ob1;
-    int16_t u0c;
     HBITMAP bm2;
     HBITMAP bm1;
-    int16_t u12;
     HDC dc2;
     HDC dc1;
-    int16_t u18;
     HPALETTE pal1;
-    int16_t u1c;
-    BITMAP bmp;
     int16_t i;
-    int16_t u2e;
     int16_t a;
     int16_t m;
     int16_t b;
-    int16_t u36;
 
     if (g_39e8[6])
         return;
@@ -2177,7 +2134,6 @@ void fn_10_42ee(void)
     HBITMAP ob;
     int16_t i;
     int16_t u;
-    int16_t u2;
 
     if (!g_39e8[29]) {
         dc = CreateCompatibleDC(main_dc);
@@ -2553,7 +2509,6 @@ int16_t fn_10_a96c(void)
 {
     int16_t r;
     int16_t v;
-    char b0[200];
     char b1[400];
     char b2[200];
 
@@ -2588,7 +2543,7 @@ void fn_10_546e(int16_t a)
     for (i = 0; i <= g_9316; i++) {
         if (g_7090[i].flag) {
             for (j = 0; j < g_7090[i].cnt; j++)
-                if (g_2f4c[g_7090[i].f_0b8[j]].f_04 == g_2f4c[a].f_04)
+                if (g_2f4c[(int)g_7090[i].f_0b8[j]].f_04 == g_2f4c[a].f_04)
                     return;
         }
     }
@@ -2728,7 +2683,6 @@ void fn_10_533a(int16_t a)
 {
     int16_t i;
     int16_t j;
-    int16_t u;
     int16_t f;
 
     if (a == 27 || a == 22)
@@ -2959,7 +2913,6 @@ int16_t fn_10_885e(int16_t a)
     int16_t v3;
     int16_t v2;
     int16_t chk;
-    int16_t pad;
     struct tm *tm;
     time_t t;
     int32_t lv3;
@@ -2967,7 +2920,6 @@ int16_t fn_10_885e(int16_t a)
     int16_t r2;
     int16_t flag;
     char path[120];
-    int16_t pad2;
     int16_t u;
 
     if (g_920c == -1)
@@ -3136,8 +3088,8 @@ int16_t fn_10_6656(void)
         return 0;
     }
     /* g_fp_3c54 returns int here */
-    if (!((int16_t (*)(int32_t, int16_t))g_fp_3c54)(g_05a0, 5)
-        || !((int16_t (*)(int32_t, int16_t))g_fp_3c54)(g_05a0, 7))
+    if (!g_fp_3c54(g_05a0, 5)
+        || !g_fp_3c54(g_05a0, 7))
         return 0;
     return 1;
 }
@@ -3152,7 +3104,6 @@ void fn_10_5d3c(int16_t n)
 {
     int16_t i;
     int16_t j;
-    int16_t u8;
     int16_t sz;
     int16_t u;
     int16_t w;
@@ -3168,11 +3119,9 @@ void fn_10_5d3c(int16_t n)
     HPALETTE pal2[2];
     HPALETTE pal1[2];
     int16_t v;
-    int16_t z;
     POINT pt;
 
     sz = 9;
-    z = 0;
     if (subgame_active) {
         sz = g_9156 * 6 + 3;
         lst = 20;
@@ -3282,7 +3231,6 @@ HBITMAP world_map(int16_t w, int16_t h, int16_t a, int16_t map, int16_t c, int16
 {
     HDC dc;
     HBITMAP bm;
-    int16_t unused;         /* never used */
     HPALETTE oldpal;
     HGDIOBJ oldpen;
     HGDIOBJ oldbr;
@@ -3306,7 +3254,7 @@ HBITMAP world_map(int16_t w, int16_t h, int16_t a, int16_t map, int16_t c, int16
         oldpen = SelectObject(dc, GetStockObject(BLACK_PEN));
     oldbr = SelectObject(dc, g_500c);
     for (i = 0; i < g_9ebc[map]; i++) {
-        if (c == -1 || c == 8 && d - g_9eb9[g_9322] - g_9318 * 2 == i) {
+        if (c == -1 || (c == 8 && d - g_9eb9[g_9322] - g_9318 * 2 == i)) {
             x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9eb9[map] + i].x)) / 8 - (LO16(g_05a0)) / 2) * w / (LO16(g_05a0))) + w / 2;
             y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9eb9[map] + i].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
             if (c == 8 && !e)
@@ -3364,8 +3312,8 @@ HBITMAP world_map(int16_t w, int16_t h, int16_t a, int16_t map, int16_t c, int16
                 x2 = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][i].x)) / 8 - (LO16(g_05a0)) / 2) * w / (LO16(g_05a0))) + w / 2;
                 y2 = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][i].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
                 MoveTo(dc, x2, y2);
-                x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9ec2[map][i]].x)) / 8 - (LO16(g_05a0)) / 2) * w / (LO16(g_05a0))) + w / 2;
-                y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9ec2[map][i]].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
+                x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][(int)g_9ec2[map][i]].x)) / 8 - (LO16(g_05a0)) / 2) * w / (LO16(g_05a0))) + w / 2;
+                y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][(int)g_9ec2[map][i]].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
                 LineTo(dc, x, y);
             }
         }

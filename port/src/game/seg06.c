@@ -241,12 +241,10 @@ void fn_06_0b3e(void)
     int16_t i;
     int16_t r;
     int16_t x;
-    int16_t unused;
     int16_t border;
     int16_t menu;
     char key[148];
     char num[20];
-    int16_t unused2;
 
     g_8ffa = GetPrivateProfileInt(app_name, "GameSpeed", 20000, ini_name);
     if (g_8ffa == 20000)
@@ -280,7 +278,7 @@ void fn_06_0b3e(void)
     menu = GetPrivateProfileInt(app_name, "Menu", 0, ini_name);
     if (border != g_0a78 || menu != g_90f6) {
         g_0a78 = border;
-        if (g_90f6 = menu)
+        if ((g_90f6 = menu))
             SetWindowWord(main_window, GWW_ID, g_90fa);
         else
             SetWindowWord(main_window, GWW_ID, 0);
@@ -428,8 +426,6 @@ void fn_06_1010(int16_t v, int16_t div, int16_t width, char *buf)
 /* 6:10ce */
 void fn_06_10ce(uint32_t v, char *buf)
 {
-    int16_t unused1;
-    int16_t unused2;
     int16_t i;
     int16_t pos;
     int16_t n;

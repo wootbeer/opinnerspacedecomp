@@ -78,7 +78,6 @@ void fn_15_09e6(void)
     int16_t unit;
     int16_t y;
     int16_t unit2;
-    int16_t u;
     int16_t j;
     BITMAP bm;
 
@@ -152,7 +151,6 @@ void fn_15_09e6(void)
 /* 15:0cb0 */
 void fn_15_0cb0(void)
 {
-    DWORD u;
     int16_t y;
     int16_t x;
     DWORD t;
@@ -282,7 +280,7 @@ void fn_15_1328(int16_t full)
         if (g_90f4 == 0 && g_3ccc[0] != 0) {
             t = GetCurrentTime();
             while (GetCurrentTime() - t < 1300)
-                ;
+                { }
         }
     }
     if (full) {
@@ -324,7 +322,6 @@ void fn_15_1328(int16_t full)
 /* 15:10be */
 void fn_15_10be(void)
 {
-    DWORD u;
     DWORD t;
     DWORD t2;
 
@@ -360,6 +357,7 @@ void fn_15_10be(void)
             g_92d4++;
             break;
         }
+        /* fall through */
     case 1:
         fn_15_1584(0);
         break;
@@ -369,7 +367,7 @@ void fn_15_10be(void)
                    main_dc, g_3d48 + 29, g_3d4a + 29, SRCCOPY);
             t = GetCurrentTime() + 800;
             do
-                ;
+                { }
             while (GetCurrentTime() < t);
         } else
             fn_15_09e6();
@@ -386,6 +384,7 @@ void fn_15_10be(void)
     case 7:
         if (!fn_15_0000(0))
             break;
+        /* fall through */
     case 8:
         fn_10_740c();
         g_92d4++;
@@ -566,12 +565,10 @@ void fn_15_3590(void)
 /* 15:1eac */
 void fn_15_1eac(void)
 {
-    int16_t u1[2];
     HGDIOBJ old[2];
     HDC dc[2];
     HPALETTE pal[2];
     int16_t i;
-    int16_t u2[2];
     int16_t size;
     int16_t scale;
     int16_t h;
@@ -625,7 +622,6 @@ void fn_15_4a2e(void)
     int16_t i;
     int16_t step;
     int16_t c;
-    int16_t u;
 
     dc = CreateCompatibleDC(g_92b6);
     oldbmp = SelectObject(dc, bmp = CreateCompatibleBitmap(dc, g_3ce6, g_3c8c[3].y));
@@ -639,7 +635,7 @@ void fn_15_4a2e(void)
         oldbr = SelectObject(g_92b6, CreateSolidBrush(PALETTERGB(c / 10, c / 10, c / 10)));
         BitBlt(g_92b6, 0, i, g_3ce6, 2, dc, 0, i, MERGECOPY);
         DeleteObject(SelectObject(g_92b6, oldbr));
-        c = min(2550, c += step);
+        c += step; c = 2550 < c ? 2550 : c + step;
     }
     SelectObject(dc, oldbmp);
     DeleteDC(dc);
@@ -663,7 +659,6 @@ void fn_15_4a2e(void)
 /* 15:1a42 */
 void fn_15_1a42(void)
 {
-    int16_t u;
     HGDIOBJ oldbmp;
     HPALETTE oldpal;
     int16_t i;
@@ -791,14 +786,12 @@ void fn_15_1a42(void)
 /* 15:374c */
 int16_t fn_15_374c(int16_t a)
 {
-    int16_t l4;
     int16_t sz;
     int16_t l8;
     int16_t da;
     int16_t db;
     RECT r;
     int16_t h;
-    int16_t u;                      /* unused */
     HGDIOBJ old;
 
     sz = (g_6e24[g_7090[main_ship].f_0d6].f_7a + (g_6e24[g_7090[main_ship].f_0d6].f_7b - 6) / 2) * 4;
@@ -856,7 +849,6 @@ int16_t fn_15_374c(int16_t a)
     if (!g_17fc && g_17fc != g_17f8)
         fn_10_744c(0x20);
     g_17f8 = g_17fc;
-    l4 = g_17fa / -10 + g_92d8;
     g_17fe.left = LO16(g_90ea) / 2 - sz / 2;
     g_17fe.top = g_17fa / 10;
     g_17fe.right = g_17fe.left + sz;
@@ -1135,7 +1127,7 @@ void fn_15_4c76(int16_t a, int16_t b)
             }
         fn_15_2a08();
         do
-            ;
+            { }
         while (GetCurrentTime() - t0 < 2000);
     }
     GetObject(g_92b0[0], sizeof(BITMAP), &bm);
@@ -1424,9 +1416,7 @@ void fn_15_52e4(void)
     HFILE hf;
     int16_t min;
     int16_t sec;
-    int16_t pad[8];
     DWORD size;
-    int32_t pad2;
     HGLOBAL hmem;
     REC_1A9_seg15b *rec;
     OFSTRUCT of;
@@ -1513,6 +1503,7 @@ void fn_15_52e4(void)
         break;
     case 4:
         id = 0xf0;
+        /* fall through */
     case 3:
         id = 0x288;
         break;
@@ -1594,7 +1585,6 @@ void fn_15_302e(void)
 {
     char s[80];
     char t[40];
-    int16_t u1, u2;
     int16_t jy;
     int16_t jx;
 
@@ -1607,7 +1597,7 @@ void fn_15_302e(void)
         if (!g_93a6)
             PatBlt(main_dc, 0, 0, LO16(g_90ea), g_0010, BLACKNESS);
         fn_10_6da6(0, 1);
-        if (!g_93a6 && (g_8ffc < 850 || g_8ffc < 1600 && g_90ee < 8)) {
+        if (!g_93a6 && (g_8ffc < 850 || (g_8ffc < 1600 && g_90ee < 8))) {
             lstrcpy(s, "");
             if (LO16(g_90ea) > 700) {
                 LoadString(lang_module, 0x859, t, 40);
@@ -1666,7 +1656,6 @@ void fn_15_302e(void)
                 jy = -201;
                 jx = 500;
                 fn_10_744c(0x6e);
-            reload:     /* bare label: keeps jx/jy in memory (layout only) */
                 g_9294 = fn_10_9526(g_3cc0, g_92a6, 100, 0L, 0, 0L, 0, LO16(g_90ea), g_0010, jx, jy, 0x4b);
                 g_929a = CreateCompatibleDC(main_dc);
                 g_9296 = SelectObject(g_929a, g_9294);
@@ -1718,11 +1707,9 @@ int16_t fn_15_0000(int16_t a)
     int16_t e;
     int16_t prev;
     int16_t old17d0;
-    int16_t u14;
     int16_t v;
     RECT rc;
     int16_t a20;
-    int16_t k;                      /* unused */
     BITMAP bm;
     HGDIOBJ old;
     DWORD t;
@@ -1786,7 +1773,6 @@ int16_t fn_15_0000(int16_t a)
     g_17da.top = g_17c2 / 10;
     g_17da.bottom = g_17da.top + g_3d08[0].y + 15;
     if (prev < g_17ca) {
-        u14 = g_17da.top + a20 + c;     /* sic: a20, c unset on first call */
         old17d0 = g_17d0;
         g_17d0 = g_17ca * -100 / 40 + 100;
         if (!old17d0)
@@ -2054,7 +2040,6 @@ int16_t fn_15_3caa(int16_t a)
     int16_t c;
     int16_t prev;
     int16_t old1812;
-    int16_t u12;                    /* unused */
     int16_t v;
     int16_t k0;
     int16_t k1;
@@ -2203,11 +2188,9 @@ int16_t fn_15_3caa(int16_t a)
             }
         }
     } else {
-        int16_t y;
         RECT rc;
 
         g_1808 = g_1808 - 5 < 50 ? 50 : g_1808 - 5;
-        y = g_180c / -10 + g_92d8 - 55;    /* never read */
         g_1814.left = LO16(g_90ea) / 2 - g_3d08[k0].x / 2;
         g_1814.top = g_180c / 10;
         g_1814.right = g_1814.left + g_3d08[k0].x;

@@ -25,9 +25,8 @@ int16_t fn_13_910a(int16_t n)
 /* 13:8570 */
 int16_t fn_13_8570(int16_t n)
 {
-    int16_t j, u1, s, k, pw, rel, u2, msg, best, bestj, rel2;
+    int16_t j, s, k, pw, rel, msg, best, bestj, rel2;
 
-    u1 = u2 = 0;
     if ((n != main_ship || g_9134 != 0) && g_7090[n].f_09c > now_ms)
         return -1;
     g_7090[n].f_09c = now_ms + 10000;
@@ -327,14 +326,14 @@ void fn_13_a4f4(void)
         p.b = g_6e38[0].f_1a.b;
         if (p.b != 14)
             return;
-            g_7090[main_ship].f_052 = 1;
-            g_7090[main_ship].f_054 = p.b;
-            g_7090[main_ship].f_056 = p.a;
-            g_7090[main_ship].f_098 = now_ms + 30000;
-            g_7090[main_ship].f_094 = now_ms + 200;
-            g_7090[main_ship].f_0ed = 1;
-            g_7090[main_ship].f_058 = main_ship;
-            fn_13_a5c2();
+        g_7090[main_ship].f_052 = 1;
+        g_7090[main_ship].f_054 = p.b;
+        g_7090[main_ship].f_056 = p.a;
+        g_7090[main_ship].f_098 = now_ms + 30000;
+        g_7090[main_ship].f_094 = now_ms + 200;
+        g_7090[main_ship].f_0ed = 1;
+        g_7090[main_ship].f_058 = main_ship;
+        fn_13_a5c2();
     }
 }
 
@@ -388,7 +387,7 @@ void fn_13_a65a(void)
 /* 13:adbe */
 int16_t fn_13_adbe(int16_t a, int16_t b, int16_t c)
 {
-    int16_t u, r;
+    int16_t r;
 
     if (!fn_13_ae68(a, b, c))
         return 0;
@@ -456,7 +455,7 @@ void fn_13_b93a(void)
 /* 13:9a18 */
 void fn_13_9a18(int16_t a, int16_t s, int16_t k)
 {
-    int16_t i, u, best;
+    int16_t i, best;
 
     if (k < 0 || k >= g_9406[s] || object_records[s][k].f_18 != 0)
         return;
@@ -502,12 +501,11 @@ void fn_13_9ae8(int16_t a)
 /* 13:9f3e */
 void fn_13_9f3e(int16_t i)
 {
-    int16_t u1, u2, u3, t, cls, m, z;
+    int16_t t, cls, m;
 
     cls = g_96d2[g_7090[i].f_04e].f_38;
     m = LO16(g_7090[i].f_03e);
     t = HI16(g_7090[i].f_03e);
-    u1 = z = 0;
     if (m != 14 || g_96d2[g_7090[t].f_04e].f_38 != cls) {
         t = -1;
         fn_03_06ec(i, 7, 0, 0x32);
@@ -528,7 +526,7 @@ void fn_13_9f3e(int16_t i)
 /* 13:9bb8 */
 int16_t fn_13_9bb8(int16_t i, int16_t b)
 {
-    int16_t u1, u2, s;
+    int16_t s;
 
     if (object_records[7]->f_18 == 0)
         return 0;
@@ -568,12 +566,10 @@ int16_t fn_13_9bb8(int16_t i, int16_t b)
 /* 13:a01c */
 void fn_13_a01c(int16_t i)
 {
-    int16_t u1, u2, u3, t, cls, m, z;
+    int16_t t, m;
 
-    cls = g_96d2[g_7090[i].f_04e].f_38;
     m = LO16(g_7090[i].f_03e);
     t = HI16(g_7090[i].f_03e);
-    u1 = z = 0;
     if (m == 14 && g_96d2[g_7090[t].f_04e].f_38 == 7) {
         fn_03_06ec(i, m, t, 0x40);
     } else if (m != 14 || g_96d2[g_7090[i].f_04e].f_38
@@ -605,9 +601,9 @@ void fn_13_a01c(int16_t i)
 /* 13:9810 */
 void fn_13_9810(int16_t i)
 {
-    int16_t u1, u2, m, t, done;
+    int16_t m, t, done;
 
-    u1 = done = 0;
+    done = 0;
     if (i != main_ship && g_7090[i].f_09c > now_ms)
         return;
     m = LO16(g_7090[i].f_03e);
@@ -756,6 +752,7 @@ void fn_13_ba04(void)
 void report_crime(int16_t a, int16_t t)
 {
     int16_t i, y, x, d, msg, flag;
+    (void)flag;
 
     flag = 1;
     if (g_9320 == 7)
@@ -843,9 +840,9 @@ void report_crime(int16_t a, int16_t t)
 /* 13:9ce0 */
 int16_t fn_13_9ce0(int16_t a)
 {
-    int16_t i, u, s, k, done;
+    int16_t i, s, k, done;
 
-    u = done = 0;
+    done = 0;
     if ((a != main_ship || g_9134 != 0) && g_7090[a].f_09c > now_ms)
         return 0;
     s = LO16(g_7090[a].f_03e);
@@ -946,7 +943,6 @@ void fn_13_8e98(int16_t a)
                 g_7090[i].f_052 = 5;
                 done = 1;
                 fn_03_06ec(g_7090[i].f_058, 14, a, 0x13);
-            l1:
                 g_7090[i].f_094 = now_ms + 200;
                 g_7090[i].f_098 = now_ms + 20000;
                 g_7090[a].f_09c = now_ms + 15000;
@@ -1029,7 +1025,7 @@ int16_t fn_13_78b8(int16_t a, int16_t b)
 /* 13:7ba2 */
 void fn_13_7ba2(int16_t n)
 {
-    int16_t i, cnt, j, best, bestj, u1, t, u2, flag;
+    int16_t i, cnt, j, best, bestj, u1, t, flag;
 
     cnt = 0;
     if (n == main_ship && flow_interactive)
@@ -1178,9 +1174,9 @@ void fn_13_7ba2(int16_t n)
 /* 13:81c2 */
 int16_t fn_13_81c2(int16_t n)
 {
-    int16_t j, u, sc, found;
+    int16_t j, sc, found;
 
-    u = found = 0;
+    found = 0;
     if ((n != main_ship || g_9134 != 0) && g_7090[n].f_09c > now_ms)
         return -1;
     g_7090[n].f_09c = now_ms + 5000;
@@ -1251,9 +1247,9 @@ int16_t fn_13_81c2(int16_t n)
 /* 13:915c */
 void fn_13_915c(int16_t n)
 {
-    int16_t u1, s, k, rel, dist, sc, t, u2, d, res, range;
+    int16_t s, k, rel, dist, sc, t, d, res, range;
 
-    u1 = res = 0;
+    res = 0;
     s = LO16(g_7090[n].f_03e);
     k = HI16(g_7090[n].f_03e);
     g_7090[n].f_09c = now_ms + 5000;
@@ -1423,7 +1419,7 @@ out:;
 /* 13:a6bc */
 void fn_13_a6bc(int16_t n)
 {
-    int16_t i, j, k, d, y, x, c, u2, flag, cnt;
+    int16_t i, j, k, d, y, x, c, flag, cnt;
 
     g_7090[n].f_094 = now_ms + 750;
     if (g_9406[6] && object_records[14][n].f_36 == -1) {
@@ -1618,7 +1614,7 @@ void fn_13_a6bc(int16_t n)
 /* 13:6900 */
 void fn_13_6900(int16_t n)
 {
-    int16_t d, t, i, y, x, best, bt, bi, u1, best2, bk, dist, cnt, r;
+    int16_t d, t, i, y, x, best, bt, bi, best2, bk, dist, cnt, r;
     char buf[40];
 
     g_7090[n].f_094 = now_ms + 4000;

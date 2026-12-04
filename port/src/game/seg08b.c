@@ -8,8 +8,6 @@
 /* 8:6a44 */
 void fn_08_6a44(int16_t a)
 {
-    int16_t type;
-    int16_t idx;
 
     object_records[g_944c][g_9450].f_1c = 1;
     object_records[g_944c][g_9450].f_0c = g_52dc.x;
@@ -28,14 +26,11 @@ void fn_08_6a44(int16_t a)
 /* 8:698a */
 void fn_08_698a(int16_t a)
 {
-    int16_t type;
-    int16_t idx;
 
     object_records[g_944a][g_944e].f_1c = 1;
     object_records[g_944a][g_944e].f_0c = g_52e0.x;
     object_records[g_944a][g_944e].f_0e = g_52e0.y;
     if (a) {
-        object_records[g_944a][g_944e].f_04.x;
         if (object_records[g_944a][g_944e].f_54) {
             object_records[g_944a][g_944e].f_0e = 0;
             object_records[g_944a][g_944e].f_0c = object_records[g_944a][g_944e].f_0e;
@@ -201,7 +196,6 @@ void fn_08_4e14(void)
     int16_t t;
     int16_t i;
     int16_t r;
-    int16_t unused[6];
     int16_t found;
     int16_t mode;
 
@@ -253,9 +247,9 @@ void fn_08_4e14(void)
     }
     if (rand() % 9 == 0) {
         for (t = 0; t < g_9146; t++) {
-            if (object_records[g_507c[t]][g_50e0[t]].f_50 && g_507c[t] != g_9324) {
+            if (object_records[(int)g_507c[t]][(int)g_50e0[t]].f_50 && g_507c[t] != g_9324) {
                 for (i = 0; i < g_9146; i++) {
-                    if (object_records[g_507c[i]][g_50e0[i]].f_18 == 0 && i != t) {
+                    if (object_records[(int)g_507c[i]][(int)g_50e0[i]].f_18 == 0 && i != t) {
                         fn_11_9fdc(g_507c[t], g_50e0[t]);
                         break;
                     }
@@ -265,8 +259,8 @@ void fn_08_4e14(void)
     }
 }
 
-/* Bounce of two round bodies of sizes a and b at positions *p1/*p2 and
- * *p3/*p4 with velocities (*p5 - *p7)... [inferred]; returns 0 when they
+/* Bounce of two round bodies of sizes a and b at positions *p1/ *p2 and
+ * *p3/ *p4 with velocities (*p5 - *p7)... [inferred]; returns 0 when they
  * move apart too fast, else nothing defined (no return, as in the
  * original). */
 /* The ratio goes through the dead local u14: that keeps the dot product
@@ -414,10 +408,6 @@ void fn_08_5ab0(int16_t j)
 /* 8:6afa */
 int16_t fn_08_6afa(WORD a, WORD b)
 {
-    int16_t u4;
-    int16_t u6;
-    int16_t u8;
-    int16_t ua;
     int16_t flag;
     int16_t t1;
     int16_t i1;
@@ -435,7 +425,7 @@ int16_t fn_08_6afa(WORD a, WORD b)
                 object_records[t1][i1].f_00.x + object_records[t1][i1].f_22,
                 object_records[t1][i1].f_00.y + object_records[t1][i1].f_22), 0)
         || !IntersectRect(&g_5158, &g_5160, &g_5150)
-        || t1 == 10 && object_records[t1][i1].f_32 == t2 && object_records[t1][i1].f_34 == i2)
+        || (t1 == 10 && object_records[t1][i1].f_32 == t2 && object_records[t1][i1].f_34 == i2))
         return 0;
     if (t2 == 10 && object_records[t2][i2].f_32 == t1 && object_records[t2][i2].f_34 == i1)
         return 0;
@@ -507,7 +497,6 @@ int16_t fn_08_6afa(WORD a, WORD b)
 int16_t fn_08_50aa(WORD r)
 {
     int16_t i;
-    int16_t u6;
     int16_t t;
     int16_t idx;
     WORD res;
@@ -540,8 +529,8 @@ int16_t fn_08_50aa(WORD r)
                 object_records[t][idx].f_00.x + object_records[t][idx].f_22 + SC(15),
                 object_records[t][idx].f_00.y + object_records[t][idx].f_22 + SC(15));
             for (i = 0; i < g_9146; i++) {
-                if (!(g_507c[i] < t || g_507c[i] <= t && g_50e0[i] == idx)) {
-                    if (object_records[g_507c[i]][g_50e0[i]].f_1c == 0) {
+                if (!(g_507c[i] < t || (g_507c[i] <= t && g_50e0[i] == idx))) {
+                    if (object_records[(int)g_507c[i]][(int)g_50e0[i]].f_1c == 0) {
                         res = g_50e0[i] | g_507c[i] << 8;
                         if (fn_08_6afa(res, r))
                             return res;
@@ -599,11 +588,9 @@ int16_t fn_08_50aa(WORD r)
 int16_t fn_08_3688(int16_t n)
 {
     int16_t i;
-    int16_t u6;
     int16_t j;
     int16_t k;
     int16_t res;
-    int16_t pad[7];
 
     for (j = 0; j < g_6098[n].count; j++) {
         g_5168[j].x = g_6098[n].f_30[j][0];
@@ -673,8 +660,8 @@ int16_t fn_08_3688(int16_t n)
                     k = 23;
                 if (g_6098[n].f_7a == g_9324
                     && (g_6098[n].f_7c == main_ship
-                        || g_96d2[g_7090[g_6098[n].f_7c].f_04e].f_38 == 7
-                            && g_7090[g_6098[n].f_7c].f_05e == 0))
+                        || (g_96d2[g_7090[g_6098[n].f_7c].f_04e].f_38 == 7
+                            && g_7090[g_6098[n].f_7c].f_05e == 0)))
                     k <<= 1;
                 if (g_6098[n].f_7a == g_9324)
                     k = g_96d2[g_7090[g_6098[n].f_7c].f_04e].f_32 * k / 250;
@@ -709,9 +696,6 @@ int16_t fn_08_3688(int16_t n)
 /* 8:3aec */
 int16_t fn_08_3aec(int16_t n, int16_t s)
 {
-    int16_t u4;
-    int16_t u6;
-    int16_t u8;
     int16_t sz;
     int16_t w;
     int16_t m;
@@ -720,7 +704,7 @@ int16_t fn_08_3aec(int16_t n, int16_t s)
     int16_t res;
 
     if (g_6098[n].z[1][5] >= 0 && g_6098[n].z[1][4] > g_6098[n].z[1][5]) {
-        sz = (g_9208 + 1 >> 1) + 3;
+        sz = ((g_9208 + 1) >> 1) + 3;
         if (subgame_active != 0) {
             w = g_9156 + 1;
             fn_18_4dc4(n);
@@ -739,8 +723,8 @@ int16_t fn_08_3aec(int16_t n, int16_t s)
                                BLACKNESS);
             return 1;
         }
-        if ((res == 1 || g_6098[n].f_90 == g_05cc) && g_05cc != 0) {
-            if (g_6098[n].f_90 == g_05cc) {
+        if ((res == 1 || (uint32_t)g_6098[n].f_90 == g_05cc) && g_05cc != 0) {
+            if ((uint32_t)g_6098[n].f_90 == g_05cc) {
                 fn_10_754a(0x11, 0x1e, n, 2);
                 g_6098[n].z[1][2] = g_6098[n].f_88;
                 g_6098[n].z[1][3] = g_6098[n].f_8a;
@@ -759,8 +743,8 @@ int16_t fn_08_3aec(int16_t n, int16_t s)
             if (VIEWP(int16_t_u *, g_6098[n].f_84, 0)[j] != 0) {
                 g_6098[n].x[j][0] += (int16_t)(object_records[g_6098[n].f_7a][g_6098[n].f_7c].f_0c * s) / -50;
                 g_6098[n].y[j][0] += (int16_t)(object_records[g_6098[n].f_7a][g_6098[n].f_7c].f_0e * s) / -50;
-                if (g_6098[n].x[j][0] > 0 && g_6098[n].x[j][0] < LO16(g_90ea)
-                    && g_6098[n].y[j][0] > 0 && g_6098[n].y[j][0] < HI16(g_90ea)
+                if ((g_6098[n].x[j][0] > 0 && g_6098[n].x[j][0] < LO16(g_90ea)
+                    && g_6098[n].y[j][0] > 0 && g_6098[n].y[j][0] < HI16(g_90ea))
                     || subgame_active != 0)
                     PatBlt(main_dc, g_6098[n].x[j][0], g_6098[n].y[j][0], w, w, PATCOPY);
             }
@@ -819,16 +803,13 @@ void fn_08_3fbe(int16_t i)
 {
     int16_t a;
     int16_t b;
-    int16_t u8;
     int16_t sz;
-    int16_t c;
     int16_t m;
     int16_t w;
     int16_t t;
     int16_t k;
     int16_t v;
     POINT p;
-    int16_t pad[4];
     int16_t found;
 
     if (g_1e90[i].f_00 >= 0 && g_1e90[i].f_02 >= g_1e90[i].f_00) {
@@ -843,7 +824,6 @@ void fn_08_3fbe(int16_t i)
         if (g_1e90[i].f_0a <= 5) {
             m = g_1e90[i].f_00 - 1;
             sz = SC(m * 6 + 10);
-            c = 0;
             if (g_1e90[i].f_02 - 1 <= g_1e90[i].f_00) {
                 if (g_1e90[i].f_0a != -250) {
                     PatBlt(main_dc, g_5170[i].x - SC(26), g_5170[i].y - SC(26), SC(52), SC(52),
@@ -964,11 +944,9 @@ int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg)
     int16_t sz;
     POINT dv;
     POINT r;
-    int16_t u16;
     int16_t k;
-    int16_t u1a;
     int16_t cls;
-    int16_t pad[2];
+    (void)unused;
 
     if (g_7090[i].f_147 == 1 && subgame_active == 0)
         return 0;
@@ -1121,10 +1099,10 @@ int16_t fn_08_45e0(int16_t unused, int16_t i, int16_t dmg)
 /* 8:546c */
 int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
 {
-    POINT p;
     int16_t res;
     int16_t t;
     int16_t n;
+    (void)m1;
 
     res = 1;
     t = HIBYTE(ref);
@@ -1191,7 +1169,6 @@ int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
         }
         *pvx = g_52dc.x;
         *pvy = g_52dc.y;
-        p = object_records[g_944c][g_9450].f_04;
         if (object_records[g_944c][g_9450].f_54 == 0)
             object_records[g_944c][g_9450].f_04 = fn_08_2bbe(g_52e8);
         g_9438 += g_9454 * 5;
@@ -1229,7 +1206,6 @@ int16_t fn_08_546c(WORD ref, int16_t *pvx, int16_t *pvy, int16_t m1, int16_t m0)
         }
         *pvx = g_52e0.x;
         *pvy = g_52e0.y;
-        p = object_records[g_944c][g_9450].f_04;
         if (object_records[g_944c][g_9450].f_54 == 0)
             object_records[g_944c][g_9450].f_04 = fn_08_2bbe(g_52e8);
         g_9436 += g_9454 << 2;
@@ -1255,8 +1231,6 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
     int16_t smass;
     int16_t otype;
     int16_t oidx;
-    int16_t u1;
-    int16_t u2;
     int16_t j;
     int16_t k;
     int16_t v;
@@ -1298,13 +1272,13 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
         }
         if (object_records[type][idx].f_32 != -1) {
             if ((int16_t)(smass + 100) > mass) {
-                if (g_65cc[object_records[type][idx].f_30].f_0e)
-                    g_65cc[object_records[type][idx].f_30].f_0e = 0;
+                if (g_65cc[(int)object_records[type][idx].f_30].f_0e)
+                    g_65cc[(int)object_records[type][idx].f_30].f_0e = 0;
                 else
-                    g_65cc[object_records[type][idx].f_30].f_0e = 1;
+                    g_65cc[(int)object_records[type][idx].f_30].f_0e = 1;
             }
             if (rand() % 12 + 30 < dmg && dmg != 100 && type == g_9324)
-                fn_11_947a(g_65cc[object_records[type][idx].f_30].f_04, g_65cc[object_records[type][idx].f_30].f_06, 2);
+                fn_11_947a(g_65cc[(int)object_records[type][idx].f_30].f_04, g_65cc[(int)object_records[type][idx].f_30].f_06, 2);
         }
         if (stype == g_9328) {
             if (object_records[g_9328][sidx].f_44 == 120)
@@ -1316,7 +1290,7 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
             otype = g_6670[sidx + 4].r.left;
             oidx = g_6670[sidx + 4].r.top;
             if (g_2f4c[g_6670[sidx + 4].f_04.x].f_2c == 6 && type == g_9324
-                && g_2f4c[g_7090[idx].f_0b8[g_7090[idx].f_018]].f_2c == 6)
+                && g_2f4c[(int)g_7090[idx].f_0b8[g_7090[idx].f_018]].f_2c == 6)
                 ok = 0;
         }
         if (stype == 10 || object_records[stype][sidx].f_32 != -1) {
@@ -1338,7 +1312,7 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
             }
             if ((type == g_9324 || type == 0) && g_0b0c
                 && (otype == g_9324
-                    || otype == 2 && !(g_52ec[oidx].f_18.a == type && g_52ec[oidx].f_18.b == idx))) {
+                    || (otype == 2 && !(g_52ec[oidx].f_18.a == type && g_52ec[oidx].f_18.b == idx)))) {
                 for (k = 0; k < g_9406[2]; k++)
                     if (g_52ec[k].f_18.a == type && g_52ec[k].f_18.b == idx)
                         fn_08_9028(k, 10, otype, oidx);
@@ -1353,7 +1327,7 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
                     /* 8:81f8 is defined with char parameters, but this
                      * call passes whole ints [inferred: the original called
                      * it before its definition, without a prototype] */
-                    ((void (*)(int16_t, int16_t))fn_08_81f8)(type, idx);
+                    fn_08_81f8(type, idx);
             }
             if (otype == g_9324 && oidx == main_ship && !(type == g_9324 && idx == main_ship)) {
                 g_943e = type;
@@ -1380,7 +1354,7 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
             ok = 0;
         if (type == g_9324 && g_7090[idx].flag == 0 && stype == 11 && g_8560[sidx].f_0a == idx)
             ok = 0;
-        if (type == 2 && (g_52ec[idx].f_18.a == stype && g_52ec[idx].f_18.b == sidx || stype == 2))
+        if (type == 2 && ((g_52ec[idx].f_18.a == stype && g_52ec[idx].f_18.b == sidx) || stype == 2))
             ok = 0;
         if (type == 2)
             dmg = -dmg;
@@ -1414,13 +1388,13 @@ int16_t fn_08_5df2(int16_t type, int16_t idx, int16_t stype, int16_t sidx, int16
                     if (type == 9) {
                         fn_03_06ec(oidx, g_9324, g_7090[oidx].f_058, 0x75);
                         fn_13_2714(g_7090[oidx].f_058, oidx, 15, 40, 0, 6);
-                        if (g_9134 == 0 || oidx != main_ship && flow_interactive == 0)
+                        if (g_9134 == 0 || (oidx != main_ship && flow_interactive == 0))
                             g_7090[oidx].f_052 = 0;
                         v = 1;
                     } else if (g_7090[oidx].f_056 == idx) {
                         fn_03_06ec(oidx, g_9324, g_7090[oidx].f_058, 0x76);
                         fn_13_2714(g_7090[oidx].f_058, oidx, 50, 90, 0, 6);
-                        if (g_9134 == 0 || oidx != main_ship && flow_interactive == 0)
+                        if (g_9134 == 0 || (oidx != main_ship && flow_interactive == 0))
                             g_7090[oidx].f_052 = 0;
                         v = 1;
                     }
@@ -1507,8 +1481,6 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
     POINT vel;
     POINT pos;
     POINT d;
-    int32_t u1;                    /* unused: frame filler */
-    int32_t u2;
     int16_t ret;
     int16_t wrap;
     int16_t v;
@@ -1585,7 +1557,7 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                 g_9450 = n;
                 if (g_6098[n].f_7a == g_9324 && g_6098[n].f_7c == main_ship && t != g_9324)
                     /* as in 8:5df2: whole ints to a char-parameter function */
-                    ((void (*)(int16_t, int16_t))fn_08_81f8)(t, i);
+                    fn_08_81f8(t, i);
                 c.x = g_6098[n].z[1][2] * 5;
                 c.y = g_6098[n].z[1][3] * 5;
                 if (wrap) {
@@ -1618,8 +1590,8 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                     }
                     g_6098[n].z[1][2] = c.x / 5;
                     g_6098[n].z[1][3] = c.y / 5;
-                    if (t == 4 || t == 8 && g_3d50[i].f_1c == 2
-                        && (g_4d90[g_3d50[i].f_30].f_03 == 5 || g_4d90[g_3d50[i].f_30].f_03 == 4))
+                    if (t == 4 || (t == 8 && g_3d50[i].f_1c == 2
+                        && (g_4d90[g_3d50[i].f_30].f_03 == 5 || g_4d90[g_3d50[i].f_30].f_03 == 4)))
                         fn_10_754a(30, t, i, 1);
                     else
                         fn_10_754a(0x11, 30, n, 2);
@@ -1637,7 +1609,7 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                         g_9440 = i;
                         g_52d8 = now_ms;
                         g_943e = t;
-                        if (t == g_9324 || t == g_934a || t == 8 || t == 0 && object_records[0][i].f_53 == 1)
+                        if (t == g_9324 || t == g_934a || t == 8 || (t == 0 && object_records[0][i].f_53 == 1))
                             g_9432 += g_9438 / 3;
                         if (t == g_9324 && g_7090[i].f_038 == 4 && g_7090[i].f_032.b == main_ship)
                             g_9432 += g_9438 / 2;
@@ -1661,13 +1633,13 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
                             if (t == 9) {
                                 fn_03_06ec(oidx, g_9324, g_7090[oidx].f_058, 0x75);
                                 fn_13_2714(g_7090[oidx].f_058, oidx, 15, 45, 0, 6);
-                                if (g_9134 == 0 || oidx != main_ship && flow_interactive == 0)
+                                if (g_9134 == 0 || (oidx != main_ship && flow_interactive == 0))
                                     g_7090[oidx].f_052 = 0;
                                 v = 1;
                             } else if (g_7090[oidx].f_056 == i) {
                                 fn_03_06ec(oidx, g_9324, g_7090[oidx].f_058, 0x76);
                                 fn_13_2714(g_7090[oidx].f_058, oidx, 40, 90, 0, 6);
-                                if (g_9134 == 0 || oidx != main_ship && flow_interactive == 0)
+                                if (g_9134 == 0 || (oidx != main_ship && flow_interactive == 0))
                                     g_7090[oidx].f_052 = 0;
                                 v = 1;
                             }

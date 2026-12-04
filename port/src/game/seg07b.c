@@ -19,7 +19,6 @@ void fn_07_0000(void)
 {
     int16_t i;
     int16_t j;
-    int16_t r;
     int16_t skip;
     char buf[34];
     int16_t res;
@@ -489,7 +488,7 @@ void fn_07_0000(void)
                 }
             }
             if (!g_9134) {
-                r = fn_04_59bc();
+                fn_04_59bc();
                 g_7090[main_ship].f_032.a = g_7090[main_ship].f_006;
                 g_7090[main_ship].f_032.b = g_7090[main_ship].f_008;
                 g_7090[main_ship].f_038 = g_7090[main_ship].f_036;
@@ -570,15 +569,12 @@ void fn_07_11cc(void)
 /* 7:1208 */
 void fn_07_1208(void)
 {
-    int16_t u1;
-    int16_t u2;
     int16_t v;
     int16_t idx;
     int16_t i;
     int16_t w;
     int16_t h;
     int16_t mode;
-    int16_t u3;
 
     if (g_90f4 != 1 || object_records[14][main_ship].f_18 != 0 || g_951a || subgame_active)
         return;
@@ -597,7 +593,6 @@ void fn_07_1208(void)
     SetRect(&g_1e5c, object_records[14][idx].f_00.x + 2, object_records[14][idx].f_00.y + 2,
             object_records[14][idx].f_00.x + w - 2, object_records[14][idx].f_00.y + w - 2);
     mode = g_7090[idx].f_010;
-    u1 = g_7090[idx].f_0ea;      /* never read: CL drops the store, keeps the load */
     v = (g_7090[idx].f_0e4 ? idx : g_7090[idx].f_050) + 40;
     if (mode == 0 || mode == 7)
         object_records[14][main_ship].f_10 = object_records[14][main_ship].f_28 * (h + w) + h;
@@ -617,7 +612,6 @@ void fn_07_13b2(char kind, int16_t type, int16_t idx)
 {
     int16_t i;
     int16_t j;
-    int16_t u;
     int16_t sq;
     int16_t r;
     int16_t found;
@@ -685,7 +679,6 @@ void fn_07_158e(void)
     int16_t bit;
     int16_t ok;
     char mask;
-    char unused[44];            /* never used: frame size */
     int16_t n;
 
     for (i = 0; i < 4; i++) {
@@ -918,7 +911,6 @@ void fn_07_2080(int16_t t)
 void fn_07_2128(void)
 {
     int16_t i;
-    char unused[72];
 
     if (g_9316 == 0) {
         g_9432 -= max(g_9432 / 50, 2);

@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import port_merge as pm  # noqa: E402
 import port_int16  # noqa: E402
+import port_tidy  # noqa: E402
 from port_merge import (Prim, Win, Ptr, Arr, Func, Struct, Kind, c_ast,  # noqa: E402
                         strip_arr, lex, walk)
 
@@ -1791,6 +1792,7 @@ class FileTranslator:
 DROPPED = []
 INT16_COUNTS = port_int16.Counter()
 INT16_SITES = []
+TIDY_COUNTS = port_int16.Counter()
 
 
 def translate(fn, mg, sp, notes, counts):
@@ -1804,6 +1806,8 @@ def translate(fn, mg, sp, notes, counts):
     text, casts, sites = port_int16.process(fn, text)
     INT16_COUNTS.update(casts)
     INT16_SITES.extend(sites)
+    text, tidy = port_tidy.process(fn, text)
+    TIDY_COUNTS.update(tidy)
     with open(os.path.join(OUT, fn), 'w') as f:
         f.write(text)
     notes.extend(tr.notes)
@@ -1834,6 +1838,8 @@ def main(argv):
             '%5d  %s' % (v, k) for k, v in sorted(INT16_COUNTS.items())] + [
             '%5d  total' % sum(v for k, v in INT16_COUNTS.items() if not k.startswith('('))]
         mg.report['16-bit arithmetic casts'] = INT16_SITES
+        mg.report['warning clean-up by kind (tools/port_tidy.py)'] = [
+            '%5d  %s' % (v, k) for k, v in sorted(TIDY_COUNTS.items())]
         for sec, lines in mg.report.items():
             f.write('== %s (%d)\n' % (sec, len(lines)))
             for ln in lines:

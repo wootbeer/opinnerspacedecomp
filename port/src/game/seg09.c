@@ -207,7 +207,7 @@ void fn_09_60bc(void)
         if (g_96d2[g_7090[i].f_04e].f_38 != 7 || g_7090[i].f_05e != 0)
             g_7090[i].f_0cd = -1;
     }
-    fn_08_4d94(&g_7090[main_ship].f_088, &g_7090[0].f_088);
+    fn_08_4d94((int32_t *)&g_7090[main_ship].f_088, (int32_t *)&g_7090[0].f_088);
     fn_03_045a(2);
     fn_11_3cc2(main_ship);
     g_0a76 = 2;
@@ -268,7 +268,6 @@ void fn_09_699e(void)
 void fn_09_6a12(void)
 {
     char buf[80];
-    char buf2[60];
 
     if (flow_interactive == 0)
         return;
@@ -291,7 +290,6 @@ void fn_09_6bc2(void)
 {
     int16_t i;
     int16_t j;
-    int16_t unused;
 
     fn_10_7480(-1, 1);
     g_1e74 = 0;
@@ -370,7 +368,6 @@ void fn_09_6db0(void)
 void fn_09_6dec(int16_t force)
 {
     char buf[140];
-    char unused[40];
     int16_t r;
     int16_t left;
     int16_t right;
@@ -419,9 +416,7 @@ void fn_09_6fee(void)
     int16_t i;
     int16_t j;
     int16_t k;
-    int16_t pad_a;
     int16_t diff;
-    int16_t pad_e;
     int16_t dx;
     int16_t dy;
     int16_t best[2];
@@ -433,9 +428,7 @@ void fn_09_6fee(void)
     int16_t nfound;
     int16_t rank[3];
     int16_t used[8];
-    int16_t pad_5c[13];
     int16_t count2;
-    int16_t pad_60;
     int16_t n;
     int16_t d;
     int16_t c;
@@ -447,8 +440,6 @@ void fn_09_6fee(void)
     int16_t flag2;
     int16_t cnt[2];
     int16_t best2[2];
-    int16_t pad_e6;
-    int16_t pad_e8;
     int16_t f3;
     int16_t has[8];
     WORD mins[4][2];
@@ -457,6 +448,7 @@ void fn_09_6fee(void)
     int16_t k3;
     int16_t n4;
     int16_t flag4;
+    (void)rank;
 
     lstrcpy(g_6078, "");
     cls = g_96d2[g_7090[main_ship].f_04e].f_38;
@@ -668,17 +660,17 @@ void fn_09_6fee(void)
             }
             a = b = d = 0;
             if (k3 > 0) {
-                if (g_9e60[main_ship] <= mins[0][1]) {
+                if (g_9e60[main_ship] <= (uint32_t)mins[0][1]) {
                     a = 1;
                     d++;
-                } else if (g_9e60[main_ship] <= mins[0][0]) {
+                } else if (g_9e60[main_ship] <= (uint32_t)mins[0][0]) {
                     a = 1;
                     b = 1;
                     d++;
                 }
-                if (g_9e60[main_ship] <= mins[2][1])
+                if (g_9e60[main_ship] <= (uint32_t)mins[2][1])
                     d++;
-                else if (g_9e60[main_ship] <= mins[2][0]) {
+                else if (g_9e60[main_ship] <= (uint32_t)mins[2][0]) {
                     b = 1;
                     d++;
                 }
@@ -693,17 +685,17 @@ void fn_09_6fee(void)
                 }
             }
             a = b = c = 0;
-            if (g_9e90[main_ship] <= mins[1][1]) {
+            if (g_9e90[main_ship] <= (uint32_t)mins[1][1]) {
                 a = 1;
                 c++;
-            } else if (g_9e90[main_ship] <= mins[1][0]) {
+            } else if (g_9e90[main_ship] <= (uint32_t)mins[1][0]) {
                 a = 1;
                 b = 1;
                 c++;
             }
-            if (g_9e90[main_ship] <= mins[3][1])
+            if (g_9e90[main_ship] <= (uint32_t)mins[3][1])
                 c++;
-            else if (g_9e90[main_ship] <= mins[3][0]) {
+            else if (g_9e90[main_ship] <= (uint32_t)mins[3][0]) {
                 b = 1;
                 c++;
             }
@@ -980,10 +972,8 @@ void fn_09_6fee(void)
 /* 9:8838 */
 void fn_09_8838(int16_t n)
 {
-    int16_t v;
     char buf[50];
 
-    v = g_96d2[g_7090[main_ship].f_04e].f_38;
     if (g_7090[n].flag) {
         fn_03_1542(0, 14, n, buf, 1);
         lstrcat(g_6078, buf);
@@ -1025,14 +1015,11 @@ void fn_09_8908(void)
 void draw_briefing_panel_with_esc_prompt(int16_t a)
 {
     char buf[120];
-    char unused[82];
     int16_t left;
     int16_t right;
     int16_t y;
-    int16_t x;
     int16_t h;
     int16_t w;
-    int16_t unused2;
 
     if (LO16(g_90ea) < 640)
         w = LO16(g_90ea) + 20;
@@ -1062,7 +1049,6 @@ void draw_briefing_panel_with_esc_prompt(int16_t a)
         fn_09_8bec(main_dc, left + 5, g_6084.top - 13, 22, 10, 0, buf);
         fn_09_955c(0x8dc, buf);
         fn_09_8bec(main_dc, right - 7, g_6084.top - 6, 14, 0, 2, buf);
-        x = g_607c.left + 15;
         y = g_607c.top + 22;
         lstrcpy(buf, g_38c8);
         fn_09_8bec(main_dc, left + 5, y, 15, 8, 0, buf);
@@ -1089,7 +1075,6 @@ void fn_09_8bec(HDC hdc, int16_t x, int16_t y, int16_t size, int16_t width, UINT
 {
     HFONT old;
     HFONT font;
-    char buf[80];
     COLORREF text;
     COLORREF bk;
     int16_t shadow;
@@ -1132,7 +1117,6 @@ int16_t fn_09_8d18(int16_t init, int16_t quiet)
     char buf[54];
     int16_t k;
     int16_t steps;
-    char pad[16];
     int16_t h;
     int16_t margin;
     int16_t p;
@@ -1214,7 +1198,7 @@ int16_t fn_09_8d18(int16_t init, int16_t quiet)
         }
         g_1838++;
         if (!quiet)
-            ((void (*)(int16_t, POINT, int16_t))fn_10_754a)(0x2b, g_1834, 4);
+            fn_10_754a(0x2b, g_1834.x, g_1834.y, 4);
         if (g_4fcc[g_1838] == 13 && g_4fcc[g_1838 - 1] == 10) {
             g_183c = now_ms + 2000;
             break;
@@ -1241,6 +1225,8 @@ BOOL fn_09_90fe(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam)
     int16_t w;
     int16_t h;
     char buf[80];
+    (void)wParam;
+    (void)lParam;
 
     switch (msg) {
     case WM_INITDIALOG:
@@ -1300,7 +1286,6 @@ void fn_09_95ba(UINT id)
 /* 9:95f4 */
 void fn_09_95f4(UINT id)
 {
-    char buf[100];
 
     LoadString(lang_module, id, ambulance_line, 90);
 }
@@ -1320,7 +1305,6 @@ void fn_09_6624(void)
 {
     int16_t i;
     int16_t j;
-    char unused[40];
 
     if (g_93b0)
         return;
@@ -1418,7 +1402,6 @@ void fn_09_6624(void)
 /* 9:91b0 */
 void fn_09_91b0(void)
 {
-    char buf[90];
     int16_t hostile;
     int16_t best[3];
     int16_t pick[3];

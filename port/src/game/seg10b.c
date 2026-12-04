@@ -121,7 +121,6 @@ void fn_10_0552(int16_t i, int16_t force)
 void fn_10_1eb6(int16_t a)
 {
     int16_t i;
-    int16_t u;
 
     i = a + 40;
     if (g_39e8[i]) {
@@ -304,7 +303,6 @@ void fn_10_38e0(void)
     HGLOBAL hg;
     HRSRC hr;
     int16_t *p;
-    int32_t size;
 
     p = 0;
     hr = FindResource(g_9210, MAKEINTRESOURCE(0x87), MAKEINTRESOURCE(0x15e0));
@@ -1273,7 +1271,6 @@ void fn_10_1fb2(void)
 /* 10:2ffa */
 void fn_10_2ffa(void)
 {
-    char buf[40];
 
     g_4d90[1].f_12 = 0x87a;
     g_4d90[2].f_12 = 0x87b;
@@ -1406,7 +1403,6 @@ void fn_10_2ffa(void)
 int16_t fn_10_0000(void)
 {
     DWORD t;
-    int16_t u[5];
     int16_t i;
 
     subgame_active = 0;
@@ -1432,11 +1428,11 @@ int16_t fn_10_0000(void)
         fn_09_22b4(0);
         fn_10_2ffa();
         do
-            ;
+            { }
         while (GetCurrentTime() < t);
         g_91fa = 0;
         fn_10_4b2e();
-        while (GetVersion() < 0) {      /* never true: DWORD < 0 */
+        while (0 /* GetVersion() < 0: unsigned */) {      /* never true: DWORD < 0 */
             for (i = 0; i < 8; i++)
                 g_06c6[i] ^= 0xff;
             break;
@@ -1643,6 +1639,7 @@ void fn_10_16ba(int16_t i)
         switch (j) {
         case 0:
             r--;
+            /* fall through */
         case 2:
             b = a = 9;
             break;
@@ -2038,7 +2035,6 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
     int16_t i;
     int16_t free;
     int16_t k;
-    int16_t u14;
     char col;
     HDC dc0;
     HDC dc1;
@@ -2114,7 +2110,6 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
     for (i = 23; i < 28; i++)
         if (!g_39e8[i])
             free = i;
-    u14 = m;
     if (m & 1)
         cell = 5;
     else

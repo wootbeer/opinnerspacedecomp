@@ -205,13 +205,10 @@ void fn_06_73d6(int16_t i)
 /* 6:8dfe */
 int16_t fn_06_8dfe(int16_t i)
 {
-    int16_t unused1;
-    int16_t unused2;
     HFILE hf;
     DWORD size;
     char path[114];
     OFSTRUCT of;
-    char unused3[10];
 
     lstrcpy(path, g_900a);
     lstrcat(path, g_a12c[i]);
@@ -278,14 +275,10 @@ void fn_06_8684(int16_t i, int16_t j)
 /* 6:8b90 */
 int16_t fn_06_8b90(int16_t i)
 {
-    int16_t unused1;
-    int16_t unused2;
     HFILE hf;
     DWORD size;
     char path[114];
-    char unused4[20];
     OFSTRUCT of;
-    char unused3[10];
 
     lstrcpy(path, g_900a);
     lstrcat(path, g_a12c[i]);
@@ -325,16 +318,12 @@ int16_t fn_06_8b90(int16_t i)
 /* 6:7042 */
 void fn_06_7042(void)
 {
-    int16_t unused1;
-    int16_t unused2;
     HFILE hf;
     int16_t r;
-    char unused3[20];
     struct find_t ft;
     HGLOBAL h;
     int32_t *p;
     char path[110];
-    char unused4[110];
     OFSTRUCT of;
     int32_t sig;
 
@@ -343,7 +332,7 @@ void fn_06_7042(void)
     lstrcat(path, "*.ded");
     h = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, 0x62L);
     p = (int32_t *)GlobalLock(h);
-    for (r = _dos_findfirst(path, _A_RDONLY, &ft); r == 0; r = _dos_findnext(&ft)) {
+    for (r = _dos_findfirst(path, _A_RDONLY, (struct _find_t *)&ft); r == 0; r = _dos_findnext((struct _find_t *)&ft)) {
         lstrcpy(path, g_8f7a);
         lstrcat(path, g_96c5);
         lstrcat(path, ft.name);
@@ -366,10 +355,11 @@ int16_t fn_06_8cb2(int16_t unused, int16_t n, uint16_t v, int16_t j, int16_t k)
 {
     char name[30];
     int16_t i;
+    (void)unused;
 
     lstrcpy(name, g_96d2[g_7090[n].f_04e].f_70);
     for (i = 0; i < (int16_t)g_94c8 && lstrcmp(g_6afc[i].f_00, name); i++)
-        ;
+        { }
     if (i == g_94c8) {
         g_94c8++;
         GlobalUnlock(g_94e0);
@@ -392,9 +382,7 @@ int16_t fn_06_8cb2(int16_t unused, int16_t n, uint16_t v, int16_t j, int16_t k)
 int16_t fn_06_84fc(int16_t a, int16_t x, int16_t y, int16_t dx, int16_t dy, int16_t w, int16_t h,
                    int16_t c, int16_t d, int16_t e)
 {
-    int16_t unused1;
     int16_t i;
-    int16_t unused2;
     int16_t snd;
 
     if (!g_94da)
@@ -452,8 +440,6 @@ void fn_06_6576(void)
     int16_t start;
     int32_t t;
     DWORD size;
-    int16_t unused1;
-    int16_t unused2;
     int16_t v;
     struct find_t ft;
     HGLOBAL h;
@@ -498,7 +484,7 @@ void fn_06_6576(void)
                 else
                     lstrcat(path, "*.ded");
             }
-            r = _dos_findfirst(path, _A_RDONLY, &ft);
+            r = _dos_findfirst(path, _A_RDONLY, (struct _find_t *)&ft);
             while (r == 0) {
                 n++;
                 lstrcpy(path, g_9078);
@@ -522,7 +508,7 @@ void fn_06_6576(void)
                 lstrcpy(p[n - 1].f_26, path);
                 p[n - 1].f_30 = i;
                 _lclose(hf);
-                r = _dos_findnext(&ft);
+                r = _dos_findnext((struct _find_t *)&ft);
             }
         }
         for (i = 0; i < n; i++) {
@@ -656,8 +642,8 @@ void fn_06_6576(void)
             lstrcat(line, ")");
             SendMessage(g_947a[7], 0x401, 0, (LPARAM)(LPSTR)line);
         } else if (g_90f4 == 5) {
-            if (g_93a2 < 8 && i < 10 || i < 3
-                || i > g_93a2 - 5 && i < g_93a2 + 3) {
+            if ((g_93a2 < 8 && i < 10) || i < 3
+                || (i > g_93a2 - 5 && i < g_93a2 + 3)) {
                 g_6b04[m].f_2c = i + 1;
                 g_6b04[m].f_28 = ((REC_31 *)g_6af8)[i].f_1e;
                 lstrcpy(g_6b04[m].f_00, ((REC_31 *)g_6af8)[i].f_04);
@@ -769,10 +755,7 @@ void fn_06_8eea(REC_SAVE_seg06b *p)
 int16_t fn_06_885c(int16_t ask, int16_t mode)
 {
     int16_t i;
-    int16_t unused1;
     HFILE hf;
-    int16_t unused2;
-    int16_t unused3;
     DWORD size;
     char path[110];
     char name[20];
@@ -852,7 +835,7 @@ int16_t fn_06_885c(int16_t ask, int16_t mode)
     }
     if (!fn_06_9e66(hf, (char *)p, size = GlobalSize(h))
         || !fn_06_9e66(hf, (char *)g_6e24, size = GlobalSize(g_95a4))
-        || !mode && !fn_06_9e66(hf, (char *)g_69f4, size = GlobalSize(g_94ae))) {
+        || (!mode && !fn_06_9e66(hf, (char *)g_69f4, size = GlobalSize(g_94ae)))) {
         GlobalUnlock(h);
         GlobalFree(h);
         _lclose(hf);
@@ -883,7 +866,6 @@ int16_t fn_06_73f6(void)
     int16_t y;
     HGDIOBJ old;
     int16_t done;
-    int16_t u1c;
 
     if (!g_94dc)
         return 1;
@@ -973,15 +955,12 @@ int16_t fn_06_73f6(void)
 /* 6:7c14 */
 int16_t fn_06_7c14(void)
 {
-    int16_t unused1;
     int16_t i;
     int16_t j;
     int16_t x;
     int16_t y;
     int16_t px;
     int16_t py;
-    int16_t unused2;
-    int16_t unused3;
     HBRUSH old;
     int16_t done;
 
@@ -1014,11 +993,11 @@ int16_t fn_06_7c14(void)
                         if (!object_records[18]->f_1a)
                             g_6b08[i].f_005 = 0;
                     } else {
-                        g_6b08[i].f_013 = (int32_t)object_records[6][g_6b08[i].f_001].f_00.x << 8;
-                        g_6b08[i].f_017 = (int32_t)object_records[6][g_6b08[i].f_001].f_00.y << 8;
-                        g_6b08[i].f_01b = (int32_t)(object_records[6][g_6b08[i].f_001].f_0c >> g_9150) << 2;
-                        g_6b08[i].f_01b = (int32_t)(object_records[6][g_6b08[i].f_001].f_0e >> g_9150) << 2;  /* sic */
-                        if (object_records[6][g_6b08[i].f_001].f_18)
+                        g_6b08[i].f_013 = (int32_t)object_records[6][(int)g_6b08[i].f_001].f_00.x << 8;
+                        g_6b08[i].f_017 = (int32_t)object_records[6][(int)g_6b08[i].f_001].f_00.y << 8;
+                        g_6b08[i].f_01b = (int32_t)(object_records[6][(int)g_6b08[i].f_001].f_0c >> g_9150) << 2;
+                        g_6b08[i].f_01b = (int32_t)(object_records[6][(int)g_6b08[i].f_001].f_0e >> g_9150) << 2;  /* sic */
+                        if (object_records[6][(int)g_6b08[i].f_001].f_18)
                             g_6b08[i].f_005 = 0;
                     }
                 } else {
@@ -1102,7 +1081,6 @@ int16_t fn_06_7c14(void)
 void fn_06_62b6(void)
 {
     int16_t i;
-    int16_t unused;
     int16_t y;
     int16_t w;
     int16_t maxlen;
@@ -1276,7 +1254,6 @@ void fn_06_5d58(void)
 void fn_06_78ea(int16_t kind, int16_t x, int16_t y, int16_t vx, int16_t vy, int16_t size, int16_t n,
                     int16_t c)
 {
-    int16_t unused;
     int16_t i;
     int16_t j;
     int16_t idx;
@@ -1344,15 +1321,9 @@ void fn_06_99b6(void)
 {
     int16_t i;
     int16_t me;                     /* copy of g_9646 */
-    int16_t u8;
-    int16_t ua;
     int16_t j;
     int16_t v;
     int16_t rank;
-    int16_t u12;
-    int16_t u14;
-    int16_t u16;
-    int16_t u18;
     int16_t found;
 
     if (g_91f8 > 0) {
@@ -1387,7 +1358,6 @@ void fn_06_99b6(void)
                 }
             ((REC_7C *)g_6e24)[g_7090[i].f_0d6].f_76 = rank;
             /* bare label: resets CL's register tracking (layout only) */
-        reset:
             me = main_ship;
             if (!g_7090[i].flag || g_7090[i].f_082 < 0 || i == me) {
                 for (j = 0; j < 8; j++)
@@ -1568,18 +1538,19 @@ int16_t fn_06_930a(void)
     for (i = 0; i < g_931a; i++) {
         if (((REC_7C *)g_6e24)[i].f_64 == 7)
             ((REC_7C *)g_6e24)[i].f_64 = 0;
-        if (((REC_7C *)g_6e24)[i].f_00 >= g_95aa || !i && !fn_14_455c(((REC_7C *)g_6e24)[i].f_00))
+        if (((REC_7C *)g_6e24)[i].f_00 >= g_95aa || (!i && !fn_14_455c(((REC_7C *)g_6e24)[i].f_00)))
             ((REC_7C *)g_6e24)[i].f_00 = 1;
     }
     fn_14_4074();
     g_104c[0].b = g_104c[0].a = g_951c = 0;
     g_92e4 = 1;
-    if (p->f_15e < 100)
+    if (p->f_15e < 100) {
         for (i = 0; i < g_931a; i++)
             if (((REC_7C *)g_6e24)[i].f_02 < -15000)
                 ((REC_7C *)g_6e24)[i].f_02 = (uint16_t)((REC_7C *)g_6e24)[i].f_02 / 10;
             else
                 ((REC_7C *)g_6e24)[i].f_02 /= 10;
+    }
     fn_06_9932(h, hf, 1);
     return 1;
 }

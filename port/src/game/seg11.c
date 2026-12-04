@@ -146,7 +146,7 @@ void fn_11_4e0a(int16_t n)
         return;
     if (g_7090[n].f_026[1] == 0)
         return;
-    if (g_7090[n].f_08c != 0 && g_7090[n].f_08c + g_7090[n].f_0a0 > g_1e68
+    if ((g_7090[n].f_08c != 0 && g_7090[n].f_08c + g_7090[n].f_0a0 > g_1e68)
         || g_7090[n].f_0a0 + 5 > g_1e68)
         return;
     if (object_records[g_9324][n].f_1a == 0 && g_7090[n].f_032.a != 0
@@ -299,8 +299,6 @@ void fn_11_4e0a(int16_t n)
 void fn_11_5ab6(int16_t n, int16_t k)
 {
     int16_t j;
-    int16_t u6;
-    int16_t u8;
     int16_t lim;
     int16_t ang;
     int16_t pa;
@@ -311,7 +309,6 @@ void fn_11_5ab6(int16_t n, int16_t k)
     int16_t strong;
     int16_t pl;
     int16_t autoon;
-    int16_t u20;
     int32_t speed;
     int16_t facing;
     int16_t tf;
@@ -333,7 +330,7 @@ void fn_11_5ab6(int16_t n, int16_t k)
         canfire = 0;
     else
         canfire = 1;
-    if (g_7090[n].f_026[2] < 50 && (g_9320 != 6 && g_9320 != 7 || g_7090[n].f_01e > 50)
+    if (g_7090[n].f_026[2] < 50 && ((g_9320 != 6 && g_9320 != 7) || g_7090[n].f_01e > 50)
         && g_95f6 < 4)
         canfire = 0;
     if (g_7090[n].f_01e < 50) {
@@ -348,7 +345,7 @@ void fn_11_5ab6(int16_t n, int16_t k)
         if ((n != main_ship || g_9134 != 0) && g_7090[n].f_032.a == 4 && g_7090[n].f_038 == 2)
             canfire = 1;
     }
-    if (g_7090[n].f_084 > now_ms || g_9320 == 6 && g_7090[n].f_084 + 400 > now_ms)
+    if (g_7090[n].f_084 > now_ms || (g_9320 == 6 && g_7090[n].f_084 + 400 > now_ms))
         canfire = 0;
     g_7090[n].f_01c = g_7090[n].f_01c - 1 < 1 ? 1 : g_7090[n].f_01c - 1;
     if (k == 2)
@@ -367,7 +364,7 @@ void fn_11_5ab6(int16_t n, int16_t k)
         else
             autoon = 0;
     }
-    if (n == main_ship && g_9134 == 0 || autoon == 0) {
+    if ((n == main_ship && g_9134 == 0) || autoon == 0) {
         if (g_9320 != 6)
             g_7090[n].f_0da = g_7090[n].f_00c * 19 / g_7090[n].f_00e;
     } else {
@@ -420,13 +417,13 @@ void fn_11_5ab6(int16_t n, int16_t k)
         if (fn_09_88ba(object_records[g_9324][n].f_0c) > 30 || fn_09_88ba(object_records[g_9324][n].f_0e) > 30)
             k = 1;
     }
-    if ((GetAsyncKeyState(VK_DOWN) & 0x8001) && g_9134 == 0 && n == main_ship && canfire
-        || k == 5 && canfire) {
+    if (((GetAsyncKeyState(VK_DOWN) & 0x8001) && g_9134 == 0 && n == main_ship && canfire)
+        || (k == 5 && canfire)) {
         fn_11_6874(n);
     } else if ((GetAsyncKeyState(VK_UP) & 0x8001 || g_1040) && g_9134 == 0 && k == 4
                && canfire && !strong) {
         fn_11_63b4(n, k);
-    } else if ((g_7090[n].f_002 && k == 3 || k == 1) && canfire && !strong) {
+    } else if (((g_7090[n].f_002 && k == 3) || k == 1) && canfire && !strong) {
         fn_11_63b4(n, k);
     } else {
         if (g_7090[n].f_0e2 && subgame_active == 0)
@@ -479,7 +476,7 @@ done:
 /* 11:2120 */
 int16_t fn_11_2120(void)
 {
-    if (g_500a == 0 || subgame_active != 0 || g_90f4 != 1 && g_90f4 != 7)
+    if (g_500a == 0 || subgame_active != 0 || (g_90f4 != 1 && g_90f4 != 7))
         return 0;
     return 1;
 }
@@ -514,6 +511,7 @@ void fn_11_ae94(void)
 /* 11:7b7a */
 void fn_11_7b7a(int16_t msg, int16_t key, int32_t lparam)
 {
+    (void)lparam;
     if (g_8e62) {
         switch (msg) {
         case 0x101:
@@ -532,6 +530,7 @@ void fn_11_7b7a(int16_t msg, int16_t key, int32_t lparam)
 /* 11:78bc */
 void fn_11_78bc(int16_t msg, int16_t key, int32_t lparam)
 {
+    (void)lparam;
     if (g_8e62) {
         switch (msg) {
         case 0x101:
@@ -552,6 +551,7 @@ void fn_11_78bc(int16_t msg, int16_t key, int32_t lparam)
 /* 11:7b30 */
 void fn_11_7b30(int16_t msg, int16_t key, int32_t lparam)
 {
+    (void)lparam;
     if (g_8e62) {
         switch (msg) {
         case 0x101:
@@ -573,6 +573,7 @@ void fn_11_7b30(int16_t msg, int16_t key, int32_t lparam)
 /* 11:7bbc */
 void fn_11_7bbc(int16_t msg, int16_t key, int32_t lparam)
 {
+    (void)lparam;
     if (g_8e62) {
         switch (msg) {
         case 0x101:
@@ -784,7 +785,6 @@ int16_t fn_11_170a(int16_t reset)
 /* 11:2f8c */
 void fn_11_2f8c(void)
 {
-    int16_t unused;
 
     if (g_5030[8]) {
         DeleteObject(g_5030[8]);
@@ -865,7 +865,6 @@ void fn_11_7588(int16_t n)
 /* 11:7650 */
 void fn_11_7650(int16_t a, int16_t b)
 {
-    int16_t unused;
 
     if (g_9134 == 0 && (b != 0 || g_1034 == 0)) {
         if (a > -1 && object_records[g_9324][main_ship].f_28 == a)
@@ -959,7 +958,6 @@ void race_radar_background(int16_t a)
 void fn_11_adf0(void)
 {
     int16_t old;
-    int16_t unused;
 
     old = g_9524 = g_7090[main_ship].f_018;
     if (g_7090[main_ship].cnt > 1) {
@@ -1194,7 +1192,6 @@ void fn_11_01e0(void)
 void fn_11_367c(void)
 {
     HBRUSH old;
-    int16_t unused;
     int16_t type;
     int16_t i;
 
@@ -1300,7 +1297,6 @@ void fn_11_3fd4(LPSTR s, int16_t mode)
 /* 11:0344 */
 void fn_11_0344(void)
 {
-    int16_t unused;
     HBITMAP old2;
     HBITMAP old1;
     HDC dc2;
@@ -1336,12 +1332,12 @@ void fn_11_ac86(void)
     if (g_7090[main_ship].f_0ea || g_7090[main_ship].f_0e8
         || object_records[g_9324][main_ship].f_2e)
         return;
-    if (g_2f4c[g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_4e == 0
+    if (g_2f4c[(int)g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_4e == 0
         && g_7090[main_ship].f_032.a != 9)
         g_9432 += 3;
     fn_13_4eec(main_ship, 4);
     g_8e28 = now_ms;
-    if (g_2f4c[g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_12) {
+    if (g_2f4c[(int)g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_12) {
         fn_11_7c12(g_7090[main_ship].f_0b8[g_7090[main_ship].f_018], g_9324, main_ship);
         return;
     }
@@ -1446,7 +1442,7 @@ void fn_11_1d7c(void)
                 for (j = 0; j < 4; j++) {
                     if (VIEWP(int16_t_u *, g_96d2[g_7090[i].f_04e].f_22, 0)[j] != -1
                         && g_7090[i].f_026[j] < 0x52
-                        && (j != 3 || g_7090[i].f_026[j] != 0 && g_7090[i].f_026[j] != 0x32)) {
+                        && (j != 3 || (g_7090[i].f_026[j] != 0 && g_7090[i].f_026[j] != 0x32))) {
                         if (i != main_ship || j == 3)
                             g_7090[i].f_026[j]++;
                         else
@@ -1512,7 +1508,7 @@ void fn_11_592a(void)
 
     if (g_1034 == 0)
         return;
-    if (g_9320 == 6 && g_9eb4 == 0 || g_9134 || g_7090[main_ship].f_0eb
+    if ((g_9320 == 6 && g_9eb4 == 0) || g_9134 || g_7090[main_ship].f_0eb
         || g_7090[main_ship].f_084 >= now_ms)
         return;
     if ((key = GetAsyncKeyState(VK_RIGHT) & 0x8000) || g_1046) {
@@ -1558,7 +1554,6 @@ void fn_11_2154(int16_t align, int32_t color, int16_t x, int16_t y, LPSTR s)
     HBRUSH oldbrush;
     HDC dc;
     HBITMAP oldbmp;
-    int16_t unused;
     int16_t x0;
     int16_t i;
     int16_t w;
@@ -1733,7 +1728,6 @@ void fn_11_4928(int16_t mode, DWORD t, LPSTR out)
 /* 11:0000 */
 void fn_11_0000(void)
 {
-    int16_t unused;
     int16_t g;
 
     if (g_5030[9] == 0) {
@@ -1926,7 +1920,6 @@ void fn_11_1ef6(int16_t force)
     HBRUSH oldbrush;
     HDC dc;
     HBITMAP oldbmp;
-    int16_t unused;
     int16_t i;
     int16_t sec;
     int16_t min;
@@ -1987,6 +1980,7 @@ void fn_11_7902(int16_t msg, int16_t key, int32_t lparam)
 {
     int16_t v;
     int16_t r;
+    (void)lparam;
 
     if (g_8e62) {
         switch (msg) {
@@ -2000,8 +1994,10 @@ void fn_11_7902(int16_t msg, int16_t key, int32_t lparam)
                 if (!fn_10_82a2(4))
                     break;
                 fn_06_92b8();
+                /* fall through */
             case 'D':
                 fn_10_38e0();
+                /* fall through */
             case 'C':
                 g_939a = fn_10_804c(1);
                 g_939e = fn_10_804c(0);
@@ -2176,15 +2172,12 @@ void fn_11_6874(int16_t n)
 /* 11:2ff6 */
 HBITMAP fn_11_2ff6(int16_t a)
 {
-    int16_t u4;
     HDC dc;
     HDC sdc;
     HBITMAP bmp;
-    int16_t uc;
     HBITMAP src;
     HBITMAP oldsrc;
     HBITMAP old;
-    int16_t u14;
     HPALETTE oldpal;
     HPALETTE oldspal;
     int16_t kind;
@@ -2426,7 +2419,6 @@ void fn_11_1774(int16_t c, int16_t l, int16_t t, int16_t rt, int16_t b)
 void fn_11_a9ea(int16_t a)
 {
     HPEN old;
-    int16_t u6;
     int16_t i;
     int16_t j;
 
@@ -2673,7 +2665,6 @@ void fn_11_9078(int16_t type, int16_t n)
     int16_t pa;
     int16_t pb;
     int16_t dist;
-    int16_t kind;
     int16_t j;
     BITMAP bm;
     HDC dc;
@@ -2701,7 +2692,6 @@ void fn_11_9078(int16_t type, int16_t n)
                                   object_records[6][i].f_04)) < 0x28a) {
             PatBlt(main_dc, object_records[6][i].f_00.x, object_records[6][i].f_00.y, object_records[6][i].f_22,
                    object_records[6][i].f_22, BLACKNESS);
-            kind = g_6670[i + 4].f_04.x;
             found = -1;
             for (j = 0; j < g_9406[6]; j++)
                 if (g_6670[j + 4].r.right > 0 && g_2f4c[g_6670[j + 4].f_04.x].f_26 > g_6670[j + 4].r.right
@@ -2758,7 +2748,7 @@ void fn_11_9078(int16_t type, int16_t n)
                 fn_10_6308(g_2f4c[0x1b].f_04, -1, -1, -1);
                 object_records[6][i].f_20 = object_records[6][i].f_22 * 8;
                 if (object_records[6][i].f_22 & 1) {
-                    object_records[6][i].f_22 = (object_records[6][i].f_22 + 1 << g_9156) >> 1;
+                    object_records[6][i].f_22 = ((object_records[6][i].f_22 + 1) << g_9156) >> 1;
                     object_records[6][i].f_24 = (4 << g_9156) >> 1;
                 } else
                     object_records[6][i].f_24 = (6 << g_9156) >> 1;
@@ -2935,16 +2925,16 @@ void fn_11_238e(HWND hwnd, HDC dc)
         LoadString(lang_module, 0x3a6, tmp, 40);
         lstrcpy(buf, tmp);
         TextOut(dc, 1, 0, buf, lstrlen(buf));
-        if (g_2f4c[g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_12
-            && g_2f4c[g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_36 == 0) {
+        if (g_2f4c[(int)g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_12
+            && g_2f4c[(int)g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_36 == 0) {
             fn_06_0f1a(g_7090[main_ship].f_0ae[g_7090[main_ship].f_018], buf);
             lstrcat(buf, " - ");
             LoadString(lang_module,
-                       g_2f4c[g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_08,
+                       g_2f4c[(int)g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_08,
                        tmp, 40);
             lstrcat(buf, tmp);
         } else {
-            kind = g_2f4c[g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_08;
+            kind = g_2f4c[(int)g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_08;
             if (kind != 0xc9 && kind != 0xba && kind != 0xbc)
                 LoadString(lang_module, 0x3a7, buf, 40);
             else
@@ -2965,8 +2955,8 @@ void fn_11_238e(HWND hwnd, HDC dc)
             oldbmp = SelectObject(memdc, g_5030[8]);
             if (game_palette)
                 oldpal2 = SelectPalette(memdc, game_palette, 0);
-            kind = g_2f4c[g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_08;
-            if (g_2f4c[g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_12
+            kind = g_2f4c[(int)g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_08;
+            if (g_2f4c[(int)g_7090[main_ship].f_0b8[g_7090[main_ship].f_018]].f_12
                 && kind != 0xc4 && kind != 0xc6 && kind != 0xcb)
                 yoff = 0x1c;
             else if (kind == 0xcb)
@@ -3006,10 +2996,6 @@ void fn_11_9fdc(int16_t type, int16_t n)
     int16_t pb;
     int16_t dist;
     int16_t val;
-    int16_t u1a;
-    int16_t u1c;
-    int16_t u1e;
-    int16_t u20;
     int16_t ok;
 
     ok = 0;
@@ -3068,15 +3054,10 @@ void fn_11_a234(int16_t type, int16_t n, int16_t tt, int16_t tn)
     POINT b;
     POINT pa;
     POINT pb;
-    POINT u14;
     int16_t dmg;
-    POINT u1a;
-    POINT c;
 
     if (g_1016)
         return;
-    c.x = g_2400 >> 3;
-    c.y = g_2402 >> 3;
     g_9520 = n;
     g_951e = type;
     if (g_9406[type] <= n) {
@@ -3126,11 +3107,9 @@ void fn_11_b09c(int16_t n, int16_t a)
     int16_t y;
     int16_t cls;
     int16_t idx;
-    int16_t unused;
     int16_t off;
     int16_t sz;
     int16_t flag;
-    int16_t unused2;
 
     flag = 1;
     cls = g_7090[n].f_04e;
@@ -3192,7 +3171,6 @@ void fn_11_a4a6(POINT a, POINT b, int16_t type)
     int16_t j;
     int16_t k;
     HGDIOBJ old;
-    int16_t unused;
 
     srand((uint16_t)GetCurrentTime());
     g_9526 = g_9528 = 0;
@@ -3270,14 +3248,12 @@ void fn_11_5626(int16_t i)
     int32_t E;
     int32_t F;
     int32_t G;
-    int32_t dummy;
     int32_t t;
     int32_t H;
     int32_t best;
     int32_t den;
     int32_t u;
     int16_t j;
-    int16_t unused;
 
     best = 50000L;
     if (g_9320 != 6 || g_9eb5 != 0)
@@ -3288,7 +3264,7 @@ void fn_11_5626(int16_t i)
         C = 1;
     if (D == 0)
         D = 1;
-    dummy = fn_08_35d0(C, D);
+    fn_08_35d0(C, D);
     for (j = 0; j < g_9eb9[g_9322]; j++) {
         if (g_9ec2[g_9322][j] != j) {
             A = (int32_t)(object_records[8][j + 2].f_04.x - g_6098[i].f_30[0][0] + 56);
@@ -3322,8 +3298,6 @@ void fn_11_5626(int16_t i)
 /* 11:63b4 */
 void fn_11_63b4(int16_t n, int16_t a)
 {
-    int16_t u1;
-    int16_t u2;
     int16_t j;
     int16_t k;
     int16_t key;
@@ -3357,7 +3331,7 @@ void fn_11_63b4(int16_t n, int16_t a)
     if (n == main_ship && g_103e)
         g_952a = 1;
     if (g_7090[n].f_060 < 4) {
-        if (((key & 0x8000) && n == main_ship || g_952a) && g_7090[n].f_01e >= 30) {
+        if ((((key & 0x8000) && n == main_ship) || g_952a) && g_7090[n].f_01e >= 30) {
             if (object_records[g_9324][n].f_1a != 0) {
                 fn_10_754a(0x29, g_9324, n, 1);
                 for (j = 0; j < 10; j++)
@@ -3498,7 +3472,7 @@ void fn_11_41bc(HDC dc, int16_t a, int16_t b)
             laps = -g_7090[main_ship].f_0da;
         else
             laps = g_7090[main_ship].f_0da + 1;
-        if (g_9e70[main_ship] + 140 > g_1e68 && g_9e90[main_ship] != 0
+        if ((g_9e70[main_ship] + 140 > g_1e68 && g_9e90[main_ship] != 0)
             || object_records[14][main_ship].f_51 != 0) {
             if (object_records[14][main_ship].f_51 == 0)
                 laps--;
@@ -3510,7 +3484,6 @@ void fn_11_41bc(HDC dc, int16_t a, int16_t b)
         lstrcat(buf1, buf2);
         fn_09_9580(0x898, buf1);
         fn_11_4928(0, tm, buf2);
-    l_reset:    /* bare label: resets register tracking */
         lstrcat(buf1, buf2);
         TextOut(dc, 1, 60, buf1, lstrlen(buf1));
         if (object_records[14][main_ship].f_51 == 0) {
@@ -3588,23 +3561,19 @@ void fn_11_41bc(HDC dc, int16_t a, int16_t b)
 /* 11:947a */
 void fn_11_947a(int16_t type, int16_t n, int16_t k)
 {
-    int16_t unused1[4];             /* frame slots never used */
     int16_t t;
     int16_t speed;
     int16_t tt;
     int16_t tn;
     int16_t best;
-    int16_t v16;                    /* set, never read */
     int16_t j;
     int16_t dx;
     int16_t dy;
     int16_t dist;
     int16_t dir;
-    int16_t unused3;
     int16_t slot;
     int16_t maxd;
     int16_t score;
-    int16_t unused2[4];             /* frame slots never used */
     HGDIOBJ old;
     int16_t ok;
 
@@ -3643,7 +3612,6 @@ void fn_11_947a(int16_t type, int16_t n, int16_t k)
         if (type == g_9324 && g_96d2[g_7090[n].f_04e].f_38 == 7 && k == 15) {
             tt = g_7090[n].f_054;
             tn = g_7090[n].f_056;
-            v16 = 200;
         } else {
             tt = -1;
             best = 0;
@@ -3747,14 +3715,14 @@ void fn_11_947a(int16_t type, int16_t n, int16_t k)
         }
         object_records[object_records[type][n].f_36][object_records[type][n].f_38].f_32 = -1;
         object_records[type][n].f_36 = -1;
-        g_65cc[object_records[type][n].f_31].f_00 = -1;
-        g_65cc[object_records[type][n].f_31].f_04 = -1;
-        object_records[10][object_records[type][n].f_31].f_18 = 1;
+        g_65cc[(int)object_records[type][n].f_31].f_00 = -1;
+        g_65cc[(int)object_records[type][n].f_31].f_04 = -1;
+        object_records[10][(int)object_records[type][n].f_31].f_18 = 1;
         old = SelectObject(main_dc, GetStockObject(7));
-        fn_12_7256(main_dc, g_65cc[object_records[type][n].f_31].f_1c, g_65cc[object_records[type][n].f_31].f_14);
+        fn_12_7256(main_dc, g_65cc[(int)object_records[type][n].f_31].f_1c, g_65cc[(int)object_records[type][n].f_31].f_14);
         SelectObject(main_dc, old);
-        PatBlt(main_dc, object_records[10][object_records[type][n].f_31].f_00.x, object_records[10][object_records[type][n].f_31].f_00.y,
-               object_records[10][object_records[type][n].f_31].f_22, object_records[10][object_records[type][n].f_31].f_22, BLACKNESS);
+        PatBlt(main_dc, object_records[10][(int)object_records[type][n].f_31].f_00.x, object_records[10][(int)object_records[type][n].f_31].f_00.y,
+               object_records[10][(int)object_records[type][n].f_31].f_22, object_records[10][(int)object_records[type][n].f_31].f_22, BLACKNESS);
         if (type == g_9324 && n == main_ship && g_951a == 0)
             fn_07_1208();
     }
@@ -3773,9 +3741,7 @@ void fn_11_0afe(void)
     HBRUSH oldbrush;
     HPALETTE oldpal;
     int16_t i;
-    int16_t unused1[7];             /* frame slots never used */
     int16_t h;
-    int16_t unused2[2];             /* frame slots never used */
     int16_t gotdc;
     char buf[8];
     char s[4];
@@ -3787,6 +3753,7 @@ void fn_11_0afe(void)
     int16_t tile;
     int16_t h2;
     COLORREF col;               /* set, never read */
+    (void)col;
 
     g_5050 = g_0a72 / 2;
     g_5052 = g_0a74 / 2;
@@ -4054,7 +4021,6 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
 {
     int16_t s;
     int16_t i;
-    int16_t unused08;               /* frame slot never used */
     int16_t w;
     int16_t tt;
     int16_t tn;
@@ -4064,7 +4030,6 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
     int16_t dist;
     int16_t dir;
     int16_t ang;
-    int16_t unused1c;               /* frame slot never used */
     int16_t ok;
     int16_t done;
 
@@ -4098,7 +4063,7 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
             g_9406[6] = s + 1;
         }
         if ((object_records[6][s].f_18 != 0
-             || g_2f4c[g_6670[s + 4].f_04.x].f_26 <= g_6670[s + 4].r.right && g_2f4c[g_6670[s + 4].f_04.x].f_2c != 6
+             || (g_2f4c[g_6670[s + 4].f_04.x].f_26 <= g_6670[s + 4].r.right && g_2f4c[g_6670[s + 4].f_04.x].f_2c != 6)
              || g_6670[s + 4].r.right == 0)
             && object_records[6][s].f_51 == 0)
             g_6670[s + 4].f_04.x = -1;
@@ -4106,9 +4071,9 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
         if (type == g_9324) {
             for (i = 1; i < g_7090[n].cnt; i++)
                 if (g_7090[n].f_0b8[i] == k) {
-                    if (g_7090[n].f_0ae[i] > 0 && g_2f4c[k].f_36 == 0
-                        || g_2f4c[k].f_36 > 0
-                           && (type != 14 || g_2f4c[k].f_36 < g_7090[n].f_01e))
+                    if ((g_7090[n].f_0ae[i] > 0 && g_2f4c[k].f_36 == 0)
+                        || (g_2f4c[k].f_36 > 0
+                           && (type != 14 || g_2f4c[k].f_36 < g_7090[n].f_01e)))
                         ok = 1;
                     w = i;
                     break;
@@ -4205,8 +4170,8 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
                     bestd = 20000;
                     for (i = 0; i < g_9146; i++) {
                         if ((g_507c[i] != type || g_50e0[i] != n)
-                            && object_records[g_507c[i]][g_50e0[i]].f_44 > 1) {
-                            dist = fn_08_285a(&dx, &dy, object_records[g_507c[i]][g_50e0[i]].f_04,
+                            && object_records[(int)g_507c[i]][(int)g_50e0[i]].f_44 > 1) {
+                            dist = fn_08_285a(&dx, &dy, object_records[(int)g_507c[i]][(int)g_50e0[i]].f_04,
                                               object_records[type][n].f_04);
                             if (g_507c[i] == g_9324) {
                                 dist = (int16_t)(dist * 3) / 4;
@@ -4215,7 +4180,7 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
                                     dist /= 6;
                                 else if (type == g_9324
                                          && (fn_13_2688(n, g_50e0[i]) > 150
-                                             || g_96d2[g_7090[g_50e0[i]].f_04e].f_38
+                                             || g_96d2[g_7090[(int)g_50e0[i]].f_04e].f_38
                                                 == g_96d2[g_7090[n].f_04e].f_38))
                                     dist = (dist + 50) * 5;
                             }

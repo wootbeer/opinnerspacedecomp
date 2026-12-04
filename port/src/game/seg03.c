@@ -6,7 +6,6 @@
 /* 3:0000 */
 int16_t fn_03_0000(int16_t type, int16_t n)
 {
-    int16_t unused;
 
     if (type < 0 || n < 0 || type > g_9324)
         return 0;
@@ -20,7 +19,7 @@ int16_t fn_03_0000(int16_t type, int16_t n)
     if (type == 0 || type == 7 || type == 1)
         return 1;
     if (type == 2 && (g_52ec[n].f_12 == 0xf
-                      || g_52ec[n].f_18.a == 0xe && g_52ec[n].f_18.b == main_ship))
+                      || (g_52ec[n].f_18.a == 0xe && g_52ec[n].f_18.b == main_ship)))
         return 1;
     if (type == 9 || type == 0xb)
         return 1;
@@ -38,7 +37,6 @@ void fn_03_00f4(int16_t n, int16_t type, int16_t k)
 {
     char tmp[30];
     char buf[40];
-    char unused[18];
 
     LO16(g_7090[n].f_03e) = type;
     HI16(g_7090[n].f_03e) = k;
@@ -100,7 +98,7 @@ void fn_03_00f4(int16_t n, int16_t type, int16_t k)
         LoadString(lang_module, 0x8a3, buf, 40);
         LoadString(lang_module, 0x8a4, g_960a, 40);
     } else if (type == 9 || type == 11
-               || type == 8 && g_3d50[k].f_1c == 2 && g_3d50[k].f_0a > 0
+               || (type == 8 && g_3d50[k].f_1c == 2 && g_3d50[k].f_0a > 0)
                || fn_13_371c(type, k))
         fn_03_1542(0, type, k, buf, 0);
     lstrcpy(g_8718, buf);
@@ -146,6 +144,7 @@ int16_t fn_03_065e(int16_t a, int16_t b, int16_t c)
     case 0:
     yes:
         return 1;
+    /* fall through */
     case 2:
         if (a == 0)
             goto yes;
@@ -164,19 +163,15 @@ int16_t fn_03_065e(int16_t a, int16_t b, int16_t c)
 void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
 {
     char buf[50];
-    char pad[40];               /* unused locals: frame layout */
     int16_t i;
-    int16_t u1, u2, u3;
     int16_t t;
     int16_t a;
-    int16_t u4;
     int16_t b;
     int16_t c;
     int16_t tt;
     int16_t tn;
     int16_t s54;
     int16_t s52;
-    int16_t u5, u6, u7, u8, u9;
 
     if (n != main_ship)
         return;
@@ -1191,7 +1186,6 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
     int16_t tt;
     int16_t tn;
     int16_t i;
-    int16_t unused;
     int16_t id;
     char name[40];
     char pre[40];
@@ -1205,7 +1199,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
 
     tt = g_7090[o].f_032.a;
     tn = g_7090[o].f_032.b;
-    if (tt != 0xe || tn != me || o == main_ship && g_9134 && flow_interactive)
+    if (tt != 0xe || tn != me || (o == main_ship && g_9134 && flow_interactive))
         fn_03_1542(1, tt, tn, name, 5);
     else
         LoadString(lang_module, 0x1c8, name, 40);
@@ -1218,7 +1212,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
     lstrcpy(line1, pre);
     id = -1;
     if (o == g_952e && g_9e49 >= 0 && g_9e49 < 9) {
-        if (g_9e49 >= 6 || g_1e88 == 0 && object_records[7]->f_18 != 0) {
+        if (g_9e49 >= 6 || (g_1e88 == 0 && object_records[7]->f_18 != 0)) {
             LoadString(lang_module, 0x46e, s1, 40);
             LoadString(lang_module, 0x46f, line2, 40);
         } else if (g_7090[o].f_147) {
@@ -1280,8 +1274,8 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                 id = 0x467;
             else if (!flow_interactive && g_7090[o].f_0a4 + 19000 < now_ms
                      && (g_7090[o].f_052 == 0
-                         || g_7090[o].f_098 < now_ms && g_7090[o].f_052 != 4
-                            && g_7090[o].f_052 != 1)) {
+                         || (g_7090[o].f_098 < now_ms && g_7090[o].f_052 != 4
+                            && g_7090[o].f_052 != 1))) {
                 id = 0x468;
                 if (g_9320 == 7) {
                     for (i = 0; i <= g_9316; i++)
@@ -1312,8 +1306,8 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                     id = 0x1f0;
                 else
                     id = 0x1f1;
-            } else if (g_7090[o].f_052 >= 2 && g_7090[o].f_052 <= 4
-                       && (o != main_ship || !flow_interactive) || g_9320 == 7) {
+            } else if ((g_7090[o].f_052 >= 2 && g_7090[o].f_052 <= 4
+                       && (o != main_ship || !flow_interactive)) || g_9320 == 7) {
                 if (g_7090[o].f_058 == o) {
                     if (mode == 3 && g_7090[o].f_054 == 0xe
                         && g_7090[o].f_056 == main_ship) {
@@ -1582,8 +1576,8 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                     id = 0x1d5;
                 }
             } else if (g_7090[o].f_052 == 7
-                       || o == main_ship && g_7090[o].f_032.a == 8
-                          && g_7090[o].f_032.b == 0) {
+                       || (o == main_ship && g_7090[o].f_032.a == 8
+                          && g_7090[o].f_032.b == 0)) {
                 LoadString(lang_module, 0x1d6, s1, 40);
                 if (tt == 0)
                     id = 0x28e7;
@@ -1625,7 +1619,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                     } else
                         id = 0x1dd;
                 }
-            } else if (object_records[tt][tn].f_53 || o == main_ship && g_9134 < 2) {
+            } else if (object_records[tt][tn].f_53 || (o == main_ship && g_9134 < 2)) {
                 fn_03_1542(1, tt, tn, name, 2);
                 format_string(s1, 0x1de, 1, (LPSTR)name);
                 if (g_7090[o].f_052 == 9 || g_7090[o].f_052 == 0xc) {
@@ -1694,7 +1688,6 @@ void describe_defender_order_message(int16_t n, int16_t k, int16_t mode)
 {
     int16_t t1;
     int16_t n1;
-    int16_t unused;
     int16_t n2;
     int16_t t2;
     char name1[40];

@@ -304,3 +304,23 @@ fix seg13b.c fn_13_ae68: g_7092[a].f_0f4[8][8] => ((char far *)&g_7090[a])[0x13e
 fix seg13b.c fn_13_ae68: g_7092[a].f_0f4[8][8] => ((char far *)&g_7090[a])[0x13e + 8]
 fix seg13b.c fn_13_ae68: g_7092[a].f_0f4[8][8] => ((char far *)&g_7090[a])[0x13e + 8]
 fix seg13b.c fn_13_ae68: g_7092[a].f_0f4[8][8] => ((char far *)&g_7090[a])[0x13e + 8]
+
+# --- Calls through a cast to another function type (natively undefined:
+# the callee reads its parameters from other registers).  seg09 passed the
+# POINT for the x and y words of fn_10_754a (sound at a point, mode 4);
+# natively the POINT went in one register, y was 4 and the mode garbage.
+fix seg09.c fn_09_8d18: ((void (far *)(int, POINT, int))fn_10_754a)(0x2b, g_1834, 4) => fn_10_754a(0x2b, g_1834.x, g_1834.y, 4)
+# fn_11_3fd4 (case conversion of a string) was called without its mode,
+# reading a word of the caller's frame in 1994; 1 (upper case) as every
+# other caller passes.
+fix seg17.c fn_17_33ee: ((void (far *)(char *))fn_11_3fd4)(g_8db0) => fn_11_3fd4(g_8db0, 1)
+# ISPACE.DLL ordinal 6 (the mask of a bitmap) returns the HBITMAP its one
+# caller uses (port/src/win/ispace.c ispace_make_mask).
+extern g_fp_3c40: extern HBITMAP (far pascal *g_fp_3c40)(int, int, int);
+# min() evaluates c += step twice when c stays below 2550 (it stepped twice
+# in 1994); natively c was modified twice without a sequence point.
+fix seg15b.c fn_15_4a2e: c = min(2550, c += step); => c += step; c = 2550 < c ? 2550 : c + step;
+
+# --- The same test spelled without a warning: an unsigned GetVersion()
+# is never below 0.
+same seg10b.c fn_10_0000: while (GetVersion() < 0) => while (0 /* GetVersion() < 0: unsigned */)

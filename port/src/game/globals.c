@@ -22,7 +22,7 @@ int16_t (*g_fp_3c30)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_
 int16_t (*g_fp_3c34)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, char, char);
 void (*g_fp_3c38)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_t, char, char, int16_t, int16_t, char, char);
 int16_t (*g_fp_3c3c)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t);
-void (*g_fp_3c40)(int16_t, int16_t, int16_t);
+HBITMAP (*g_fp_3c40)(int16_t, int16_t, int16_t);
 int16_t (*g_fp_3c44)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t);
 int16_t (*g_fp_3c48)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int32_t);
 int16_t (*g_fp_3c4c)(void);

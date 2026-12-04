@@ -34,7 +34,7 @@ int16_t fn_06_12b6(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
     if (timeGetDevCaps(&tc, 4) == 0 && tc.wPeriodMin < 3)
         g_912e = 1;
     for (i = 40; i >= 8 && !SetMessageQueue(i); i--)
-        ;
+        { }
     if (i < 16) {
         MessageBox(g_90fc, "Insufficient memory to run game!", app_name, MB_ICONEXCLAMATION);
         return 0;
@@ -238,8 +238,8 @@ void fn_06_18e0(void)
 void fn_06_190c(void)
 {
     int16_t height;
-    int16_t unused2;
     HPALETTE old;
+    (void)height;
 
     main_dc = GetDC(main_window);
     fn_10_6e00();
@@ -248,7 +248,6 @@ void fn_06_190c(void)
     SelectPalette(main_dc, old, 0);
     ReleaseDC(main_window, main_dc);
     main_dc = 0;
-font:
     height = 14;
     g_90fe = CreateFont(14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, PROOF_QUALITY,
                         VARIABLE_PITCH | FF_SWISS, "Arial");
@@ -261,7 +260,6 @@ font:
 /* 6:19bc */
 void fn_06_19bc(void)
 {
-    int16_t unused;
 
     if (!g_049e) {
         g_049e = 1;

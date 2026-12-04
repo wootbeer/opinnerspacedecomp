@@ -5,7 +5,6 @@
 /* 16:7210 */
 void fn_16_7210(void)
 {
-    char unused[96];
     DWORD t;
 
     switch (g_92be) {
@@ -73,18 +72,15 @@ void fn_16_7210(void)
 /* 16:7396 */
 void fn_16_7396(void)
 {
-    char pad0[14];
     int16_t days;
     int16_t m;
     DWORD size;
-    char pad1[6];
     HGLOBAL h;
     REC_1A9_seg16 *p;
     char bufbc[152];
     char buf184[200];
     char buf288[260];
     char buf2a6[30];
-    int16_t pad2;
     int32_t d2;
     int32_t d1;
     int32_t c;
@@ -108,7 +104,7 @@ void fn_16_7396(void)
     GlobalUnlock(h);
     h = GlobalReAlloc(h, size, GHND);
     p = (REC_1A9_seg16 *)GlobalLock(h);
-    fn_06_8eea(p);
+    fn_06_8eea((REC_SAVE_seg06b *)p);
     d1 = p->f_01d;
     if (d1 < 90)
         d1 += 100;

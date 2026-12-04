@@ -11,11 +11,10 @@
 /* 11:1ab6 */
 int32_t fn_11_1ab6(int32_t x)
 {
-    int16_t d1, d2, h, w;
+    int16_t d1, d2, w;
 
     if (g_094e) {
         w = (LO16(g_05a0)) << 2;
-        h = (HI16(g_05a0)) << 2;
     } else
         w = LOWORD(g_951a == 0 ? VIEW(int32_t_u, object_records[g_9324][main_ship].f_04, 0) : VIEW(int32_t_u, g_6b50, 0));
     x >>= 3;
@@ -39,7 +38,7 @@ int32_t fn_11_1ab6(int32_t x)
 /* near-match 99.3%: 11:1b44 (frame 0xc vs 8: HIWORD of the long ternary costs a temp) */
 int32_t fn_11_1b44(int32_t y)
 {
-    int16_t d1, d2, h, w;
+    int16_t d1, d2, h;
 
     if (g_094e)
         h = (HI16(g_05a0)) << 2;

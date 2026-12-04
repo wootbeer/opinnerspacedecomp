@@ -29,7 +29,6 @@ void fn_08_0764(int16_t a, int16_t b)
 /* 8:07d2 */
 void fn_08_07d2(int16_t a, int16_t b, int16_t c)
 {
-    POINT u;
     POINT t;
 
     t = fn_08_29ea(g_2414[a][b][c].s);
@@ -44,7 +43,6 @@ void fn_08_07d2(int16_t a, int16_t b, int16_t c)
 /* 8:083e */
 void fn_08_083e(int16_t a, int16_t b)
 {
-    POINT u;
     POINT t;
 
     t = fn_08_29ea(g_5b28[a][b].s);
@@ -73,11 +71,8 @@ int16_t fn_08_0b76(WORD ref, int16_t mode, HDC dc, int16_t c)
 {
     int16_t type;
     int16_t idx;
-    int16_t u8;
     DWORD rop;
     POINT d;
-    int16_t u12;
-    int16_t u14;
     int16_t draw;
 
     draw = 1;
@@ -109,8 +104,8 @@ int16_t fn_08_0b76(WORD ref, int16_t mode, HDC dc, int16_t c)
             if (object_records[type][idx].f_2e <= -1)
                 draw = 0;
         }
-        if (g_9e49 == 3 || g_9e49 == 6 && g_9e47 == 15) {
-            if (type == g_9324 && idx == g_952e || type == 7) {
+        if (g_9e49 == 3 || (g_9e49 == 6 && g_9e47 == 15)) {
+            if ((type == g_9324 && idx == g_952e) || type == 7) {
                 dc = object_records[type][idx].f_3c;
                 object_records[type][idx].f_10 = object_records[type][idx].f_24;
                 object_records[type][idx].f_12 = object_records[type][idx].f_24;
@@ -198,7 +193,7 @@ int16_t fn_08_0b76(WORD ref, int16_t mode, HDC dc, int16_t c)
             if (object_records[type][idx].f_2e == -1)
                 draw = 0;
         }
-        if (g_952e == main_ship && (g_9e49 == 3 || g_9e49 == 6 && g_9e47 == 15)) {
+        if (g_952e == main_ship && (g_9e49 == 3 || (g_9e49 == 6 && g_9e47 == 15))) {
             dc = object_records[type][idx].f_3c;
             object_records[type][idx].f_10 = object_records[type][idx].f_24;
             object_records[type][idx].f_12 = object_records[type][idx].f_24;
@@ -474,7 +469,7 @@ void fn_08_2cd8(int16_t a, int16_t b)
                 (g_6e1c[g_6e20[g_6e24[g_7090[a].f_0d6].f_00].f_21].f_1a << g_9156 >> 1) / 2;
         else
             g_96d2[g_7090[a].f_04e].f_3c =
-                (g_6e1c[g_6e20[g_4ed8[g_7090[a].f_05e]].f_21].f_1a << g_9156 >> 1) / 2;
+                (g_6e1c[g_6e20[g_4ed8[(int)g_7090[a].f_05e]].f_21].f_1a << g_9156 >> 1) / 2;
         fn_14_4074();
     }
     if (g_92e4 == 0) {
@@ -740,7 +735,6 @@ void fn_08_1e32(int16_t type, int16_t idx)
     int32_t a;
     int32_t b;
     int16_t force;
-    int16_t j;
 
     g_915a++;
     if (g_915a > 3)
@@ -755,9 +749,7 @@ void fn_08_1e32(int16_t type, int16_t idx)
     t2 = object_records[type][idx].f_32;
     i2 = object_records[type][idx].f_34;
     /* bare label: resets CL's register tracking (layout only) */
-lbl:
     k = 0;
-    j = i2;
     rest = 300;
     c.x = object_records[t2][i2].f_20 / 2 + object_records[t2][i2].f_04.x;
     c.y = object_records[t2][i2].f_20 / 2 + object_records[t2][i2].f_04.y;
@@ -768,7 +760,6 @@ lbl:
         dist = 1;
     if (t2 == 14) {
         int16_t m;
-        int16_t pad;
         int16_t per;
 
         m = object_records[type][idx].f_44;
@@ -952,6 +943,7 @@ void fn_08_08a6(int16_t i)
     int16_t mine;
     int16_t k;
     int16_t size;
+    (void)mine;
 
     mine = hit = 0;
     if (g_915c[i].f_1a < 2) {
@@ -965,9 +957,9 @@ void fn_08_08a6(int16_t i)
     SetRect(&r1, g_915c[i].f_04.x, g_915c[i].f_04.y,
             g_915c[i].f_04.x + size, g_915c[i].f_04.y + size);
     for (k = 0; k < g_9146; k++) {
-        SetRect(&r2, object_records[g_507c[k]][g_50e0[k]].f_00.x, object_records[g_507c[k]][g_50e0[k]].f_00.y,
-                object_records[g_507c[k]][g_50e0[k]].f_22 + object_records[g_507c[k]][g_50e0[k]].f_00.x,
-                object_records[g_507c[k]][g_50e0[k]].f_22 + object_records[g_507c[k]][g_50e0[k]].f_00.y);
+        SetRect(&r2, object_records[(int)g_507c[k]][(int)g_50e0[k]].f_00.x, object_records[(int)g_507c[k]][(int)g_50e0[k]].f_00.y,
+                object_records[(int)g_507c[k]][(int)g_50e0[k]].f_22 + object_records[(int)g_507c[k]][(int)g_50e0[k]].f_00.x,
+                object_records[(int)g_507c[k]][(int)g_50e0[k]].f_22 + object_records[(int)g_507c[k]][(int)g_50e0[k]].f_00.y);
         if (IntersectRect(&r3, &r2, &r1)) {
             hit = 1;
             if (g_507c[k] == g_9324 && g_50e0[k] == main_ship)
@@ -1227,10 +1219,8 @@ int16_t fn_08_285a(int16_t *p, int16_t *q, POINT a, POINT b)
 POINT fn_08_29ea(POINT pt)
 {
     POINT r;
-    int32_t u1;
     int32_t lx;
     int32_t ly;
-    int16_t u2[1];
 
     lx = pt.x;
     ly = pt.y;
@@ -1260,18 +1250,16 @@ POINT fn_08_29ea(POINT pt)
 int32_t fn_08_1290(int32_t n, int32_t g)
 {
     int16_t i;
-    int32_t a;
     int32_t b;
 
     if (g < 3)
         g = 3;
-    return (n / g + g) >> 1;
+    return ((n / g + g)) >> 1;
     do {
         if (g < 3)
             g = 3;
         b = (n - g * g) / (2 * g) + g;
         g = b;
-        a = (uint16_t)b;
         i++;
     } while (i < 1);
 }
@@ -1333,9 +1321,6 @@ POINT fn_08_2bbe(POINT pt)
 /* 8:2658 */
 int16_t fn_08_2658(int16_t t1, int16_t i1, int16_t t2, int16_t i2)
 {
-    int32_t u4;
-    int32_t u8;
-    int32_t uc;
     int32_t side;
     int32_t speed;
     int32_t diff;

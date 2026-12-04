@@ -1251,3 +1251,30 @@ signedness view: 664
   seg18.c:2499: divide: (int16_t), overflow: object_records[g_934a][i].f_22 * 2
   seg18.c:2508: modulo: (int16_t), overflow: (object_records[15]->f_28 + 8)
   seg18.c:2510: modulo: (int16_t), overflow: (object_records[15]->f_28 + 8)
+== warning clean-up by kind (tools/port_tidy.py) (26)
+      2  "/*" inside a comment: "/ *"
+      5  GetProcAddress: via void (*)(void)
+      1  braces: body ending in if/else
+      9  call through a cast to a compatible type: cast dropped
+     17  case falls through: comment
+    192  char subscript: (int)
+      2  constant stored to a signed lvalue: cast
+      1  dedented: misleading indentation
+     16  empty body: { }
+      9  local set, never read: (void)
+     75  local set, never read: stores dropped
+    113  parentheses: && in ||
+     12  parentheses: + in &
+      4  parentheses: + in <<
+      3  parentheses: + in >>
+      6  parentheses: - in &
+      5  parentheses: - in <<
+      2  parentheses: assignment as condition
+     23  pointer argument: cast to the parameter type
+     27  signed compared with unsigned long: (uint32_t)
+      1  statement without effect dropped
+     26  store dropped, call kept
+     62  store without effect dropped
+      8  unused label dropped
+    559  unused local dropped
+     49  unused parameter: (void)

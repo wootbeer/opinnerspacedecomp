@@ -88,9 +88,9 @@ void fn_09_0278(UINT kind, int16_t slot)
     int16_t w;
     int16_t h;
     int16_t ok;
-    int16_t unused;
     char name[13];
     char ext[6];
+    (void)ok;
 
     w = 32;
     h = 6;
@@ -127,7 +127,6 @@ void fn_09_0352(HDC hdc, int16_t x, int16_t flags, int16_t w, int16_t y, LPSTR n
     HFONT hfont;
     DWORD tc;
     DWORD bk;
-    int16_t unused;
     HGDIOBJ oldbrush;
     HGDIOBJ oldpen;
     char drv[10];
@@ -238,7 +237,6 @@ int16_t fn_09_08da(int16_t x, int16_t y)
 int16_t fn_09_094c(void)
 {
     int16_t i;
-    int16_t unused;
     int16_t found;
 
     for (i = 0; i < g_9406[0]; i++) {
@@ -256,7 +254,6 @@ int16_t fn_09_094c(void)
 /* 9:09b0 */
 void fn_09_09b0(int16_t slot)
 {
-    int16_t unused;
 
     if (fn_09_0ac4(g_9200, 1))
         return;
@@ -283,7 +280,6 @@ void fn_09_09b0(int16_t slot)
 int16_t fn_09_0ac4(int16_t n, int16_t count)
 {
     uint8_t mask;
-    int16_t unused;
     int16_t idx;
 
     idx = n / 8;

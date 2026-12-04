@@ -13,7 +13,6 @@ void fn_18_034c(void)
 /* 18:0378 */
 void fn_18_0378(int16_t demon)
 {
-    int32_t unused;
 
     g_8d34 = 0;
     g_965e = g_9660 = 0;
@@ -60,6 +59,7 @@ void fn_18_0ba0(void)
 /* 18:0d4e */
 void fn_18_0d4e(int16_t msg, int16_t key, LPARAM lp)
 {
+    (void)lp;
     if (g_8e62) {
         switch (msg) {
         case 0x101:
@@ -162,13 +162,8 @@ int16_t fn_18_1934(int16_t key, int16_t unused, HDC src)
 {
     int16_t type;
     int16_t idx;
-    int16_t u0;
-    int16_t u5;
-    int16_t u1;
     POINT d;
-    int16_t u2;
-    int16_t u3;
-    int16_t u4;
+    (void)unused;
 
     type = (uint8_t)(key >> 8);
     idx = (uint8_t)key;
@@ -240,8 +235,6 @@ int16_t fn_18_1934(int16_t key, int16_t unused, HDC src)
 /* 18:17f6 */
 void fn_18_17f6(void)
 {
-    int16_t unused1;
-    int16_t unused2;
 
     g_9672 = 0;
     PatBlt(main_dc, 0, 0, g_88c0.x, g_88c0.y + g_88ea, BLACKNESS);
@@ -580,7 +573,6 @@ void fn_18_2fee(int16_t n)
     int16_t size;
     int16_t gap;
     int16_t t;
-    int16_t unused;
     int16_t rows;
     int16_t cell;
     HBITMAP hbm;
@@ -588,7 +580,6 @@ void fn_18_2fee(int16_t n)
     HDC hdc;
     HPALETTE oldpal;
     char mode;
-    char pad[32];
     BITMAP bm;
 
     cls = g_7090[n].f_04e;
@@ -680,7 +671,6 @@ void fn_18_621e(void)
 /* 18:3f02 */
 void fn_18_3f02(int16_t x, int16_t y, int16_t k)
 {
-    int16_t unused1;
     int16_t a;
     int16_t dir;
     int16_t t;
@@ -712,8 +702,6 @@ void fn_18_3f02(int16_t x, int16_t y, int16_t k)
 /* 18:50ac */
 void fn_18_50ac(void)
 {
-    int16_t unused1;
-    int16_t unused2;
     POINT pt;
     int16_t d;
     int16_t b;
@@ -825,15 +813,9 @@ void fn_18_6046(void)
 /* 18:4dc4 */
 int16_t fn_18_4dc4(int16_t n)
 {
-    int16_t unused1;
-    int16_t unused2;
-    int16_t unused3;
-    int16_t unused4;
     int16_t w;
     int16_t k;
     int16_t j;
-    int16_t unused5;
-    int16_t unused6;
     HGDIOBJ old;
 
     w = 2 << g_9156;
@@ -1256,13 +1238,10 @@ int16_t fn_18_5cec(void)
     int16_t i;
     int16_t j;
     int16_t tries;
-    int16_t unused;
     int16_t b;
     int16_t a;
     int16_t ok;
     POINT pt;
-    POINT unused2;
-    POINT unused3;
 
     ok = 1;
     if (!flow_interactive)
@@ -1294,7 +1273,7 @@ int16_t fn_18_5cec(void)
                     if (i == 8 || i == 14)
                     for (j = 0; j < g_9406[i]; j++) {
                         if (!object_records[i][j].f_18
-                            && (object_records[i][j].f_54 || i == 14 && j == main_ship)
+                            && (object_records[i][j].f_54 || (i == 14 && j == main_ship))
                             && ((int16_t)(LO16(g_90ea) * 4) / 5 >> g_9156)
                                > fn_08_285a(&b, &a, object_records[i][j].f_04,
                                             fn_08_2bbe(pt)))
@@ -1332,7 +1311,7 @@ void fn_18_0000(void)
     int16_t i;
 
     g_9672 = 0;
-    if (g_8d34 && g_8d34 < now_ms) {
+    if (g_8d34 && (uint32_t)g_8d34 < now_ms) {
         g_8d34 = 0;
         g_9530 = 2;
         fn_10_744c(0x22);
@@ -1371,7 +1350,7 @@ void fn_18_0000(void)
         if (g_88d0 == 2) {
             g_88d0 = now_ms + 12000;
             fn_18_6046();
-        } else if (g_88d0 < now_ms) {
+        } else if ((uint32_t)g_88d0 < now_ms) {
             g_88d0 = 0;
             fn_18_621e();
         }
@@ -1569,8 +1548,6 @@ void fn_18_0d94(void)
     int16_t sh;
     int16_t level;
     POINT d;
-    int16_t unused1;
-    int16_t unused2;
     HGDIOBJ old;
     DWORD color;
     int16_t vis;
@@ -1603,7 +1580,7 @@ void fn_18_0d94(void)
             else
                 level = 0;
             if (!subgame_active || ((int32_t)object_records[15]->f_22 << 13) / g_88c0.x - 250 < dist
-                || g_93a6 && dist > 50) {
+                || (g_93a6 && dist > 50)) {
                 if ((0x708 >> level) > dist)
                     SetPixel(main_dc, g_8a14[b][a][2].x, g_8a14[b][a][2].y, PALETTEINDEX(0));
                 else
@@ -1637,7 +1614,7 @@ void fn_18_0d94(void)
                 g_8a14[b][a][k].y = g_8a14[b][a][k - 1].y;
             }
             if ((!subgame_active || ((int32_t)object_records[15]->f_22 << 13) / g_88c0.x < dist
-                 || g_93a6 && dist > 100) && vis) {
+                 || (g_93a6 && dist > 100)) && vis) {
                 if ((0x898 >> level) > dist) {
                     if (g_90f0)
                         color = PALETTEINDEX(g_13ae[a]);
@@ -1685,12 +1662,12 @@ void fn_18_0d94(void)
             c.y = (int16_t)(g_88c0.y * g_88cc / (g_88c0.x * 2));
             g_8924[g_9664][0].x = c.x + (g_1050[g_1ca0 & 15].x << 8);
             g_8924[g_9664][0].y = c.y + (g_1050[g_1ca0 & 15].y << 8);
-            g_8924[g_9664][1].x = c.x + (g_1050[g_1ca0 + 4 & 15].x << 8);
-            g_8924[g_9664][1].y = c.y + (g_1050[g_1ca0 + 4 & 15].y << 8);
-            g_8924[g_9664][2].x = c.x + (g_1050[g_1ca0 + 8 & 15].x << 8);
-            g_8924[g_9664][2].y = c.y + (g_1050[g_1ca0 + 8 & 15].y << 8);
-            g_8924[g_9664][3].x = c.x + (g_1050[g_1ca0 - 4 & 15].x << 8);
-            g_8924[g_9664][3].y = c.y + (g_1050[g_1ca0 - 4 & 15].y << 8);
+            g_8924[g_9664][1].x = c.x + (g_1050[(g_1ca0 + 4) & 15].x << 8);
+            g_8924[g_9664][1].y = c.y + (g_1050[(g_1ca0 + 4) & 15].y << 8);
+            g_8924[g_9664][2].x = c.x + (g_1050[(g_1ca0 + 8) & 15].x << 8);
+            g_8924[g_9664][2].y = c.y + (g_1050[(g_1ca0 + 8) & 15].y << 8);
+            g_8924[g_9664][3].x = c.x + (g_1050[(g_1ca0 - 4) & 15].x << 8);
+            g_8924[g_9664][3].y = c.y + (g_1050[(g_1ca0 - 4) & 15].y << 8);
             for (a = 0; a < 4; a++)
                 for (b = 0; b < 3; b++)
                     g_8a14[g_9664][a][b].x = g_8a14[g_9664][a][b].y = -100;
@@ -1698,15 +1675,15 @@ void fn_18_0d94(void)
             /* c assigned inside the first two sums: reproduces the store order */
             g_8924[g_9664][0].x = (g_1050[g_1ca0 & 15].x << 6) + (c.x = g_88c8.x);
             g_8924[g_9664][0].y = (g_1050[g_1ca0 & 15].y << 6) + (c.y = g_88c8.y);
-            g_8924[g_9664][1].x = (g_1050[g_1ca0 + 4 & 15].x << 6) + c.x;
-            g_8924[g_9664][1].y = (g_1050[g_1ca0 + 4 & 15].y << 6) + c.y;
-            g_8924[g_9664][2].x = (g_1050[g_1ca0 + 8 & 15].x << 6) + g_88c8.x;
-            g_8924[g_9664][2].y = (g_1050[g_1ca0 + 8 & 15].y << 6) + g_88c8.y;
-            g_8924[g_9664][3].x = (g_1050[g_1ca0 - 4 & 15].x << 6) + g_88c8.x;
-            g_8924[g_9664][3].y = (g_1050[g_1ca0 - 4 & 15].y << 6) + g_88c8.y;
+            g_8924[g_9664][1].x = (g_1050[(g_1ca0 + 4) & 15].x << 6) + c.x;
+            g_8924[g_9664][1].y = (g_1050[(g_1ca0 + 4) & 15].y << 6) + c.y;
+            g_8924[g_9664][2].x = (g_1050[(g_1ca0 + 8) & 15].x << 6) + g_88c8.x;
+            g_8924[g_9664][2].y = (g_1050[(g_1ca0 + 8) & 15].y << 6) + g_88c8.y;
+            g_8924[g_9664][3].x = (g_1050[(g_1ca0 - 4) & 15].x << 6) + g_88c8.x;
+            g_8924[g_9664][3].y = (g_1050[(g_1ca0 - 4) & 15].y << 6) + g_88c8.y;
             d2 = fn_08_29ea(c);
-            d.x = object_records[14][main_ship].f_22 / 2 + object_records[14][main_ship].f_00.x - d2.x << LO8(g_9150);
-            d.y = object_records[14][main_ship].f_22 / 2 + object_records[14][main_ship].f_00.y - d2.y << LO8(g_9150);
+            d.x = (object_records[14][main_ship].f_22 / 2 + object_records[14][main_ship].f_00.x - d2.x) << LO8(g_9150);
+            d.y = (object_records[14][main_ship].f_22 / 2 + object_records[14][main_ship].f_00.y - d2.y) << LO8(g_9150);
             dist = fn_08_35d0(d.x, d.y);
             if (dist == 0)
                 dist = 1;
@@ -1731,12 +1708,12 @@ void fn_18_0d94(void)
             if (g_9664 < 16) {
                 g_8924[g_9664][0].x = (g_1050[g_1ca0 & 15].x << 1) + (c.x = g_88c8.x);
                 g_8924[g_9664][0].y = (g_1050[g_1ca0 & 15].y << 1) + (c.y = g_88c8.y);
-                g_8924[g_9664][1].x = (g_1050[g_1ca0 + 4 & 15].x << 1) + c.x;
-                g_8924[g_9664][1].y = (g_1050[g_1ca0 + 4 & 15].y << 1) + c.y;
-                g_8924[g_9664][2].x = (g_1050[g_1ca0 + 8 & 15].x << 1) + g_88c8.x;
-                g_8924[g_9664][2].y = (g_1050[g_1ca0 + 8 & 15].y << 1) + g_88c8.y;
-                g_8924[g_9664][3].x = (g_1050[g_1ca0 - 4 & 15].x << 1) + g_88c8.x;
-                g_8924[g_9664][3].y = (g_1050[g_1ca0 - 4 & 15].y << 1) + g_88c8.y;
+                g_8924[g_9664][1].x = (g_1050[(g_1ca0 + 4) & 15].x << 1) + c.x;
+                g_8924[g_9664][1].y = (g_1050[(g_1ca0 + 4) & 15].y << 1) + c.y;
+                g_8924[g_9664][2].x = (g_1050[(g_1ca0 + 8) & 15].x << 1) + g_88c8.x;
+                g_8924[g_9664][2].y = (g_1050[(g_1ca0 + 8) & 15].y << 1) + g_88c8.y;
+                g_8924[g_9664][3].x = (g_1050[(g_1ca0 - 4) & 15].x << 1) + g_88c8.x;
+                g_8924[g_9664][3].y = (g_1050[(g_1ca0 - 4) & 15].y << 1) + g_88c8.y;
                 if ((g_9208 + 4) * 2 == g_9664 && g_913c == 1) {
                     fn_10_744c(0x23);
                     object_records[14][main_ship].f_18 = 0;
@@ -1763,7 +1740,6 @@ void fn_18_0d94(void)
 /* 18:37d8 */
 void fn_18_37d8(void)
 {
-    int16_t obj;                    /* assigned, never read */
     int16_t i;
     int16_t old;
     WORD r;
@@ -1797,7 +1773,6 @@ void fn_18_37d8(void)
     fn_08_1b54(0xf00, 1);
     if (mode && g_7090[main_ship].flag && !g_9676) {
         target = g_9324;
-        obj = main_ship;
         if (mode == 1) {
             dir = object_records[15]->f_28;
             s.x = object_records[15]->f_22 / 2 + object_records[15]->f_04.x;
@@ -2118,7 +2093,6 @@ int16_t fn_18_2c1e(int16_t type, int16_t idx)
     int16_t n;
     int16_t k;
     POINT pos;
-    POINT unused14;
     RECT rc1;
     RECT rc;
     int16_t hit;
@@ -2253,8 +2227,8 @@ void attractive_force_weapon(int16_t type, int16_t idx)
                     p.x = object_records[t][i].f_20 / 2 + object_records[t][i].f_04.x;
                     p.y = object_records[t][i].f_20 / 2 + object_records[t][i].f_04.y;
                     p = fn_08_29ea(p);
-                    d.x = p.x - c.x << LO8(g_9150);
-                    d.y = p.y - c.y << LO8(g_9150);
+                    d.x = (p.x - c.x) << LO8(g_9150);
+                    d.y = (p.y - c.y) << LO8(g_9150);
                 }
                 dist = fn_08_35d0(d.x, d.y);
                 if (subgame_active) {
@@ -2292,7 +2266,6 @@ void repulsive_force_weapon(int16_t type, int16_t idx)
     int16_t k;
     POINT tp;
     POINT src;
-    POINT pp;
 
     if (type == 14 && !object_records[14][idx].f_54) {
         if (!g_7090[idx].f_01e)
@@ -2309,7 +2282,7 @@ void repulsive_force_weapon(int16_t type, int16_t idx)
         r = 800;
     src.x = (g_1050[dir].x * r >> 4) + (object_records[type][idx].f_20 >> 1) + object_records[type][idx].f_04.x;
     src.y = (g_1050[dir].y * r >> 4) + (object_records[type][idx].f_20 >> 1) + object_records[type][idx].f_04.y;
-    pp = fn_08_29ea(src);
+    fn_08_29ea(src);
     for (i = 0; i < 5; i++) {
         if (g_6098[i].z[1][5] >= 0 && g_6098[i].z[1][4] >= g_6098[i].z[1][5] &&
             (g_6098[i].f_7a != type || g_6098[i].f_7c != idx)) {
@@ -2372,7 +2345,6 @@ void fn_18_49d8(int16_t n, int16_t m)
     int16_t i;
     int16_t dist;
     int16_t speed;
-    int16_t unused_a;
     POINT pos;
     POINT d;
     POINT v;
@@ -2458,7 +2430,6 @@ void fn_18_66e0(void)
     POINT d;
     int16_t i;
     int16_t found;
-    POINT unused;
     int16_t speed;
     int16_t dist;
 

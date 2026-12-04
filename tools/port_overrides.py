@@ -24,6 +24,9 @@ Entry forms (a line starting with whitespace continues the entry):
   fix FILE FUNC: OLD => NEW
       In FUNC's body, replace the first OLD by NEW: a silent fix of a
       memory-safety bug in the 1994 code (listed in NOTES-port.md).
+  same FILE FUNC: OLD => NEW
+      In FUNC's body, replace the first OLD by NEW: the same semantics
+      spelled without a compiler warning (a test that is never true).
   decl FILE: DECLARATION
       Add a file-scope declaration after the generated file's game.h
       include, for state a fix needs.
@@ -70,7 +73,7 @@ class Overrides:
             if m:
                 self.calls[(m.group(1), int(m.group(2)), m.group(3))] = ' '.join(m.group(4).split())
                 continue
-            m = re.match(r'(?:local|fix)\s+(\S+)\s+(\w+)\s*:\s*(.*?)\s*=>\s*(.*)$', e, re.S)
+            m = re.match(r'(?:local|fix|same)\s+(\S+)\s+(\w+)\s*:\s*(.*?)\s*=>\s*(.*)$', e, re.S)
             if m:
                 self.locals.append((m.group(1), m.group(2), m.group(3).strip(), m.group(4).strip()))
                 continue

@@ -561,7 +561,6 @@ int16_t GetSystemMetrics(int16_t);
 COLORREF GetTextColor(HDC);
 DWORD GetTextExtent(HDC, LPCSTR, int16_t);
 BOOL GetTextMetrics(HDC, TEXTMETRIC *);
-DWORD GetVersion(void);
 LONG GetWindowLong(HWND, int16_t);
 DWORD GetWindowOrg(HDC);
 void GetWindowRect(HWND, RECT *);

@@ -11,7 +11,6 @@ void fn_11_1bcc(void)
 {
     int16_t i;
     int16_t v;
-    int16_t unused;
 
     if (g_5018 != g_1e58)
         fn_11_04a0(0);

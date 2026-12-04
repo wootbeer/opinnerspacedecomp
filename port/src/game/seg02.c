@@ -16,12 +16,13 @@ int16_t WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmd, int16_t show)
     int16_t handled;
     HACCEL acc;
     char buf[20];
+    (void)show;
 
     lstrcpy(app_name, "Inner Space");
     lstrcpy(g_1d60, cmd);
     fn_11_3fd4(g_1d60, 1);
     SetCursorPos(GetSystemMetrics(SM_CXSCREEN) / 2, GetSystemMetrics(SM_CYSCREEN));
-    GetCursorPos(&g_1d48);
+    GetCursorPos((POINT *)&g_1d48);
     if (!fn_06_12b6(hInst, hPrev, s)) {
         fn_10_6b70(0);
         return 0;
@@ -97,7 +98,6 @@ int16_t fn_02_1a7a(int16_t a)
 /* 2:1a9e */
 void fn_02_1a9e(void)
 {
-    int16_t r;
 
     if (g_0024) {
         FreeLibrary(g_0024);
@@ -182,6 +182,7 @@ void fn_02_134c(int16_t unused, POINT pt)
 {
     HMENU hm;
     HMENU hs;
+    (void)unused;
 
     hm = LoadMenu(lang_module, "PopupMenu");
     if (hm) {
@@ -341,11 +342,11 @@ void fn_02_1994(void)
         if (OpenFile(path, &of, OF_EXIST) != HFILE_ERROR) {
             g_0024 = LoadLibrary(path);
             if (g_0024) {
-                g_1d4c = (void (*)(HINSTANCE))GetProcAddress(g_0024, g_0078);
-                g_1d50 = (void (*)(HINSTANCE))GetProcAddress(g_0024, g_007a);
-                g_1d54 = (void (*)(HINSTANCE))GetProcAddress(g_0024, g_007c);
-                g_fp_1d58 = (int16_t (*)(int16_t))GetProcAddress(g_0024, g_007e);
-                g_fp_1d5c = (int16_t (*)(int16_t, int16_t, int32_t))GetProcAddress(g_0024, g_0080);
+                g_1d4c = (void (*)(HINSTANCE))(void (*)(void))GetProcAddress(g_0024, g_0078);
+                g_1d50 = (void (*)(HINSTANCE))(void (*)(void))GetProcAddress(g_0024, g_007a);
+                g_1d54 = (void (*)(HINSTANCE))(void (*)(void))GetProcAddress(g_0024, g_007c);
+                g_fp_1d58 = (int16_t (*)(int16_t))(void (*)(void))GetProcAddress(g_0024, g_007e);
+                g_fp_1d5c = (int16_t (*)(int16_t, int16_t, int32_t))(void (*)(void))GetProcAddress(g_0024, g_0080);
             }
         }
     }
@@ -418,12 +419,8 @@ void fn_02_0ba4(void)
 /* 2:11f8 */
 void fn_02_11f8(void)
 {
-    int16_t u1;
-    int16_t u2;
-    int16_t u3;
     HWND act;
     HTASK task;
-    int16_t u4;
 
     if (g_001c) {
         g_8f6a = g_001c = 0;
@@ -508,13 +505,10 @@ void fn_02_1046(int16_t x, int16_t y)
 /* 2:0a74 */
 void fn_02_0a74(UINT type, LPARAM lp)
 {
-    int16_t u1;
-    int16_t u2;
     int16_t h;
     int16_t w;
-    int16_t u3;
-    int16_t u4;
     RECT r;
+    (void)type;
 
     if (IsIconic(main_window))
         return;
@@ -550,13 +544,10 @@ void fn_02_0a74(UINT type, LPARAM lp)
 /* 2:0d78 */
 int16_t fn_02_0d78(UINT wParam)
 {
-    int16_t u1;
-    int16_t u2;
     DWORD t;
     UINT cmd;
     char buf[80];
     int16_t r;
-    int16_t u3;
     HMENU hm;
 
     switch (cmd = wParam & 0xfff0) {
@@ -565,7 +556,7 @@ int16_t fn_02_0d78(UINT wParam)
         fn_10_744c(rand() % 3 + 11);
         t = GetCurrentTime() + 450;
         do
-            ;
+            { }
         while (GetCurrentTime() < t);
         fn_10_754a(0x50, 0, 0, 0);
         g_001a = 1;
@@ -590,6 +581,7 @@ int16_t fn_02_0d78(UINT wParam)
         return 0;
     case SC_MINIMIZE:
         fn_02_09c4();
+        /* fall through */
     default:
         return 1;
     case SC_MAXIMIZE:
@@ -617,7 +609,7 @@ int16_t fn_02_0d78(UINT wParam)
         return 1;
     case 0x60:
         hm = GetSystemMenu(main_window, 0);
-        if (g_90f6 = !g_90f6) {
+        if ((g_90f6 = !g_90f6)) {
             SetWindowWord(main_window, GWW_ID, g_90fa);
             CheckMenuItem(hm, 0x60, MF_CHECKED);
         } else {
@@ -637,8 +629,8 @@ int16_t fn_02_0d78(UINT wParam)
 /* 2:13b2 */
 void fn_02_13b2(UINT id, LPARAM lParam)
 {
-    char buf[120];
     int32_t l;
+    (void)lParam;
 
     switch (id) {
     case 0x74:
@@ -824,6 +816,7 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         break;
     case WM_SIZE:
         fn_02_0a74(wParam, lParam);
+        /* fall through */
     default:
         return DefWindowProc(hwnd, msg, wParam, lParam);
     case 0x9cf:
@@ -950,6 +943,7 @@ LONG fn_02_0224(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         }
         if (!flag)
             return DefWindowProc(hwnd, msg, wParam, lParam);
+        /* fall through */
     case WM_KEYDOWN:
     case WM_KEYUP:
     case 0x3a0:

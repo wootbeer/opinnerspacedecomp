@@ -1514,7 +1514,7 @@ extern int16_t (*g_fp_3c30)(int16_t, int16_t, char *, int16_t, int16_t, int16_t,
 extern int16_t (*g_fp_3c34)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, char, char); /* DS:3c34 */
 extern void (*g_fp_3c38)(int16_t, int16_t, char *, int16_t, int16_t, int16_t, int16_t, char, char, int16_t, int16_t, char, char); /* DS:3c38 */
 extern int16_t (*g_fp_3c3c)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c3c */
-extern void (*g_fp_3c40)(int16_t, int16_t, int16_t); /* DS:3c40 */
+extern HBITMAP (*g_fp_3c40)(int16_t, int16_t, int16_t); /* DS:3c40 */
 extern int16_t (*g_fp_3c44)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t); /* DS:3c44 */
 extern int16_t (*g_fp_3c48)(int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int16_t, int32_t); /* DS:3c48 */
 extern int16_t (*g_fp_3c4c)(void); /* DS:3c4c */

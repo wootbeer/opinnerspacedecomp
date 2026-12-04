@@ -9,7 +9,6 @@ int16_t fn_15_5d14(void)
     HFILE hf;
     int16_t result;
     DWORD size;
-    int32_t unused;
     HGLOBAL h;
     int16_t *lp;
     char path[140];
@@ -101,7 +100,6 @@ void fn_15_5914(void)
 /* 15:5932 */
 void fn_15_5932(void)
 {
-    int16_t unused;
 
     fn_10_0136();
     if (g_95f4) {
@@ -149,7 +147,7 @@ void fn_15_6558(int16_t drive, LPSTR out)
     lstrcpy(buf, "C:\\*.*");
     buf[0] += drive;
     ft.name[0] = 0;
-    rc = _dos_findfirst(buf, _A_VOLID, &ft);
+    rc = _dos_findfirst(buf, _A_VOLID, (struct _find_t *)&ft);
     if (rc != 0 || ft.name[0] == 0) {
         lstrcpy(buf, "Unknown_HD");
     } else {
@@ -227,7 +225,6 @@ void fn_15_6890(void)
     COLORREF oldtext;
     COLORREF oldbk;
     HGLOBAL hres;
-    DWORD u;
     LPSTR ptr;
 
     fn_15_681c(g_8e66, ver);
@@ -369,13 +366,10 @@ void fn_15_7a62(LPCSTR s)
 {
     int16_t i;
     int16_t off;
-    int16_t u1;
     int16_t ext;
     int16_t x;
     int16_t y;
     DWORD pos;
-    int16_t u2;
-    int16_t u3;
 
     pos = GetCurrentPosition(main_dc);
     x = LOWORD(pos);
@@ -439,7 +433,7 @@ void fn_15_7ba6(void)
     }
     a = fn_06_73f6();
     b = fn_06_7c14();
-    if (now_ms - g_6e28 != -500 && a && b) {
+    if (now_ms - g_6e28 != (uint32_t)-500 && a && b) {
         g_6e28 = now_ms + 500;
         g_94c4 = 1;
     }
@@ -456,7 +450,6 @@ void fn_15_7cda(void)
     int16_t sz;
     POINT p1;
     int16_t y2;
-    int16_t u;
     DWORD t;
     int16_t n;
 
@@ -509,7 +502,7 @@ void fn_15_7cda(void)
             fn_10_754a(0x14, LOWORD(VIEW(int32_t_u, g_3b98, 0)), HIWORD(VIEW(int32_t_u, g_3b98, 0)), 4);
         return;
     }
-    if (g_6e2c >= now_ms)
+    if ((uint32_t)g_6e2c >= now_ms)
         return;
     p1.x = LO16(g_90ea) / 2;
     p1.y = g_0010 / 2 - 20;
@@ -523,7 +516,7 @@ void fn_15_7cda(void)
         fn_10_754a(0x22, LOWORD(VIEW(int32_t_u, g_3b98, 0)), HIWORD(VIEW(int32_t_u, g_3b98, 0)), 4);
         t = GetCurrentTime() + 40;
         do
-            ;
+            { }
         while (GetCurrentTime() < t);
     }
     fn_15_80da();
@@ -532,7 +525,7 @@ void fn_15_7cda(void)
                (gap + size) * (g_95d2 / 10) + gap, gap, size, size, SRCCOPY);
     t = GetCurrentTime() + 270;
     do
-        ;
+        { }
     while (GetCurrentTime() < t);
     y2 = g_0010 / 2 + 100;
     for (i = 0; i < n; i++) {
@@ -540,7 +533,7 @@ void fn_15_7cda(void)
         fn_10_754a(0x22, LOWORD(VIEW(int32_t_u, g_3b98, 0)), HIWORD(VIEW(int32_t_u, g_3b98, 0)), 4);
         t = GetCurrentTime() + 40;
         do
-            ;
+            { }
         while (GetCurrentTime() < t);
     }
     fn_15_80da();
@@ -862,7 +855,7 @@ void fn_15_5e22(int16_t a)
                 v = GetPrivateProfileInt(app_name, "Calibrate", 0, ini_name);
                 if (g_8ffa && v / 2 > g_8ffa && g_1214)
                     g_1214 = g_8ffa = 0;
-                if ((g_90f8 || g_90ee < 8) && GetCurrentTime() < g_1d3c + 2000 || !g_8ffa) {
+                if (((g_90f8 || g_90ee < 8) && GetCurrentTime() < g_1d3c + 2000) || !g_8ffa) {
                     g_120e = GetCurrentTime();
                     g_8ffa = 0;
                 } else {
@@ -975,14 +968,8 @@ void fn_15_5e22(int16_t a)
 /* 15:6cdc */
 void fn_15_6cdc(void)
 {
-    int16_t u1;                     /* u1-u6 never used: frame layout */
-    int16_t u2;
-    int16_t u3;
-    int16_t u4;
-    int16_t u5;
     int16_t v;                      /* fade level, stored but never read */
     int16_t flag;
-    int16_t u6;
     int16_t k;
     int16_t pix;
     int16_t ok;
@@ -995,6 +982,7 @@ void fn_15_6cdc(void)
     char buf2[140];
     COLORREF textcol;
     COLORREF bkcol;
+    (void)v;
 
     switch (g_95cc) {
     case 0:
@@ -1239,7 +1227,7 @@ void fn_15_6cdc(void)
         }
         break;
     }
-    if (g_6e2c && g_6e2c < now_ms) {
+    if (g_6e2c && (uint32_t)g_6e2c < now_ms) {
         g_94c4 = 0;
         fn_06_7266();
         fn_06_72d8(2, 3);
@@ -1251,10 +1239,9 @@ void fn_15_6cdc(void)
         g_6e2c = 0;
     }
     if (g_94c4 == 0) {
-        int16_t a;
         int16_t b;
 
-        a = fn_06_73f6();
+        fn_06_73f6();
         b = fn_06_7c14();
         if (b && !g_95dc) {
             g_95dc = 1;
@@ -1353,7 +1340,6 @@ void fn_15_8ae6(void)
     HBITMAP bmp;
     HGDIOBJ oldbmp;
     HDC dc;
-    int16_t u;
     HGDIOBJ oldbr;
     HPALETTE pal;
     int16_t w;
