@@ -301,7 +301,7 @@ void fn_07_0000(void)
             fn_11_6aa8(g_8e62, g_8e64, g_1d38);
         if (g_001a)
             return;
-        if (!object_records[14][main_ship].removed)
+        if (!object_records[14][main_ship].f_18)
             fn_11_4db0();
         if (g_1048) {
             if (now_ms >= g_1e6c && g_92ec[2]) {
@@ -312,7 +312,7 @@ void fn_07_0000(void)
             if (g_1e6c - 500 <= now_ms && !g_914e)
                 fn_08_9564();
         }
-        if (!object_records[g_9324][main_ship].removed) {
+        if (!object_records[g_9324][main_ship].f_18) {
             if (now_ms >= g_05a4)
                 g_05a4 = now_ms + 50;
             if (g_05b8 < now_ms) {
@@ -426,7 +426,7 @@ void fn_07_0000(void)
         if (watch_window)
             fn_13_24aa(2);
     }
-    if (!object_records[7]->removed)
+    if (!object_records[7]->f_18)
         fn_16_00a2();
     else if (now_ms > g_6da8 && g_6da8 && fn_16_33a2())
         fn_16_3306();
@@ -470,7 +470,7 @@ void fn_07_0000(void)
             if (g_913e)
                 fn_18_5cec();
             if (!g_6da8 && g_952e >= 0 && g_9e49 >= 0 && g_9e49 < 9
-                && (g_9e49 >= 6 || (!g_1e88 && object_records[7]->removed)))
+                && (g_9e49 >= 6 || (!g_1e88 && object_records[7]->f_18)))
                 g_6da8 = 1;
             for (i = 0; i <= last_smart; i++)
                 if (smarts[i].f_0eb && !object_records[14][i].f_2e)
@@ -497,7 +497,7 @@ void fn_07_0000(void)
                     g_8714 = g_1e68;
                 if (smarts[main_ship].f_038 == 1
                     && (smarts[main_ship].f_052 == 1 || smarts[main_ship].f_052 == 5)
-                    && !object_records[14][smarts[main_ship].f_056].removed) {
+                    && !object_records[14][smarts[main_ship].f_056].f_18) {
                     if (smarts[main_ship].goal.a == 14) {
                         if (smarts[smarts[main_ship].goal.b].f_038 == 1
                             && smarts[smarts[main_ship].goal.b].goal.a == 14
@@ -533,9 +533,9 @@ void fn_07_0000(void)
                     smarts[i].f_0c2[main_ship]--;
                     smarts[main_ship].f_13e[i] = smarts[i].f_13e[main_ship] = 0;
                 }
-                if (object_records[g_9324][i].removed == 1 && ship_classes[smarts[i].cls].team == 7
+                if (object_records[g_9324][i].f_18 == 1 && ship_classes[smarts[i].cls].team == 7
                     && smarts[i].enemy_attitude == 1) {
-                    object_records[g_9324][i].removed = 100;
+                    object_records[g_9324][i].f_18 = 100;
                     smarts[i].flag = 1;
                 }
             }
@@ -576,7 +576,7 @@ void fn_07_1208(void)
     int16_t h;
     int16_t mode;
 
-    if (game_state != 1 || object_records[14][main_ship].removed != 0 || g_951a || subgame_active)
+    if (game_state != 1 || object_records[14][main_ship].f_18 != 0 || g_951a || subgame_active)
         return;
     if (g_9e49 >= 3 && g_9e49 <= 6 && main_ship == g_952e)
         return;
@@ -735,7 +735,7 @@ void fn_07_158e(void)
                                     format_string(g_8630, 0x58e, g_058c = 1);
                                 }
                             } else {
-                                object_records[g_221c[i].type][g_221c[i].idx].removed = 1;
+                                object_records[g_221c[i].type][g_221c[i].idx].f_18 = 1;
                                 fn_07_65aa(g_221c[i].type, g_221c[i].idx);
                                 if (g_221c[i].type != 14 && g_221c[i].type != 6
                                     && g_221c[i].type != 7 && g_221c[i].type != 2)
@@ -820,24 +820,24 @@ void fn_07_1d0c(void)
     int16_t j;
     int16_t r;
 
-    if (object_records[14][main_ship].removed == 100)
+    if (object_records[14][main_ship].f_18 == 100)
         fn_07_1208();
     for (i = 0; i <= last_smart; i++) {
         if (smarts[i].f_088 < now_ms) {
             t = ship_classes[smarts[i].cls].team;
             for (j = i + 1; j <= last_smart; j++)
-                if (j <= last_smart && object_records[14][i].removed == 100 && object_records[14][j].removed == 100) {
+                if (j <= last_smart && object_records[14][i].f_18 == 100 && object_records[14][j].f_18 == 100) {
                     smarts[j].f_088 = now_ms + 5000;
                     break;
                 }
-            if (object_records[14][i].removed == 100 && (t != 7 || smarts[i].enemy_attitude != 1)) {
+            if (object_records[14][i].f_18 == 100 && (t != 7 || smarts[i].enemy_attitude != 1)) {
                 r = rand() % g_9318;
                 if (i == main_ship)
                     r = 0;
                 object_records[14][i].pos = object_records[8][r * 2].pos;
                 object_records[14][i].pos.x += (int16_t)(object_records[8][r * 2 + 1].pos.x - object_records[8][r * 2].pos.x) / 2
                                    - object_records[14][i].world_size / 2 + object_records[8]->world_size / 2;
-                object_records[14][i].removed = 0;
+                object_records[14][i].f_18 = 0;
                 if (i == main_ship)
                     ship_classes[smarts[i].cls].f_42 = 1;
                 fn_08_0000();
@@ -845,7 +845,7 @@ void fn_07_1d0c(void)
                 fn_12_2556(14, i);
                 fn_07_13b2(2, 14, i);
                 for (j = g_9140 = 0; j <= last_smart; j++)
-                    if (object_records[14][j].removed == 100 && smarts[j].flag)
+                    if (object_records[14][j].f_18 == 100 && smarts[j].flag)
                         g_9140 = 1;
                 if (!g_9140 && g_9320 == 7)
                     g_6670[0].f_1a = 1;
@@ -898,7 +898,7 @@ void fn_07_2080(int16_t t)
     if (t == 1 || t == 2 || t == 7 || t == 5 || t == 11 || t == 9
         || t == 10 || t == 4 || t == 6 || t == 8 || t == 19) {
         for (i = g_92ec[t]; i > 0; i--)
-            if (object_records[t][i - 1].removed == 0 || object_records[t][i - 1].f_51 != 0) {
+            if (object_records[t][i - 1].f_18 == 0 || object_records[t][i - 1].f_51 != 0) {
                 g_9406[t] = i;
                 break;
             }

@@ -1205,7 +1205,7 @@ void fn_11_367c(void)
     for (type = g_9326; type <= g_9324; type++) {
         if (type == 0xe) {
             for (i = 0; i < g_9406[type]; i++) {
-                if (object_records[type][i].removed == 0
+                if (object_records[type][i].f_18 == 0
                     && (type != 8 || (int16_t)(g_9318 * 2 + g_9ea2) > i))
                     object_records[type][i].draw_radar(type, i, g_93ce);
             }
@@ -2339,7 +2339,7 @@ void fn_11_33cc(void)
         old = SelectObject(g_93ce, g_5004[0]);
         for (i = g_9326; i <= g_9324; i++)
             for (j = 0; j < g_9406[i]; j++)
-                if (object_records[i][j].removed == 0 && object_records[i][j].mass > 0)
+                if (object_records[i][j].f_18 == 0 && object_records[i][j].mass > 0)
                     object_records[i][j].draw_radar(i, j, g_93ce);
         SelectObject(g_93ce, old);
     }
@@ -3018,7 +3018,7 @@ void fn_11_9fdc(int16_t type, int16_t n)
     for (i = g_9326; i <= g_9324; i++) {
         if (i != 5 && i != 12) {
             for (j = 0; j < g_9406[i]; j++) {
-                if (object_records[i][j].removed == 0 && (i != type || j != n)
+                if (object_records[i][j].f_18 == 0 && (i != type || j != n)
                     && (dist = fn_08_285a(&pa, &pb, object_records[type][n].pos,
                                           object_records[i][j].pos)) < range
                     && object_records[type][n].heading >= (int16_t)((dir = fn_08_19b0(pa, pb)) - 1)
@@ -3600,7 +3600,7 @@ void fn_11_947a(int16_t type, int16_t n, int16_t k)
     if (object_records[type][n].f_36 == -1) {
         slot = -1;
         for (t = 0; t < g_92ec[10]; t++)
-            if (object_records[10][t].removed != 0 && g_65cc[t].f_00 == -1) {
+            if (object_records[10][t].f_18 != 0 && g_65cc[t].f_00 == -1) {
                 slot = t;
                 break;
             }
@@ -3620,7 +3620,7 @@ void fn_11_947a(int16_t type, int16_t n, int16_t k)
             for (t = g_9326; t <= g_9324; t++) {
                 if (t != 5 && t != 12 && t != 2)
                     for (j = 0; j < g_9406[t]; j++) {
-                        if (object_records[t][j].removed == 0 && (t != type || j != n)
+                        if (object_records[t][j].f_18 == 0 && (t != type || j != n)
                             && (object_records[t][j].f_54 == 0 || t == 4)
                             && (dist = fn_08_285a(&dx, &dy, object_records[type][n].pos, object_records[t][j].pos)) < maxd) {
                             score = (int16_t)(object_records[t][j].mass + 400) > 1200 ? 1200 : object_records[t][j].mass + 400;
@@ -3671,7 +3671,7 @@ void fn_11_947a(int16_t type, int16_t n, int16_t k)
                 object_records[10][slot].vy = g_1050[object_records[type][n].heading].y * 7 + object_records[type][n].vy;
             }
             object_records[10][slot].heading = fn_08_19b0(object_records[10][slot].vx, object_records[10][slot].vy);
-            object_records[10][slot].removed = 0;
+            object_records[10][slot].f_18 = 0;
             object_records[10][slot].f_2e = 0;
             object_records[10][slot].tether_type = type;
             object_records[10][slot].tether_idx = n;
@@ -3683,7 +3683,7 @@ void fn_11_947a(int16_t type, int16_t n, int16_t k)
             object_records[type][n].f_36 = 10;
             object_records[type][n].f_38 = slot;
         } else {
-            object_records[10][slot].removed = 0;
+            object_records[10][slot].f_18 = 0;
             object_records[10][slot].f_2e = 0;
             object_records[10][slot].vx = g_1050[object_records[type][n].heading].x * 7 + object_records[type][n].vx;
             object_records[10][slot].vy = g_1050[object_records[type][n].heading].y * 7 + object_records[type][n].vy;
@@ -3718,7 +3718,7 @@ void fn_11_947a(int16_t type, int16_t n, int16_t k)
         object_records[type][n].f_36 = -1;
         g_65cc[(int)object_records[type][n].f_31].f_00 = -1;
         g_65cc[(int)object_records[type][n].f_31].f_04 = -1;
-        object_records[10][(int)object_records[type][n].f_31].removed = 1;
+        object_records[10][(int)object_records[type][n].f_31].f_18 = 1;
         old = SelectObject(main_dc, GetStockObject(7));
         fn_12_7256(main_dc, g_65cc[(int)object_records[type][n].f_31].f_1c, g_65cc[(int)object_records[type][n].f_31].f_14);
         SelectObject(main_dc, old);
@@ -4044,7 +4044,7 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
             GlobalUnlock(object_record_handles[6]);
             object_record_handles[6] = GlobalReAlloc(object_record_handles[6], (int32_t)(g_92ec[6] < 1 ? 1 : g_92ec[6]) * (int32_t)sizeof *object_records[0], 0x42);
             object_records[6] = (REC_70 *)GlobalLock(object_record_handles[6]);
-            object_records[6][s].removed = 1;
+            object_records[6][s].f_18 = 1;
             object_records[6][s].mass = 20;
             object_records[6][s].hit_sound = 100;
             object_records[6][s].f_4c = 0x7f00;
@@ -4063,7 +4063,7 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
             g_6670[s + 4].f_04.x = -1;
             g_9406[6] = s + 1;
         }
-        if ((object_records[6][s].removed != 0
+        if ((object_records[6][s].f_18 != 0
              || (weapon_types[g_6670[s + 4].f_04.x].f_26 <= g_6670[s + 4].r.right && weapon_types[g_6670[s + 4].f_04.x].f_2c != 6)
              || g_6670[s + 4].r.right == 0)
             && object_records[6][s].f_51 == 0)
@@ -4113,7 +4113,7 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
                 g_6670[s + 4].f_00.x = -1;
                 g_6670[s + 4].f_1a = 0;
             }
-            object_records[6][s].removed = 0;
+            object_records[6][s].f_18 = 0;
             object_records[6][s].f_2e = 0;
             object_records[6][s].size = SC(weapon_types[k].f_00);
             if (weapon_types[k].f_00 & 1) {
@@ -4253,6 +4253,6 @@ void fn_11_7c12(int16_t k, int16_t type, int16_t n)
         }
     } while (!done && ok);
     fn_07_2080(6);
-    if (object_records[6][0].removed == 0 && g_6670[0 + 4].f_04.x == -1)
+    if (object_records[6][0].f_18 == 0 && g_6670[0 + 4].f_04.x == -1)
         g_9498++;
 }

@@ -94,7 +94,7 @@ void fn_16_00a2(void)
     else if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] < 0)
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 130;
     if (g_9e49 != 9 && g_952e >= 0
-        && (object_records[g_9324][g_952e].removed != 0 || object_records[g_9324][g_952e].f_2e == 1)) {
+        && (object_records[g_9324][g_952e].f_18 != 0 || object_records[g_9324][g_952e].f_2e == 1)) {
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[4] = 9;     /* g_9e49, g_9e4b: one dword store */
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[5] = 1200;
     }
@@ -380,7 +380,7 @@ void fn_16_32a0(void)
     VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 5;
     VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = 15;
     fn_16_0872();
-    object_records[7]->removed = 0;
+    object_records[7]->f_18 = 0;
     if (object_records[7]->f_2e == -1) {
         fn_12_2556(7, 0);
         fn_07_13b2(2, 7, 0);
@@ -447,8 +447,8 @@ void fn_16_631c(void)
 /* 16:3306 */
 void fn_16_3306(void)
 {
-    object_records[g_9324][g_952e].removed = 0;
-    object_records[7]->removed = 0;
+    object_records[g_9324][g_952e].f_18 = 0;
+    object_records[7]->f_18 = 0;
     g_6da8 = 0;
     fn_12_26a4(g_9324, g_952e);
     fn_12_2556(g_9324, g_952e);
@@ -553,7 +553,7 @@ int16_t fn_16_33a2(void)
         for (j = 0; j < g_9406[g]; j++) {
             if (g == g_9324 && j == g_952e)
                 continue;
-            if (object_records[g][j].removed == 0 && PtInRect(&rc, object_records[g][j].pos)) {
+            if (object_records[g][j].f_18 == 0 && PtInRect(&rc, object_records[g][j].pos)) {
                 return r = 0;
             }
         }
@@ -1498,13 +1498,13 @@ int16_t fn_16_0b4e(int16_t i)
         return 0;
     if (i != main_ship && v < 200)
         return 0;
-    if ((object_records[7]->f_2e != 0 && object_records[7]->removed == 0) || g_9e49 < 9)
+    if ((object_records[7]->f_2e != 0 && object_records[7]->f_18 == 0) || g_9e49 < 9)
         return 0;
     g_9e4b = 0x578;
     g_952e = i;
     g_9e49 = 0;
-    if (object_records[7]->removed != 0) {
-        object_records[7]->removed = 0;
+    if (object_records[7]->f_18 != 0) {
+        object_records[7]->f_18 = 0;
         object_records[7]->f_2e = 0;
         best = 20000;
         for (k = 0; k < (int16_t)(g_9318 * 2); k += 2) {
@@ -2098,8 +2098,8 @@ void fn_16_0cfe(int16_t a)
             break;
         }
         g_9e4b = 0x4b0;
-        object_records[g_9324][g_952e].removed = 1;
-        object_records[7]->removed = 1;
+        object_records[g_9324][g_952e].f_18 = 1;
+        object_records[7]->f_18 = 1;
         g_6da8 = now_ms + 3000;
         sprite_dc_restore();
         if (g_9662) {
@@ -3074,7 +3074,7 @@ void self_destruct_ship(int16_t unused, int16_t i)
     if (g_9320 == 7) {
         dx = 1;
         for (k = 0; k <= last_smart; k++) {
-            if (k != main_ship && smarts[k].flag != 0 && object_records[14][k].removed == 0)
+            if (k != main_ship && smarts[k].flag != 0 && object_records[14][k].f_18 == 0)
                 dx = 0;
         }
         if (i == main_ship)

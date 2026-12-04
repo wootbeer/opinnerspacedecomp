@@ -103,7 +103,7 @@ void fn_07_26c4(int16_t unused, int16_t n)
     g_69f4[g_94a2].f_1d2[n] = object_records[0][n].damage;
     play_sound_at(0x1f, 0, n, 1);
     fn_07_2768(n);
-    object_records[0][n].removed = 1;
+    object_records[0][n].f_18 = 1;
     fn_07_65aa(0, n);
     PatBlt(main_dc, object_records[0][n].screen_pos.x, object_records[0][n].screen_pos.y,
            (int16_t)(32 << display_size) >> 1, (int16_t)(32 << display_size) >> 1, BLACKNESS);
@@ -117,8 +117,8 @@ void fn_07_2e02(int16_t type, int16_t idx)
     int16_t i;
     int16_t j;
 
-    if (object_records[type][idx].removed == 0) {
-        object_records[type][idx].removed = 1;
+    if (object_records[type][idx].f_18 == 0) {
+        object_records[type][idx].f_18 = 1;
         PatBlt(main_dc, object_records[type][idx].screen_pos.x, object_records[type][idx].screen_pos.y,
                object_records[type][idx].size, object_records[type][idx].size, BLACKNESS);
         for (i = 0; i < 4; i++) {
@@ -204,7 +204,7 @@ void fn_07_309c(void)
     size = object_records[0]->size;
     gap = object_records[0]->frame_gap;
     for (i = 0; i < g_91fa; i++) {
-        if (object_records[0][i].removed != 0)
+        if (object_records[0][i].f_18 != 0)
             continue;
         flag = 0;
         if (g_57a8[i].f_00 != 0) {
@@ -262,7 +262,7 @@ void fn_07_32d0(void)
 
     size = (int16_t)(6 << display_size) >> 1;
     for (i = 0; i < g_9406[1]; i++) {
-        if (object_records[1][i].removed == 0) {
+        if (object_records[1][i].f_18 == 0) {
             if (object_records[1][i].on_screen != 0 && g_4e94[i] != 0) {
                 old = SelectObject(g_9288, g_4e94[i]);
                 object_records[1][i].src_x = size;
@@ -463,7 +463,7 @@ void fn_07_3bae(void)
     int16_t d;
 
     for (i = 0; i < g_9406[g_934a]; i++) {
-        if (object_records[g_934a][i].removed == 0) {
+        if (object_records[g_934a][i].f_18 == 0) {
             if (object_records[g_934a][i].on_screen != 0) {
                 if (object_records[g_934a][i].f_2f > 0) {
                     if (subgame_active)
@@ -624,7 +624,7 @@ void fn_07_4ffe(int16_t n)
 
     PatBlt(main_dc, object_records[0][n].screen_pos.x, object_records[0][n].screen_pos.y,
            object_records[0][n].size, object_records[0][n].size, BLACKNESS);
-    object_records[0][n].removed = 1;
+    object_records[0][n].f_18 = 1;
     for (i = 0; i < 2; i++)
         fn_07_5b68(0, n, 1);
     fn_07_5ae8(n, 0);
@@ -642,7 +642,7 @@ void fn_07_5a46(void)
     uint8_t bit;
 
     for (i = g_91fc = 0; i < 8; i++) {
-        if (object_records[0][i].removed != 0 || object_records[0][i].f_2e != 0 || object_records[0][i].f_51 != 0) {
+        if (object_records[0][i].f_18 != 0 || object_records[0][i].f_2e != 0 || object_records[0][i].f_51 != 0) {
             if (g_57a8[i].f_06 > -1) {
                 n = g_57a8[i].f_06;
                 byte = n / 8;
@@ -1064,8 +1064,8 @@ void fn_07_2768(int16_t n)
     for (i = 0; i < 4; i++) {
         for (j = 0; j < g_92ec[1]; j++) {
             found = 0;
-            if (object_records[1][j].removed != 0) {
-                object_records[1][j].removed = 0;
+            if (object_records[1][j].f_18 != 0) {
+                object_records[1][j].f_18 = 0;
                 object_records[1][j].damage = 0;
                 if (g_4e94[j]) {
                     DeleteObject(g_4e94[j]);
@@ -1091,13 +1091,13 @@ void fn_07_2768(int16_t n)
             object_records[1][j].hit_sound = 0x12;
             object_records[1][j].f_4c = 0x808000;
             object_records[1][j].max_damage = 0xe;
-            object_records[1][j].removed = 1;
+            object_records[1][j].f_18 = 1;
             object_records[1][j].on_destroy = fn_07_2e02;
             object_records[1][j].draw_radar = fn_11_3914;
             object_records[1][j].on_damage = fn_07_2652;
             object_records[1][j].f_53 = 0;
             object_records[1][j].damage = 0;
-            object_records[1][j].removed = 0;
+            object_records[1][j].f_18 = 0;
             object_records[1][j].tether_type = -1;
             object_records[1][j].src_y = object_records[1][j].frame_gap;
             object_records[1][j].f_2e = 0;
@@ -1333,7 +1333,7 @@ int16_t fn_07_570a(int16_t type, int16_t idx, int16_t amount)
                 g_9406[g_9328] = n + 1;
             }
             if (g_5a4c[n].f_00 == -1) {
-                object_records[type][n].removed = g_5a4c[n].f_10 = g_5a4c[n].f_00 = 0;
+                object_records[type][n].f_18 = g_5a4c[n].f_10 = g_5a4c[n].f_00 = 0;
                 g_5a4c[n].f_12 = found = 1;
                 object_records[type][n].f_2e = 0;
                 object_records[type][n].mass = 200;
@@ -1389,7 +1389,7 @@ int16_t fn_07_5090(int16_t type, int16_t idx, int16_t amount)
                 fn_07_2080(type);
                 return 1;
             }
-            object_records[g_934a][idx].removed = 1;
+            object_records[g_934a][idx].f_18 = 1;
             PatBlt(main_dc, object_records[type][idx].screen_pos.x, object_records[type][idx].screen_pos.y, object_records[type][idx].size,
                    object_records[type][idx].size, BLACKNESS);
             play_sound_at(0x45, g_934a, idx, 1);
@@ -1419,10 +1419,10 @@ int16_t fn_07_5090(int16_t type, int16_t idx, int16_t amount)
                             object_records[g_934a][n].frame_gap = (int16_t)(5 << display_size) >> 1;
                             object_records[g_934a][n].src_y = object_records[g_934a][n].frame_gap;
                             object_records[g_934a][n].f_2e = 0;
-                            object_records[g_934a][n].removed = 1;
+                            object_records[g_934a][n].f_18 = 1;
                             g_9406[g_934a] = n + 1;
                         }
-                        if (object_records[g_934a][n].removed) {
+                        if (object_records[g_934a][n].f_18) {
                             cnt++;
                             object_records[g_934a][n].mass = 350;
                             object_records[g_934a][n].size = (int16_t)(22 << display_size) >> 1;
@@ -1466,7 +1466,7 @@ int16_t fn_07_5090(int16_t type, int16_t idx, int16_t amount)
                             }
                             object_records[g_934a][n].pos.x = d.x * 8 + object_records[type][idx].pos.x;
                             object_records[g_934a][n].pos.y = d.y * 8 + object_records[type][idx].pos.y;
-                            object_records[g_934a][n].removed = 0;
+                            object_records[g_934a][n].f_18 = 0;
                             found = 1;
                         }
                     }
@@ -1600,7 +1600,7 @@ void fn_07_40c4(void)
                     PatBlt(main_dc, g_5eac[n][k] - 1, g_5eac[n][k + 6] - 1,
                            object_records[g_9328][n].size + 2, object_records[g_9328][n].size + 2, BLACKNESS);
                 g_5a4c[n].f_00 = -1;
-                object_records[g_9328][n].removed = 1;
+                object_records[g_9328][n].f_18 = 1;
                 if (subgame_active)
                     fn_18_5350(object_records[g_9328][n].screen_pos.x, object_records[g_9328][n].screen_pos.y);
                 fn_07_2080(g_9328);

@@ -82,7 +82,7 @@ void fn_08_92a0(int16_t type, int16_t idx)
     int16_t j;
     (void)type;
 
-    object_records[2][idx].removed = 1;
+    object_records[2][idx].f_18 = 1;
     play_sound_at(0x16, 2, idx, 1);
     game_score += 400;
     PatBlt(main_dc, object_records[2][idx].screen_pos.x - 1, object_records[2][idx].screen_pos.y - 1,
@@ -158,9 +158,9 @@ void fn_08_9464(void)
     if (g_92e8 != 0 || g_1048 == 0)
         return;
     for (i = 0; i < g_9406[0]; i++) {
-        if (object_records[0][i].removed == 0) {
+        if (object_records[0][i].f_18 == 0) {
             for (j = i; j < g_92ec[2]; j += g_9406[0]) {
-                if (object_records[2][j].removed != 0) {
+                if (object_records[2][j].f_18 != 0) {
                     play_sound_at(0x18, 0, i, 1);
                     VIEW(union {
         int32_t l;
@@ -168,7 +168,7 @@ void fn_08_9464(void)
     }, g_52ec[j].f_00.l, 0).l = (int32_t)0xff10ffd0L;
                     object_records[2][j].vx = 0x46;
                     object_records[2][j].vy = -0x82;
-                    object_records[2][j].removed = 0;
+                    object_records[2][j].f_18 = 0;
                     object_records[2][j].f_2e = 0;
                     g_52ec[j].f_10 = -1;
                     object_records[2][j].damage = 0;
@@ -196,9 +196,9 @@ void fn_08_9564(void)
 
     if (g_92e8 == 0 && g_1048 != 0) {
         for (i = 0; i < g_9406[0]; i++) {
-            if (object_records[0][i].removed == 0 && object_records[0][i].on_screen != 0) {
+            if (object_records[0][i].f_18 == 0 && object_records[0][i].on_screen != 0) {
                 for (j = i; j < g_9406[2]; j += g_9406[0]) {
-                    if (object_records[2][j].removed != 0) {
+                    if (object_records[2][j].f_18 != 0) {
                         play_sound_at(0x17, 0, i, 1);
                         g_914e = 1;
                         return;
@@ -218,7 +218,7 @@ void fn_08_9ab8(void)
     int16_t x;
 
     for (i = 0; i < g_9406[2]; i++) {
-        if (object_records[2][i].removed == 0 && g_52ec[i].f_1c.a == 0xc
+        if (object_records[2][i].f_18 == 0 && g_52ec[i].f_1c.a == 0xc
             && object_records[2][i].on_screen == 0) {
             d = fn_08_285a(&y, &x, object_records[2][i].pos,
                            object_records[12][g_52ec[i].f_1c.b / 2].pos);
@@ -240,7 +240,7 @@ void fn_08_99ce(int16_t a, int16_t b, int16_t kind, int16_t idx)
         g_57a8[b].f_0b = idx;
     }
     for (i = 0; i < g_9406[2]; i++) {
-        if (object_records[2][i].removed == 0 && (kind == 0xe || kind == 2)) {
+        if (object_records[2][i].f_18 == 0 && (kind == 0xe || kind == 2)) {
             x = idx;
             k = kind;
             if ((k == 0xe || (k == 2 && g_52ec[x].f_12 == 0xf
@@ -262,7 +262,7 @@ void fn_08_9b4e(void)
     int16_t i;
 
     for (i = 0; i < g_9406[2]; i++) {
-        if (object_records[2][i].removed == 0 && g_52ec[i].f_18.a == 0xe
+        if (object_records[2][i].f_18 == 0 && g_52ec[i].f_18.a == 0xe
             && g_52ec[i].f_12 != 0xf) {
             if (smarts[g_52ec[i].f_18.b].f_038 == 1)
                 fn_08_9028(i, 10, smarts[g_52ec[i].f_18.b].goal.a, smarts[g_52ec[i].f_18.b].goal.b);
@@ -386,14 +386,14 @@ void fn_08_8256(void)
         if (object_records[2][j].on_screen && g_52ec[j].f_12 != 15 && (uint32_t)g_52ec[j].f_20 < now_ms)
             object_records[2][j].heading = fn_08_19b0(object_records[2][j].vx, object_records[2][j].vy);
         flag = 1;
-        if (object_records[2][j].removed)
+        if (object_records[2][j].f_18)
             continue;
         if (g_52ec[j].f_12 == 15) {
             if (g_92ec[g_52ec[j].f_1c.a] < g_52ec[j].f_1c.b) {
                 g_9498++;
                 VIEW(int32_t_u, g_52ec[j].f_1c.a, 0) = 0x1000c;
             }
-            if (object_records[g_52ec[j].f_1c.a][g_52ec[j].f_1c.b].removed) {
+            if (object_records[g_52ec[j].f_1c.a][g_52ec[j].f_1c.b].f_18) {
                 g_52ec[j].f_1c.a = 12;
                 g_52ec[j].f_1c.b = 1;
             }
@@ -442,7 +442,7 @@ void fn_08_8256(void)
             }
             if (g_0b6a == 4 && g_9452 && g_52ec[j].f_1c.a == 14 && rand() % 6 == 1
                 && g_52ec[j].f_18.a == 0
-                && object_records[g_52ec[j].f_18.a][g_52ec[j].f_18.b].removed == 0
+                && object_records[g_52ec[j].f_18.a][g_52ec[j].f_18.b].f_18 == 0
                 && (smarts[g_52ec[j].f_1c.b].goal.a != g_52ec[j].f_18.a
                     || smarts[g_52ec[j].f_1c.b].goal.b != g_52ec[j].f_18.b)) {
                 g_52ec[j].f_12 = 10;
@@ -455,7 +455,7 @@ void fn_08_8256(void)
         POINT p;
     }, g_52ec[j].f_00.l, 0).p.y = object_records[2][j].pos.y - object_records[g_52ec[j].f_18.a][g_52ec[j].f_18.b].pos.y;
             }
-            if (g_52ec[j].f_18.a == 14 && object_records[14][g_52ec[j].f_18.b].removed
+            if (g_52ec[j].f_18.a == 14 && object_records[14][g_52ec[j].f_18.b].f_18
                 && smarts[g_52ec[j].f_18.b].flag)
                 fn_08_9028(j, 15, 12, 1);
             fn_08_1b54((char)j | 0x200, 1);
@@ -472,7 +472,7 @@ void fn_08_8256(void)
                 }
             }
         } else if (flag) {
-            if (object_records[g_52ec[j].f_18.a][g_52ec[j].f_18.b].removed) {
+            if (object_records[g_52ec[j].f_18.a][g_52ec[j].f_18.b].f_18) {
                 g_52ec[j].f_12 = 15;
                 VIEW(int32_t_u, g_52ec[j].f_1c.a, 0) = 0x1000c;
             }

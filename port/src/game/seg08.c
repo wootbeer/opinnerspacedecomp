@@ -248,7 +248,7 @@ void fn_08_0000(void)
         g_2400 = object_records[g_9324][main_ship].pos.x - s.x / 2;
         g_2402 = object_records[g_9324][main_ship].pos.y - s.y / 2;
     } else {
-        if (object_records[g_9324][main_ship].removed != 0 || smarts[main_ship].flag == 0)
+        if (object_records[g_9324][main_ship].f_18 != 0 || smarts[main_ship].flag == 0)
             fn_11_aece();
         pos.x = object_records[g_9324][main_ship].pos.x;
         pos.y = object_records[g_9324][main_ship].pos.y;
@@ -292,9 +292,9 @@ void fn_08_0000(void)
                 g_6b50.y -= HI16(g_05a0) * 8;
             g_2400 = g_6b50.x - s.x / 2;
             g_2402 = g_6b50.y - s.y / 2;
-            if (object_records[g_9324][main_ship].removed != 0) {
+            if (object_records[g_9324][main_ship].f_18 != 0) {
                 g_1e80 = now_ms + 2000;
-                if (object_records[g_9324][main_ship].removed == 1)
+                if (object_records[g_9324][main_ship].f_18 == 1)
                     g_1e84 = now_ms + 1500;
             }
         }
@@ -771,7 +771,7 @@ void fn_08_1e32(int16_t type, int16_t idx)
         }
     }
     if ((int16_t)(heavy * 100 + 350) < dist
-        || object_records[object_records[type][idx].tether_type][object_records[type][idx].tether_idx].removed != 0
+        || object_records[object_records[type][idx].tether_type][object_records[type][idx].tether_idx].f_18 != 0
         || type == 7) {
         object_records[type][idx].tether_type = -1;
         if (g_65cc[bi].f_04 >= 0) object_records[g_65cc[bi].f_04][g_65cc[bi].f_06].f_36 = -1;
@@ -998,7 +998,7 @@ void fn_08_1320(int16_t still)
 {
     int16_t i;
 
-    if (object_records[g_9324][main_ship].removed == 1) {
+    if (object_records[g_9324][main_ship].f_18 == 1) {
         object_records[g_9324][main_ship].vx = 0;
         object_records[g_9324][main_ship].vy = 0;
     }
@@ -1096,7 +1096,7 @@ void fn_08_158a(int16_t still)
         maxsz = 2;
     else
         maxsz = 3;
-    if (object_records[g_9324][main_ship].removed == 1
+    if (object_records[g_9324][main_ship].f_18 == 1
         || (object_records[g_9324][main_ship].f_54 != 0 && g_92e8 != 0)) {
         object_records[g_9324][main_ship].vx = 0;
         object_records[g_9324][main_ship].vy = 0;

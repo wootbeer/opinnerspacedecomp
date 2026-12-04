@@ -579,7 +579,7 @@ typedef struct {
     int16_t src_y;
     int16_t f_14;
     int16_t f_16;
-    int16_t removed;
+    int16_t f_18;
     int16_t on_screen;
     int16_t f_1c;
     int16_t damage;

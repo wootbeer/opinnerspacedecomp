@@ -241,7 +241,7 @@ int16_t fn_09_094c(void)
 
     for (i = 0; i < g_9406[0]; i++) {
         found = 1;
-        if (object_records[0][i].removed == 0)
+        if (object_records[0][i].f_18 == 0)
             found = 0;
         if (found)
             return i;
@@ -266,7 +266,7 @@ void fn_09_09b0(int16_t slot)
         object_records[0][slot].damage = g_69f4[g_94a2].f_1d2[slot];
         g_57a8[slot].f_06 = g_9200 - 1;
         lstrcpy(g_57a8[slot].f_0c, g_3948.name);
-        object_records[0][slot].removed = 0;
+        object_records[0][slot].f_18 = 0;
         fn_10_0736(slot);
         object_records[0][slot].vx = rand() % 60 - 30;
         object_records[0][slot].vy = rand() % 60 - 30;

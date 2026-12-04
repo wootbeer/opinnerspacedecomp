@@ -80,7 +80,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
         pause = 1;
     else
         pause = 0;
-    if ((smarts[main_ship].f_084 > now_ms || object_records[g_9324][main_ship].removed) && !pause)
+    if ((smarts[main_ship].f_084 > now_ms || object_records[g_9324][main_ship].f_18) && !pause)
         return;
     if (msg == 0x99e || GetKeyState(VK_CONTROL) & 0x8000)
         ctrl = 1;

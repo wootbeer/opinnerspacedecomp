@@ -239,7 +239,7 @@ void fn_10_069a(void)
     int16_t i;
 
     for (i = 0; i < g_92ec[2]; i++) {
-        object_records[2][i].removed = 1;
+        object_records[2][i].f_18 = 1;
         g_52ec[i].f_10 = -1;
         g_52ec[i].f_12 = 0;
         g_52ec[i].f_14 = 0;
@@ -1491,7 +1491,7 @@ void fn_10_0a26(int16_t n)
         object_records[9][n].screen_pos.y = object_records[9][n].prev_screen_pos.y = -1000;
         object_records[9][n].vx = 25 - rand() % 50;
         object_records[9][n].vy = 25 - rand() % 50;
-        object_records[9][n].removed = 0;
+        object_records[9][n].f_18 = 0;
         object_records[9][n].f_2e = 0;
         object_records[9][n].f_26 = rand() % 900;
         SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(view_size) / 2) << g_9150,
@@ -1523,7 +1523,7 @@ void fn_10_0864(int16_t n)
         object_records[3][n].vy = 25 - rand() % 50;
         if (abs_int16(object_records[3][n].vx) < 10 && abs_int16(object_records[3][n].vy) < 10)
             object_records[3][n].vx += 20;
-        object_records[3][n].removed = 0;
+        object_records[3][n].f_18 = 0;
         object_records[3][n].f_2f = 0;
         object_records[3][n].f_2e = 0;
         object_records[3][n].f_6a = 0;
@@ -2199,7 +2199,7 @@ void fn_10_0b94(void)
         object_records[1][i].f_4c = 0x808000L;
         object_records[1][i].max_damage = 14;
         object_records[1][i].damage = 0;
-        object_records[1][i].removed = 1;
+        object_records[1][i].f_18 = 1;
         object_records[1][i].pos.x = -1000;
         object_records[1][i].pos.y = -1000;
         object_records[1][i].on_destroy = fn_07_2e02;
@@ -2297,7 +2297,7 @@ void fn_10_0b94(void)
     object_records[7][0].frame_gap = SC(6);
     object_records[7][0].mass = 800;
     object_records[7][0].hit_sound = 8;
-    object_records[7][0].removed = 1;
+    object_records[7][0].f_18 = 1;
     object_records[7][0].max_damage = 800;
     object_records[7][0].radar_brush = 1;
     object_records[7][0].f_48 = 7;
@@ -2316,7 +2316,7 @@ void fn_10_0b94(void)
         object_records[9][i].world_size = 296;
         object_records[9][i].frame_gap = SC(4);
         object_records[9][i].mass = 360;
-        object_records[9][i].removed = 1;
+        object_records[9][i].f_18 = 1;
         object_records[9][i].hit_sound = 18;
         object_records[9][i].radar_brush = 6;
         object_records[9][i].max_damage = 80;
@@ -2335,7 +2335,7 @@ void fn_10_0b94(void)
         object_records[10][i].vx = 0;
         object_records[10][i].vy = 0;
         object_records[10][i].mass = 11;
-        object_records[10][i].removed = 1;
+        object_records[10][i].f_18 = 1;
         object_records[10][i].hit_sound = 6;
         object_records[10][i].radar_brush = 4;
         object_records[10][i].f_4c = 0x7f7f7fL;
@@ -2350,7 +2350,7 @@ void fn_10_0b94(void)
     for (i = 0; i < g_92ec[11]; i++) {
         object_records[11][i].frame_gap = SC(4);
         object_records[11][i].mass = 101;
-        object_records[11][i].removed = 1;
+        object_records[11][i].f_18 = 1;
         object_records[11][i].hit_sound = 18;
         object_records[11][i].radar_brush = 2;
         object_records[11][i].max_damage = 400;

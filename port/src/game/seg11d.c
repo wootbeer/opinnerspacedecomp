@@ -66,7 +66,7 @@ int16_t fn_11_aece(void)
         return 0;
     ok = g_1032 = 0;
     start = main_ship;
-    if (object_records[g_9324][start].removed != 0)
+    if (object_records[g_9324][start].f_18 != 0)
         return 0;
     if (g_92e8 != 0)
         return 0;
@@ -76,7 +76,7 @@ int16_t fn_11_aece(void)
         else
             main_ship = 0;
         ok = 1;
-        if (object_records[g_9324][main_ship].removed != 0 || smarts[main_ship].flag == 0)
+        if (object_records[g_9324][main_ship].f_18 != 0 || smarts[main_ship].flag == 0)
             ok = 0;
         if (start == main_ship)
             ok = 1;

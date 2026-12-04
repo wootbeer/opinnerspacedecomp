@@ -691,7 +691,7 @@ int16_t fn_17_75c6(int16_t n)
 
     cnt = 0;
     for (i = 0; i < n; i++)
-        if (object_records[14][i].removed == 0 && smarts[i].flag != 0)
+        if (object_records[14][i].f_18 == 0 && smarts[i].flag != 0)
             cnt += 2;
     return cnt;
 }
@@ -829,7 +829,7 @@ void fn_17_67e6(void)
     switch (g_9466) {
     case 0:
         for (i = j = 0; i <= last_smart; i++) {
-            if (object_records[14][i].removed == 0 && smarts[i].flag != 0) {
+            if (object_records[14][i].f_18 == 0 && smarts[i].flag != 0) {
                 if (g_9468 / 2 == j) {
                     g_9464 = i;
                     break;
@@ -1826,7 +1826,7 @@ int16_t fn_17_8910(int16_t a, HWND hwnd, int16_t b)
     case 0:
         count = 0;
         for (i = 0; i <= last_smart; i++) {
-            if (object_records[14][i].removed == 0 && smarts[i].flag != 0)
+            if (object_records[14][i].f_18 == 0 && smarts[i].flag != 0)
                 count += 2;
         }
         break;
@@ -1943,7 +1943,7 @@ void fn_17_8a92(int16_t idx, int16_t kind, LPSTR out)
     switch (kind) {
     case 0:
         for (i = 0; i <= last_smart; i++) {
-            if (object_records[14][i].removed == 0 && smarts[i].flag != 0) {
+            if (object_records[14][i].f_18 == 0 && smarts[i].flag != 0) {
                 if (n == idx) {
                     fn_03_1542(0, 14, i, s1, 0);
                     lstrcpy(s2, s1);
@@ -2813,7 +2813,7 @@ int16_t fn_17_7088(int16_t a)
     case 4:
         if (g_93aa == 13) {
             for (k = 0; k <= last_smart; k++) {
-                if (object_records[14][k].removed == 0 && smarts[k].flag != 0 &&
+                if (object_records[14][k].f_18 == 0 && smarts[k].flag != 0 &&
                     ship_classes[smarts[k].cls].team == (int16_t)(g_9468 - 1)) {
                     count++;
                     fn_17_72aa(a, fn_17_75c6(k), 0);
@@ -2850,7 +2850,7 @@ int16_t fn_17_7088(int16_t a)
     case 9:
         t = g_9472;
         for (k = 0; k <= last_smart; k++) {
-            if (object_records[14][k].removed == 0 && smarts[k].flag != 0) {
+            if (object_records[14][k].f_18 == 0 && smarts[k].flag != 0) {
                 for (i = 0; i < smarts[k].weapon_count; i++) {
                     if (smarts[k].weapon[i] == t) {
                         count++;
@@ -3156,10 +3156,10 @@ int16_t fn_17_0600(int16_t reset)
         }
         g_187a = 0;
         g_187e = g_1880 = g_1882 = 0;
-        if (g_91fc && object_records[0][0].removed)
+        if (g_91fc && object_records[0][0].f_18)
             do
                 g_1880++;
-            while (object_records[0][g_1880].removed && g_1880 < g_91fe);
+            while (object_records[0][g_1880].f_18 && g_1880 < g_91fe);
     }
     if (g_187a) {
         if (g_187a < now_ms)
@@ -3201,7 +3201,7 @@ int16_t fn_17_0600(int16_t reset)
                 fn_17_0c2e(g_1880, x, y);
                 do
                     g_1880++;
-                while (g_1880 < g_91fe && object_records[0][g_1880].removed);
+                while (g_1880 < g_91fe && object_records[0][g_1880].f_18);
                 g_187e++;
                 g_1882 = 0;
             }
@@ -3226,10 +3226,10 @@ int16_t fn_17_0600(int16_t reset)
             fn_17_2c5a(1, 1);
             SetStretchBltMode(main_dc, 3);
             g_1880 = g_187e = 0;
-            if (g_91fc && object_records[0][0].removed)
+            if (g_91fc && object_records[0][0].f_18)
                 do
                     g_1880++;
-                while (g_1880 < g_91fe && object_records[0][g_1880].removed);
+                while (g_1880 < g_91fe && object_records[0][g_1880].f_18);
             while (g_1880 < g_91fe) {
                 total = step * g_91fc;
                 left = (int16_t)(g_6084.right - total - g_6084.left) / 2;
@@ -3239,7 +3239,7 @@ int16_t fn_17_0600(int16_t reset)
                 fn_17_0c2e(g_1880, x, y);
                 do
                     g_1880++;
-                while (object_records[0][g_1880].removed && g_1880 < g_91fe);
+                while (object_records[0][g_1880].f_18 && g_1880 < g_91fe);
                 g_187e++;
             }
             break;

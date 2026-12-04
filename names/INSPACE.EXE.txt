@@ -295,7 +295,6 @@ struct REC_70+0c vx  # added to pos.x each frame (8:1b54); thrust changes it by 
 struct REC_70+0e vy  # added to pos.y each frame (8:1b54); as vx
 struct REC_70+10 src_x  # source x of the sprite's BitBlt to main_dc (8:0b76)
 struct REC_70+12 src_y  # source y of the sprite's BitBlt to main_dc (8:0b76)
-struct REC_70+18 removed  # set to 1 where the object is taken out of play and its sprite erased with BLACKNESS (7:26c4, 7:2e02); the per-object loops skip it when nonzero
 struct REC_70+20 world_size  # extent in pos units: the centre is pos + world_size / 2 (8:1e32), the box (pos, pos + world_size) (4:0bde), world_size + 2 in object_sizes (8:6afa)
 struct REC_70+24 frame_gap  # the sprite's frame k starts at x (size + frame_gap) * k, and mem_bitmap is size + 2 * frame_gap square (12:2556)
 struct REC_70+30 tether  # g_65cc index of the tether 8:1e32 pulls and draws

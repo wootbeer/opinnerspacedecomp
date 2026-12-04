@@ -12,9 +12,9 @@ int16_t fn_03_0000(int16_t type, int16_t n)
     if (g_92ec[type] <= n)
         return 0;
     if (type == 0xe && n != main_ship
-        && (object_records[type][n].removed == 0 || smarts[n].f_147 != 0))
+        && (object_records[type][n].f_18 == 0 || smarts[n].f_147 != 0))
         return 1;
-    if (object_records[type][n].removed != 0)
+    if (object_records[type][n].f_18 != 0)
         return 0;
     if (type == 0 || type == 7 || type == 1)
         return 1;
@@ -1136,7 +1136,7 @@ void fn_03_1b8a(int16_t a, int16_t n)
     if (a && kind != 2) {
         for (i = 0; i < g_9406[2]; i++) {
             if (g_52ec[i].f_18.a == 0xe && g_52ec[i].f_18.b == n
-                && object_records[2][i].removed == 0) {
+                && object_records[2][i].f_18 == 0) {
                 kind = 2;
                 t = i;
                 break;
@@ -1212,7 +1212,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
     lstrcpy(line1, pre);
     id = -1;
     if (o == g_952e && g_9e49 >= 0 && g_9e49 < 9) {
-        if (g_9e49 >= 6 || (g_1e88 == 0 && object_records[7]->removed != 0)) {
+        if (g_9e49 >= 6 || (g_1e88 == 0 && object_records[7]->f_18 != 0)) {
             LoadString(lang_module, 0x46e, s1, 40);
             LoadString(lang_module, 0x46f, line2, 40);
         } else if (smarts[o].f_147) {
@@ -1280,7 +1280,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                 if (g_9320 == 7) {
                     for (i = 0; i <= last_smart; i++)
                         if (i != o && smarts[o].f_056 != i
-                            && !object_records[14][i].removed) {
+                            && !object_records[14][i].f_18) {
                             smarts[o].f_056 = i;
                             smarts[o].f_0a4 = now_ms;
                             break;
@@ -1313,7 +1313,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                         && smarts[o].f_056 == main_ship) {
                         sz = mood = cnt = 0;
                         for (i = 0; i <= last_smart; i++)
-                            if (i != me && !object_records[14][i].removed
+                            if (i != me && !object_records[14][i].f_18
                                 && smarts[i].f_054 == 0xe
                                 && smarts[i].f_056 == me) {
                                 sz += smarts[i].system_pct[0];
@@ -1453,7 +1453,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
             else if (smarts[o].f_146 == 2) {
                 cnt = -1;
                 for (i = 0; i <= last_smart; i++) {
-                    if (object_records[14][i].removed)
+                    if (object_records[14][i].f_18)
                         continue;
                     if (i == o)
                         continue;

@@ -208,7 +208,7 @@ void fn_08_4e14(void)
                 if (t == 14 && mode)
                     mode = 2;
                 for (i = 0; i < g_9406[t]; i++) {
-                    if (object_records[t][i].removed == 0 && object_records[t][i].mass != 0
+                    if (object_records[t][i].f_18 == 0 && object_records[t][i].mass != 0
                         && (t != 8 || g_3d50[i].f_30 != 4)
                         && (mode < 2 || i != g_952e)) {
                         for (r = found = 0; r < g_9158; r++) {
@@ -249,7 +249,7 @@ void fn_08_4e14(void)
         for (t = 0; t < g_9146; t++) {
             if (object_records[(int)g_507c[t]][(int)g_50e0[t]].f_50 && g_507c[t] != g_9324) {
                 for (i = 0; i < g_9146; i++) {
-                    if (object_records[(int)g_507c[i]][(int)g_50e0[i]].removed == 0 && i != t) {
+                    if (object_records[(int)g_507c[i]][(int)g_50e0[i]].f_18 == 0 && i != t) {
                         fn_11_9fdc(g_507c[t], g_50e0[t]);
                         break;
                     }
@@ -358,7 +358,7 @@ void fn_08_5ab0(int16_t j)
         return;
     for (t = g_9326; t <= g_9324; t++) {
         for (i = 0; i < g_9406[t]; i++) {
-            if (object_records[t][i].removed == 0 && object_records[t][i].mass != 0
+            if (object_records[t][i].f_18 == 0 && object_records[t][i].mass != 0
                 && !(t == g_9324 && i == g_952e && object_records[t][i].on_screen == 0)
                 && !(kind == -250 && t == st && i == si_)) {
                 d = fn_08_285a(&dy, &dx, pos, object_records[t][i].pos);
@@ -421,7 +421,7 @@ int16_t fn_08_6afa(WORD a, WORD b)
     i2 = LOBYTE(b);
     if (object_records[t1][i1].f_54 != 0 && object_records[t2][i2].f_54 != 0)
         return 0;
-    if (object_records[t1][i1].removed != 0 || !PtInRect(&g_5148, object_records[t1][i1].screen_pos)
+    if (object_records[t1][i1].f_18 != 0 || !PtInRect(&g_5148, object_records[t1][i1].screen_pos)
         || (SetRect((RECT *)&g_5150, object_records[t1][i1].screen_pos.x, object_records[t1][i1].screen_pos.y,
                 object_records[t1][i1].screen_pos.x + object_records[t1][i1].size,
                 object_records[t1][i1].screen_pos.y + object_records[t1][i1].size), 0)
@@ -514,7 +514,7 @@ int16_t fn_08_50aa(WORD r)
                 object_records[t][idx].screen_pos.x + object_records[t][idx].size + SC(15),
                 object_records[t][idx].screen_pos.y + object_records[t][idx].size + SC(15));
             for (i = 0; i <= last_smart; i++) {
-                if (object_records[14][i].on_screen == 0 && object_records[14][i].removed == 0
+                if (object_records[14][i].on_screen == 0 && object_records[14][i].f_18 == 0
                     && (t != 14 || idx != i)) {
                     object_records[14][i].screen_pos = fn_08_29ea(object_records[14][i].pos);
                     res = (char)i | 0xe00;
@@ -829,9 +829,9 @@ void fn_08_3fbe(int16_t i)
                 if (g_1e90[i].f_0a != -250) {
                     PatBlt(main_dc, g_5170[i].x - SC(26), g_5170[i].y - SC(26), SC(52), SC(52),
                            BLACKNESS);
-                    if (object_records[g_9324][main_ship].removed == 0 && g_951a == 0 && smarts[main_ship].flag != 0)
+                    if (object_records[g_9324][main_ship].f_18 == 0 && g_951a == 0 && smarts[main_ship].flag != 0)
                         fn_07_1208();
-                    if (g_1e90[i].f_06 == g_9324 && object_records[g_9324][g_1e90[i].f_08].removed == 0
+                    if (g_1e90[i].f_06 == g_9324 && object_records[g_9324][g_1e90[i].f_08].f_18 == 0
                         && g_1e90[i].f_0a != 1)
                         play_sound_at(0x6a, g_9324, g_1e90[i].f_08, 1);
                     if (g_1e90[i].f_0a != 1) {
@@ -1494,7 +1494,7 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
     int16_t dist;
     int32_t l;
 
-    if (object_records[t][i].removed)
+    if (object_records[t][i].f_18)
         return 0;
     if (object_records[t][i].f_55[n] > 1 && gun_shots[n].f_82 == 0 && subgame_active == 0) {
         object_records[t][i].f_55[n]--;

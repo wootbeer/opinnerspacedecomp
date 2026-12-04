@@ -19,10 +19,10 @@ void fn_09_0b2a(void)
             object_records[0][i].damage = -1;
             g_69f4[g_94a2].f_1d2[i] = object_records[0][i].damage;
         }
-        object_records[0][i].removed = 1;
+        object_records[0][i].f_18 = 1;
     }
     for (i = 0; i < g_9406[1]; i++)
-        object_records[1][i].removed = 1;
+        object_records[1][i].f_18 = 1;
     if (g_94b0) {
         g_69f4[g_94a2].f_1d1 = 0;
         g_69f4[g_94a2].icons_captured = 0;
@@ -242,9 +242,9 @@ void fn_09_0df6(int16_t n)
         object_records[4][n].damage = 0;
         object_records[4][n].f_50 = 0;
         object_records[4][n].f_51 = 0;
-        object_records[4][n].removed = 0;
+        object_records[4][n].f_18 = 0;
         if (g_9320 == 6)
-            object_records[4][n].removed = 1;
+            object_records[4][n].f_18 = 1;
         SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(view_size) / 2) << g_9150, ((HI16(g_05a0)) / 2 - HI16(view_size) / 2) << g_9150,
                 (LO16(view_size) / 2 + (LO16(g_05a0)) / 2) << g_9150, (HI16(view_size) / 2 + (HI16(g_05a0)) / 2) << g_9150);
         again = 0;
@@ -448,9 +448,9 @@ void fn_09_2828(void)
         }
         for (n = m = 0; m < 8; m++, n++) {
             k = 0;
-            if (object_records[0][m].removed != 0)
+            if (object_records[0][m].f_18 != 0)
                 for (k = m + 1; k < 8; k++)
-                    if (object_records[0][k].removed == 0) {
+                    if (object_records[0][k].f_18 == 0) {
                         m = k;
                         break;
                     }
@@ -470,12 +470,12 @@ void fn_09_2828(void)
         g_69f4[g_94a2].f_0a0[0] = 0;
         g_69f4[g_94a2].f_0a0[1] = 0;
         for (n = 0; n < g_9406[9]; n++)
-            if (object_records[9][n].removed == 0)
+            if (object_records[9][n].f_18 == 0)
                 g_69f4[g_94a2].f_0a0[3]++;
         for (n = 0; n < g_9406[3]; n++) {
-            if (object_records[3][n].mass == 350 && object_records[3][n].removed == 0)
+            if (object_records[3][n].mass == 350 && object_records[3][n].f_18 == 0)
                 g_69f4[g_94a2].f_0a0[0]++;
-            if (object_records[3][n].mass == 1400 && object_records[3][n].removed == 0)
+            if (object_records[3][n].mass == 1400 && object_records[3][n].f_18 == 0)
                 g_69f4[g_94a2].f_0a0[1]++;
         }
         for (n = 0; n < g_9406[8]; n++) {
@@ -530,7 +530,7 @@ void fn_09_10d4(void)
             pos = g_69f4[g_94a2].f_000[i];
         if (i >= (int16_t)(g_9318 * 2))
             object_records[8][i].pos = pos;
-        object_records[8][i].removed = 0;
+        object_records[8][i].f_18 = 0;
         object_records[8][i].frame_gap = SC(6);
         object_records[8][i].f_2f = 2;
         object_records[8][i].f_54 = 1;
@@ -662,7 +662,7 @@ void fn_09_10d4(void)
                     g_3d50[i].rest = j;
         }
         object_records[8][i].pos = pos;
-        object_records[8][i].removed = 0;
+        object_records[8][i].f_18 = 0;
         object_records[8][i].frame_gap = SC(5);
         object_records[8][i].f_54 = 1;
         if (i < (int16_t)(g_9318 * 2 + g_933e)) {
@@ -720,7 +720,7 @@ void fn_09_10d4(void)
             object_records[8][i].f_48 = 9;
             object_records[8][i].max_damage = g_4d90[g_4ed4[sel]].f_0c;
             if (object_records[8][i].max_damage < abs_int16(object_records[8][i].damage))
-                object_records[8][i].removed = 1;
+                object_records[8][i].f_18 = 1;
             if (g_3d50[i].f_0a != 4)
                 object_records[8][i].f_2f = 5;
             if (g_4d90[g_4ed4[sel]].f_03 == -1)
@@ -1497,7 +1497,7 @@ void fn_09_3202(void)
 out:
     nfree = 0;
     for (i = 0; i < 8; i++)
-        if (object_records[0][i].removed == 0)
+        if (object_records[0][i].f_18 == 0)
             nfree++;
     if (g_9432 > 600 && g_9334 != 0 && g_9338 < 3) {
         g_9338++;
