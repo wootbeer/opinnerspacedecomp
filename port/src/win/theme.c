@@ -2,6 +2,7 @@
  * themes, and Modern, flat, in the 20 static colours that every game
  * palette keeps (port/NOTES-port.md "Themes"). */
 #include <SDL3/SDL_stdinc.h>
+#include <math.h>
 
 #include "theme.h"
 #include "user.h"
@@ -19,6 +20,7 @@
 #define RED RGB(255, 0, 0)
 #define YELLOW RGB(255, 255, 0)
 #define BLUE RGB(0, 0, 255)
+#define ICON 32                 /* message box icons are 32x32 */
 
 static void fill(HDC dc, int l, int t, int r, int b, int role)
 {
@@ -31,6 +33,114 @@ static void outline(HDC dc, int l, int t, int r, int b, COLORREF c)
     ctl_fill(dc, l, b - 1, r, b, c);
     ctl_fill(dc, l, t + 1, l + 1, b - 1, c);
     ctl_fill(dc, r - 1, t + 1, r, b - 1, c);
+}
+
+/* Message box icons, drawn from shapes in rows of pixels and small
+ * letter maps ('#' is ink), the same in both themes but for colours and
+ * the shape behind the sign. */
+
+static void letter(HDC dc, int x, int y, const char *const *rows, int n, COLORREF c)
+{
+    int i, j, k;
+
+    for (j = 0; j < n; j++)
+        for (i = 0; rows[j][i]; i = k) {
+            for (k = i; rows[j][k] == rows[j][i]; k++)
+                ;
+            if (rows[j][i] == '#')
+                ctl_fill(dc, x + i, y + j, x + k, y + j + 1, c);
+        }
+}
+
+static const char *const question_mark[] = {
+    "...####...", ".########.", "###....###", "###....###", ".......###", "......###.", ".....###..",
+    "....###...", "....###...", "....###...", "..........", "..........", "....###...", "....###...",
+    "....###...",
+};
+static const char *const exclamation_mark[] = {
+    ".##.", "####", "####", "####", "####", "####", "####", ".##.", ".##.", ".##.", "....", "....",
+    ".##.", "####", ".##.",
+};
+static const char *const info_i[] = {
+    "..###..", "..###..", "..###..", ".......", ".......", "#####..", "..###..", "..###..", "..###..",
+    "..###..", "..###..", "..###..", "#######",
+};
+static const char *const stop_letters[4][7] = {
+    {".####", "#....", "#....", ".###.", "....#", "....#", "####."},
+    {"#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."},
+    {".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."},
+    {"####.", "#...#", "#...#", "####.", "#....", "#....", "#...."},
+};
+
+/* The sign of kind 2-4 (?, !, i) centred in the icon at (x, y). */
+static void sign(HDC dc, int kind, int x, int y, COLORREF c)
+{
+    switch (kind) {
+    case 2:
+        letter(dc, x + 11, y + 8, question_mark, (int)SDL_arraysize(question_mark), c);
+        break;
+    case 3:
+        letter(dc, x + 14, y + 9, exclamation_mark, (int)SDL_arraysize(exclamation_mark), c);
+        break;
+    case 4:
+        letter(dc, x + 13, y + 9, info_i, (int)SDL_arraysize(info_i), c);
+        break;
+    }
+}
+
+/* A disc filling the icon, less inset pixels all round. */
+static void disc(HDC dc, int x, int y, int inset, COLORREF c)
+{
+    double r = ICON / 2.0 - inset;
+    int j;
+
+    for (j = inset; j < ICON - inset; j++) {
+        double dy = j + 0.5 - ICON / 2.0;
+        int half = (int)(sqrt(r * r - dy * dy) + 0.5);
+        ctl_fill(dc, x + ICON / 2 - half, y + j, x + ICON / 2 + half, y + j + 1, c);
+    }
+}
+
+/* A stop sign's octagon (corners cut 9 pixels), less inset all round. */
+static void octagon(HDC dc, int x, int y, int inset, COLORREF c)
+{
+    int j;
+
+    for (j = inset; j < ICON - inset; j++) {
+        int in = SDL_max(inset, 9 + inset * 141 / 100 - SDL_min(j, ICON - 1 - j));
+        ctl_fill(dc, x + in, y + j, x + ICON - in, y + j + 1, c);
+    }
+}
+
+/* A warning triangle, point up, less inset at the sides. */
+static void triangle(HDC dc, int x, int y, int inset, COLORREF c)
+{
+    int j;
+
+    for (j = 2 + inset * 2; j < ICON - 2 - inset; j++) {
+        int half = 1 + (j - 2) * 15 / 27 - inset;
+        ctl_fill(dc, x + ICON / 2 - half, y + j, x + ICON / 2 + half, y + j + 1, c);
+    }
+}
+
+/* Windows 3.1: a red stop sign with a white rim and "STOP"; a white disc
+ * with a black "?" or "!" or a blue "i" (the pictures of Windows 3.1's
+ * USER.EXE drawn anew [uncertain: their exact pixels]). */
+static void w31_icon(HDC dc, int kind, int x, int y)
+{
+    int i;
+
+    if (kind == 1) {
+        octagon(dc, x, y, 0, BLACK);
+        octagon(dc, x, y, 1, WHITE);
+        octagon(dc, x, y, 3, RED);
+        for (i = 0; i < 4; i++)
+            letter(dc, x + 5 + 6 * i, y + 12, stop_letters[i], 7, WHITE);
+        return;
+    }
+    disc(dc, x, y, 0, BLACK);
+    disc(dc, x, y, 1, WHITE);
+    sign(dc, kind, x, y, kind == 4 ? BLUE : BLACK);
 }
 
 /* Windows 3.1. */
@@ -249,6 +359,32 @@ static void modern_thumb(HDC dc, int l, int t, int r, int b)
     fill(dc, l, t, r, b, COLOR_BTNSHADOW);
 }
 
+/* Flat: a red disc with a white cross, a navy disc with a white "?" or
+ * "i", a yellow triangle with a black "!". */
+static void modern_icon(HDC dc, int kind, int x, int y)
+{
+    int i;
+
+    switch (kind) {
+    case 1:
+        disc(dc, x, y, 0, RED);
+        for (i = 0; i < 14; i++) {
+            ctl_fill(dc, x + 8 + i, y + 9 + i, x + 11 + i, y + 10 + i, WHITE);
+            ctl_fill(dc, x + 21 - i, y + 9 + i, x + 24 - i, y + 10 + i, WHITE);
+        }
+        break;
+    case 3:
+        triangle(dc, x, y, 0, GRAY);
+        triangle(dc, x, y, 1, YELLOW);
+        sign(dc, kind, x, y + 3, BLACK);
+        break;
+    default:
+        disc(dc, x, y, 0, NAVY);
+        sign(dc, kind, x, y, WHITE);
+        break;
+    }
+}
+
 /* Focus shows in the control itself (borders, the selection colour). */
 static void modern_focus(HDC dc, const RECT *r)
 {
@@ -264,9 +400,8 @@ static const Theme win31 = {
         WHITE, BLACK, BLACK, BLACK, BLACK, GRAY, SILVER,
     },
     0, 1,
-    {{0}, {RED, WHITE, BLACK}, {WHITE, BLACK, BLACK}, {WHITE, BLACK, BLACK}, {WHITE, BLUE, BLACK}},
     w31_frame, w31_caption, w31_title, w31_sysbox, w31_button, w31_check, w31_bar_button, w31_thumb,
-    DrawFocusRect,
+    DrawFocusRect, w31_icon,
 };
 
 static const Theme modern = {
@@ -277,9 +412,8 @@ static const Theme modern = {
         CREAM, MID_GRAY, MID_GRAY, GRAY, BLACK, MID_GRAY, CREAM,
     },
     1, 0,
-    {{0}, {RED, WHITE, RED}, {NAVY, WHITE, NAVY}, {YELLOW, BLACK, YELLOW}, {NAVY, WHITE, NAVY}},
     modern_frame, modern_caption, modern_title, modern_sysbox, modern_button, modern_check, modern_bar_button,
-    modern_thumb, modern_focus,
+    modern_thumb, modern_focus, modern_icon,
 };
 
 void theme_panel(HDC dc, int wd, int ht, const RECT *inside, const RECT *caption, const char *title)

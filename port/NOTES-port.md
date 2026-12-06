@@ -937,7 +937,14 @@ in ispace_room.h.
   selection or multi-line editing (multi-line ones only show their
   text). The caret is drawn only while the edit is shown (a dialog
   gives the focus in WM_INITDIALOG, before it is shown and centred; the
-  caret drawn then stayed on the screen where the dialog had been).
+  caret drawn then stayed on the screen where the dialog had been); an
+  edit no longer shown takes its caret as gone with the screen under it
+  instead of inverting there again (the blink timer or the loss of focus
+  while its dialog goes could leave a line on what the dialog had
+  covered). Tabs go to the default stops, every 8 average character
+  widths from the line's start (the Plus Pack text's tab after "Death
+  Heads" was a box), through TabbedTextOut and GetTabbedTextExtent
+  (text.c; the game itself calls neither).
 - **Combo boxes with an edit field** (CBS_DROPDOWN, the Save Game
   dialog's): the field is an Edit child with id 1001 (Windows' id) that
   keeps the combo box's text (WM_SETTEXT/GetWindowText of the combo box,
@@ -975,11 +982,15 @@ in ispace_room.h.
 - **Approximate [inferred]:** margins, button size (10 x 1.5 System
   characters) and the 400-pixel text width are not Windows 3.1's
   measured values. The icon (MB_ICONHAND, QUESTION, EXCLAMATION,
-  ASTERISK) is the port's own 32x32 stand-in at the top left, the text
-  beside it: a red disc with a white X, a white disc with a black "?" or
-  "!" or a blue "i". Windows 3.1's pictures are in its USER.EXE; the
-  user's data has only the programs' own icons (INSPACE.EXE, FACTORY.EXE,
-  BACKUP.EXE, ISPACE.DLL's three program icons).
+  ASTERISK) is 32x32 at the top left, the text beside it, drawn by the
+  theme (theme.c) from shapes and small letter maps of the port's own:
+  Win31 a red stop sign with a white rim and "STOP", a white disc with a
+  black "?" or "!" or a blue "i" [uncertain: Windows 3.1's pixels];
+  Modern a red disc with a white cross, a navy disc with a white "?" or
+  "i", a yellow triangle with a black "!". Windows 3.1's pictures are
+  in its USER.EXE; the user's data has only the programs' own icons
+  (INSPACE.EXE, FACTORY.EXE, BACKUP.EXE, ISPACE.DLL's three program
+  icons).
 - **Command Mode question (10:a96c), fixed silently:** its four strings
   (0xb22-0xb25, about 260 characters) are joined in the 200-byte `b1`.
   In 1994 the overflow ran into the unused `b0` above it (b1 at
@@ -2210,10 +2221,27 @@ records and no ticks.
   `TC_PANEL_LINE`, the title in `TC_PANEL_TEXT` at the caption's left)
   and ignore activation; no window shows a system menu (wnd_hit gives
   HTCAPTION where the box was, menu_syscommand gets none, so Alt+Space
-  beeps as for a window without one); SC_MOVE does nothing (caption
-  drags, the menu's Move). The port has no Size loop or minimise and
+  beeps as for a window without one); SC_MOVE and SC_SIZE do nothing
+  (caption and border drags, the menu's Move and Size) and a sizing
+  border is a plain border to the mouse. The port has no minimise and
   maximise buttons in either interface; the game's own SC_MINIMIZE and
   SC_MAXIMIZE (its keys, the host window minimised) still work.
+- **Sizing (Classic):** a window with a sizing border (WS_THICKFRAME,
+  not a modal dialog) answers HTLEFT .. HTBOTTOMRIGHT on it (within
+  NOTCH of a corner along a side is the corner) and the pointer becomes
+  the host's sizing arrows there (SDL system cursors, input_cursor). A
+  drag there, or the system menu's Size (the first arrow key on each
+  axis picks the side, then 8 pixels a key), moves Windows 3.1's
+  halftone outline, kept within the window's WM_GETMINMAXINFO tracking
+  sizes; Enter, a click or the button's release applies it (WM_SIZE,
+  WM_MOVE when the top-left corner moved, repaint), Esc puts it back.
+  SC_MOVE uses the same loop (user.c `track_loop`). Of the game's
+  windows Navigation sizes (at least 560x350; its WM_SIZE lays out its
+  children and keeps the rectangle for INI Nav*), the watch only in
+  width, IS_ICON and IS_SMART not at all (minimum = maximum), the
+  windowed main window only as its WM_GETMINMAXINFO allows. Windows 3.1
+  sent WM_WINDOWPOSCHANGED, whose DefWindowProc sent WM_SIZE and
+  WM_MOVE; the port sends those two directly, as its MoveWindow does.
 - **Geometry is 1994's:** window rectangles, client areas,
   SM_CYCAPTION (the game sizes IS_WATCH, IS_ICON, IS_SMART and IS_HELP
   from it) and hit-test codes outside the system menu box are the same

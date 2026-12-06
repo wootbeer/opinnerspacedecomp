@@ -198,11 +198,12 @@ typedef struct {
     int panel;          /* border and caption drawn as a plain panel */
     int sysmenu;        /* the system menu box and menu (Alt+Space) */
     int moves;          /* SC_MOVE: caption drag, the system menu's Move */
+    int sizes;          /* SC_SIZE: sizing border drag, the system menu's Size */
 } Chrome;
 
 static const Chrome chromes[INTERFACES][ROLES] = {
-    [CLASSIC] = {[ROLE_PLAIN] = {0, 1, 1}, [ROLE_PANEL] = {0, 1, 1}, [ROLE_DIALOG] = {0, 1, 1}},
-    [MODERN] = {[ROLE_PLAIN] = {0, 0, 0}, [ROLE_PANEL] = {1, 0, 0}, [ROLE_DIALOG] = {0, 0, 0}},
+    [CLASSIC] = {[ROLE_PLAIN] = {0, 1, 1, 1}, [ROLE_PANEL] = {0, 1, 1, 1}, [ROLE_DIALOG] = {0, 1, 1, 1}},
+    [MODERN] = {[ROLE_PLAIN] = {0, 0, 0, 0}, [ROLE_PANEL] = {1, 0, 0, 0}, [ROLE_DIALOG] = {0, 0, 0, 0}},
 };
 
 static int interface;
@@ -222,6 +223,17 @@ void wnd_set_interface(int modern)
         return;
     interface = modern ? MODERN : CLASSIC;
     wnd_repaint_all();
+}
+
+/* WS_THICKFRAME gives a sizing border, but not to a modal dialog. */
+static int has_sizing_border(const Wnd *w)
+{
+    return w->style & WS_THICKFRAME && !(dialog_is(w->hwnd) && w->style & DS_MODALFRAME);
+}
+
+static int can_size(const Wnd *w)
+{
+    return chrome(w)->sizes && has_sizing_border(w) && !(w->style & (WS_MINIMIZE | WS_MAXIMIZE));
 }
 
 int wnd_sysmenu_shown(const Wnd *w)
@@ -247,6 +259,20 @@ void wnd_menu_rect(const Wnd *w, RECT *r)
         SetRect(r, (int16_t)b, (int16_t)(top - MENU_BAR_H), (int16_t)(w->rect.right - w->rect.left - b), (int16_t)top);
 }
 
+/* The side or corner of w's sizing border at p (window coordinates):
+ * within NOTCH of a corner along either side is the corner. */
+static int sizing_hit(const Wnd *w, POINT p)
+{
+    static const int codes[3][3] = {
+        {HTTOPLEFT, HTTOP, HTTOPRIGHT},
+        {HTLEFT, HTBORDER, HTRIGHT},
+        {HTBOTTOMLEFT, HTBOTTOM, HTBOTTOMRIGHT},
+    };
+    int wd = w->rect.right - w->rect.left, ht = w->rect.bottom - w->rect.top;
+
+    return codes[p.y < NOTCH ? 0 : p.y >= ht - NOTCH ? 2 : 1][p.x < NOTCH ? 0 : p.x >= wd - NOTCH ? 2 : 1];
+}
+
 int wnd_hit(const Wnd *w, int x, int y)
 {
     RECT r;
@@ -266,7 +292,7 @@ int wnd_hit(const Wnd *w, int x, int y)
     wnd_caption_rect(w, &r);
     if (PtInRect(&r, p))
         return chrome(w)->sysmenu && w->style & WS_SYSMENU && p.x < r.left + SYSBOX ? HTSYSMENU : HTCAPTION;
-    return HTBORDER;
+    return can_size(w) ? sizing_hit(w, p) : HTBORDER;
 }
 
 static void offset_tree(HWND h, int dx, int dy)
@@ -748,11 +774,12 @@ HWND wnd_at(int x, int y)
 void wnd_send_click(HWND h, UINT msg, int x, int y, WPARAM keys)
 {
     Wnd *w = wnd_get(capture ? capture : h);
-    int hit;
+    int hit = !w ? HTNOWHERE : capture ? HTCLIENT : wnd_hit(w, x, y);
 
+    if (msg == WM_MOUSEMOVE && !capture)
+        input_cursor(hit);
     if (!w)
         return;
-    hit = capture ? HTCLIENT : wnd_hit(w, x, y);
     if (hit == HTCLIENT)
         PostMessage(w->hwnd, msg, keys, MAKELONG(x - w->client.left, y - w->client.top));
     else
@@ -1036,7 +1063,7 @@ static void paint_frame(Wnd *w)
     HDC dc = GetWindowDC(w->hwnd);
     int wd = w->rect.right - w->rect.left, ht = w->rect.bottom - w->rect.top;
     int b = w->client.left - w->rect.left, on = w->hwnd == active;
-    int sizing = w->style & WS_THICKFRAME && !(dialog_is(w->hwnd) && w->style & DS_MODALFRAME);
+    int sizing = has_sizing_border(w);
 
     if (chrome(w)->panel)
         paint_panel(w, dc);
@@ -1221,16 +1248,95 @@ static void drag_frame(HDC dc, const RECT *r)
     PatBlt(dc, (int16_t)(r->right - FRAME), (int16_t)(r->top + FRAME), FRAME, (int16_t)(cy - 2 * FRAME), PATINVERT);
 }
 
-/* SC_MOVE: Windows 3.1 moves an outline (full drag came with Windows 95)
- * until the button is released, Enter or a click (from the keyboard), or
- * Esc puts it back.  From the keyboard the cursor starts on the caption's
- * middle and the arrow keys move it 8 pixels. */
-static void move_loop(Wnd *w, WPARAM cmd, LPARAM lp)
+/* The sides a move or size drags: all four for SC_MOVE; for SC_SIZE by
+ * its low bits (WMSZ_LEFT 1 .. WMSZ_BOTTOMRIGHT 8, as the sizing border's
+ * hit-test codes from HTLEFT come), none from the keyboard until an
+ * arrow key picks them. */
+enum { EDGE_LEFT = 1, EDGE_RIGHT = 2, EDGE_TOP = 4, EDGE_BOTTOM = 8, EDGES_ALL = 15 };
+
+static const int wmsz_edges[9] = {
+    0, EDGE_LEFT, EDGE_RIGHT, EDGE_TOP, EDGE_TOP | EDGE_LEFT, EDGE_TOP | EDGE_RIGHT,
+    EDGE_BOTTOM, EDGE_BOTTOM | EDGE_LEFT, EDGE_BOTTOM | EDGE_RIGHT,
+};
+
+/* The pointer's hit-test code while dragging those sides. */
+static int edges_hit(int edges)
+{
+    int i;
+
+    for (i = 1; i < 9; i++)
+        if (wmsz_edges[i] == edges)
+            return HTLEFT + i - 1;
+    return HTNOWHERE;
+}
+
+/* start with its sides in edges moved by (dx, dy), its size kept within
+ * w's tracking sizes (WM_GETMINMAXINFO) by the sides that move. */
+static RECT tracked(Wnd *w, const RECT *start, int edges, int dx, int dy)
+{
+    RECT r = *start;
+    int cx, cy;
+
+    r.left = (int16_t)(r.left + (edges & EDGE_LEFT ? dx : 0));
+    r.right = (int16_t)(r.right + (edges & EDGE_RIGHT ? dx : 0));
+    r.top = (int16_t)(r.top + (edges & EDGE_TOP ? dy : 0));
+    r.bottom = (int16_t)(r.bottom + (edges & EDGE_BOTTOM ? dy : 0));
+    cx = r.right - r.left;
+    cy = r.bottom - r.top;
+    track_limits(w, &cx, &cy);
+    if ((edges & (EDGE_LEFT | EDGE_RIGHT)) == EDGE_LEFT)
+        r.left = (int16_t)(r.right - cx);
+    else
+        r.right = (int16_t)(r.left + cx);
+    if ((edges & (EDGE_TOP | EDGE_BOTTOM)) == EDGE_TOP)
+        r.top = (int16_t)(r.bottom - cy);
+    else
+        r.bottom = (int16_t)(r.top + cy);
+    return r;
+}
+
+/* Keyboard sizing: the first arrow key along each axis picks that side
+ * and puts the pointer on it. */
+static int pick_side(int edges, WPARAM vk, const RECT *r, POINT *at)
+{
+    static const struct {
+        WPARAM vk;
+        int edge, axis;
+    } sides[] = {
+        {VK_LEFT, EDGE_LEFT, EDGE_LEFT | EDGE_RIGHT},
+        {VK_RIGHT, EDGE_RIGHT, EDGE_LEFT | EDGE_RIGHT},
+        {VK_UP, EDGE_TOP, EDGE_TOP | EDGE_BOTTOM},
+        {VK_DOWN, EDGE_BOTTOM, EDGE_TOP | EDGE_BOTTOM},
+    };
+    const int pos[] = {[EDGE_LEFT] = r->left, [EDGE_RIGHT] = r->right - 1, [EDGE_TOP] = r->top,
+                       [EDGE_BOTTOM] = r->bottom - 1};
+    size_t i;
+
+    for (i = 0; i < SDL_arraysize(sides); i++) {
+        if (sides[i].vk != vk || edges & sides[i].axis)
+            continue;
+        if (sides[i].axis & EDGE_LEFT)
+            at->x = (int16_t)pos[sides[i].edge];
+        else
+            at->y = (int16_t)pos[sides[i].edge];
+        return edges | sides[i].edge;
+    }
+    return edges;
+}
+
+/* SC_MOVE and SC_SIZE: Windows 3.1 drags an outline (full drag came with
+ * Windows 95) until the button is released, Enter or a click (from the
+ * keyboard), or Esc puts it back; then the window moves or takes the new
+ * size (WM_SIZE, WM_MOVE) and repaints.  From the keyboard the pointer
+ * starts on the caption's middle (Move) or the window's (Size) and the
+ * arrow keys move it 8 pixels. */
+static void track_loop(Wnd *w, WPARAM cmd, LPARAM lp)
 {
     static const uint8_t halftone[16] = {0xaa, 0, 0x55, 0, 0xaa, 0, 0x55, 0, 0xaa, 0, 0x55, 0, 0xaa, 0, 0x55, 0};
     HWND h = w->hwnd, old_capture;
-    int by_mouse = (cmd & 0x0f) == HTCAPTION, done = 0, cancel = 0;
-    RECT start = w->rect, r = start;
+    int sizing = (cmd & 0xfff0) == SC_SIZE, by_mouse = (cmd & 0x0f) != 0, done = 0, cancel = 0;
+    int edges = sizing ? wmsz_edges[(cmd & 0x0f) % 9] : EDGES_ALL;
+    RECT orig = w->rect, start = orig, r = start;
     POINT anchor, at;
     HBITMAP bm;
     HBRUSH brush;
@@ -1238,23 +1344,24 @@ static void move_loop(Wnd *w, WPARAM cmd, LPARAM lp)
     HDC dc;
     MSG m;
 
-    if (w->style & WS_MAXIMIZE)
-        return;
     if (by_mouse) {
         anchor.x = (int16_t)LOWORD(lp);
         anchor.y = (int16_t)HIWORD(lp);
     } else {
         anchor.x = (int16_t)((start.left + start.right) / 2);
-        anchor.y = (int16_t)(start.top + FRAME + CAPTION_H / 2);
+        anchor.y = (int16_t)(sizing ? (start.top + start.bottom) / 2 : start.top + FRAME + CAPTION_H / 2);
         SetCursorPos(anchor.x, anchor.y);
     }
+    at = anchor;
     bm = CreateBitmap(8, 8, 1, 1, halftone);
     brush = CreatePatternBrush(bm);
     dc = GetDC(0);
     old_brush = SelectObject(dc, brush);
     old_capture = SetCapture(h);
+    input_cursor(sizing ? edges_hit(edges) : HTNOWHERE);
     drag_frame(dc, &r);
     while (!done && !cancel) {
+        int picked = edges;
         if (!GetMessage(&m, 0, 0, 0)) {
             PostQuitMessage((int16_t)m.wParam);
             cancel = 1;
@@ -1267,8 +1374,11 @@ static void move_loop(Wnd *w, WPARAM cmd, LPARAM lp)
             if (done || cancel)
                 input_eat_key_up((int)m.wParam);
             GetCursorPos(&at);
-            at.x = (int16_t)(at.x + 8 * ((m.wParam == VK_RIGHT) - (m.wParam == VK_LEFT)));
-            at.y = (int16_t)(at.y + 8 * ((m.wParam == VK_DOWN) - (m.wParam == VK_UP)));
+            picked = sizing ? pick_side(edges, m.wParam, &r, &at) : edges;
+            if (picked == edges) {
+                at.x = (int16_t)(at.x + 8 * ((m.wParam == VK_RIGHT) - (m.wParam == VK_LEFT)));
+                at.y = (int16_t)(at.y + 8 * ((m.wParam == VK_DOWN) - (m.wParam == VK_UP)));
+            }
             SetCursorPos(at.x, at.y);
             break;
         case WM_MOUSEMOVE:
@@ -1292,9 +1402,14 @@ static void move_loop(Wnd *w, WPARAM cmd, LPARAM lp)
             DispatchMessage(&m);
             continue;
         }
+        if (picked != edges) {          /* a side picked: drag it from here */
+            start = r;
+            anchor = at;
+            edges = picked;
+            input_cursor(edges_hit(edges));
+        }
         drag_frame(dc, &r);
-        r = start;
-        OffsetRect(&r, (int16_t)(at.x - anchor.x), (int16_t)(at.y - anchor.y));
+        r = tracked(w, &start, edges, at.x - anchor.x, at.y - anchor.y);
         drag_frame(dc, &r);
     }
     drag_frame(dc, &r);
@@ -1305,10 +1420,14 @@ static void move_loop(Wnd *w, WPARAM cmd, LPARAM lp)
     ReleaseDC(0, dc);
     DeleteObject(brush);
     DeleteObject(bm);
-    if (!cancel && IsWindow(h) && (r.left != start.left || r.top != start.top)) {
-        move_to(w, r.left, r.top, r.right - r.left, r.bottom - r.top);
+    input_cursor(HTNOWHERE);
+    if (cancel || !IsWindow(h))
+        return;
+    move_to(w, r.left, r.top, r.right - r.left, r.bottom - r.top);
+    if (r.right - r.left != orig.right - orig.left || r.bottom - r.top != orig.bottom - orig.top)
+        send_size(w, SIZE_RESTORED);
+    if (r.left != orig.left || r.top != orig.top)
         send_move(w);
-    }
 }
 
 LRESULT DefWindowProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
@@ -1335,6 +1454,8 @@ LRESULT DefWindowProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             SendMessage(h, WM_SYSCOMMAND, SC_MOUSEMENU + (wp == HTSYSMENU ? HTSYSMENU : 0), lp);
         else if (wp == HTCAPTION)
             SendMessage(h, WM_SYSCOMMAND, SC_MOVE + HTCAPTION, lp);
+        else if (wp >= HTLEFT && wp <= HTBOTTOMRIGHT)
+            SendMessage(h, WM_SYSCOMMAND, SC_SIZE + (wp - HTLEFT + 1), lp);
         return 0;
     case WM_SYSKEYDOWN:
         if (wp == VK_F4 && lp & KF_ALT)
@@ -1384,8 +1505,12 @@ LRESULT DefWindowProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             menu_syscommand(top_level(w)->hwnd, wp, lp);
             break;
         case SC_MOVE:
-            if (chrome(w)->moves)
-                move_loop(w, wp, lp);
+            if (chrome(w)->moves && !(w->style & WS_MAXIMIZE))
+                track_loop(w, wp, lp);
+            break;
+        case SC_SIZE:
+            if (can_size(w))
+                track_loop(w, wp, lp);
             break;
         case SC_MINIMIZE:
             minimize(w);
@@ -1397,7 +1522,7 @@ LRESULT DefWindowProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             restore(w);
             break;
         default:
-            win_stub("DefWindowProc: WM_SYSCOMMAND size, task list");
+            win_stub("DefWindowProc: WM_SYSCOMMAND task list");
             break;
         }
         return 0;

@@ -71,10 +71,17 @@ static void edit_release(HWND h, HDC dc, HFONT old)
     ReleaseDC(h, dc);
 }
 
-/* Width of n characters of s. */
+/* Width of the first n characters of the line s, tabs expanded from its
+ * start to the default stops (every 8 average character widths). */
 static int extent(HDC dc, const char *s, int n)
 {
-    return n > 0 ? LOWORD(GetTextExtent(dc, s, (int16_t)n)) : 0;
+    return n > 0 ? LOWORD(GetTabbedTextExtent(dc, s, (int16_t)n, 0, NULL)) : 0;
+}
+
+/* Where character i of a single-line edit's text starts in the window. */
+static int x_of(HDC dc, const char *text, const Edit *e, int i)
+{
+    return 1 + extent(dc, text, i) - extent(dc, text, e->first);
 }
 
 static int line_height(HDC dc)
@@ -85,16 +92,22 @@ static int line_height(HDC dc)
     return tm.tmHeight;
 }
 
-/* The caret: one pixel wide, a line high, inverted [uncertain width]. */
+/* The caret: one pixel wide, a line high, inverted [uncertain width].
+ * Only a shown window has it on the screen: hidden, the screen it was
+ * drawn on is gone with the window, so there is nothing to invert. */
 static void invert_caret(HWND h)
 {
     Wnd *w = wnd_get(h);
     Edit *e = edit_of(h);
     HFONT old;
-    HDC dc = edit_dc(h, &old);
+    HDC dc;
 
-    PatBlt(dc, (int16_t)(1 + extent(dc, w->text + e->first, e->caret - e->first)), 1, 1,
-           (int16_t)line_height(dc), DSTINVERT);
+    if (!wnd_visible(w)) {
+        e->caret_on = 0;
+        return;
+    }
+    dc = edit_dc(h, &old);
+    PatBlt(dc, (int16_t)x_of(dc, w->text, e, e->caret), 1, 1, (int16_t)line_height(dc), DSTINVERT);
     edit_release(h, dc, old);
     e->caret_on = !e->caret_on;
 }
@@ -111,7 +124,7 @@ static void show_caret(HWND h)
 {
     if (GetFocus() != h || (wnd_get(h)->style & ES_READONLY))
         return;
-    if (!edit_of(h)->caret_on && wnd_visible(wnd_get(h)))
+    if (!edit_of(h)->caret_on)
         invert_caret(h);
     SetTimer(h, CARET_TIMER, BLINK_MS, NULL);
 }
@@ -129,37 +142,31 @@ static void keep_caret_visible(HWND h)
         e->first = e->caret;
     GetClientRect(h, &r);
     dc = edit_dc(h, &old);
-    while (e->first < e->caret && extent(dc, w->text + e->first, e->caret - e->first) > r.right - 2)
+    while (e->first < e->caret && x_of(dc, w->text, e, e->caret) > r.right - 1)
         e->first++;
     edit_release(h, dc, old);
 }
 
 static void paint_single(HWND h, HDC dc, const RECT *r)
 {
-    Wnd *w = wnd_get(h);
+    const char *text = wnd_get(h)->text;
     Edit *e = edit_of(h);
-    const char *s = w->text + e->first;
-    int n = (int)SDL_strlen(s), lo = sel_min(e) - e->first, hi = sel_max(e) - e->first, x = 1;
-    int lh = line_height(dc);
+    int n = (int)SDL_strlen(text), lo = SDL_max(sel_min(e), e->first), hi = SDL_max(sel_max(e), e->first);
+    int origin = x_of(dc, text, e, 0), x = x_of(dc, text, e, lo);
     HBRUSH br;
     RECT sel;
 
-    if (lo < 0)
-        lo = 0;
-    if (hi < 0)
-        hi = 0;
     SetBkMode(dc, TRANSPARENT);
-    TextOut(dc, 1, 1, s, (int16_t)n);
+    TabbedTextOut(dc, 1, 1, text + e->first, (int16_t)(n - e->first), 0, NULL, (int16_t)origin);
     if (GetFocus() != h || lo >= hi)
         return;
-    x += extent(dc, s, lo);
-    SetRect(&sel, (int16_t)x, 1, (int16_t)(x + extent(dc, s + lo, hi - lo)), (int16_t)(1 + lh));
+    SetRect(&sel, (int16_t)x, 1, (int16_t)x_of(dc, text, e, hi), (int16_t)(1 + line_height(dc)));
     IntersectRect(&sel, &sel, r);
     br = CreateSolidBrush(GetSysColor(COLOR_HIGHLIGHT));
     FillRect(dc, &sel, br);
     DeleteObject(br);
     SetTextColor(dc, GetSysColor(COLOR_HIGHLIGHTTEXT));
-    TextOut(dc, (int16_t)x, 1, s + lo, (int16_t)(hi - lo));
+    TabbedTextOut(dc, (int16_t)x, 1, text + lo, (int16_t)(hi - lo), 0, NULL, (int16_t)origin);
 }
 
 /* Multi-line: the text word-wrapped, left-aligned; lines end at CR LF
@@ -181,7 +188,7 @@ static void paint_multi(HWND h, HDC dc, const RECT *r)
         }
         if (!fit)
             fit = n > 0 ? n : *s != '\r' && *s != '\n';
-        TextOut(dc, (int16_t)(r->left + 1), (int16_t)y, s, (int16_t)fit);
+        TabbedTextOut(dc, (int16_t)(r->left + 1), (int16_t)y, s, (int16_t)fit, 0, NULL, (int16_t)(r->left + 1));
         s += fit;
         while (*s == ' ')
             s++;
@@ -342,11 +349,9 @@ static int index_at(HWND h, int x)
     HFONT old;
     HDC dc = edit_dc(h, &old);
 
-    for (i = e->first; i < n; i++) {
-        int mid = 1 + extent(dc, w->text + e->first, i - e->first) + extent(dc, w->text + i, 1) / 2;
-        if (x < mid)
+    for (i = e->first; i < n; i++)
+        if (x < (x_of(dc, w->text, e, i) + x_of(dc, w->text, e, i + 1)) / 2)
             break;
-    }
     edit_release(h, dc, old);
     return i;
 }
@@ -396,7 +401,7 @@ LRESULT edit_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         notify(h, EN_KILLFOCUS);
         return 0;
     case WM_TIMER:
-        if (wp == CARET_TIMER && GetFocus() == h && (e->caret_on || wnd_visible(w)))
+        if (wp == CARET_TIMER && GetFocus() == h)
             invert_caret(h);
         return 0;
     case WM_LBUTTONDOWN:

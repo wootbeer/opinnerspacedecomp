@@ -93,6 +93,14 @@ void button_click(HWND h);
 #define HTCAPTION 2
 #define HTSYSMENU 3
 #define HTMENU 5
+#define HTLEFT 10              /* HTLEFT .. HTBOTTOMRIGHT: a sizing border's sides and corners */
+#define HTRIGHT 11
+#define HTTOP 12
+#define HTTOPLEFT 13
+#define HTTOPRIGHT 14
+#define HTBOTTOM 15
+#define HTBOTTOMLEFT 16
+#define HTBOTTOMRIGHT 17
 #define HTBORDER 18
 
 #define SIZE_RESTORED 0
@@ -117,6 +125,9 @@ void ScreenToClient(HWND h, POINT *p);
 void OffsetRect(RECT *r, int16_t dx, int16_t dy);
 void UnionRect(RECT *d, const RECT *a, const RECT *b);
 HDC GetWindowDC(HWND h);
+LONG TabbedTextOut(HDC dc, int16_t x, int16_t y, LPCSTR s, int16_t n, int16_t nstops, const int16_t *stops,
+                   int16_t origin);
+DWORD GetTabbedTextExtent(HDC dc, LPCSTR s, int16_t n, int16_t nstops, const int16_t *stops);
 
 /* The help viewer's windows (winhelp.c) belong to another task, as
  * WINHELP.EXE's did: GetWindowTask tells them from the game's. */
@@ -231,6 +242,9 @@ int input_menu_key_tapped(void);
 /* The menu loop ended on vk's key-down: its key-up is not posted
  * (Windows 3.1's menu loop took it). */
 void input_eat_key_up(int vk);
+/* The mouse pointer for the hit-test code under it (the sizing arrows on
+ * a sizing border). */
+void input_cursor(int hit);
 /* A key (an SDL key code) pressed or released as on the keyboard, the
  * game's own key: the keyboard's controls table does not move it. */
 void input_key(uint32_t key, int down);

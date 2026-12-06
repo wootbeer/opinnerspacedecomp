@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "gdi.h"
+#include "user.h"
 #include "platform/platform.h"
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -450,6 +451,60 @@ DWORD GetTextExtent(HDC h, LPCSTR s, int16_t n)
     Face *f = d ? dc_face(d) : NULL;
 
     return f ? MAKELONG(text_width(f, s, n, NULL), f->tm.tmHeight) : 0;
+}
+
+/* TabbedTextOut and GetTabbedTextExtent (USER): s drawn or measured from
+ * x, each tab moving on to the next stop from origin: every 8 average
+ * character widths when no stops are given, every stops[0] pixels for
+ * one, else at the stops given and then as for none. */
+static int tab_stop(int x, int origin, int nstops, const int16_t *stops, int ave)
+{
+    int i, step = nstops == 1 && stops[0] > 0 ? stops[0] : 8 * ave;
+
+    for (i = 0; nstops > 1 && i < nstops; i++)
+        if (origin + stops[i] > x)
+            return origin + stops[i];
+    return step > 0 ? origin + ((x - origin) / step + 1) * step : x;
+}
+
+static LONG tabbed(HDC h, int x, int y, LPCSTR s, int n, int nstops, const int16_t *stops, int origin, int draw)
+{
+    Dc *d = dc_get(h);
+    Face *f = d ? dc_face(d) : NULL;
+    int at = x, k;
+
+    if (!f)
+        return 0;
+    while (n > 0) {
+        for (k = 0; k < n && s[k] != '\t'; k++)
+            ;
+        if (draw)
+            text_out(h, at, y, 0, NULL, s, k, NULL);
+        at += text_width(f, s, k, NULL);
+        if (k < n) {
+            int next = tab_stop(at, origin, stops ? nstops : 0, stops, f->tm.tmAveCharWidth);
+            RECT gap;
+            SetRect(&gap, (int16_t)at, (int16_t)y, (int16_t)next, (int16_t)(y + f->tm.tmHeight));
+            if (draw && d->bkmode == OPAQUE)
+                text_out(h, at, y, ETO_OPAQUE, &gap, "", 0, NULL);
+            at = next;
+            k++;
+        }
+        s += k;
+        n -= k;
+    }
+    return MAKELONG(at - x, f->tm.tmHeight);
+}
+
+LONG TabbedTextOut(HDC h, int16_t x, int16_t y, LPCSTR s, int16_t n, int16_t nstops, const int16_t *stops,
+                   int16_t origin)
+{
+    return tabbed(h, x, y, s, n, nstops, stops, origin, 1);
+}
+
+DWORD GetTabbedTextExtent(HDC h, LPCSTR s, int16_t n, int16_t nstops, const int16_t *stops)
+{
+    return (DWORD)tabbed(h, 0, 0, s, n, nstops, stops, 0, 0);
 }
 
 BOOL GetTextMetrics(HDC h, TEXTMETRIC *tm)

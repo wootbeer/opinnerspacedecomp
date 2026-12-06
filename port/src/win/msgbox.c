@@ -1,7 +1,7 @@
 /* MessageBox: a modal dialog with the type's icon, the text word-wrapped
  * in the System font and a row of push buttons, as Windows 3.1 drew it.
- * The layout's sizes are approximations and the icons are the port's own
- * stand-ins for USER.EXE's (port/NOTES-port.md "Message boxes"). */
+ * The layout's sizes are approximations and the icons are drawn by the
+ * theme (port/NOTES-port.md "Message boxes"). */
 #include <SDL3/SDL_log.h>
 
 #include "theme.h"
@@ -75,37 +75,12 @@ static void add(HWND control)
     SendMessage(control, WM_SETFONT, wnd_system_font(), 0);
 }
 
-/* The icons, drawn: discs with "X", "?", "!" or "i", coloured by the
- * theme (Windows 3.1: a red stop disc with a white X, and a white disc
- * with a black "?" or "!" or a blue "i"). */
-static const char icon_text[][2] = {"", "X", "?", "!", "i"};
-
+/* The icon's kind (theme.h), 0 for none. */
 static int icon_of(UINT type)
 {
     unsigned i = (type & MB_ICONMASK) >> 4;
 
-    return i < SDL_arraysize(icon_text) ? (int)i : 0;
-}
-
-static void paint_icon(HDC dc, int kind, int x, int y)
-{
-    const ThemeIcon *icon = &theme()->icon[kind];
-    HBRUSH disc = CreateSolidBrush(icon->disc);
-    HPEN pen = CreatePen(PS_SOLID, 1, icon->outline);
-    HGDIOBJ old_brush = SelectObject(dc, disc), old_pen = SelectObject(dc, pen);
-    HFONT old_font = SelectObject(dc, wnd_system_font());
-    DWORD ext = GetTextExtent(dc, icon_text[kind], 1);
-
-    Ellipse(dc, (int16_t)x, (int16_t)y, (int16_t)(x + ICON_SIZE), (int16_t)(y + ICON_SIZE));
-    SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, icon->glyph);
-    TextOut(dc, (int16_t)(x + (ICON_SIZE - LOWORD(ext)) / 2), (int16_t)(y + (ICON_SIZE - HIWORD(ext)) / 2),
-            icon_text[kind], 1);
-    SelectObject(dc, old_font);
-    SelectObject(dc, old_pen);
-    SelectObject(dc, old_brush);
-    DeleteObject(disc);
-    DeleteObject(pen);
+    return i <= 4 ? (int)i : 0;
 }
 
 static void lay_out(HWND h, const Box *box)
@@ -163,7 +138,7 @@ static BOOL box_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             return 0;
         BeginPaint(h, &ps);
         at = (DWORD)GetWindowLong(h, DWL_ICON_AT);
-        paint_icon(ps.hdc, kind, LOWORD(at), HIWORD(at));
+        theme()->icon(ps.hdc, kind, LOWORD(at), HIWORD(at));
         EndPaint(h, &ps);
         return 1;
     case WM_INITDIALOG:

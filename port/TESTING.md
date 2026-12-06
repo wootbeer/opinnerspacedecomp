@@ -127,7 +127,10 @@ Checks that need a person, real hardware or the original game. Items move to
 
 ## Look
 - [ ] White patch at the edge of the ship preview (earlier fix).
-- [ ] Save Game: a stray caret (short white line) near the top left.
+- [ ] Save Game: the stray caret (short white line) near the top left
+      should be gone (an edit no longer inverts its caret once hidden);
+      not reproduced headless. If it comes back, note theme, window mode
+      and what was clicked or typed.
 - [ ] Combo boxes with a typing field (Save Game) look only roughly like
       Win3.1.
 - [ ] Window titles and menus use the 16 px System font, slightly larger
@@ -135,14 +138,14 @@ Checks that need a person, real hardware or the original game. Items move to
 - [ ] Display Options reaches the right edge of the screen (placed from its
       template, believed to match 1994).
 - [ ] Every wave now shows image 170 softened (Enhance=1, the default).
-- [ ] Plus Pack text: a tab after "Death Heads" shows as a small box (edit
-      fields don't expand tabs yet).
+- [ ] Plus Pack text: the tab after "Death Heads" is blank space now (edit
+      fields expand tabs every 8 average character widths).
 - [ ] Letters may differ by a pixel from real Windows Arial.
 
 ## Behaviour
 - [ ] Message boxes are now real Windows 3.1-style boxes (before, they were
-      only logged and yes/no answered No). They have no icon yet. Check the
-      shop, save and first-start notes and F12's Command Mode question.
+      only logged and yes/no answered No). Check the shop, save and
+      first-start notes and F12's Command Mode question.
 - [ ] Ambulance Options and Ship Options: buying and selling work now (Add
       and Remove were always grey).
 - [ ] After leaving a wave through the gate, the debriefing draws (it was a
@@ -151,9 +154,17 @@ Checks that need a person, real hardware or the original game. Items move to
       follows, as in Win3.1); Alt+Space then M and the arrow keys; Minimize
       from the system menu and restore from the taskbar (the game pauses and
       resumes); minimise with the desktop's own title-bar button; Maximize
-      then Restore. Resizing a window is not done yet.
-- [ ] Message box icons are the port's own simple drawings (Windows' own
-      icons aren't in the game files).
+      then Restore.
+- [ ] Resizing (Classic): on Navigation's border and corners the pointer
+      becomes the sizing arrows (Windows and Linux desktops); a drag shows
+      an outline that stops at 560x350, and on release the window takes
+      the size with its buttons and lists laid out again and reopens at
+      it. The system menu's Size with the arrow keys; Esc cancels. The
+      watch sizes only in width, Icon Watch not at all; in Modern nothing
+      sizes.
+- [ ] Message box icons are the port's own drawings (Windows' own aren't
+      in the game files): Win31 a red STOP sign and "?", "!", blue "i" in
+      white discs; Modern flat ones. Do they look right?
 - [ ] Put an ORDER.TXT in the data folder and press Order in the Plus Pack
       dialog: it should open in your text viewer (Linux and Windows).
 - [ ] Waves look smoother. At 36 a wave starts at 34.5 fps and settles at

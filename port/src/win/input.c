@@ -2,6 +2,7 @@
  * (US keyboard layout), the key state table and the cursor position. */
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_mouse.h>
 #include <SDL3/SDL_stdinc.h>
 #include <string.h>
 
@@ -455,6 +456,28 @@ void GetKeyboardState(BYTE *k)
 void SetKeyboardState(BYTE *k)
 {
     memcpy(keys, k, sizeof keys);
+}
+
+/* The pointer for a hit-test code, as DefWindowProc's WM_SETCURSOR chose
+ * it: the sizing arrows on a sizing border, else the arrow.  The host's
+ * own system cursors stand in for USER.EXE's. */
+void input_cursor(int hit)
+{
+    static const SDL_SystemCursor sizing[] = {
+        SDL_SYSTEM_CURSOR_EW_RESIZE,   SDL_SYSTEM_CURSOR_EW_RESIZE,   SDL_SYSTEM_CURSOR_NS_RESIZE,
+        SDL_SYSTEM_CURSOR_NWSE_RESIZE, SDL_SYSTEM_CURSOR_NESW_RESIZE, SDL_SYSTEM_CURSOR_NS_RESIZE,
+        SDL_SYSTEM_CURSOR_NESW_RESIZE, SDL_SYSTEM_CURSOR_NWSE_RESIZE,
+    };
+    static SDL_Cursor *made[SDL_SYSTEM_CURSOR_COUNT];
+    static int shown = -1;
+    int i = hit >= HTLEFT && hit <= HTBOTTOMRIGHT ? (int)sizing[hit - HTLEFT] : (int)SDL_SYSTEM_CURSOR_DEFAULT;
+
+    if (i == shown)
+        return;
+    if (!made[i])
+        made[i] = SDL_CreateSystemCursor((SDL_SystemCursor)i);
+    if (made[i] && SDL_SetCursor(made[i]))
+        shown = i;
 }
 
 void GetCursorPos(POINT *p)

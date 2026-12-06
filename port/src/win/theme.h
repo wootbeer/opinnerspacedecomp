@@ -28,15 +28,10 @@ enum {
 #define TS_CHECKED 16
 
 typedef struct {
-    COLORREF disc, glyph, outline;
-} ThemeIcon;
-
-typedef struct {
     const char *name;               /* INI value */
     COLORREF color[TC_COUNT];
     int hover;                      /* push buttons show the mouse over them */
     int press_shift;                /* a pressed button's label moves right and down */
-    ThemeIcon icon[5];              /* message box icons by MB_ICON >> 4 */
     /* A window's border b pixels wide (1: WS_BORDER), notch: the sizing
      * border's marks from each corner. */
     void (*frame)(HDC dc, int wd, int ht, int b, int notch, int sizing, int on);
@@ -53,6 +48,9 @@ typedef struct {
     void (*thumb)(HDC dc, int l, int t, int r, int b);
     /* The focus around a label or a list item. */
     void (*focus)(HDC dc, const RECT *r);
+    /* A message box icon, 32x32 at (x, y): kind is MB_ICONHAND >> 4 (1),
+     * QUESTION (2), EXCLAMATION (3) or ASTERISK (4). */
+    void (*icon)(HDC dc, int kind, int x, int y);
 } Theme;
 
 const Theme *theme(void);
