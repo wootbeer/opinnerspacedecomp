@@ -613,7 +613,7 @@ void start_dissolve(char kind, int16_t type, int16_t idx)
     int16_t i;
     int16_t j;
     int16_t sq;
-    int16_t r;
+    int16_t r = 0;
     int16_t found;
 
     if (type < 0)

@@ -1478,7 +1478,7 @@ BOOL ambulance_buy_dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam)
 int16_t call_ambulance(int16_t i)
 {
     int16_t k;
-    int16_t bk;
+    int16_t bk = 0;
     int16_t d;
     int16_t b;
     int16_t a;

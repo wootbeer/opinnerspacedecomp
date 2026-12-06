@@ -125,6 +125,9 @@ Command line:
   `Right`, `LeftTrigger`, `RightTrigger`), or `LX=V` / `LY=V`, the left
   stick (-32768 to 32767; with `/HOLD` back to the middle after HOLD
   frames). Example: `--pad "10:attach,1600:B,3600:LX=32767/100"`.
+- `--keys`, `--mouse` and `--pad` take `@FILE` for their list read from
+  FILE (any length; line breaks separate items as well), and each may be
+  given more than once (the lists add up).
 
 Game data (INSPACE.EXE and the other original files) is read from the
 folder in `INSPACE_DATA`, else the first of these that holds INSPACE.EXE

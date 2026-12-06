@@ -368,7 +368,7 @@ void refuel_ships(void)
 void draw_debriefing(int16_t force)
 {
     char buf[140];
-    int16_t r;
+    int16_t r = 0;
     int16_t left;
     int16_t right;
     int16_t clip;

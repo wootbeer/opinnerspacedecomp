@@ -2188,7 +2188,7 @@ signedness view: 665
       5  parentheses: - in <<
       2  parentheses: assignment as condition
      23  pointer argument: cast to the parameter type
-    194  read before set: = 0
+    202  read before set: = 0
      27  signed compared with unsigned long: (uint32_t)
       1  statement without effect dropped
      26  store dropped, call kept

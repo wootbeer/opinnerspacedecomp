@@ -192,7 +192,7 @@ _zi('seg14.c', 'fn_14_3274', 'r', _FP, 'never -888 when left over from an earlie
 _zi('seg14.c', 'fn_14_421c', 'flag', _FP, 'the block that reads it unset does nothing')
 _zi('seg15.c', 'fn_15_5e22', 'color', _FP, 'read only when set')
 _zi('seg15b.c', 'fn_15_1a42', 'a step div', _FP, 'detail_level 0-3')
-_zi('seg16.c', 'fn_16_0b4e', 'bk', _FP, 'restored under the test that saved it')
+_zi('seg16.c', 'fn_16_0b4e', 'bk', _FP, 'g_9318 >= 1 and every map distance is below 20000')
 _zi('seg16.c', 'fn_16_64fa', 'org', _FP, 'restored under the game_state test that saved it')
 _zi('seg16.c', 'fn_16_3784', 'saved', _FP, 'restored under the test that saved it')
 _zi('seg17.c', 'fn_17_1b3e', 'base frames limit spr', _FP, 'kinds 3, 7, 8 and 9 only')
@@ -229,6 +229,18 @@ _zi('seg17.c', 'fn_17_7c2a', 'oldtext', _REAL, 'restored text colour was never s
 _zi('seg17.c', 'help_search_dlg_proc', 'idx', _REAL, 'never set')
 _zi('seg18.c', 'fn_18_5350', 'sx sy', _REAL, 'y == -1 encoding')
 ZERO_VALUE = {('seg02.c', 'WinMain', 's'): '{0}', ('seg07.c', 'fn_07_5090', 'd'): '{0}'}
+
+
+def _named(table):
+    """Key the table by the name the code has when tidied (port_merge's
+    apply_names runs first): fn_SS_OOOO becomes its confirmed name, so
+    entries survive a naming pass."""
+    import port_merge as pm
+    return {(f, pm.confirmed_name(fn) or fn, n): v for (f, fn, n), v in table.items()}
+
+
+ZERO_INIT = _named(ZERO_INIT)
+ZERO_VALUE = _named(ZERO_VALUE)
 
 
 class Tidy(pi.Pass):

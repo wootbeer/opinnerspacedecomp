@@ -58,27 +58,61 @@ static int frame_count;
 static int frames_from;             /* --present-frames FRAME:DIR: from frame FRAME on */
 static const char *frames_dir;
 
+/* The text of a --keys, --mouse or --pad script: the argument, or with
+ * "@FILE" the file's contents (line breaks separate items too).  The
+ * caller frees it. */
+static char *script_text(const char *arg)
+{
+    char *text;
+
+    if (arg[0] != '@')
+        return SDL_strdup(arg);
+    if (!(text = SDL_LoadFile(arg + 1, NULL)))
+        fprintf(stderr, "%s: %s\n", arg + 1, SDL_GetError());
+    return text;
+}
+
+/* A script's array of *cap items with room for one more after count:
+ * items, or items grown (NULL when out of memory). */
+static void *script_room(void *items, int count, int *cap, size_t size)
+{
+    void *p;
+    int n;
+
+    if (count < *cap)
+        return items;
+    n = *cap ? *cap * 2 : 256;
+    if ((p = SDL_realloc(items, (size_t)n * size)))
+        *cap = n;
+    return p;
+}
+
 /* --keys "FRAME:KEY,...": keys pressed at a frame and released two
  * frames later (or HOLD frames later: FRAME:KEY/HOLD), for headless
  * runs.  KEY is an SDL key name, with modifiers before it:
- * "1600:Escape,1700:Alt+X,1800:Up/120". */
-#define MAX_KEYS 256
-static struct {
+ * "1600:Escape,1700:Alt+X,1800:Up/120".  "@FILE" reads them from FILE. */
+static struct key_item {
     int frame, hold, n;
     uint32_t key[WIN_KEYS];
-} keys[MAX_KEYS];
-static int key_count;
+} *keys;
+static int key_count, key_cap;
 
 static int parse_keys(const char *spec)
 {
-    char buf[4096], *item, *save, *slash;
+    char *buf, *item, *save, *slash;
+    int ok = 1;
 
-    SDL_strlcpy(buf, spec, sizeof buf);
-    for (item = SDL_strtok_r(buf, ",", &save); item && key_count < MAX_KEYS;
-         item = SDL_strtok_r(NULL, ",", &save)) {
+    if (!(buf = script_text(spec)))
+        return 0;
+    for (item = SDL_strtok_r(buf, ",\r\n", &save); item && ok;
+         item = SDL_strtok_r(NULL, ",\r\n", &save)) {
         char *colon = SDL_strchr(item, ':');
-        if (!colon)
-            return 0;
+        struct key_item *grown = script_room(keys, key_count, &key_cap, sizeof *keys);
+        if (!colon || !grown) {
+            ok = 0;
+            break;
+        }
+        keys = grown;
         *colon = 0;
         keys[key_count].frame = SDL_atoi(item);
         slash = SDL_strchr(colon + 1, '/');
@@ -86,10 +120,12 @@ static int parse_keys(const char *spec)
         if (slash)
             *slash = 0;
         if (!(keys[key_count].n = win_key_names(colon + 1, keys[key_count].key)))
-            return 0;
-        key_count++;
+            ok = 0;
+        else
+            key_count++;
     }
-    return 1;
+    SDL_free(buf);
+    return ok;
 }
 
 static void push_key(SDL_Keycode k, int down)
@@ -120,19 +156,21 @@ static void inject_keys(void)
 /* --mouse "FRAME:X,Y[,ACTION];...": the mouse moved to framebuffer
  * point (X, Y) at frame FRAME, then ACTION: move (the default), down, up,
  * click (down, up two frames later), dclick (a double click's second
- * press, then up), rdown, rup, rclick. */
-#define MAX_MOUSE 256
-static struct {
+ * press, then up), rdown, rup, rclick.  "@FILE" reads them from FILE. */
+static struct mouse_item {
     int frame, x, y;
     int button, down;           /* button 0: move only */
     int clicks;
-} mouse[MAX_MOUSE];
-static int mouse_count;
+} *mouse;
+static int mouse_count, mouse_cap;
 
 static int add_mouse(int frame, int x, int y, int button, int down, int clicks)
 {
-    if (mouse_count == MAX_MOUSE)
+    struct mouse_item *grown = script_room(mouse, mouse_count, &mouse_cap, sizeof *mouse);
+
+    if (!grown)
         return 0;
+    mouse = grown;
     mouse[mouse_count].frame = frame;
     mouse[mouse_count].x = x;
     mouse[mouse_count].y = y;
@@ -154,23 +192,29 @@ static int parse_mouse(const char *spec)
         {"rdown", SDL_BUTTON_RIGHT, 1, 0, 1}, {"rup", SDL_BUTTON_RIGHT, 0, 0, 1},
         {"rclick", SDL_BUTTON_RIGHT, 1, 1, 1},
     };
-    char buf[4096], *item, *save;
+    char *buf, *item, *save;
+    int ok = 1;
 
-    SDL_strlcpy(buf, spec, sizeof buf);
-    for (item = SDL_strtok_r(buf, ";", &save); item; item = SDL_strtok_r(NULL, ";", &save)) {
+    if (!(buf = script_text(spec)))
+        return 0;
+    for (item = SDL_strtok_r(buf, ";\r\n", &save); item && ok;
+         item = SDL_strtok_r(NULL, ";\r\n", &save)) {
         char action[16] = "move";
         int frame, x, y, n = SDL_sscanf(item, "%d:%d,%d,%15s", &frame, &x, &y, action);
         size_t i;
-        if (n < 3)
-            return 0;
+        if (n < 3) {
+            ok = 0;
+            break;
+        }
         for (i = 0; i < sizeof actions / sizeof actions[0] && SDL_strcmp(actions[i].name, action); i++)
             ;
         if (i == sizeof actions / sizeof actions[0] ||
             !add_mouse(frame, x, y, actions[i].button, actions[i].down, actions[i].clicks) ||
             (actions[i].up && !add_mouse(frame + 2, x, y, actions[i].button, 0, actions[i].clicks)))
-            return 0;
+            ok = 0;
     }
-    return 1;
+    SDL_free(buf);
+    return ok;
 }
 
 static void inject_mouse(void)
@@ -207,13 +251,13 @@ static void inject_mouse(void)
  * X, Y, Back, Start, LeftStick, RightStick, LeftShoulder, RightShoulder,
  * Up, Down, Left, Right, LeftTrigger, RightTrigger), or LX=V or LY=V,
  * the left stick's position (-32768 to 32767; with /HOLD back to 0
- * after HOLD frames).  "100:attach,4100:LX=32767/200,4200:A". */
-#define MAX_PAD 256
+ * after HOLD frames).  "100:attach,4100:LX=32767/200,4200:A".  "@FILE"
+ * reads them from FILE. */
 enum { PAD_ATTACH, PAD_ATTACH_RAW, PAD_DETACH, PAD_BUTTON, PAD_AXIS };
-static struct {
+static struct pad_item {
     int frame, hold, what, index, value;
-} pad_items[MAX_PAD];
-static int pad_count;
+} *pad_items;
+static int pad_count, pad_cap;
 static struct {
     SDL_JoystickID id;
     SDL_Joystick *joystick;
@@ -246,15 +290,21 @@ static const struct {
 static int parse_pad(const char *spec)
 {
     static const char *const words[] = {"attach", "attachraw", "detach"};
-    char buf[4096], *item, *save, *slash, *what;
+    char *buf, *item, *save, *slash, *what;
     size_t i;
+    int ok = 1;
 
-    SDL_strlcpy(buf, spec, sizeof buf);
-    for (item = SDL_strtok_r(buf, ",", &save); item && pad_count < MAX_PAD;
-         item = SDL_strtok_r(NULL, ",", &save)) {
+    if (!(buf = script_text(spec)))
+        return 0;
+    for (item = SDL_strtok_r(buf, ",\r\n", &save); item && ok;
+         item = SDL_strtok_r(NULL, ",\r\n", &save)) {
         char *colon = SDL_strchr(item, ':');
-        if (!colon)
-            return 0;
+        struct pad_item *grown = script_room(pad_items, pad_count, &pad_cap, sizeof *pad_items);
+        if (!colon || !grown) {
+            ok = 0;
+            break;
+        }
+        pad_items = grown;
         *colon = 0;
         what = colon + 1;
         pad_items[pad_count].frame = SDL_atoi(item);
@@ -279,10 +329,12 @@ static int parse_pad(const char *spec)
             pad_items[pad_count].value = SDL_atoi(what + 3);
         }
         if (pad_items[pad_count].what < 0)
-            return 0;
-        pad_count++;
+            ok = 0;
+        else
+            pad_count++;
     }
-    return 1;
+    SDL_free(buf);
+    return ok;
 }
 
 static void pad_attach(int raw)

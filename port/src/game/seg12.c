@@ -158,7 +158,7 @@ void explode_object(int16_t type, int16_t idx)
 {
     int16_t k;
     int16_t j;
-    int16_t n;
+    int16_t n = 0;
 
     if (object_live_counts[type] <= idx) {
         g_9498++;

@@ -4022,7 +4022,7 @@ void fire_weapon(int16_t k, int16_t type, int16_t n)
 {
     int16_t s;
     int16_t i;
-    int16_t w;
+    int16_t w = 0;
     int16_t tt;
     int16_t tn;
     int16_t bestd;

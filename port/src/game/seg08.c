@@ -609,7 +609,7 @@ int16_t vector_heading(int16_t dx, int16_t dy)
     int32_t r;
     int32_t ldx;
     int32_t ldy;
-    int16_t dir;
+    int16_t dir = 0;
 
     ldy = dy;
     ldx = dx;
@@ -669,7 +669,7 @@ int16_t vector_heading(int16_t dx, int16_t dy)
 /* 8:1b54 */
 void move_object(WORD r, int16_t n)
 {
-    int16_t saved;
+    int16_t saved = 0;
     int16_t type;
     int16_t idx;
 

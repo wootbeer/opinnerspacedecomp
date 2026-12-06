@@ -1231,7 +1231,7 @@ int16_t damage_object(int16_t type, int16_t idx, int16_t stype, int16_t sidx, in
     int16_t mass;
     int16_t smass;
     int16_t otype;
-    int16_t oidx;
+    int16_t oidx = 0;
     int16_t j;
     int16_t k;
     int16_t v;
