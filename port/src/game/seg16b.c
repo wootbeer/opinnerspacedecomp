@@ -11,7 +11,7 @@ void fn_16_7210(void)
     case 0:
         destroy_panel_windows();
         game_score += 50000;
-        fn_06_885c(1, 2);
+        save_game(1, 2);
         fn_15_302e();
         g_92be++;
         break;
@@ -61,8 +61,8 @@ void fn_16_7210(void)
         PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
         fn_15_1328(1);
         fn_15_14be();
-        fn_10_6e76(8L);
-        fn_10_6dd4(0);
+        select_palette_sets(8L);
+        restore_palette_entries(0);
         g_1e84 = now_ms;
         break;
     }
@@ -90,21 +90,21 @@ void fn_16_7396(void)
     int32_t mins;
 
     g_93a8 = GlobalAlloc(GHND, 2000L);
-    g_4fcc = GlobalLock(g_93a8);
-    lstrcpy(g_4fcc, "");
+    briefing_text = GlobalLock(g_93a8);
+    lstrcpy(briefing_text, "");
     LoadString(lang_module, 0x84e, buf184, 40);
-    lstrcat(g_4fcc, buf184);
-    lstrcat(g_4fcc, g_09f2);
-    lstrcat(g_4fcc, player_name);
-    lstrcat(g_4fcc, "!!");
-    lstrcat(g_4fcc, "\r\n");
+    lstrcat(briefing_text, buf184);
+    lstrcat(briefing_text, g_09f2);
+    lstrcat(briefing_text, player_name);
+    lstrcat(briefing_text, "!!");
+    lstrcat(briefing_text, "\r\n");
     h = GlobalAlloc(GHND, 0x1a9L);
     GlobalLock(h);
     size = GlobalSize(h);
     GlobalUnlock(h);
     h = GlobalReAlloc(h, size, GHND);
     p = (REC_1A9_seg16 *)GlobalLock(h);
-    fn_06_8eea((REC_SAVE_seg06b *)p);
+    fill_save_header((REC_SAVE_seg06b *)p);
     d1 = p->f_01d;
     if (d1 < 90)
         d1 += 100;
@@ -124,7 +124,7 @@ void fn_16_7396(void)
     else
         m = 0;
     if (m > 9) {
-        fn_06_1010(m, 10, 1, buf184);
+        fixed_to_str(m, 10, 1, buf184);
         LoadString(lang_module, 0x850, buf2a6, 200);
         lstrcat(buf184, buf2a6);
         if (m != 10)
@@ -137,26 +137,26 @@ void fn_16_7396(void)
         if (days != 1)
             lstrcat(buf184, "S");
     }
-    fn_15_6558(g_94ac, buf288);
-    format_string(g_4fcc, 0x84f, 0, (LPSTR)buf184, p->f_024, 0x9d6, (LPSTR)buf288);
+    describe_drive(g_94ac, buf288);
+    format_string(briefing_text, 0x84f, 0, (LPSTR)buf184, p->f_024, 0x9d6, (LPSTR)buf288);
     if (p->f_15a || p->f_15c)
-        format_string(g_4fcc, 0xbcd, 0, p->f_15a, p->f_15a, 0x9d3, p->f_15c, p->f_15c, 0x9d3);
-    fn_15_6558(g_94ac, buf184);
-    format_string(g_4fcc, 0xbce, 0, p->f_032, 0x13e, p->f_01e);
+        format_string(briefing_text, 0xbcd, 0, p->f_15a, p->f_15a, 0x9d3, p->f_15c, p->f_15c, 0x9d3);
+    describe_drive(g_94ac, buf184);
+    format_string(briefing_text, 0xbce, 0, p->f_032, 0x13e, p->f_01e);
     t = p->f_18b / 36;
     mins = t / 60;
     hours = mins / 60;
     c = mins - hours * 60;
     s = t - mins * 60;
     if (hours >= 1)
-        format_string(g_4fcc, 0xbe4, 0, (int16_t)hours, (int16_t)hours, g_09f2, (int16_t)c, 0x9ce,
+        format_string(briefing_text, 0xbe4, 0, (int16_t)hours, (int16_t)hours, g_09f2, (int16_t)c, 0x9ce,
                    (LPSTR)buf184, 4, 0x2b0, (LPSTR)player_name);
     else
-        format_string(g_4fcc, 0xbe4, 0, (int16_t)mins, (int16_t)mins, 0x9ce, (int16_t)s, 0x9cf,
+        format_string(briefing_text, 0xbe4, 0, (int16_t)mins, (int16_t)mins, 0x9ce, (int16_t)s, 0x9cf,
                    (LPSTR)buf184, 4, 0x2b0, (LPSTR)player_name);
     GlobalUnlock(h);
     GlobalFree(h);
-    fn_11_3fd4(g_4fcc, 1);
+    change_case(briefing_text, 1);
     g_92d4 = 0;
     fn_15_1584(1);
 }

@@ -50,7 +50,7 @@ void fn_15_5786(void)
 
     PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
     fn_10_4b2e();
-    fn_10_7480(-1, 1);
+    play_music(-1, 1);
     if (g_90f8 && g_8e5e) {
         if (!g_95f2)
             g_95f2 = g_8f70 = 1;
@@ -84,7 +84,7 @@ void fn_15_5786(void)
         SelectPalette(main_dc, oldpal, 0);
     sound_start();
     play_sound(0x6e);
-    fn_10_7480(-5, 1);
+    play_music(-5, 1);
     if (!g_1212) {
         g_120e = GetCurrentTime();
         game_speed = 0;
@@ -133,7 +133,7 @@ void fn_15_80da(void)
 /* Builds a drive description: letter, a loaded string and the volume
  * label of the drive [inferred]. */
 /* 15:6558 */
-void fn_15_6558(int16_t drive, LPSTR out)
+void describe_drive(int16_t drive, LPSTR out)
 {
     struct find_t ft;
     int16_t j;
@@ -188,7 +188,7 @@ void fn_15_6640(void)
     draw_letters(0, 6, RGB(0x80, 0xff, 0), LO16(view_size) / 2, client_height / 2 - 55, buf1);
     LoadString(lang_module, 0x3a8, buf2, 30);
     lstrcpy(buf1, buf2);
-    fn_15_6558(g_94ac, buf2);
+    describe_drive(g_94ac, buf2);
     lstrcat(buf1, buf2);
     draw_letters(0, 6, RGB(0, 0xff, 0), LO16(view_size) / 2, client_height / 2, buf1);
 }
@@ -402,7 +402,7 @@ void fn_15_7a62(LPCSTR s)
 void fn_15_7b34(void)
 {
     g_6e28 = now_ms + 90000L;
-    fn_10_6e76(MAKELONG(8, g_95dc = 0));
+    select_palette_sets(MAKELONG(8, g_95dc = 0));
     animate_game_palette();
     free_mem_dc(0x16, 1);
     fn_10_58ce(0);
@@ -423,16 +423,16 @@ void fn_15_7ba6(void)
         return;
     if (!g_95dc && g_6e28 - 19300 < now_ms) {
         g_95dc = 1;
-        fn_06_84fc((rand() % 2 + 1) * 10, LO16(view_size) / 2, HI16(view_size), 0, -2500,
+        launch_rocket((rand() % 2 + 1) * 10, LO16(view_size) / 2, HI16(view_size), 0, -2500,
                    32, 32, 25, 150, -1);
-        fn_06_84fc((rand() % 2 + 1) * 10, LO16(view_size) / 2 - 30, HI16(view_size), 950, -2500,
+        launch_rocket((rand() % 2 + 1) * 10, LO16(view_size) / 2 - 30, HI16(view_size), 950, -2500,
                    32, 32, 25, 47, 3);
-        fn_06_84fc((rand() % 2 + 1) * 10, LO16(view_size) / 2 + 30, HI16(view_size), -950, -2500,
+        launch_rocket((rand() % 2 + 1) * 10, LO16(view_size) / 2 + 30, HI16(view_size), -950, -2500,
                    32, 32, 25, 19, 0);
         g_6e28 = now_ms + 7400;
     }
     a = fn_06_73f6();
-    b = fn_06_7c14();
+    b = update_rockets();
     if (now_ms - g_6e28 != (uint32_t)-500 && a && b) {
         g_6e28 = now_ms + 500;
         g_94c4 = 1;
@@ -737,18 +737,18 @@ void fn_15_5962(int16_t a)
             if (g_90f8 && demo_type == 0x208) {
                 GetPrivateProfileString(app_name, "Ship1", "", buf, 20, ini_name);
                 if (!buf[0]) {
-                    fn_14_3eda();
+                    load_master_shp();
                     fn_14_31d0(0, buf);
-                    fn_14_4074();
-                    fn_06_92b8();
+                    free_master_files();
+                    delete_demo_game();
                 }
                 if ((k = fn_15_5d14()) != -1) {
-                    fn_14_3eda();
+                    load_master_shp();
                     lstrcpy(buf2, shp_records[k].name);
-                    fn_14_4074();
+                    free_master_files();
                 }
                 if (lstrcmp(buf, buf2) || k == -1) {
-                    fn_06_92b8();
+                    delete_demo_game();
                     WritePrivateProfileString(app_name, "MainShip", buf, ini_name);
                 }
                 g_9516 = 0;
@@ -756,21 +756,21 @@ void fn_15_5962(int16_t a)
                 g_9516 = 1;
         }
         if (!g_9516)
-            fn_06_930a();
+            load_game();
         fn_06_1d9a();
         open_nav_window(1);
         return;
     }
     switch (g_95b8) {
     case 0:
-        fn_10_7d58(LO16(view_size) / 2, HI16(view_size) / 2);
+        sound_follow_point(LO16(view_size) / 2, HI16(view_size) / 2);
         g_6e28 = now_ms + 65000;
         g_95cc = 0;
         g_95d0 = 400;
         break;
     case 1:
         if (!g_8f70 || !g_90f8)
-            fn_10_7480(0, 1);
+            play_music(0, 1);
         g_6e28 = now_ms + 1000;
         break;
     case 2:
@@ -778,7 +778,7 @@ void fn_15_5962(int16_t a)
         fn_06_7266();
         g_6e28 = now_ms + 65000;
         g_95cc = 0;
-        fn_10_6e76(MAKELONG(8, g_94c4 = 1));
+        select_palette_sets(MAKELONG(8, g_94c4 = 1));
         if (client_height < 440)
             g_95de = 40;
         else if (client_height < 500)
@@ -792,7 +792,7 @@ void fn_15_5962(int16_t a)
         fn_15_7b34();
         break;
     case 4:
-        fn_10_7d58(LO16(view_size) / 2, HI16(view_size) / 2);
+        sound_follow_point(LO16(view_size) / 2, HI16(view_size) / 2);
         if (g_920c == 0 || g_920c == 1)
             g_6e28 = now_ms + 25000;
         else
@@ -902,7 +902,7 @@ void fn_15_5e22(int16_t a)
         MoveTo(main_dc, LO16(view_size) / 2 - 48, client_height / 2 - 40);
         LineTo(main_dc, LO16(view_size) / 2 + g_95d2 / 5 - 38, rand() % 30 + client_height / 2 - 55);
         DeleteObject(SelectObject(main_dc, oldpen));
-        fn_10_7d58(LO16(view_size) / 2 + g_95d2 / 2 - 38, HI16(view_size) / 2);
+        sound_follow_point(LO16(view_size) / 2 + g_95d2 / 2 - 38, HI16(view_size) / 2);
         oldbr = SelectObject(main_dc, GetStockObject(DKGRAY_BRUSH));
         BitBlt(main_dc, g_95d2 / 5 + LO16(view_size) / 2 - 38, client_height / 2 - 56, 2, 32, mdc, g_95d2 / 5, 0,
                MERGECOPY);
@@ -987,7 +987,7 @@ void fn_15_6cdc(void)
     switch (g_95cc) {
     case 0:
         if (g_95d4 == 0) {
-            fn_10_6ea0(5);
+            load_palette_set(5);
             font = CreateFont(24, 11, 0, 0, 600, 0, 0, 0, 0, 0, 0, 2, 0x22, "Arial");
             oldfont = SelectObject(main_dc, font);
             bkcol = SetBkColor(main_dc, 0L);
@@ -1010,7 +1010,7 @@ void fn_15_6cdc(void)
                 LoadString(lang_module, 0x922, buf, 45);
             else
                 LoadString(lang_module, 0x921, buf, 45);
-            fn_11_3fd4(buf, 0);
+            change_case(buf, 0);
             lstrcat(buf, "\x99");
             fn_15_7970(LO16(view_size) / 2, client_height / 2 + g_95de - 220, buf);
             SelectObject(main_dc, oldfont);
@@ -1043,7 +1043,7 @@ void fn_15_6cdc(void)
                     GetProfileString(app_name, "CDDrive", "", buf, 40);
                     if (buf[0] == 0) {
                         load_lang_string(0x84c, buf2);
-                        fn_10_946a(buf);
+                        copy_check(buf);
                         lstrcat(buf2, buf);
                     } else {
                         lstrcpy(buf2, "CD: ");
@@ -1123,7 +1123,7 @@ void fn_15_6cdc(void)
                 DeleteObject(font);
                 font = 0;
             }
-            g_95be = fn_10_6c02(300, 0, -1);
+            g_95be = load_dll_image(300, 0, -1);
             g_95c2 = CreateCompatibleDC(main_dc);
             g_95c0 = SelectObject(g_95c2, g_95be);
             if (game_palette)
@@ -1143,7 +1143,7 @@ void fn_15_6cdc(void)
                 HGDIOBJ oldbmp;
                 HPALETTE oldpal = 0;
 
-                bmp = fn_10_6c02(300, 3, -1);
+                bmp = load_dll_image(300, 3, -1);
                 mdc = CreateCompatibleDC(main_dc);
                 oldbmp = SelectObject(mdc, bmp);
                 if (game_palette)
@@ -1160,7 +1160,7 @@ void fn_15_6cdc(void)
                 DeleteObject(bmp);
                 DeleteDC(mdc);
             } else {
-                g_95be = fn_10_73a6(300, "", -2, -2, 2, 0, 1, 1, 12);
+                g_95be = smooth_image(300, "", -2, -2, 2, 0, 1, 1, 12);
                 g_95c0 = SelectObject(g_95c2, g_95be);
                 if (game_palette)
                     g_95c4 = SelectPalette(g_95c2, game_palette, 0);
@@ -1203,7 +1203,7 @@ void fn_15_6cdc(void)
         g_95ca = g_95c8 = 0;
         break;
     case 3:
-        fn_10_7d58(g_95c6 += 5, HI16(view_size) / 2);
+        sound_follow_point(g_95c6 += 5, HI16(view_size) / 2);
         if (g_95ca > 190)
             v = min((int16_t)(g_95c8 - 190), 255);
         else
@@ -1216,7 +1216,7 @@ void fn_15_6cdc(void)
         }
         break;
     case 4:
-        fn_10_7d58(g_95c6 += 5, HI16(view_size) / 2);
+        sound_follow_point(g_95c6 += 5, HI16(view_size) / 2);
         g_95c8 += 4;
         g_95ce += 2;
         if (g_95ce >= 40) {
@@ -1232,9 +1232,9 @@ void fn_15_6cdc(void)
         fn_06_7266();
         fn_06_72d8(2, 3);
         play_sound(0x6e);
-        fn_06_84fc((rand() % 2 + 1) * 10, LO16(view_size) / 2 - 210, HI16(view_size), 0, -2500,
+        launch_rocket((rand() % 2 + 1) * 10, LO16(view_size) / 2 - 210, HI16(view_size), 0, -2500,
                    32, 32, 25, 178, -1);
-        fn_06_84fc((rand() % 2 + 1) * 10, LO16(view_size) / 2 + 210, HI16(view_size), 0, -2500,
+        launch_rocket((rand() % 2 + 1) * 10, LO16(view_size) / 2 + 210, HI16(view_size), 0, -2500,
                    32, 32, 25, 165, -1);
         g_6e2c = 0;
     }
@@ -1242,7 +1242,7 @@ void fn_15_6cdc(void)
         int16_t b;
 
         fn_06_73f6();
-        b = fn_06_7c14();
+        b = update_rockets();
         if (b && !g_95dc) {
             g_95dc = 1;
             PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
@@ -1299,7 +1299,7 @@ void fn_15_8604(void)
     MoveTo(g_929a, g_3ca8.left, g_3ca8.top + g_92d2 - 5);
     LineTo(g_929a, g_3ca8.right - 1, g_3ca8.top + g_92d2 - 5);
     SelectObject(g_929a, old);
-    bmp = fn_10_6c02(0x122, 0, -1);
+    bmp = load_dll_image(0x122, 0, -1);
     dc = CreateCompatibleDC(main_dc);
     if (game_palette)
         pal = SelectPalette(dc, game_palette, 0);
@@ -1352,7 +1352,7 @@ void fn_15_8ae6(void)
     draw_bevel(g_929a, w / 8 + g_3cb8.left, (int16_t)(h * 5) / 8 + g_3cb8.top + 1, (int16_t)(w * 3) / 4,
                (int16_t)(h * 3) / 8 - w / 8, 1);
     draw_bevel(g_929a, w / 8 + g_3cb8.left, h / 2 + g_3cb8.top, (int16_t)(w * 3) / 4, h / 8, 1);
-    bmp = fn_10_6c02(0x122, 0, -1);
+    bmp = load_dll_image(0x122, 0, -1);
     dc = CreateCompatibleDC(main_dc);
     if (game_palette)
         pal = SelectPalette(dc, game_palette, 0);

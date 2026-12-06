@@ -35,7 +35,7 @@ void fn_11_7798(int16_t code, uint16_t pos)
     else if (g_0a6c < 100)
         g_0a6c = 100;
     if (old != g_0a6c) {
-        fn_11_33cc();
+        redraw_radar();
         SetScrollPos(radar_zoom_scrollbar, SB_CTL, 600 - (int16_t)g_0a6c, TRUE);
     }
 }
@@ -71,7 +71,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
         } else {
             g_13de = 1;
             g_968e = 0;
-            fn_09_0d6c();
+            game_over();
         }
     }
     if (!g_8e62)
@@ -105,7 +105,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
         case VK_F12:
             if (play_mode)
                 play_mode = 0;
-            else if (g_9320 != 6 && !g_92e8 && fn_10_a96c()) {
+            else if (g_9320 != 6 && !in_demons_gate && fn_10_a96c()) {
                 play_mode = 1;
                 lstrcpy(g_8630, "");
                 fn_13_2f30(main_ship);
@@ -121,9 +121,9 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
         case VK_CAPITAL:
             if (!play_mode) {
                 if (smarts[main_ship].has_shield)
-                    fn_11_4b00(main_ship);
+                    toggle_shield(main_ship);
                 else if (smarts[main_ship].has_cloak)
-                    fn_11_4c72(main_ship);
+                    toggle_cloak(main_ship);
             }
             break;
         case VK_RETURN:
@@ -170,7 +170,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             if (alt)
                 fn_13_9ae8(main_ship);
             else if (!ctrl && flow_interactive) {
-                if (fn_16_0b4e(main_ship))
+                if (call_ambulance(main_ship))
                     fn_03_06ec(main_ship, 7, 0, 7);
                 else if ((int16_t)((u4 = LO16(smarts[main_ship].credit)) + smarts[main_ship].resources) < -300)
                     fn_03_06ec(main_ship, 7, 0, 0x84);
@@ -215,7 +215,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                 fn_13_9f3e(main_ship);
             if (alt) {
                 found = -1;
-                for (i = 0; i < g_9406[2]; i++)
+                for (i = 0; i < object_live_counts[2]; i++)
                     if (g_52ec[i].f_18.a == g_9324 && g_52ec[i].f_18.b == main_ship) {
                         fn_08_9028(i, 0xf, 0xc, 1);
                         found = i;
@@ -233,7 +233,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                 g_0a62 = !g_0a62;
                 if (g_0a62) {
                     ref = objref_of(fn_13_2206());
-                    fn_03_00f4(main_ship, ref.type, ref.idx);
+                    set_target(main_ship, ref.type, ref.idx);
                 }
                 if (info_window_210)
                     PostMessage(info_window_210, WM_PAINT, 0, 0L);
@@ -262,15 +262,15 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                 fn_11_772e(ctrl, 1);
             break;
         case 'M':
-            if (g_0a76 != 3) {
-                g_0a76 = 3;
+            if (info_mode != 3) {
+                info_mode = 3;
                 if (info_window_210)
                     PostMessage(info_window_210, WM_PAINT, 0, 0L);
             }
             break;
         case 'B':
-            if (g_0a76 != 4)
-                g_0a76 = 4;
+            if (info_mode != 4)
+                info_mode = 4;
             if (info_window_210)
                 PostMessage(info_window_210, WM_PAINT, 0, 0L);
             break;
@@ -287,7 +287,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             else {
                 SetScrollPos(radar_zoom_scrollbar, SB_CTL,
                     600 - (int16_t)(g_0a6c = g_0a6c + 8 > 500 ? 500 : g_0a6c + 8), TRUE);
-                fn_11_33cc();
+                redraw_radar();
             }
             break;
         case VK_SUBTRACT:
@@ -299,7 +299,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             else {
                 SetScrollPos(radar_zoom_scrollbar, SB_CTL,
                     600 - (int16_t)(g_0a6c = g_0a6c - 8 < 100 ? 100 : g_0a6c - 8), TRUE);
-                fn_11_33cc();
+                redraw_radar();
             }
             break;
         }

@@ -20,7 +20,7 @@ HBITMAP make_dll_mask(int16_t a)
 }
 
 /* 10:6b54 */
-int16_t fn_10_6b54(void)
+int16_t read_joystick(void)
 {
     return dll_joystick(0, joystick_reading);
 }
@@ -28,14 +28,14 @@ int16_t fn_10_6b54(void)
 /* 10:7db8 */
 void free_sound_waves(void)
 {
-    dll_sound_control(g_05a0, 2);
+    dll_sound_control(map_size, 2);
 }
 
 /* 10:8686 */
-void fn_10_8686(void)
+void sound_focus_lost(void)
 {
     g_8e5c = 0;
-    dll_sound_control(g_05a0, 3);
+    dll_sound_control(map_size, 3);
 }
 
 /* 10:86ca */
@@ -46,10 +46,10 @@ int16_t image_height(void)
 }
 
 /* 10:86a8 */
-void fn_10_86a8(void)
+void sound_focus_back(void)
 {
     g_8e5c = 1;
-    dll_sound_control(g_05a0, 4);
+    dll_sound_control(map_size, 4);
 }
 
 /* 10:6e00 */
@@ -59,7 +59,7 @@ void create_game_palette(void)
 }
 
 /* 10:6ea0 */
-void fn_10_6ea0(uint16_t a)
+void load_palette_set(uint16_t a)
 {
     dll_palette(game_palette, 0, 0, 0, 0, a, 7);
 }
@@ -71,7 +71,7 @@ void animate_game_palette(void)
 }
 
 /* 10:6e76 */
-void fn_10_6e76(int32_t a)
+void select_palette_sets(int32_t a)
 {
     dll_palette(game_palette, 0, 0, 0, HI16(a), LO16(a), 1);
     animate_game_palette();
@@ -110,37 +110,37 @@ void fn_10_4672(int16_t a, int16_t b)
     ob = SelectObject(dc, g_928a);
     if (game_palette)
         pal = SelectPalette(dc, game_palette, 0);
-    if (!g_39e8[a]) {
-        g_39e8[a] = CreateCompatibleDC(main_dc);
-        g_3ad0[a] = CreateCompatibleBitmap(main_dc, (cell + b) * n + b,
+    if (!surface_dcs[a]) {
+        surface_dcs[a] = CreateCompatibleDC(main_dc);
+        surface_bitmaps[a] = CreateCompatibleBitmap(main_dc, (cell + b) * n + b,
                                            (cell + b) * rows + b);
-        g_3974[a] = SelectObject(g_39e8[a], g_3ad0[a]);
+        surface_old_bitmaps[a] = SelectObject(surface_dcs[a], surface_bitmaps[a]);
         if (game_palette)
-            g_3a5c[a] = SelectPalette(g_39e8[a], game_palette, 0);
+            surface_old_palettes[a] = SelectPalette(surface_dcs[a], game_palette, 0);
     }
-    PatBlt(g_39e8[a], 0, 0, (cell + b) * n + b, (cell + b) * rows + b,
+    PatBlt(surface_dcs[a], 0, 0, (cell + b) * n + b, (cell + b) * rows + b,
            BLACKNESS);
     yd = ys = 0;
     for (i = 0; i < rows; i++, ys += cell, yd += cell + b) {
         for (j = 0; j < n / 4 + 1; j++) {
-            BitBlt(g_39e8[a], (cell + b) * j + b, yd + b, cell, cell, dc,
+            BitBlt(surface_dcs[a], (cell + b) * j + b, yd + b, cell, cell, dc,
                    cell * j, ys, SRCCOPY);
             if (j == 0) {
-                fn_10_9962(0, g_39e8[a], n / 2 * (cell + b) + b,
+                fn_10_9962(0, surface_dcs[a], n / 2 * (cell + b) + b,
                            yd + cell + b - 1, cell, -cell, dc, cell * j, ys,
                            cell, cell, SRCCOPY);
             } else if (n / 4 == j) {
-                fn_10_9962(0, g_39e8[a], (int16_t)(n * 3) / 4 * (cell + b) + cell + b - 1,
+                fn_10_9962(0, surface_dcs[a], (int16_t)(n * 3) / 4 * (cell + b) + cell + b - 1,
                            yd + b, -cell, cell, dc, cell * j, ys, cell, cell,
                            SRCCOPY);
             } else {
-                fn_10_9962(0, g_39e8[a], (n / 2 - j) * (cell + b) + b,
+                fn_10_9962(0, surface_dcs[a], (n / 2 - j) * (cell + b) + b,
                            yd + cell + b - 1, cell, -cell, dc, cell * j, ys,
                            cell, cell, SRCCOPY);
-                fn_10_9962(0, g_39e8[a], (n / 2 + j) * (cell + b) + cell + b - 1,
+                fn_10_9962(0, surface_dcs[a], (n / 2 + j) * (cell + b) + cell + b - 1,
                            yd + cell + b - 1, -cell, -cell, dc, cell * j, ys,
                            cell, cell, SRCCOPY);
-                fn_10_9962(0, g_39e8[a], (n - j) * (cell + b) + cell + b - 1,
+                fn_10_9962(0, surface_dcs[a], (n - j) * (cell + b) + cell + b - 1,
                            yd + b, -cell, cell, dc, cell * j, ys, cell, cell,
                            SRCCOPY);
             }
@@ -152,7 +152,7 @@ void fn_10_4672(int16_t a, int16_t b)
         SelectPalette(dc, pal, 0);
     DeleteDC(dc);
     DeleteObject(g_928a);
-    fn_10_6308(a, -1, -1, -1);
+    rescale_surface(a, -1, -1, -1);
 }
 
 /* 10:5c1a */
@@ -187,7 +187,7 @@ void sound_start(void)
 {
     if (!sound_started) {
         sound_started = 1;
-        dll_sound_control(g_05a0, 0);
+        dll_sound_control(map_size, 0);
     }
 }
 
@@ -196,33 +196,33 @@ void sound_end_once(void)
 {
     if (sound_started) {
         sound_started = 0;
-        dll_sound_control(g_05a0, 1);
+        dll_sound_control(map_size, 1);
     }
 }
 
 /* 10:6d7a */
-void fn_10_6d7a(int16_t a, int16_t b, int16_t c)
+void add_palette_color(int16_t a, int16_t b, int16_t c)
 {
 
     dll_palette(game_palette, 0, 0, a, b, c, 6);
 }
 
 /* 10:6da6 */
-void fn_10_6da6(int16_t a, int16_t b)
+void save_palette_entries(int16_t a, int16_t b)
 {
     dll_palette(game_palette, 0, main_dc, 0, a, b, 4);
     animate_game_palette();
 }
 
 /* 10:6dd4 */
-void fn_10_6dd4(int16_t a)
+void restore_palette_entries(int16_t a)
 {
     dll_palette(game_palette, 0, main_dc, 0, a, 0, 5);
     animate_game_palette();
 }
 
 /* 10:946a */
-int16_t fn_10_946a(char *p)
+int16_t copy_check(char *p)
 {
     char buf[20];
     int16_t r;
@@ -255,14 +255,14 @@ int16_t fn_10_80a8(void)
 }
 
 /* 10:7370 */
-HBITMAP fn_10_7370(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g)
+HBITMAP cut_sprite_side(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g)
 {
 
     return dll_cut(main_dc, a, b, c, d, e, game_palette, f, g);
 }
 
 /* 10:7d58 */
-void fn_10_7d58(int16_t x, int16_t y)
+void sound_follow_point(int16_t x, int16_t y)
 {
     POINT p;
 
@@ -274,14 +274,14 @@ void fn_10_7d58(int16_t x, int16_t y)
 }
 
 /* 10:6bca */
-void fn_10_6bca(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, int16_t h,
+void blit_double(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, int16_t h,
                     int16_t i, int16_t j, int32_t k)
 {
     dll_blit_double(a, b, c, d, e, f, g, h, i, j, k);
 }
 
 /* 10:73a6 */
-int16_t fn_10_73a6(int16_t a, char *b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, char h, char i)
+int16_t smooth_image(int16_t a, char *b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, char h, char i)
 {
     return dll_smooth_image(game_palette, a, b, main_dc, c, d, e, f, g, h, i);
 }
@@ -366,11 +366,11 @@ void play_sound_at(int16_t a, int16_t b, int16_t c, int16_t d)
         q.p.b = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << view_shift)) >> 3;
         q.p.a = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << view_shift)) >> 3;
     }
     switch (d) {
     case 1:
@@ -418,7 +418,7 @@ void play_sound_at(int16_t a, int16_t b, int16_t c, int16_t d)
         return;
     }
     if (d != 0 && d != 4 && d != 5) {
-        p = fn_08_29ea(p);
+        p = world_to_screen(p);
         if (display_size != 1 && !subgame_active) {
             dd.x = p.x - object_records[g_9324][main_ship].screen_pos.x;
             dd.y = p.y - object_records[g_9324][main_ship].screen_pos.y;
@@ -461,11 +461,11 @@ void fn_10_7944(int16_t a, int16_t b, int16_t c, int16_t d, LPCSTR e)
         q.p.a = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << view_shift)) >> 3;
         q.p.b = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << view_shift)) >> 3;
     }
     switch (d) {
     case 1:
@@ -499,7 +499,7 @@ void fn_10_7944(int16_t a, int16_t b, int16_t c, int16_t d, LPCSTR e)
     q.p.a = 1;
     q.p.b = 1;
     if (d != 0) {
-        p = fn_08_29ea(p);
+        p = world_to_screen(p);
         if (display_size != 1) {
             dd.x = p.x - object_records[g_9324][main_ship].screen_pos.x;
             dd.y = p.y - object_records[g_9324][main_ship].screen_pos.y;
@@ -532,11 +532,11 @@ void fn_10_7b48(void)
     q.a = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << view_shift)) >> 3;
     q.b = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << g_9150)) >> 3;
+    }, object_records[g_9324][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << view_shift)) >> 3;
     if (g_3c88 && GetCurrentTime() > g_3c88) {
         if (ini_mix_channels > 1 || (g_9218 == 14 && g_921a == main_ship)
             || (g_921c == g_9216 && g_9218 == g_928c && g_921a == g_928e)
@@ -580,7 +580,7 @@ void fn_10_7b48(void)
     q.a = 1;
     q.b = 1;
     if (g_9290 != 0) {
-        p = fn_08_29ea(p);
+        p = world_to_screen(p);
         if (display_size != 1) {
             dd.x = p.x - object_records[g_9324][main_ship].screen_pos.x;
             dd.y = p.y - object_records[g_9324][main_ship].screen_pos.y;
@@ -653,7 +653,7 @@ int16_t run_ispace_dialog(int16_t a)
     HWND hwnd;
 
     if (a != 10)
-        fn_10_7480(-2, 1);
+        play_music(-2, 1);
     v0 = 0;
     if (a == 8 || a == 10) {
         struct tm *tm;
@@ -701,12 +701,12 @@ int16_t run_ispace_dialog(int16_t a)
         else
             v0 = 0;
     }
-    r = dll_dialog(hwnd, g_39e8[5], game_palette, v1, v0, 0, a);
+    r = dll_dialog(hwnd, surface_dcs[5], game_palette, v1, v0, 0, a);
     now_ms = GetCurrentTime();
     g_3b94 = GetCurrentTime() + 500;
     fn_10_7f88();
     if (a == 5 || a == 6) {
-        fn_10_7480(-3, 1);
+        play_music(-3, 1);
         return r;
     }
     if (a == 12) {
@@ -731,8 +731,8 @@ int16_t run_ispace_dialog(int16_t a)
                 if (buf[i] == ' ')
                     flag = 1;
             if (flag) {
-                g_939a = fn_10_804c(1);
-                g_939e = fn_10_804c(0);
+                g_939a = get_date(1);
+                g_939e = get_date(0);
             }
         }
         g_104c[0].b = 0;
@@ -747,27 +747,27 @@ int16_t run_ispace_dialog(int16_t a)
         else
             g_6e28 = GetCurrentTime() + 15000;
     }
-    fn_10_7480(-3, 1);
+    play_music(-3, 1);
     return r;
 }
 
 /* 10:561a */
 void fn_10_561a(void)
 {
-    if (g_92ec[10] && !g_39ee)
-        fn_10_6ee6(3, 0xb4, "", 0, 0x63, 3, 0, 1, 0, 12, 12, 0, 0);
+    if (object_counts[10] && !g_39ee)
+        build_surface(3, 0xb4, "", 0, 0x63, 3, 0, 1, 0, 12, 12, 0, 0);
 }
 
 /* Builds surface a with g_fp_3c30 (a d >= 100 means d - 100 and no
  * fn_10_6308 afterwards); h becomes a 0/1 flag. */
 /* 10:6ee6 */
-void fn_10_6ee6(int16_t a, int16_t b, char *s, int16_t c, int16_t d, int16_t e, int16_t f,
+void build_surface(int16_t a, int16_t b, char *s, int16_t c, int16_t d, int16_t e, int16_t f,
                     int16_t g, int16_t h, int16_t i, int16_t j, int16_t k, int16_t l)
 {
     int16_t flag;
 
     flag = 1;
-    if (g_39e8[a])
+    if (surface_dcs[a])
         free_mem_dc(a, 0);
     if (d >= 100) {
         d -= 100;
@@ -777,14 +777,14 @@ void fn_10_6ee6(int16_t a, int16_t b, char *s, int16_t c, int16_t d, int16_t e, 
         h = 1;
     else
         h = 0;
-    g_3ad0[a] = dll_build_surface(game_palette, b, s, main_dc, c, d, e, f, g, h,
+    surface_bitmaps[a] = dll_build_surface(game_palette, b, s, main_dc, c, d, e, f, g, h,
                           (char)i, (char)j, (char)k, l);
-    g_39e8[a] = CreateCompatibleDC(main_dc);
-    g_3974[a] = SelectObject(g_39e8[a], g_3ad0[a]);
+    surface_dcs[a] = CreateCompatibleDC(main_dc);
+    surface_old_bitmaps[a] = SelectObject(surface_dcs[a], surface_bitmaps[a]);
     if (game_palette)
-        g_3a5c[a] = SelectPalette(g_39e8[a], game_palette, 0);
+        surface_old_palettes[a] = SelectPalette(surface_dcs[a], game_palette, 0);
     if (!subgame_active && flag && (display_size != 2 || l))
-        fn_10_6308(a, -1, -1, -1);
+        rescale_surface(a, -1, -1, -1);
 }
 
 /* 10:740c */
@@ -796,7 +796,7 @@ void pump_sound(void)
     h = GetActiveWindow();
     t = GetWindowTask(main_window);
     if (GetWindowTask(h) == t)
-        dll_sound_control(g_05a0, 9);
+        dll_sound_control(map_size, 9);
 }
 
 /* 10:5cfa */
@@ -813,27 +813,27 @@ void fn_10_5cfa(void)
 }
 
 /* 10:9526 */
-HBITMAP fn_10_9526(RECT *a, HGLOBAL b, int16_t c, int32_t d, int16_t e, int32_t f,
+HBITMAP build_room(RECT *a, HGLOBAL b, int16_t c, int32_t d, int16_t e, int32_t f,
     int16_t g, int16_t h, int16_t i, int16_t x, int16_t y, int16_t k)
 {
     return dll_room(main_dc, game_palette, a, b, c, d, e, f, g, h, i, x, y, k);
 }
 
 /* 10:6fec */
-HBITMAP fn_10_6fec(int16_t a, char *b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, int16_t h,
+HBITMAP build_surface_bitmap(int16_t a, char *b, int16_t c, int16_t d, int16_t e, int16_t f, int16_t g, int16_t h,
     char i, char j, char k, int16_t l)
 {
     return dll_build_surface(game_palette, a, b, main_dc, c, d, e, f, g, h, i, j, k, l);
 }
 
 /* 10:7dd4 */
-int16_t fn_10_7dd4(int16_t *a, int16_t *b, int16_t *c, int16_t *d, int16_t *e, int16_t *f, int16_t *g, int16_t *h, int16_t i, int16_t j, int16_t k, int16_t l, int16_t *m, int16_t *n)
+int16_t collide_round(int16_t *a, int16_t *b, int16_t *c, int16_t *d, int16_t *e, int16_t *f, int16_t *g, int16_t *h, int16_t i, int16_t j, int16_t k, int16_t l, int16_t *m, int16_t *n)
 {
     return dll_collide(a, b, c, d, e, f, g, h, i, j, k, l, m, n);
 }
 
 /* 10:7328 */
-void fn_10_7328(int16_t a, char *b, int16_t c, int16_t d, char e, char f, int16_t g, int16_t h,
+void quick_draw_frame(int16_t a, char *b, int16_t c, int16_t d, char e, char f, int16_t g, int16_t h,
     char i, char m)
 {
 
@@ -845,8 +845,8 @@ void free_dlls(int16_t a)
 {
     if (ispace_dll) {
         if (!a) {
-            dll_sound_control(g_05a0, 6);
-            dll_sound_control(g_05a0, 8);
+            dll_sound_control(map_size, 6);
+            dll_sound_control(map_size, 8);
         }
         FreeLibrary(ispace_dll);
         ispace_dll = 0;
@@ -858,7 +858,7 @@ void free_dlls(int16_t a)
 }
 
 /* 10:804c */
-int32_t fn_10_804c(int16_t a)
+int32_t get_date(int16_t a)
 {
     struct tm *tm;
     time_t t;
@@ -919,17 +919,17 @@ void fn_10_7f18(void)
 {
     g_0592 = 2;
     play_sound(0x6e);
-    fn_10_7480(-2, 1);
+    play_music(-2, 1);
     dll_dialog(main_window, 0, 0, game_speed, g_8ffc, 0, 0);
     read_game_settings();
     fn_10_7f88();
     now_ms = GetCurrentTime();
     g_3b94 = GetCurrentTime() + 500;
-    fn_10_7480(-3, 1);
+    play_music(-3, 1);
 }
 
 /* 10:7480 */
-void fn_10_7480(int16_t a, int16_t b)
+void play_music(int16_t a, int16_t b)
 {
     POINT pt;
 
@@ -968,7 +968,7 @@ void fn_10_7f88(void)
     old = display_size;
     nw = GetPrivateProfileInt(app_name, "Size", 1, ini_name);
     if (nw != old) {
-        if (g_39e8[40]) {
+        if (surface_dcs[40]) {
             main_dc = GetDC(main_window);
             if (game_palette)
                 pal = SelectPalette(main_dc, game_palette, 0);
@@ -1013,15 +1013,15 @@ void fn_10_87de(void)
 /* 10:39a8 */
 void fn_10_39a8(int16_t a)
 {
-    if (!g_39e8[5]) {
-        g_3ad0[5] = dll_build_surface(game_palette, -1000, "", main_dc,
+    if (!surface_dcs[5]) {
+        surface_bitmaps[5] = dll_build_surface(game_palette, -1000, "", main_dc,
                               0, 6, 0, 0, 0, 0, 0, 0, 0, 0);
-        g_39e8[5] = CreateCompatibleDC(main_dc);
+        surface_dcs[5] = CreateCompatibleDC(main_dc);
         if (game_palette)
-            g_3a5c[5] = SelectPalette(g_39e8[5], game_palette, 0);
-        g_3974[5] = SelectObject(g_39e8[5], g_3ad0[5]);
+            surface_old_palettes[5] = SelectPalette(surface_dcs[5], game_palette, 0);
+        surface_old_bitmaps[5] = SelectObject(surface_dcs[5], surface_bitmaps[5]);
         if (a)
-            fn_10_6308(5, -1, -1, -1);
+            rescale_surface(5, -1, -1, -1);
     }
 }
 
@@ -1029,7 +1029,7 @@ void fn_10_39a8(int16_t a)
  * bitmap, or bitmap c when a is -1 (then returns the new bitmap). In scale
  * mode 2 surfaces 7 and 6 are first copied to 9 and 8. b is unused. */
 /* 10:6308 */
-int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
+int16_t rescale_surface(int16_t a, int16_t b, int16_t c, int16_t d)
 {
     HDC dc2;
     HDC dc1;
@@ -1043,12 +1043,12 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
     int16_t h;
     (void)b;
 
-    if (!g_39e8[a] && a != -1)
+    if (!surface_dcs[a] && a != -1)
         return 0;
     if (display_size == 1 && d != 2)
         return c;
     if (a != -1)
-        c = g_3ad0[a];
+        c = surface_bitmaps[a];
     if (display_size == 2) {
         if (a == 9)
             return 0;
@@ -1056,18 +1056,18 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
             return 0;
         if (a == 7) {
             free_mem_dc(9, 1);
-            g_39e8[9] = g_39e8[7];
-            g_3ad0[9] = g_3ad0[7];
-            g_3974[9] = g_3974[7];
-            g_3a5c[9] = g_3a5c[7];
+            surface_dcs[9] = surface_dcs[7];
+            surface_bitmaps[9] = surface_bitmaps[7];
+            surface_old_bitmaps[9] = surface_old_bitmaps[7];
+            surface_old_palettes[9] = surface_old_palettes[7];
             g_0740 = 1;
         }
         if (a == 6) {
             free_mem_dc(8, 1);
-            g_39e8[8] = g_39e8[6];
-            g_3ad0[8] = g_3ad0[6];
-            g_3974[8] = g_3974[6];
-            g_3a5c[8] = g_3a5c[6];
+            surface_dcs[8] = surface_dcs[6];
+            surface_bitmaps[8] = surface_bitmaps[6];
+            surface_old_bitmaps[8] = surface_old_bitmaps[6];
+            surface_old_palettes[8] = surface_old_palettes[6];
             g_0740 = 1;
         }
     }
@@ -1075,17 +1075,17 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
     w = bmp.bmWidth;
     h = bmp.bmHeight;
     if (a != -1) {
-        dc1 = CreateCompatibleDC(g_39e8[a]);
-        dc2 = CreateCompatibleDC(g_39e8[a]);
-        nbm = CreateCompatibleBitmap(g_39e8[a], (int16_t)(w << display_size) >> 1,
+        dc1 = CreateCompatibleDC(surface_dcs[a]);
+        dc2 = CreateCompatibleDC(surface_dcs[a]);
+        nbm = CreateCompatibleBitmap(surface_dcs[a], (int16_t)(w << display_size) >> 1,
                                      (int16_t)(h << display_size) >> 1);
         if ((a != 7 && a != 6) || display_size != 2) {
-            SelectObject(g_39e8[a], g_3974[a]);
-            if (game_palette && g_3a5c[a])
-                SelectPalette(g_39e8[a], g_3a5c[a], 0);
-            DeleteDC(g_39e8[a]);
+            SelectObject(surface_dcs[a], surface_old_bitmaps[a]);
+            if (game_palette && surface_old_palettes[a])
+                SelectPalette(surface_dcs[a], surface_old_palettes[a], 0);
+            DeleteDC(surface_dcs[a]);
         } else {
-            SelectObject(g_39e8[a], g_3974[a]);
+            SelectObject(surface_dcs[a], surface_old_bitmaps[a]);
         }
     } else {
         dc1 = CreateCompatibleDC(main_dc);
@@ -1113,15 +1113,15 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
     if ((a != 7 && a != 6) || display_size != 2) {
         DeleteObject(c);
     } else if (a == 7) {
-        g_3974[9] = SelectObject(g_39e8[9], g_3ad0[9]);
+        surface_old_bitmaps[9] = SelectObject(surface_dcs[9], surface_bitmaps[9]);
     } else if (a == 6) {
-        g_3974[8] = SelectObject(g_39e8[8], g_3ad0[8]);
+        surface_old_bitmaps[8] = SelectObject(surface_dcs[8], surface_bitmaps[8]);
     }
     if (a != -1) {
-        g_39e8[a] = dc1;
-        g_3ad0[a] = nbm;
-        g_3974[a] = ob1;
-        g_3a5c[a] = pal1;
+        surface_dcs[a] = dc1;
+        surface_bitmaps[a] = nbm;
+        surface_old_bitmaps[a] = ob1;
+        surface_old_palettes[a] = pal1;
         return 0;
     }
     SelectObject(dc1, ob1);
@@ -1132,12 +1132,12 @@ int16_t fn_10_6308(int16_t a, int16_t b, int16_t c, int16_t d)
 }
 
 /* 10:5586 */
-int16_t fn_10_5586(int16_t a)
+int16_t weapon_in_play(int16_t a)
 {
     int16_t i;
     int16_t j;
 
-    if (a == 3 && g_92ec[9])
+    if (a == 3 && object_counts[9])
         return 1;
     for (i = 0; i <= last_smart; i++) {
         if (!smarts[i].flag)
@@ -1147,7 +1147,7 @@ int16_t fn_10_5586(int16_t a)
                 return 1;
         }
     }
-    for (i = 0; i <= g_9406[8]; i++) {
+    for (i = 0; i <= object_live_counts[8]; i++) {
         if (g_3d50[i].f_0a == a)
             return 1;
     }
@@ -1155,7 +1155,7 @@ int16_t fn_10_5586(int16_t a)
 }
 
 /* 10:6c02 */
-int16_t fn_10_6c02(int16_t a, int16_t b, int16_t c)
+int16_t load_dll_image(int16_t a, int16_t b, int16_t c)
 {
     HPALETTE old = 0;
     int16_t got;
@@ -1187,13 +1187,13 @@ void fn_10_506c(void)
 
     w = 32;
     h = 6;
-    if (!g_39e8[32]) {
-        g_39e8[32] = CreateCompatibleDC(main_dc);
-        g_3ad0[32] = CreateCompatibleBitmap(main_dc, g_92ec[0] << 5, 32);
-        g_3974[32] = SelectObject(g_39e8[32], g_3ad0[32]);
+    if (!surface_dcs[32]) {
+        surface_dcs[32] = CreateCompatibleDC(main_dc);
+        surface_bitmaps[32] = CreateCompatibleBitmap(main_dc, object_counts[0] << 5, 32);
+        surface_old_bitmaps[32] = SelectObject(surface_dcs[32], surface_bitmaps[32]);
     }
-    for (i = 0; i < g_92ec[0]; i++)
-        BitBlt(g_39e8[32], w * i, 0, w, w, g_39e8[13], (h + w) * i + h, h,
+    for (i = 0; i < object_counts[0]; i++)
+        BitBlt(surface_dcs[32], w * i, 0, w, w, surface_dcs[13], (h + w) * i + h, h,
                SRCCOPY);
 }
 
@@ -1230,10 +1230,10 @@ void sprite_dc_restore(void)
 
     for (i = 0; i < 58; i++) {
         if (g_3b9c[i]) {
-            g_39e8[i] = CreateCompatibleDC(main_dc);
-            SelectObject(g_39e8[i], g_3ad0[i]);
+            surface_dcs[i] = CreateCompatibleDC(main_dc);
+            SelectObject(surface_dcs[i], surface_bitmaps[i]);
             if (game_palette)
-                SelectPalette(g_39e8[i], game_palette, 0);
+                SelectPalette(surface_dcs[i], game_palette, 0);
         }
     }
 }
@@ -1244,15 +1244,15 @@ void sprite_dc_release(void)
     int16_t i;
 
     for (i = 0; i < 58; i++) {
-        if (g_39e8[i]) {
+        if (surface_dcs[i]) {
             if (i != smarts[main_ship].f_004 && i != 10 && i != 12 && i != 34
                 && i != 7 && i != 6 && i != 9 && i != 8) {
                 g_3b9c[i] = 1;
-                SelectObject(g_39e8[i], g_3974[i]);
+                SelectObject(surface_dcs[i], surface_old_bitmaps[i]);
                 if (game_palette)
-                    SelectPalette(g_39e8[i], g_3a5c[i], 0);
-                DeleteDC(g_39e8[i]);
-                g_39e8[i] = 0;
+                    SelectPalette(surface_dcs[i], surface_old_palettes[i], 0);
+                DeleteDC(surface_dcs[i]);
+                surface_dcs[i] = 0;
             }
         } else
             g_3b9c[i] = 0;
@@ -1274,7 +1274,7 @@ int16_t fn_10_7896(int16_t a, POINT pt)
         return 1;
     if (a == 4)
         return 1;
-    d = fn_08_285a(&i, &j, pt, object_records[g_9324][main_ship].pos);
+    d = map_distance(&i, &j, pt, object_records[g_9324][main_ship].pos);
     if (d > 800)
         return -1;
     if (d > 340)
@@ -1303,13 +1303,13 @@ void fn_10_5c42(void)
     if (g_3c60[0])
         fn_10_5cfa();
     g_3c60[0] = (HGDIOBJ)fn_10_7032(0, 16, 0);
-    if (!g_39e8[34]) {
-        g_39e8[34] = CreateCompatibleDC(main_dc);
-        g_3ad0[34] = CreateCompatibleBitmap(main_dc, n << 4, n << 4);
+    if (!surface_dcs[34]) {
+        surface_dcs[34] = CreateCompatibleDC(main_dc);
+        surface_bitmaps[34] = CreateCompatibleBitmap(main_dc, n << 4, n << 4);
         if (game_palette)
-            g_3a5c[34] = SelectPalette(g_39e8[34], game_palette, 0);
-        g_3974[34] = SelectObject(g_39e8[34], g_3ad0[34]);
-        PatBlt(g_39e8[34], 0, 0, n << 4, n << 4, BLACKNESS);
+            surface_old_palettes[34] = SelectPalette(surface_dcs[34], game_palette, 0);
+        surface_old_bitmaps[34] = SelectObject(surface_dcs[34], surface_bitmaps[34]);
+        PatBlt(surface_dcs[34], 0, 0, n << 4, n << 4, BLACKNESS);
     }
 }
 
@@ -1337,7 +1337,7 @@ int16_t fn_10_7032(int16_t a, int16_t b, int16_t c)
         t = 9;
     } else {
         s = (int16_t)(9 << display_size) >> 1;
-        bm = fn_10_6308(-1, -1, bm, -1);
+        bm = rescale_surface(-1, -1, bm, -1);
         t = s;
     }
     if (b < 16)
@@ -1442,21 +1442,21 @@ void fn_10_9a2a(int16_t d)
                 continue;
             if (display_size == 2 && i > 0x27 && i < 0x30 && flag)
                 continue;
-            fn_10_6308(i, -1, -1, -2);
+            rescale_surface(i, -1, -1, -2);
         }
     } else {
-        for (i = 0xe; i < (int16_t)(g_92ec[0] + 0xe); i++)
-            fn_10_6308(i, -1, -1, -2);
+        for (i = 0xe; i < (int16_t)(object_counts[0] + 0xe); i++)
+            rescale_surface(i, -1, -1, -2);
     }
-    for (i = 0; i < g_9406[1]; i++)
+    for (i = 0; i < object_live_counts[1]; i++)
         if (g_4e94[i])
-            g_4e94[i] = fn_10_6308(-1, -1, g_4e94[i], -1);
+            g_4e94[i] = rescale_surface(-1, -1, g_4e94[i], -1);
     display_size = nz;
-    g_9150 = 4 - nz;
+    view_shift = 4 - nz;
     free_mem_dc(0x22, 1);
     fn_10_5c42();
     for (i = g_9326; i <= g_9324; i++) {
-        for (j = 0; j < (&g_92ec[0])[i]; j++) {
+        for (j = 0; j < (&object_counts[0])[i]; j++) {
             if (display_size == 0 && i == g_9324 && (object_records[i][j].size & 1)) {
                 object_records[i][j].size++;
                 object_records[i][j].frame_gap--;
@@ -1506,7 +1506,7 @@ void fn_10_9a2a(int16_t d)
             free_mem_dc(i, 1);
             g_381a[i].f_04 = g_381a[i].f_00 = g_381a[i].f_02 = -1;
         }
-        for (i = 0; i < g_9406[8]; i++) {
+        for (i = 0; i < object_live_counts[8]; i++) {
             if (g_3d50[i].f_1c == 2) {
                 if (g_3d50[i].f_30 <= 2)
                     g_3d50[i].f_1c = 1;
@@ -1531,10 +1531,10 @@ void fn_10_9a2a(int16_t d)
         fn_10_9568();
         free_mem_dc(0xd, 1);
         fn_10_5b30();
-        for (i = 0; i < g_92ec[0]; i++)
+        for (i = 0; i < object_counts[0]; i++)
             BitBlt(g_3a02, i * 0x26 + 6, 6, 0x20, 0x20, g_3a28, i << 5, 0, SRCCOPY);
         fn_09_94ba();
-        for (i = 0; i < g_92ec[0]; i++)
+        for (i = 0; i < object_counts[0]; i++)
             fn_07_233c(0, i, 0);
     }
     for (i = 0; i <= last_smart; i++) {
@@ -1588,7 +1588,7 @@ void fn_10_9962(int16_t unused, HDC dst, int16_t x, int16_t y, int16_t w, int16_
     DeleteObject(bm);
     if (ini_bad_video && !flag &&
         (((int16_t)(ws * 2) == w && (int16_t)(hs * 2) == h) || w < 0 || h < 0))
-        fn_10_6bca(dst, x, y, w, h, src, xs, ys, ws, hs, rop);
+        blit_double(dst, x, y, w, h, src, xs, ys, ws, hs, rop);
     else
         StretchBlt(dst, x, y, w, h, src, xs, ys, ws, hs, rop);
 }
@@ -1605,26 +1605,26 @@ void fn_10_5b30(void)
     b = 32;
     if (!g_9288)
         g_9288 = CreateCompatibleDC(main_dc);
-    if (g_39e8[13]) {
-        SelectObject(g_39e8[13], g_3974[13]);
+    if (surface_dcs[13]) {
+        SelectObject(surface_dcs[13], surface_old_bitmaps[13]);
         if (game_palette)
-            SelectPalette(g_39e8[13], g_3a5c[13], 0);
-        DeleteObject(g_3ad0[13]);
-        DeleteDC(g_39e8[13]);
+            SelectPalette(surface_dcs[13], surface_old_palettes[13], 0);
+        DeleteObject(surface_bitmaps[13]);
+        DeleteDC(surface_dcs[13]);
     }
-    g_39e8[13] = CreateCompatibleDC(main_dc);
-    g_3ad0[13] = CreateCompatibleBitmap(main_dc, (b + a) * g_9406[0] + a, a * 2 + b);
-    g_3974[13] = SelectObject(g_39e8[13], g_3ad0[13]);
+    surface_dcs[13] = CreateCompatibleDC(main_dc);
+    surface_bitmaps[13] = CreateCompatibleBitmap(main_dc, (b + a) * object_live_counts[0] + a, a * 2 + b);
+    surface_old_bitmaps[13] = SelectObject(surface_dcs[13], surface_bitmaps[13]);
     if (game_palette)
-        g_3a5c[13] = SelectPalette(g_39e8[13], game_palette, 0);
-    PatBlt(g_39e8[13], 0, 0, (b + a) * g_9406[0] + a, b * a * 2, BLACKNESS);
+        surface_old_palettes[13] = SelectPalette(surface_dcs[13], game_palette, 0);
+    PatBlt(surface_dcs[13], 0, 0, (b + a) * object_live_counts[0] + a, b * a * 2, BLACKNESS);
 }
 
 /* Meal break check: g_9214 = 3 (Lunch, default 12:00), 4 (Breakfast,
  * 8:00), 1 (Coffee, 10:00), 2 (Tea, 15:30) when the time read from the
  * INI file lies in the half hour before now (hhmm + 1), else 0. */
 /* 10:9672 */
-int16_t fn_10_9672(void)
+int16_t check_meal_time(void)
 {
     struct tm *tm;
     time_t t;
@@ -1635,16 +1635,16 @@ int16_t fn_10_9672(void)
     tm = localtime(&t);
     now = tm->tm_hour * 100 + tm->tm_min + 1;
     if ((v = GetPrivateProfileInt(app_name, "Lunch", 1200, ini_name)) < now && (int16_t)(v + 30) > now)
-        g_9214 = 3;
+        meal = 3;
     else if ((v = GetPrivateProfileInt(app_name, "Breakfast", 800, ini_name)) < now && (int16_t)(v + 30) > now)
-        g_9214 = 4;
+        meal = 4;
     else if ((v = GetPrivateProfileInt(app_name, "Coffee", 1000, ini_name)) < now && (int16_t)(v + 30) > now)
-        g_9214 = 1;
+        meal = 1;
     else if ((v = GetPrivateProfileInt(app_name, "Tea", 1530, ini_name)) < now && (int16_t)(v + 30) > now)
-        g_9214 = 2;
+        meal = 2;
     else
-        g_9214 = 0;
-    return g_9214;
+        meal = 0;
+    return meal;
 }
 
 /* Changes the frame delay g_059c by 2 * d (clamped to 4..104, wrapping
@@ -1659,7 +1659,7 @@ void fn_10_7e1c(int16_t d)
 
     if (info_window_210) {
         g_870c = now_ms + 5000;
-        g_0a76 = 4;
+        info_mode = 4;
         PostMessage(info_window_210, WM_PAINT, 0, 0L);
     }
     frame_rate += d * 2;
@@ -1693,14 +1693,14 @@ void fn_10_86e2(int16_t i)
     n = object_records[g_9324]->frame_gap;
     d = i + 40;
     s = smarts[i].f_050 + 40;
-    if (g_39e8[d])
+    if (surface_dcs[d])
         free_mem_dc(d, 0);
-    g_3ad0[d] = CreateCompatibleBitmap(main_dc, w * 16 + n * 17, n * 2 + w);
-    g_39e8[d] = CreateCompatibleDC(main_dc);
-    g_3974[d] = SelectObject(g_39e8[d], g_3ad0[d]);
+    surface_bitmaps[d] = CreateCompatibleBitmap(main_dc, w * 16 + n * 17, n * 2 + w);
+    surface_dcs[d] = CreateCompatibleDC(main_dc);
+    surface_old_bitmaps[d] = SelectObject(surface_dcs[d], surface_bitmaps[d]);
     if (game_palette)
-        g_3a5c[d] = SelectPalette(g_39e8[d], game_palette, 0);
-    BitBlt(g_39e8[d], 0, 0, w * 16 + n * 17, n * 2 + w, g_39e8[s], 0, 0, SRCCOPY);
+        surface_old_palettes[d] = SelectPalette(surface_dcs[d], game_palette, 0);
+    BitBlt(surface_dcs[d], 0, 0, w * 16 + n * 17, n * 2 + w, surface_dcs[s], 0, 0, SRCCOPY);
 }
 
 /* Creates surfaces 10 and 11 (bitmaps 0xaa and 0xaf, the second mirrored
@@ -1714,7 +1714,7 @@ void fn_10_5102(void)
     int16_t x = 0;
     int16_t y = 0;
 
-    if (!g_39e8[10] || !g_39e8[11]) {
+    if (!surface_dcs[10] || !surface_dcs[11]) {
         for (i = 0; i < 2; i++) {
             pump_sound();
             if (i == 0) {
@@ -1730,17 +1730,17 @@ void fn_10_5102(void)
                 id = 0xaf;
                 x = 0;
                 y = -1;
-                if (!g_1e68)
+                if (!frame_count)
                     fn_09_27da(50);
             }
-            if (!g_39e8[n]) {
-                g_3ad0[n] = fn_10_6c02(id, x, y);
-                g_39e8[n] = CreateCompatibleDC(main_dc);
-                g_3974[n] = SelectObject(g_39e8[n], g_3ad0[n]);
+            if (!surface_dcs[n]) {
+                surface_bitmaps[n] = load_dll_image(id, x, y);
+                surface_dcs[n] = CreateCompatibleDC(main_dc);
+                surface_old_bitmaps[n] = SelectObject(surface_dcs[n], surface_bitmaps[n]);
                 if (game_palette)
-                    g_3a5c[n] = SelectPalette(g_39e8[n], game_palette, 0);
+                    surface_old_palettes[n] = SelectPalette(surface_dcs[n], game_palette, 0);
                 pump_sound();
-                fn_10_6308(n, -1, -1, -1);
+                rescale_surface(n, -1, -1, -1);
             }
         }
     }
@@ -1766,38 +1766,38 @@ void fn_10_3ea2(void)
     int16_t m;
     BITMAP bmp;
 
-    if (g_39e8[1])
+    if (surface_dcs[1])
         return;
     for (i = 0; i < 2; i++) {
         object_records[8]->frame_gap = 6;
         m = object_records[8]->frame_gap;
         w = object_records[8]->size = 0x22;
-        g_39e8[i + 1] = CreateCompatibleDC(main_dc);
+        surface_dcs[i + 1] = CreateCompatibleDC(main_dc);
         dc1 = CreateCompatibleDC(main_dc);
         dc2 = CreateCompatibleDC(main_dc);
         if (i == 0) {
-            bm1 = fn_10_6c02(0xd2, 3, -1);
-            bm2 = fn_10_6c02(0x334, 0, -1);
+            bm1 = load_dll_image(0xd2, 3, -1);
+            bm2 = load_dll_image(0x334, 0, -1);
             GetObject(bm2, sizeof(BITMAP), &bmp);
-            g_3ad0[1] = CreateCompatibleBitmap(main_dc, w * 4 + m * 5, m * 2 + w);
+            surface_bitmaps[1] = CreateCompatibleBitmap(main_dc, w * 4 + m * 5, m * 2 + w);
         } else {
             bm1 = load_dll_bitmap("BW_BLOCKS");
             bm2 = load_dll_bitmap("BW_MBLOCKS");
-            g_3ad0[2] = CreateBitmap(w * 4 + m * 5, m * 2 + w, 1, 1, NULL);
+            surface_bitmaps[2] = CreateBitmap(w * 4 + m * 5, m * 2 + w, 1, 1, NULL);
         }
         ob1 = SelectObject(dc1, bm1);
         ob2 = SelectObject(dc2, bm2);
-        g_3974[i + 1] = SelectObject(g_39e8[i + 1], g_3ad0[i + 1]);
+        surface_old_bitmaps[i + 1] = SelectObject(surface_dcs[i + 1], surface_bitmaps[i + 1]);
         if (i == 0 && game_palette) {
             pal1 = SelectPalette(dc1, game_palette, 0);
             pal2 = SelectPalette(dc2, game_palette, 0);
-            g_3a5c[1] = SelectPalette(g_39e8[1], game_palette, 0);
+            surface_old_palettes[1] = SelectPalette(surface_dcs[1], game_palette, 0);
         }
-        PatBlt(g_39e8[i + 1], 0, 0, w * 4 + m * 5, m * 2 + w, BLACKNESS);
+        PatBlt(surface_dcs[i + 1], 0, 0, w * 4 + m * 5, m * 2 + w, BLACKNESS);
         for (j = 0; j < 2; j++) {
-            BitBlt(g_39e8[i + 1], m, m, w, w, dc1, 0, 0, SRCCOPY);
-            BitBlt(g_39e8[i + 1], w * 2 + m * 3, m, w, w, dc2, 0, 0, SRCCOPY);
-            BitBlt(g_39e8[i + 1], m * 4 + w * 3, m, w, w, dc2, w, 0, SRCCOPY);
+            BitBlt(surface_dcs[i + 1], m, m, w, w, dc1, 0, 0, SRCCOPY);
+            BitBlt(surface_dcs[i + 1], w * 2 + m * 3, m, w, w, dc2, 0, 0, SRCCOPY);
+            BitBlt(surface_dcs[i + 1], m * 4 + w * 3, m, w, w, dc2, w, 0, SRCCOPY);
         }
         if (dc1) {
             SelectObject(dc1, ob1);
@@ -1823,19 +1823,19 @@ void fn_10_3ea2(void)
         }
     }
     for (i = 0; i < 2; i++) {
-        SetStretchBltMode(g_39e8[i + 1], 3);
-        fn_10_9962(0, g_39e8[i + 1], (m + w) * 2 - 1, m, -w, w, g_39e8[i + 1],
+        SetStretchBltMode(surface_dcs[i + 1], 3);
+        fn_10_9962(0, surface_dcs[i + 1], (m + w) * 2 - 1, m, -w, w, surface_dcs[i + 1],
                    m, m, w, w, SRCCOPY);
-        fn_10_9962(0, g_39e8[i + 1], (m + w) * 2 - 1, m, 5 - w, w,
-                   g_39e8[i + 1], (m + 2) * 2 + w, m, w - 5, w, SRCCOPY);
+        fn_10_9962(0, surface_dcs[i + 1], (m + w) * 2 - 1, m, 5 - w, w,
+                   surface_dcs[i + 1], (m + 2) * 2 + w, m, w - 5, w, SRCCOPY);
     }
     bm1 = load_dll_bitmap("OUT_SIGN");
     dc1 = CreateCompatibleDC(main_dc);
     ob1 = SelectObject(dc1, bm1);
     if (game_palette)
         pal1 = SelectPalette(dc1, game_palette, 0);
-    BitBlt(g_39e8[1], m + 2, m + 10, 26, 13, dc1, 26, 0, SRCCOPY);
-    BitBlt(g_39e8[1], (m + 3) * 2 + w, m + 10, 26, 13, dc1, 26, 0, SRCCOPY);
+    BitBlt(surface_dcs[1], m + 2, m + 10, 26, 13, dc1, 26, 0, SRCCOPY);
+    BitBlt(surface_dcs[1], (m + 3) * 2 + w, m + 10, 26, 13, dc1, 26, 0, SRCCOPY);
     SelectObject(dc1, ob1);
     if (pal1)
         SelectPalette(dc1, pal1, 0);
@@ -1844,8 +1844,8 @@ void fn_10_3ea2(void)
         DeleteObject(bm1);
         bm1 = 0;
     }
-    fn_10_6308(1, -1, -1, -1);
-    fn_10_6308(2, -1, -1, -1);
+    rescale_surface(1, -1, -1, -1);
+    rescale_surface(2, -1, -1, -1);
 }
 
 /* Builds surface 22 (nine 37-pixel cells of bitmap 0x154) or, in the
@@ -1862,7 +1862,7 @@ void fn_10_58ce(int16_t a)
     HDC dc;
     HPALETTE pal = 0;
 
-    if (g_39e8[22] && !subgame_active)
+    if (surface_dcs[22] && !subgame_active)
         return;
     if (g_9656 && subgame_active)
         return;
@@ -1872,20 +1872,20 @@ void fn_10_58ce(int16_t a)
         v = 3;
     else
         v = 0;
-    g_928a = fn_10_6c02(0x154, v, -1);
+    g_928a = load_dll_image(0x154, v, -1);
     dc = CreateCompatibleDC(main_dc);
     ob = SelectObject(dc, g_928a);
     if (game_palette)
         pal = SelectPalette(dc, game_palette, 0);
     if (!subgame_active) {
-        g_3ad0[22] = CreateCompatibleBitmap(main_dc, w * 9 + m * 10, m * 2 + w);
-        g_39e8[22] = CreateCompatibleDC(main_dc);
-        g_3974[22] = SelectObject(g_39e8[22], g_3ad0[22]);
+        surface_bitmaps[22] = CreateCompatibleBitmap(main_dc, w * 9 + m * 10, m * 2 + w);
+        surface_dcs[22] = CreateCompatibleDC(main_dc);
+        surface_old_bitmaps[22] = SelectObject(surface_dcs[22], surface_bitmaps[22]);
         if (game_palette)
-            g_3a5c[22] = SelectPalette(g_39e8[22], game_palette, 0);
-        PatBlt(g_39e8[22], 0, 0, w * 9 + m * 10, m * 2 + w, BLACKNESS);
+            surface_old_palettes[22] = SelectPalette(surface_dcs[22], game_palette, 0);
+        PatBlt(surface_dcs[22], 0, 0, w * 9 + m * 10, m * 2 + w, BLACKNESS);
         for (i = 0; i < 9; i++)
-            BitBlt(g_39e8[22], (m + w) * i + m, m, w, w, dc, w * i, 0, SRCCOPY);
+            BitBlt(surface_dcs[22], (m + w) * i + m, m, w, w, dc, w * i, 0, SRCCOPY);
     } else {
         g_9658 = CreateCompatibleBitmap(main_dc, 0xfc / (int16_t)(4 - display_size * 3),
                                         0x1c / (int16_t)(4 - display_size * 3));
@@ -1905,7 +1905,7 @@ void fn_10_58ce(int16_t a)
     DeleteDC(dc);
     DeleteObject(g_928a);
     if (a)
-        fn_10_6308(22, -1, -1, -1);
+        rescale_surface(22, -1, -1, -1);
 }
 
 /* Builds surface 4 for the current g_9214 (cached in g_17c0): five cells
@@ -1924,59 +1924,59 @@ void fn_10_565a(void)
     HPALETTE pal = 0;
     static int16_t last;    /* DS:17c0 */
 
-    if (g_39e8[4]) {
-        if (last == g_9214)
+    if (surface_dcs[4]) {
+        if (last == meal)
             return;
         free_mem_dc(4, 1);
     }
     n = 1;
-    last = g_9214;
-    if (g_9214 == 0) {
+    last = meal;
+    if (meal == 0) {
         id = 0x10e;
         w = 0x24;
         m = 6;
     } else {
-        if (g_9214 == 1)
+        if (meal == 1)
             id = 0x110;
-        if (g_9214 == 2)
+        if (meal == 2)
             id = 0x112;
-        if (g_9214 == 3) {
+        if (meal == 3) {
             id = 0x116;
             n = 2;
         }
-        if (g_9214 == 4) {
+        if (meal == 4) {
             id = 0x48;
             n = 2;
-            fn_10_6ea0(9);
+            load_palette_set(9);
         }
         w = 0x1e;
         m = 4;
     }
     for (k = 0; k < n; k++) {
-        g_928a = fn_10_6c02(id - k * 2, 0, -1);
+        g_928a = load_dll_image(id - k * 2, 0, -1);
         dc = CreateCompatibleDC(main_dc);
         ob = SelectObject(dc, g_928a);
         if (game_palette)
             pal = SelectPalette(dc, game_palette, 0);
         if (k == 0) {
-            if (g_9214 == 0)
-                g_3ad0[4] = CreateCompatibleBitmap(main_dc, w * 5 + m * 6, m * 2 + w);
-            else if (g_9214 == 3 || g_9214 == 4)
-                g_3ad0[4] = CreateCompatibleBitmap(main_dc, w * 2 + m * 3, m * 2 + w);
+            if (meal == 0)
+                surface_bitmaps[4] = CreateCompatibleBitmap(main_dc, w * 5 + m * 6, m * 2 + w);
+            else if (meal == 3 || meal == 4)
+                surface_bitmaps[4] = CreateCompatibleBitmap(main_dc, w * 2 + m * 3, m * 2 + w);
             else
-                g_3ad0[4] = CreateCompatibleBitmap(main_dc, m * 2 + w, m * 2 + w);
-            g_39e8[4] = CreateCompatibleDC(main_dc);
-            g_3974[4] = SelectObject(g_39e8[4], g_3ad0[4]);
+                surface_bitmaps[4] = CreateCompatibleBitmap(main_dc, m * 2 + w, m * 2 + w);
+            surface_dcs[4] = CreateCompatibleDC(main_dc);
+            surface_old_bitmaps[4] = SelectObject(surface_dcs[4], surface_bitmaps[4]);
             if (game_palette)
-                g_3a5c[4] = SelectPalette(g_39e8[4], game_palette, 0);
+                surface_old_palettes[4] = SelectPalette(surface_dcs[4], game_palette, 0);
         }
-        if (g_9214 == 0) {
-            PatBlt(g_39e8[4], 0, 0, w * 5 + m * 6, m * 2 + w, BLACKNESS);
+        if (meal == 0) {
+            PatBlt(surface_dcs[4], 0, 0, w * 5 + m * 6, m * 2 + w, BLACKNESS);
             for (i = 0; i < 5; i++)
-                BitBlt(g_39e8[4], (m + w) * i + m, m, w, w, dc, w * i, 0, SRCCOPY);
+                BitBlt(surface_dcs[4], (m + w) * i + m, m, w, w, dc, w * i, 0, SRCCOPY);
         } else {
-            PatBlt(g_39e8[4], (m * 2 + w) * k, 0, m * 2 + w, m * 2 + w, BLACKNESS);
-            BitBlt(g_39e8[4], (m + w) * k + m, m, w - 1, w - 1, dc, 0, 0, SRCCOPY);
+            PatBlt(surface_dcs[4], (m * 2 + w) * k, 0, m * 2 + w, m * 2 + w, BLACKNESS);
+            BitBlt(surface_dcs[4], (m + w) * k + m, m, w - 1, w - 1, dc, 0, 0, SRCCOPY);
         }
         SelectObject(dc, ob);
         if (pal)
@@ -1984,7 +1984,7 @@ void fn_10_565a(void)
         DeleteDC(dc);
         DeleteObject(g_928a);
     }
-    fn_10_6308(4, -1, -1, -1);
+    rescale_surface(4, -1, -1, -1);
 }
 
 /* Builds surface 12: a 270 x 22 strip of six pieces of bitmap 200,
@@ -2001,21 +2001,21 @@ void fn_10_5202(void)
     HDC dc;
     HPALETTE pal = 0;
 
-    bm = fn_10_6c02(200, 0, -1);
+    bm = load_dll_image(200, 0, -1);
     dc = CreateCompatibleDC(main_dc);
     ob = SelectObject(dc, bm);
     if (game_palette)
         pal = SelectPalette(dc, game_palette, 0);
     x = 0;
-    g_3ad0[12] = CreateCompatibleBitmap(main_dc, 270, h = 22);
-    g_39e8[12] = CreateCompatibleDC(main_dc);
-    g_3974[12] = SelectObject(g_39e8[12], g_3ad0[12]);
+    surface_bitmaps[12] = CreateCompatibleBitmap(main_dc, 270, h = 22);
+    surface_dcs[12] = CreateCompatibleDC(main_dc);
+    surface_old_bitmaps[12] = SelectObject(surface_dcs[12], surface_bitmaps[12]);
     if (game_palette)
-        g_3a5c[12] = SelectPalette(g_39e8[12], game_palette, 0);
-    PatBlt(g_39e8[12], 0, 0, 270, h, BLACKNESS);
+        surface_old_palettes[12] = SelectPalette(surface_dcs[12], game_palette, 0);
+    PatBlt(surface_dcs[12], 0, 0, 270, h, BLACKNESS);
     for (i = 0; i <= 5; i++) {
         u = (i + 5) * 6;
-        BitBlt(g_39e8[12], x * 3, 0, u, u / 3, dc, 0, x, SRCCOPY);
+        BitBlt(surface_dcs[12], x * 3, 0, u, u / 3, dc, 0, x, SRCCOPY);
         x += u / 3;
     }
     SelectObject(dc, ob);
@@ -2023,7 +2023,7 @@ void fn_10_5202(void)
     if (pal)
         SelectPalette(dc, pal, 0);
     DeleteDC(dc);
-    fn_10_6308(12, -1, -1, -1);
+    rescale_surface(12, -1, -1, -1);
 }
 
 /* Builds surfaces 6..9: eighteen rock frames from the monochrome ROCKS
@@ -2046,13 +2046,13 @@ void fn_10_3a2e(void)
     int16_t m;
     int16_t b;
 
-    if (g_39e8[6])
+    if (surface_dcs[6])
         return;
     a = 0x2b;
     b = 0x15;
     m = 5;
     if (colors_256 || ini_enhance) {
-        bm1 = fn_10_6c02(0x32, 3, -1);
+        bm1 = load_dll_image(0x32, 3, -1);
         dc1 = CreateCompatibleDC(main_dc);
         ob1 = SelectObject(dc1, bm1);
         if (game_palette)
@@ -2062,47 +2062,47 @@ void fn_10_3a2e(void)
     bm2 = load_dll_bitmap("ROCKS");
     dc2 = CreateCompatibleDC(main_dc);
     ob2 = SelectObject(dc2, bm2);
-    g_3ad0[6] = CreateBitmap(m * 19 + a * 18, m * 2 + a, 1, 1, NULL);
-    g_3ad0[7] = CreateCompatibleBitmap(main_dc, m * 19 + a * 18, m * 2 + a);
-    g_3ad0[8] = CreateBitmap(b * 18 + m * 19, m * 2 + b, 1, 1, NULL);
-    g_3ad0[9] = CreateCompatibleBitmap(main_dc, b * 18 + m * 19, m * 2 + b);
+    surface_bitmaps[6] = CreateBitmap(m * 19 + a * 18, m * 2 + a, 1, 1, NULL);
+    surface_bitmaps[7] = CreateCompatibleBitmap(main_dc, m * 19 + a * 18, m * 2 + a);
+    surface_bitmaps[8] = CreateBitmap(b * 18 + m * 19, m * 2 + b, 1, 1, NULL);
+    surface_bitmaps[9] = CreateCompatibleBitmap(main_dc, b * 18 + m * 19, m * 2 + b);
     for (i = 0; i < 2; i++) {
-        g_39e8[i + 6] = CreateCompatibleDC(main_dc);
-        g_3974[i + 6] = SelectObject(g_39e8[i + 6], g_3ad0[i + 6]);
+        surface_dcs[i + 6] = CreateCompatibleDC(main_dc);
+        surface_old_bitmaps[i + 6] = SelectObject(surface_dcs[i + 6], surface_bitmaps[i + 6]);
         if (game_palette && i)
-            g_3a5c[7] = SelectPalette(g_39e8[7], game_palette, 0);
-        PatBlt(g_39e8[i + 6], 0, 0, m * 19 + a * 18, m * 2 + a, BLACKNESS);
+            surface_old_palettes[7] = SelectPalette(surface_dcs[7], game_palette, 0);
+        PatBlt(surface_dcs[i + 6], 0, 0, m * 19 + a * 18, m * 2 + a, BLACKNESS);
     }
     for (i = 0; i < 2; i++) {
-        g_39e8[i + 8] = CreateCompatibleDC(main_dc);
-        g_3974[i + 8] = SelectObject(g_39e8[i + 8], g_3ad0[i + 8]);
+        surface_dcs[i + 8] = CreateCompatibleDC(main_dc);
+        surface_old_bitmaps[i + 8] = SelectObject(surface_dcs[i + 8], surface_bitmaps[i + 8]);
         if (game_palette && i)
-            g_3a5c[9] = SelectPalette(g_39e8[9], game_palette, 0);
-        PatBlt(g_39e8[i + 8], 0, 0, b * 18 + m * 19, m * 2 + b, BLACKNESS);
+            surface_old_palettes[9] = SelectPalette(surface_dcs[9], game_palette, 0);
+        PatBlt(surface_dcs[i + 8], 0, 0, b * 18 + m * 19, m * 2 + b, BLACKNESS);
     }
     for (i = 0; i < 18; i++) {
-        BitBlt(g_39e8[6], (m + a) * i + m, m, a, a, dc2, a * i, 0, SRCCOPY);
-        SetStretchBltMode(g_39e8[8], 2);
-        fn_10_9962(0, g_39e8[8], (b + m) * i + m, m, b, b, dc2, a * i, 0, a, a,
+        BitBlt(surface_dcs[6], (m + a) * i + m, m, a, a, dc2, a * i, 0, SRCCOPY);
+        SetStretchBltMode(surface_dcs[8], 2);
+        fn_10_9962(0, surface_dcs[8], (b + m) * i + m, m, b, b, dc2, a * i, 0, a, a,
                    SRCCOPY);
     }
     pump_sound();
     if (colors_256 || ini_enhance) {
         for (i = 0; i < 18; i++) {
-            BitBlt(g_39e8[7], (m + a) * i + m, m, a, a, dc1, a * i, 0, SRCCOPY);
-            SetStretchBltMode(g_39e8[9], 3);
-            fn_10_9962(0, g_39e8[9], (b + m) * i + m, m, b, b, dc1, a * i, 0,
+            BitBlt(surface_dcs[7], (m + a) * i + m, m, a, a, dc1, a * i, 0, SRCCOPY);
+            SetStretchBltMode(surface_dcs[9], 3);
+            fn_10_9962(0, surface_dcs[9], (b + m) * i + m, m, b, b, dc1, a * i, 0,
                        a, a, SRCCOPY);
         }
     } else {
-        br1 = SelectObject(g_39e8[7], CreateSolidBrush(RGB(128, 128, 128)));
-        br2 = SelectObject(g_39e8[9], CreateSolidBrush(RGB(128, 128, 128)));
-        BitBlt(g_39e8[7], 0, 0, m * 19 + a * 18, m * 2 + a, g_39e8[6], 0, 0,
+        br1 = SelectObject(surface_dcs[7], CreateSolidBrush(RGB(128, 128, 128)));
+        br2 = SelectObject(surface_dcs[9], CreateSolidBrush(RGB(128, 128, 128)));
+        BitBlt(surface_dcs[7], 0, 0, m * 19 + a * 18, m * 2 + a, surface_dcs[6], 0, 0,
                MERGECOPY);
-        BitBlt(g_39e8[9], 0, 0, b * 18 + m * 19, m * 2 + b, g_39e8[8], 0, 0,
+        BitBlt(surface_dcs[9], 0, 0, b * 18 + m * 19, m * 2 + b, surface_dcs[8], 0, 0,
                MERGECOPY);
-        DeleteObject(SelectObject(g_39e8[7], br1));
-        DeleteObject(SelectObject(g_39e8[9], br2));
+        DeleteObject(SelectObject(surface_dcs[7], br1));
+        DeleteObject(SelectObject(surface_dcs[9], br2));
     }
     if (colors_256 || ini_enhance) {
         if (pal1)
@@ -2116,10 +2116,10 @@ void fn_10_3a2e(void)
     DeleteDC(dc2);
     if (bm2)
         DeleteObject(bm2);
-    fn_10_6308(7, -1, -1, -1);
-    fn_10_6308(6, -1, -1, -1);
-    fn_10_6308(9, -1, -1, -1);
-    fn_10_6308(8, -1, -1, -1);
+    rescale_surface(7, -1, -1, -1);
+    rescale_surface(6, -1, -1, -1);
+    rescale_surface(9, -1, -1, -1);
+    rescale_surface(8, -1, -1, -1);
 }
 
 /* Builds surface 29 (89 x 33) from bitmaps 0x2b2..0x2b4. Selects the
@@ -2135,26 +2135,26 @@ void fn_10_42ee(void)
     int16_t i;
     int16_t u;
 
-    if (!g_39e8[29]) {
+    if (!surface_dcs[29]) {
         dc = CreateCompatibleDC(main_dc);
         if (game_palette)
             old = SelectPalette(dc, game_palette, 0);
-        g_39e8[29] = CreateCompatibleDC(main_dc);
+        surface_dcs[29] = CreateCompatibleDC(main_dc);
         if (game_palette)
-            g_3a5c[29] = SelectPalette(main_dc, game_palette, 0);
-        g_3ad0[29] = CreateCompatibleBitmap(main_dc, 0x59, 0x21);
-        g_3974[29] = SelectObject(g_39e8[29], g_3ad0[29]);
-        PatBlt(g_39e8[29], 0, 0, 0x59, 0x21, BLACKNESS);
+            surface_old_palettes[29] = SelectPalette(main_dc, game_palette, 0);
+        surface_bitmaps[29] = CreateCompatibleBitmap(main_dc, 0x59, 0x21);
+        surface_old_bitmaps[29] = SelectObject(surface_dcs[29], surface_bitmaps[29]);
+        PatBlt(surface_dcs[29], 0, 0, 0x59, 0x21, BLACKNESS);
         for (i = 0; i < 3; i++) {
-            ob = SelectObject(dc, bm = fn_10_6c02(i + 0x2b2, 3, -1));
-            BitBlt(g_39e8[29], i * 0x1c + 5, u = 5, 0x17, 0x17, dc, 0, 0, SRCCOPY);
+            ob = SelectObject(dc, bm = load_dll_image(i + 0x2b2, 3, -1));
+            BitBlt(surface_dcs[29], i * 0x1c + 5, u = 5, 0x17, 0x17, dc, 0, 0, SRCCOPY);
             SelectObject(dc, ob);
             DeleteObject(bm);
         }
         if (game_palette)
             SelectPalette(dc, old, 0);
         DeleteObject(dc);
-        fn_10_6308(29, -1, -1, -1);
+        rescale_surface(29, -1, -1, -1);
     }
 }
 
@@ -2170,28 +2170,28 @@ void race_marker_strip(void)
     HDC dc;
     HPALETTE pal = 0;
 
-    if (!g_39e8[30]) {
-        bm = fn_10_6c02(0x1a4, 0, -1);
+    if (!surface_dcs[30]) {
+        bm = load_dll_image(0x1a4, 0, -1);
         w = 14;
         h = 4;
         dc = CreateCompatibleDC(main_dc);
         ob = SelectObject(dc, bm);
         if (game_palette)
             pal = SelectPalette(dc, game_palette, 0);
-        g_3ad0[30] = CreateCompatibleBitmap(main_dc, w * 4 + h * 5, h * 2 + w);
-        g_39e8[30] = CreateCompatibleDC(main_dc);
-        g_3974[30] = SelectObject(g_39e8[30], g_3ad0[30]);
+        surface_bitmaps[30] = CreateCompatibleBitmap(main_dc, w * 4 + h * 5, h * 2 + w);
+        surface_dcs[30] = CreateCompatibleDC(main_dc);
+        surface_old_bitmaps[30] = SelectObject(surface_dcs[30], surface_bitmaps[30]);
         if (game_palette)
-            g_3a5c[30] = SelectPalette(g_39e8[30], game_palette, 0);
-        PatBlt(g_39e8[30], 0, 0, w * 4 + h * 5, h * 2 + w, BLACKNESS);
+            surface_old_palettes[30] = SelectPalette(surface_dcs[30], game_palette, 0);
+        PatBlt(surface_dcs[30], 0, 0, w * 4 + h * 5, h * 2 + w, BLACKNESS);
         for (i = 0; i < 4; i++)
-            BitBlt(g_39e8[30], (h + w) * i + h, h, w, w, dc, i * w, 0, SRCCOPY);
+            BitBlt(surface_dcs[30], (h + w) * i + h, h, w, w, dc, i * w, 0, SRCCOPY);
         SelectObject(dc, ob);
         if (game_palette)
             SelectPalette(dc, pal, 0);
         DeleteDC(dc);
         DeleteObject(bm);
-        fn_10_6308(30, -1, -1, -1);
+        rescale_surface(30, -1, -1, -1);
     }
 }
 
@@ -2260,7 +2260,7 @@ void fn_10_a118(REC_PILOT *src, LPSTR dst)
         sum += src->f_146[i];
     lstrcpy(name, src->f_004);
     same = lstrcmp(src->f_004, player_name) == 0;
-    fn_11_3fd4(name, 1);
+    change_case(name, 1);
     if (src->f_032 == src->f_160) {
         if (src->f_160 == 1)
             LoadString(lang_module, 0x9c7, line, 60);
@@ -2470,7 +2470,7 @@ void format_string(LPSTR out, int16_t id, int32_t n, ...)
                     b = (int16_t)va_arg(ap, int);
                     t = (int16_t)va_arg(ap, int);
                     if (on) {
-                        fn_03_1542(t == 0 || t == 4 || t == 2 || t == 7 ? 1 : 0,
+                        object_name(t == 0 || t == 4 || t == 2 || t == 7 ? 1 : 0,
                                    a, b, buf, t);
                         out[outpos] = 0;
                         lstrcat(out + outpos, buf);
@@ -2499,7 +2499,7 @@ void format_string(LPSTR out, int16_t id, int32_t n, ...)
     out[outpos] = 0;
     va_end(ap);
     if (n == 2)
-        fn_03_3498(g_8db0, g_8768, g_87b8);
+        split_in_two_lines(g_8db0, g_8768, g_87b8);
 }
 
 /* "StratAsk": while the INI value is 0 or 1, asks (strings 0xb22..0xb25)
@@ -2547,7 +2547,7 @@ void fn_10_546e(int16_t a)
                     return;
         }
     }
-    for (i = 0; i <= g_9406[8]; i++)
+    for (i = 0; i <= object_live_counts[8]; i++)
         if (g_3d50[i].f_1c == 2 && weapon_types[g_3d50[i].f_0a].surface == weapon_types[a].surface)
             return;
     if (a == 22)
@@ -2555,16 +2555,16 @@ void fn_10_546e(int16_t a)
     s = weapon_types[a].surface;
     if (s < 0)
         return;
-    if (g_39e8[s]) {
-        if (g_3a5c[s])
-            SelectPalette(g_39e8[s], g_3a5c[s], 0);
-        SelectObject(g_39e8[s], g_3974[s]);
-        DeleteDC(g_39e8[s]);
-        g_39e8[s] = 0;
+    if (surface_dcs[s]) {
+        if (surface_old_palettes[s])
+            SelectPalette(surface_dcs[s], surface_old_palettes[s], 0);
+        SelectObject(surface_dcs[s], surface_old_bitmaps[s]);
+        DeleteDC(surface_dcs[s]);
+        surface_dcs[s] = 0;
         weapon_types[a].surface = 0;
-        if (g_3ad0[s]) {
-            DeleteObject(g_3ad0[s]);
-            g_3ad0[s] = 0;
+        if (surface_bitmaps[s]) {
+            DeleteObject(surface_bitmaps[s]);
+            surface_bitmaps[s] = 0;
         }
     }
 }
@@ -2580,7 +2580,7 @@ int16_t fn_10_8568(int16_t a)
     char buf[80];
 
     ask = 1;
-    fn_10_7480(-2, 1);
+    play_music(-2, 1);
     if (a == 1 || a == -1 || a == 3) {
         ask = GetPrivateProfileInt(app_name, "SavePrompt", 1, ini_name);
         if (!ask) {
@@ -2592,7 +2592,7 @@ int16_t fn_10_8568(int16_t a)
     if (ask) {
         play_sound(0x6e);
         play_sound(0x13);
-        r = dll_dialog(main_window, g_39e8[5], game_palette, 0, 0, 0, 3);
+        r = dll_dialog(main_window, surface_dcs[5], game_palette, 0, 0, 0, 3);
         now_ms = GetCurrentTime();
         g_3b94 = GetCurrentTime() + 500;
     } else
@@ -2608,13 +2608,13 @@ int16_t fn_10_8568(int16_t a)
             break;
         case -1:
         case 0:
-            fn_06_885c(1, 0);
+            save_game(1, 0);
             if (a == -1)
                 DestroyWindow(main_window);
             break;
         }
     }
-    fn_10_7480(-3, 1);
+    play_music(-3, 1);
     return r;
 }
 
@@ -2634,7 +2634,7 @@ void fn_10_4412(int16_t a, int16_t b, int16_t c, int16_t d)
     BITMAP bmp;
     int16_t h;
 
-    bm = fn_10_6c02(c, 3, -1);
+    bm = load_dll_image(c, 3, -1);
     GetObject(bm, sizeof(BITMAP), &bmp);
     h = bmp.bmHeight;
     if (h & 1)
@@ -2644,23 +2644,23 @@ void fn_10_4412(int16_t a, int16_t b, int16_t c, int16_t d)
     dc = CreateCompatibleDC(main_dc);
     ob = SelectObject(dc, bm);
     w = h * d + object_records[b]->frame_gap * (d + 1);
-    g_39e8[a] = CreateCompatibleDC(main_dc);
-    g_3ad0[a] = CreateCompatibleBitmap(main_dc, w, object_records[b]->frame_gap * 2 + h);
-    g_3974[a] = SelectObject(g_39e8[a], g_3ad0[a]);
+    surface_dcs[a] = CreateCompatibleDC(main_dc);
+    surface_bitmaps[a] = CreateCompatibleBitmap(main_dc, w, object_records[b]->frame_gap * 2 + h);
+    surface_old_bitmaps[a] = SelectObject(surface_dcs[a], surface_bitmaps[a]);
     if (game_palette) {
         pal = SelectPalette(dc, game_palette, 0);
-        g_3a5c[a] = SelectPalette(g_39e8[a], game_palette, 0);
+        surface_old_palettes[a] = SelectPalette(surface_dcs[a], game_palette, 0);
     }
-    PatBlt(g_39e8[a], 0, 0, w, object_records[b]->frame_gap * 2 + h, BLACKNESS);
+    PatBlt(surface_dcs[a], 0, 0, w, object_records[b]->frame_gap * 2 + h, BLACKNESS);
     if (d == 1) {
-        BitBlt(g_39e8[a], object_records[b]->frame_gap, object_records[b]->frame_gap, h, h, dc, 0, 0,
+        BitBlt(surface_dcs[a], object_records[b]->frame_gap, object_records[b]->frame_gap, h, h, dc, 0, 0,
                SRCCOPY);
     } else {
-        SetStretchBltMode(g_39e8[a], 3);
+        SetStretchBltMode(surface_dcs[a], 3);
         x = object_records[b]->frame_gap;
         for (i = 0; i < d; i++) {
             u = (i - d) * 2 + h;
-            fn_10_9962(0, g_39e8[a], x, object_records[b]->frame_gap, u, u, dc, 0, 0, h, h, SRCCOPY);
+            fn_10_9962(0, surface_dcs[a], x, object_records[b]->frame_gap, u, u, dc, 0, 0, h, h, SRCCOPY);
             x += object_records[b]->frame_gap + h;
         }
     }
@@ -2672,7 +2672,7 @@ void fn_10_4412(int16_t a, int16_t b, int16_t c, int16_t d)
         DeleteObject(bm);
         bm = 0;
     }
-    fn_10_6308(a, -1, -1, -1);
+    rescale_surface(a, -1, -1, -1);
 }
 
 /* Gives g_2f4c[a] a surface in 48..56: shares one already built for the
@@ -2688,7 +2688,7 @@ void fn_10_533a(int16_t a)
     if (a == 27 || a == 22)
         return;
     for (i = 0x30; i < 0x39; i++) {
-        if (g_39e8[i]) {
+        if (surface_dcs[i]) {
             for (j = 0; j <= 27; j++)
                 if (weapon_types[j].f_12 && weapon_types[j].surface == i &&
                     weapon_types[j].f_06 == weapon_types[a].f_06) {
@@ -2698,14 +2698,14 @@ void fn_10_533a(int16_t a)
         }
     }
     for (i = 0x30; i < 0x39; i++) {
-        if (!g_39e8[i]) {
+        if (!surface_dcs[i]) {
             weapon_types[a].surface = i;
-            object_records[6]->size = weapon_types[a].f_00;
+            object_records[6]->size = weapon_types[a].shot_size;
             object_records[6]->frame_gap = weapon_types[a].f_02;
             if (weapon_types[a].f_0e == 4) {
                 fn_10_4412(i, 6, weapon_types[a].f_06, weapon_types[a].f_2e);
             } else {
-                if (game_state == 1 && g_1e68) {
+                if (game_state == 1 && frame_count) {
                     if (ini_quick == 1 || ini_quick == 2)
                         f = 1;
                     else
@@ -2714,7 +2714,7 @@ void fn_10_533a(int16_t a)
                     f = 1;
                 else
                     f = 0;
-                fn_10_6ee6(i, weapon_types[a].f_06, "", 2, 0x63, weapon_types[a].f_22,
+                build_surface(i, weapon_types[a].f_06, "", 2, 0x63, weapon_types[a].f_22,
                            weapon_types[a].f_24, 1, 0, 12, 12, 0, f);
             }
             return;
@@ -2961,7 +2961,7 @@ int16_t fn_10_885e(int16_t a)
     r2 = dll_check(msg, buf, 2);
     if (r2 == 0 && flag == 0) {
         g_920c = -1;
-        if (fn_10_946a(msg))
+        if (copy_check(msg))
             g_11aa = 1;
         return 0;
     }
@@ -3088,8 +3088,8 @@ int16_t load_dlls(void)
         return 0;
     }
     /* g_fp_3c54 returns int here */
-    if (!dll_sound_control(g_05a0, 5)
-        || !dll_sound_control(g_05a0, 7))
+    if (!dll_sound_control(map_size, 5)
+        || !dll_sound_control(map_size, 7))
         return 0;
     return 1;
 }
@@ -3145,53 +3145,53 @@ void fn_10_5d3c(int16_t n)
         for (i = 0; i < 5; i++) {
             if (i < 5)
                 pt = ship_classes[smarts[n].cls].f_50[i];
-            BitBlt(g_39e8[34], sz * i, sz * n * 2, sz, sz, g_39e8[40 + n],
+            BitBlt(surface_dcs[34], sz * i, sz * n * 2, sz, sz, surface_dcs[40 + n],
                    object_records[g_9324][n].frame_gap + (object_records[g_9324][n].frame_gap + w) * i + pt.x,
                    object_records[g_9324][n].frame_gap + pt.y, SRCCOPY);
         }
         if (ship_classes[smarts[n].cls].f_48) {
-            BitBlt(g_39e8[34], 0, (n * 2 + 1) * sz, sz * 5, sz, dc2[0], 0, v * sz, SRCCOPY);
-            SelectObject(g_39e8[34], g_3974[34]);
-            bm3 = make_dll_mask(g_3ad0[34]);
+            BitBlt(surface_dcs[34], 0, (n * 2 + 1) * sz, sz * 5, sz, dc2[0], 0, v * sz, SRCCOPY);
+            SelectObject(surface_dcs[34], surface_old_bitmaps[34]);
+            bm3 = make_dll_mask(surface_bitmaps[34]);
             dc3 = CreateCompatibleDC(main_dc);
             old3 = SelectObject(dc3, bm3);
-            g_3974[34] = SelectObject(g_39e8[34], g_3ad0[34]);
-            BitBlt(g_39e8[34], 0, (n * 2 + 1) * sz, sz * 5, sz, dc3, 0, 0, SRCAND);
-            BitBlt(g_39e8[34], 0, (n * 2 + 1) * sz, sz * 5, sz, g_39e8[34], 0, sz * n * 2, SRCPAINT);
+            surface_old_bitmaps[34] = SelectObject(surface_dcs[34], surface_bitmaps[34]);
+            BitBlt(surface_dcs[34], 0, (n * 2 + 1) * sz, sz * 5, sz, dc3, 0, 0, SRCAND);
+            BitBlt(surface_dcs[34], 0, (n * 2 + 1) * sz, sz * 5, sz, surface_dcs[34], 0, sz * n * 2, SRCPAINT);
             SelectObject(dc3, old3);
             DeleteDC(dc3);
             DeleteObject(bm3);
         } else {
-            BitBlt(g_39e8[34], 0, (n * 2 + 1) * sz, sz * 5, sz, g_39e8[34], 0, sz * n * 2, SRCCOPY);
-            BitBlt(g_39e8[34], 0, (n * 2 + 1) * sz, sz * 5, sz, dc1[0], 0, v * sz, SRCAND);
-            BitBlt(g_39e8[34], 0, (n * 2 + 1) * sz, sz * 5, sz, dc2[0], 0, v * sz, SRCPAINT);
+            BitBlt(surface_dcs[34], 0, (n * 2 + 1) * sz, sz * 5, sz, surface_dcs[34], 0, sz * n * 2, SRCCOPY);
+            BitBlt(surface_dcs[34], 0, (n * 2 + 1) * sz, sz * 5, sz, dc1[0], 0, v * sz, SRCAND);
+            BitBlt(surface_dcs[34], 0, (n * 2 + 1) * sz, sz * 5, sz, dc2[0], 0, v * sz, SRCPAINT);
         }
         for (i = 0; i < 5; i++) {
             if (i < 5)
                 pt = ship_classes[smarts[n].cls].f_50[i];
-            PatBlt(g_39e8[34], sz * i, (n * 2 + 1) * sz, sz, max((int16_t)(-pt.y), 0), BLACKNESS);
-            PatBlt(g_39e8[34], sz * i, (n * 2 + 1) * sz, max((int16_t)(-pt.x), 0), sz, BLACKNESS);
-            PatBlt(g_39e8[34], sz * i, (n * 2 + 1) * sz + max((int16_t)(w - pt.y), 0), sz,
+            PatBlt(surface_dcs[34], sz * i, (n * 2 + 1) * sz, sz, max((int16_t)(-pt.y), 0), BLACKNESS);
+            PatBlt(surface_dcs[34], sz * i, (n * 2 + 1) * sz, max((int16_t)(-pt.x), 0), sz, BLACKNESS);
+            PatBlt(surface_dcs[34], sz * i, (n * 2 + 1) * sz + max((int16_t)(w - pt.y), 0), sz,
                    max((int16_t)(pt.y - w + sz), 0), BLACKNESS);
-            PatBlt(g_39e8[34], sz * i + min((int16_t)(w - pt.x - 1), sz), (n * 2 + 1) * sz,
+            PatBlt(surface_dcs[34], sz * i + min((int16_t)(w - pt.x - 1), sz), (n * 2 + 1) * sz,
                    u = max((int16_t)(pt.x - w + sz + 1), 0), sz, BLACKNESS);
         }
     }
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 2; j++) {
             if (i == 0)
-                fn_10_9962(1, g_39e8[34], sz * 8, (n * 2 + j + 1) * sz - 1, sz, -sz,
-                           g_39e8[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
+                fn_10_9962(1, surface_dcs[34], sz * 8, (n * 2 + j + 1) * sz - 1, sz, -sz,
+                           surface_dcs[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
             else if (i == 4)
-                fn_10_9962(1, g_39e8[34], sz * 13 - 1, (n * 2 + j) * sz, -sz, sz,
-                           g_39e8[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
+                fn_10_9962(1, surface_dcs[34], sz * 13 - 1, (n * 2 + j) * sz, -sz, sz,
+                           surface_dcs[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
             else {
-                fn_10_9962(1, g_39e8[34], (8 - i) * sz, (n * 2 + j + 1) * sz - 1, sz, -sz,
-                           g_39e8[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
-                fn_10_9962(1, g_39e8[34], (i + 9) * sz - 1, (n * 2 + j + 1) * sz - 1, -sz, -sz,
-                           g_39e8[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
-                fn_10_9962(1, g_39e8[34], (17 - i) * sz - 1, (n * 2 + j) * sz, -sz, sz,
-                           g_39e8[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
+                fn_10_9962(1, surface_dcs[34], (8 - i) * sz, (n * 2 + j + 1) * sz - 1, sz, -sz,
+                           surface_dcs[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
+                fn_10_9962(1, surface_dcs[34], (i + 9) * sz - 1, (n * 2 + j + 1) * sz - 1, -sz, -sz,
+                           surface_dcs[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
+                fn_10_9962(1, surface_dcs[34], (17 - i) * sz - 1, (n * 2 + j) * sz, -sz, sz,
+                           surface_dcs[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
             }
         }
     }
@@ -3255,8 +3255,8 @@ HBITMAP world_map(int16_t w, int16_t h, int16_t a, int16_t map, int16_t c, int16
     oldbr = SelectObject(dc, g_500c);
     for (i = 0; i < g_9ebc[map]; i++) {
         if (c == -1 || (c == 8 && (int16_t)(d - g_9eb9[g_9322] - g_9318 * 2) == i)) {
-            x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9eb9[map] + i].x)) / 8 - (LO16(g_05a0)) / 2) * w / (LO16(g_05a0))) + w / 2;
-            y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9eb9[map] + i].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
+            x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9eb9[map] + i].x)) / 8 - (LO16(map_size)) / 2) * w / (LO16(map_size))) + w / 2;
+            y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9eb9[map] + i].y)) / 8 - HI16(map_size) / 2) * h / HI16(map_size)) + h / 2;
             if (c == 8 && !e)
                 PatBlt(dc, x + w / -80, y + w / -80, max(w / 50, 4), max(w / 50, 4),
                        BLACKNESS);
@@ -3268,16 +3268,16 @@ HBITMAP world_map(int16_t w, int16_t h, int16_t a, int16_t map, int16_t c, int16
     if (c != 8) {
         SetStretchBltMode(dc, COLORONCOLOR);
         for (i = 0; i < g_9eb6[map]; i++) {
-            x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][i].x)) / 8 - (LO16(g_05a0)) / 2) * w / (LO16(g_05a0))) + w / 2;
-            y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][i].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
+            x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][i].x)) / 8 - (LO16(map_size)) / 2) * w / (LO16(map_size))) + w / 2;
+            y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][i].y)) / 8 - HI16(map_size) / 2) * h / HI16(map_size)) + h / 2;
             StretchBlt(dc, x - max(w / 100, 1), y - max(w / 100, 1),
                        max(w / 50, 3), max(w / 50, 3),
                        g_3a24, SC(4), SC(4), SC(14), SC(14), SRCCOPY);
         }
         SelectObject(dc, g_5006);
-        x = (int16_t)((int32_t)(((g_a120[map].x)) / 8 - (LO16(g_05a0)) / 2 + ((-170))) * w / (LO16(g_05a0))) + w / 2;
-        x2 = (int16_t)((int32_t)(((g_a120[map].x)) / 8 - (LO16(g_05a0)) / 2 + ((170))) * w / (LO16(g_05a0))) + w / 2;
-        y = (int16_t)((int32_t)(((g_a120[map].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
+        x = (int16_t)((int32_t)(((g_a120[map].x)) / 8 - (LO16(map_size)) / 2 + ((-170))) * w / (LO16(map_size))) + w / 2;
+        x2 = (int16_t)((int32_t)(((g_a120[map].x)) / 8 - (LO16(map_size)) / 2 + ((170))) * w / (LO16(map_size))) + w / 2;
+        y = (int16_t)((int32_t)(((g_a120[map].y)) / 8 - HI16(map_size) / 2) * h / HI16(map_size)) + h / 2;
         PatBlt(dc, x + w / -80, y + w / -80, max(w / 50, 3), max(w / 50, 3), PATCOPY);
         PatBlt(dc, x2 + w / -80, y + w / -80, max(w / 50, 3), max(w / 50, 3), PATCOPY);
         SelectObject(dc, g_5008);
@@ -3285,15 +3285,15 @@ HBITMAP world_map(int16_t w, int16_t h, int16_t a, int16_t map, int16_t c, int16
                max(w / 140, 1), PATCOPY);
         if (w != g_0a72) {
             for (i = 0; i < g_9ebf[map]; i++) {
-                x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9eb9[map] + g_9ebc[map] + i].x)) / 8 - (LO16(g_05a0)) / 2) * w / (LO16(g_05a0))) + w / 2;
-                y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9eb9[map] + g_9ebc[map] + i].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
+                x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9eb9[map] + g_9ebc[map] + i].x)) / 8 - (LO16(map_size)) / 2) * w / (LO16(map_size))) + w / 2;
+                y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][g_9eb9[map] + g_9ebc[map] + i].y)) / 8 - HI16(map_size) / 2) * h / HI16(map_size)) + h / 2;
                 StretchBlt(dc, x - max(w / 100, 2), y - max(w / 100, 2),
                            max(w / 50, 3), max(w / 50, 3),
                            g_39f0, object_records[4]->frame_gap, object_records[4]->frame_gap, object_records[4]->size, object_records[4]->size,
                            SRCCOPY);
             }
-            x = (int16_t)((int32_t)(((g_a120[map].x)) / 8 - (LO16(g_05a0)) / 2) * w / (LO16(g_05a0))) + w / 2;
-            y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][0].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
+            x = (int16_t)((int32_t)(((g_a120[map].x)) / 8 - (LO16(map_size)) / 2) * w / (LO16(map_size))) + w / 2;
+            y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][0].y)) / 8 - HI16(map_size) / 2) * h / HI16(map_size)) + h / 2;
             StretchBlt(dc, x - (int16_t)(object_records[14][main_ship].world_size / 8 * w) / 3200,
                        y - (int16_t)(object_records[14][main_ship].world_size / 8 * w) / 800,
                        (int16_t)(object_records[14][main_ship].world_size / 8 * w) / 1600, (int16_t)(object_records[14][main_ship].world_size / 8 * w) / 1600,
@@ -3301,19 +3301,19 @@ HBITMAP world_map(int16_t w, int16_t h, int16_t a, int16_t map, int16_t c, int16
                        object_records[14][main_ship].frame_gap, object_records[14][main_ship].size, object_records[14][main_ship].size, SRCCOPY);
         }
         SelectObject(dc, g_500c);
-        x = (int16_t)((int32_t)(((g_a120[map].x)) / 8 - (LO16(g_05a0)) / 2 + ((40))) * w / (LO16(g_05a0))) + w / 2;
-        y = (int16_t)((int32_t)(((g_9ea8[map].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
-        y2 = (int16_t)((int32_t)(((g_9ea8[map].x)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
+        x = (int16_t)((int32_t)(((g_a120[map].x)) / 8 - (LO16(map_size)) / 2 + ((40))) * w / (LO16(map_size))) + w / 2;
+        y = (int16_t)((int32_t)(((g_9ea8[map].y)) / 8 - HI16(map_size) / 2) * h / HI16(map_size)) + h / 2;
+        y2 = (int16_t)((int32_t)(((g_9ea8[map].x)) / 8 - HI16(map_size) / 2) * h / HI16(map_size)) + h / 2;
         PatBlt(dc, x, y2, max(w / 140, 1), y - y2, PATCOPY);
     }
     if (c == -1 || a) {
         for (i = 0; i < g_9eb9[map]; i++) {
             if (g_9ec2[map][i] != i) {
-                x2 = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][i].x)) / 8 - (LO16(g_05a0)) / 2) * w / (LO16(g_05a0))) + w / 2;
-                y2 = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][i].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
+                x2 = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][i].x)) / 8 - (LO16(map_size)) / 2) * w / (LO16(map_size))) + w / 2;
+                y2 = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][i].y)) / 8 - HI16(map_size) / 2) * h / HI16(map_size)) + h / 2;
                 MoveTo(dc, x2, y2);
-                x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][(int)g_9ec2[map][i]].x)) / 8 - (LO16(g_05a0)) / 2) * w / (LO16(g_05a0))) + w / 2;
-                y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][(int)g_9ec2[map][i]].y)) / 8 - HI16(g_05a0) / 2) * h / HI16(g_05a0)) + h / 2;
+                x = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][(int)g_9ec2[map][i]].x)) / 8 - (LO16(map_size)) / 2) * w / (LO16(map_size))) + w / 2;
+                y = (int16_t)((int32_t)(((VIEWP(POINT (*)[0x28], g_9f40[0][0].a, 0)[map][(int)g_9ec2[map][i]].y)) / 8 - HI16(map_size) / 2) * h / HI16(map_size)) + h / 2;
                 LineTo(dc, x, y);
             }
         }

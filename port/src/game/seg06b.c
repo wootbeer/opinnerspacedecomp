@@ -95,13 +95,13 @@ void fn_06_72d8(int16_t n, int16_t m)
         break;
     }
     g_94da = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, (int32_t)g_94ce * 0x229);
-    g_6b08 = (REC_229 *)GlobalLock(g_94da);
+    rockets = (REC_229 *)GlobalLock(g_94da);
     g_94dc = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, (int32_t)g_94d0 * 0x4b0);
     g_6b0c = (REC_4B0 *)GlobalLock(g_94dc);
     for (i = 0; i < g_94d0; i++)
         g_6b0c[i].b[0] = 0;
     for (i = 0; i < g_94ce; i++)
-        g_6b08[i].f_002 = 0;
+        rockets[i].f_002 = 0;
     g_9330 = 0;
 }
 
@@ -109,9 +109,9 @@ void fn_06_72d8(int16_t n, int16_t m)
 void fn_06_7266(void)
 {
     if (g_94da) {
-        if (g_6b08) {
+        if (rockets) {
             GlobalUnlock(g_94da);
-            g_6b08 = 0;
+            rockets = 0;
         }
         GlobalFree(g_94da);
         g_94da = 0;
@@ -127,18 +127,18 @@ void fn_06_7266(void)
 }
 
 /* 6:8eb4 */
-void fn_06_8eb4(void)
+void free_race_records(void)
 {
-    if (g_94e0) {
-        GlobalUnlock(g_94e0);
-        GlobalFree(g_94e0);
-        g_6afc = 0;
-        g_94e0 = 0;
+    if (race_records_handle) {
+        GlobalUnlock(race_records_handle);
+        GlobalFree(race_records_handle);
+        race_records = 0;
+        race_records_handle = 0;
     }
 }
 
 /* 6:92b8 */
-int16_t fn_06_92b8(void)
+int16_t delete_demo_game(void)
 {
     char path[110];
     OFSTRUCT of;
@@ -203,7 +203,7 @@ void fn_06_73d6(int16_t i)
 
 /* Saves the race data to <dir><name>.rac [inferred]. */
 /* 6:8dfe */
-int16_t fn_06_8dfe(int16_t i)
+int16_t save_race_records(int16_t i)
 {
     HFILE hf;
     DWORD size;
@@ -216,11 +216,11 @@ int16_t fn_06_8dfe(int16_t i)
     hf = OpenFile(path, &of, OF_CREATE | OF_READWRITE);
     if (hf == -1)
         return 0;
-    size = (uint16_t)(g_94c8 * 0x42);
-    if (lwrite_all(hf, (char *)g_6afc, size) == 0) {
-        GlobalUnlock(g_94e0);
-        GlobalFree(g_94e0);
-        g_94e0 = 0;
+    size = (uint16_t)(race_record_count * 0x42);
+    if (lwrite_all(hf, (char *)race_records, size) == 0) {
+        GlobalUnlock(race_records_handle);
+        GlobalFree(race_records_handle);
+        race_records_handle = 0;
         _lclose(hf);
         return 0;
     }
@@ -264,16 +264,16 @@ int16_t fn_06_8776(LPSTR path)
 /* 6:8684 */
 void fn_06_8684(int16_t i, int16_t j)
 {
-    g_6b08[i].f_049[j] = g_6b08[i].f_013;
-    g_6b08[i].f_085[j] = g_6b08[i].f_017;
-    g_6b08[i].f_0c1[j] = rand() % 1024 - (g_6b08[i].f_01b >> 2) - 512;
-    g_6b08[i].f_0fd[j] = rand() % 1024 - (g_6b08[i].f_01f >> 2) - 512;
-    g_6b08[i].f_02b[j] = 0;
+    rockets[i].f_049[j] = rockets[i].f_013;
+    rockets[i].f_085[j] = rockets[i].f_017;
+    rockets[i].f_0c1[j] = rand() % 1024 - (rockets[i].f_01b >> 2) - 512;
+    rockets[i].f_0fd[j] = rand() % 1024 - (rockets[i].f_01f >> 2) - 512;
+    rockets[i].f_02b[j] = 0;
 }
 
 /* Loads the race data from <dir><name>.rac [inferred]. */
 /* 6:8b90 */
-int16_t fn_06_8b90(int16_t i)
+int16_t load_race_records(int16_t i)
 {
     HFILE hf;
     DWORD size;
@@ -286,24 +286,24 @@ int16_t fn_06_8b90(int16_t i)
     hf = OpenFile(path, &of, OF_READ);
     if (hf != -1) {
         size = _filelength(hf);
-        g_94c8 = size / 0x42;
-        size = (uint16_t)(g_94c8 * 0x42);
+        race_record_count = size / 0x42;
+        size = (uint16_t)(race_record_count * 0x42);
     } else {
-        g_94c8 = 0;
+        race_record_count = 0;
         size = 0x42;
     }
-    if (g_94e0) {
-        GlobalUnlock(g_94e0);
-        GlobalFree(g_94e0);
+    if (race_records_handle) {
+        GlobalUnlock(race_records_handle);
+        GlobalFree(race_records_handle);
     }
-    g_94e0 = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, size);
-    g_6afc = (REC_42 *)GlobalLock(g_94e0);
-    if (!g_94e0)
+    race_records_handle = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, size);
+    race_records = (REC_42 *)GlobalLock(race_records_handle);
+    if (!race_records_handle)
         return 0;
     if (hf != -1) {
-        if (lread_all(hf, (char *)g_6afc, size) == 0) {
-            GlobalUnlock(g_94e0);
-            GlobalFree(g_94e0);
+        if (lread_all(hf, (char *)race_records, size) == 0) {
+            GlobalUnlock(race_records_handle);
+            GlobalFree(race_records_handle);
             if (hf != -1)
                 _lclose(hf);
             return 0;
@@ -358,28 +358,28 @@ int16_t fn_06_8cb2(int16_t unused, int16_t n, uint16_t v, int16_t j, int16_t k)
     (void)unused;
 
     lstrcpy(name, ship_classes[smarts[n].cls].name);
-    for (i = 0; i < (int16_t)g_94c8 && lstrcmp(g_6afc[i].f_00, name); i++)
+    for (i = 0; i < (int16_t)race_record_count && lstrcmp(race_records[i].f_00, name); i++)
         { }
-    if ((uint16_t)i == g_94c8) {
-        g_94c8++;
-        GlobalUnlock(g_94e0);
-        g_94e0 = GlobalReAlloc(g_94e0, (uint16_t)(g_94c8 * 0x42), GMEM_MOVEABLE | GMEM_ZEROINIT);
-        g_6afc = (REC_42 *)GlobalLock(g_94e0);
-        lstrcpy(g_6afc[i].f_00, ship_classes[smarts[n].cls].name);
+    if ((uint16_t)i == race_record_count) {
+        race_record_count++;
+        GlobalUnlock(race_records_handle);
+        race_records_handle = GlobalReAlloc(race_records_handle, (uint16_t)(race_record_count * 0x42), GMEM_MOVEABLE | GMEM_ZEROINIT);
+        race_records = (REC_42 *)GlobalLock(race_records_handle);
+        lstrcpy(race_records[i].f_00, ship_classes[smarts[n].cls].name);
     }
-    if (v && (g_6afc[i].f_32[j][k] > v || g_6afc[i].f_32[j][k] == 0)) {
-        g_6afc[i].f_32[j][k] = v;
+    if (v && (race_records[i].f_32[j][k] > v || race_records[i].f_32[j][k] == 0)) {
+        race_records[i].f_32[j][k] = v;
         if (n == main_ship && flow_interactive)
-            fn_17_8e60(n, g_6afc[i].f_14[j]);
+            get_pilot_name(n, race_records[i].f_14[j]);
         else
-            lstrcpy(g_6afc[i].f_14[j], "----");
+            lstrcpy(race_records[i].f_14[j], "----");
     }
     return i;
 }
 
 /* Starts a new particle/explosion in a free slot [inferred]. */
 /* 6:84fc */
-int16_t fn_06_84fc(int16_t a, int16_t x, int16_t y, int16_t dx, int16_t dy, int16_t w, int16_t h,
+int16_t launch_rocket(int16_t a, int16_t x, int16_t y, int16_t dx, int16_t dy, int16_t w, int16_t h,
                    int16_t c, int16_t d, int16_t e)
 {
     int16_t i;
@@ -393,7 +393,7 @@ int16_t fn_06_84fc(int16_t a, int16_t x, int16_t y, int16_t dx, int16_t dy, int1
     c = c < 28 ? 28 : c;
     c = c > 29 ? 29 : c;
     for (i = 0; i < g_94ce; i++) {
-        if (g_6b08[i].f_002)
+        if (rockets[i].f_002)
             continue;
         if (rand() % 3)
             snd = 0x4e;
@@ -403,21 +403,21 @@ int16_t fn_06_84fc(int16_t a, int16_t x, int16_t y, int16_t dx, int16_t dy, int1
             play_sound_at(snd, 6, e, 1);
         else
             play_sound_at(snd, 0, 0, 0);
-        g_6b08[i].f_000 = 0;
-        g_6b08[i].f_027 = 0;
-        g_6b08[i].f_029 = 0;
-        g_6b08[i].f_002 = a;
-        g_6b08[i].f_005 = d;
-        g_6b08[i].f_007 = 0;
-        g_6b08[i].f_013 = (int32_t)x << 8;
-        g_6b08[i].f_017 = (int32_t)y << 8;
-        g_6b08[i].f_01b = dx;
-        g_6b08[i].f_01f = dy;
-        g_6b08[i].f_00b = w;
-        g_6b08[i].f_00d = h;
-        g_6b08[i].f_011 = 0;
-        g_6b08[i].f_00f = c;
-        g_6b08[i].f_001 = e;
+        rockets[i].f_000 = 0;
+        rockets[i].f_027 = 0;
+        rockets[i].f_029 = 0;
+        rockets[i].f_002 = a;
+        rockets[i].f_005 = d;
+        rockets[i].f_007 = 0;
+        rockets[i].f_013 = (int32_t)x << 8;
+        rockets[i].f_017 = (int32_t)y << 8;
+        rockets[i].f_01b = dx;
+        rockets[i].f_01f = dy;
+        rockets[i].f_00b = w;
+        rockets[i].f_00d = h;
+        rockets[i].f_011 = 0;
+        rockets[i].f_00f = c;
+        rockets[i].f_001 = e;
         return 1;
     }
     return 0;
@@ -429,7 +429,7 @@ int16_t fn_06_84fc(int16_t a, int16_t x, int16_t y, int16_t dx, int16_t dy, int1
  * best score first, and fills the list box g_9488 or the table at
  * g_6b04 [inferred]. */
 /* 6:6576 */
-void fn_06_6576(void)
+void build_champions_list(void)
 {
     int16_t k;
     int16_t i;
@@ -448,7 +448,7 @@ void fn_06_6576(void)
     char line[110];
     OFSTRUCT of;
 
-    fn_14_3eda();
+    load_master_shp();
     if (!g_6af8) {
         g_94de = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, 0x31L);
         g_6af8 = GlobalLock(g_94de);
@@ -457,13 +457,13 @@ void fn_06_6576(void)
         p = (REC_31 *)GlobalLock(h);
         p->f_1e = game_score;
         p->f_00 = g_939a;
-        p->f_22 = ((REC_7CB_seg06b *)pilots)[g_931c].f_00;
+        p->f_22 = ((REC_7CB_seg06b *)pilots)[player_pilot].f_00;
         p->f_24 = wave_number;
         v = LO16(g_939e);
         p->f_18 = v >> 8;
         p->f_19 = v;
         p->f_1a = VIEW(char, g_939e, 2);
-        t = fn_10_804c(0);
+        t = get_date(0);
         v = (int16_t)t;
         p->f_1b = v >> 8;
         p->f_1c = v;
@@ -566,7 +566,7 @@ void fn_06_6576(void)
             ((REC_31 *)g_6af8)[g_94c6].f_1e = p[best].f_1e;
             ((REC_31 *)g_6af8)[g_94c6].f_00 = p[best].f_00;
             ((REC_31 *)g_6af8)[g_94c6].f_22 = p[best].f_22;
-            if (p[best].f_22 > (int16_t)(g_95aa - 1) || !fn_14_455c(p[best].f_22)) {
+            if (p[best].f_22 > (int16_t)(shp_count - 1) || !fn_14_455c(p[best].f_22)) {
                 p[best].f_22 = 0;
                 ((REC_31 *)g_6af8)[g_94c6].f_22 = 0;
             }
@@ -653,12 +653,12 @@ void fn_06_6576(void)
             }
         }
     }
-    fn_14_4074();
+    free_master_files();
 }
 
 /* Fills the save summary record [inferred]. */
 /* 6:8eea */
-void fn_06_8eea(REC_SAVE_seg06b *p)
+void fill_save_header(REC_SAVE_seg06b *p)
 {
     int16_t i;
     int16_t j;
@@ -677,7 +677,7 @@ void fn_06_8eea(REC_SAVE_seg06b *p)
     p->enemy_attitude = smarts[main_ship].enemy_attitude;
     p->wave = wave_number;
     p->f_02a = g_94a2;
-    p->f_02c = g_931c;
+    p->f_02c = player_pilot;
     p->f_02e = g_9432;
     p->f_030 = g_964a;
     p->f_032 = g_94a4;
@@ -690,7 +690,7 @@ void fn_06_8eea(REC_SAVE_seg06b *p)
     p->credit_tens = (int16_t)((smarts[main_ship].credit = min(smarts[main_ship].credit, 327670L)) / 10);
     p->resources = smarts[main_ship].resources;
     p->weapon_sel = smarts[main_ship].weapon_sel;
-    p->ship = ((REC_7CB_seg06b *)pilots)[g_931c].f_00;
+    p->ship = ((REC_7CB_seg06b *)pilots)[player_pilot].f_00;
     p->f_160 = 0;
     p->f_16e = play_mode;
     p->f_16f = g_94ac;
@@ -707,7 +707,7 @@ void fn_06_8eea(REC_SAVE_seg06b *p)
     p->f_018 = v >> 8;
     p->f_019 = v;
     p->f_01a = VIEW(char, g_939e, 2);
-    t = fn_10_804c(0);
+    t = get_date(0);
     p->f_01b = HIBYTE(LOWORD(t));
     p->f_01c = LOBYTE(LOWORD(t));
     p->f_01d = LOBYTE(HIWORD(t));
@@ -732,7 +732,7 @@ void fn_06_8eea(REC_SAVE_seg06b *p)
         p->f_15e = 103;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++)
-            p->f_036[i][j] = g_3824[i][j];
+            p->f_036[i][j] = team_relations[i][j];
         for (j = 0; j < 3; j++) {
             p->f_0b6[i][j] = g_4eec[i][j];
             p->f_0e6[i][j] = g_4fd0[i][j];
@@ -752,7 +752,7 @@ void fn_06_8eea(REC_SAVE_seg06b *p)
 
 /* Saves the game (mode 0: .sav, 1: .ded, 2: .don) [inferred]. */
 /* 6:885c */
-int16_t fn_06_885c(int16_t ask, int16_t mode)
+int16_t save_game(int16_t ask, int16_t mode)
 {
     int16_t i;
     HFILE hf;
@@ -828,7 +828,7 @@ int16_t fn_06_885c(int16_t ask, int16_t mode)
         _lclose(hf);
         return 0;
     }
-    fn_06_8eea(p);
+    fill_save_header(p);
     if (!h || !g_94ae || !g_95a4) {
         _lclose(hf);
         return 0;
@@ -953,7 +953,7 @@ int16_t fn_06_73f6(void)
 /* Updates the fireworks rockets and their sparks; returns 1 when none
  * is active [inferred]. */
 /* 6:7c14 */
-int16_t fn_06_7c14(void)
+int16_t update_rockets(void)
 {
     int16_t i;
     int16_t j;
@@ -968,109 +968,109 @@ int16_t fn_06_7c14(void)
         return 1;
     done = 1;
     for (i = 0; i < g_94ce; i++) {
-        if (g_6b08[i].f_002) {
+        if (rockets[i].f_002) {
             done = 0;
-            if (g_6b08[i].f_007 >= 1)
-                PatBlt(main_dc, g_6b08[i].f_023, g_6b08[i].f_025, 4, 4, BLACKNESS);
-            if (g_6b08[i].f_005 > 0) {
-                x = g_6b08[i].f_013 >> 8;
-                y = g_6b08[i].f_017 >> 8;
+            if (rockets[i].f_007 >= 1)
+                PatBlt(main_dc, rockets[i].f_023, rockets[i].f_025, 4, 4, BLACKNESS);
+            if (rockets[i].f_005 > 0) {
+                x = rockets[i].f_013 >> 8;
+                y = rockets[i].f_017 >> 8;
                 if (y)
                     PatBlt(main_dc, x, y, 4, 4, WHITENESS);
-                if (g_6b08[i].f_001 >= 0 && !g_9330
+                if (rockets[i].f_001 >= 0 && !g_9330
                     && (y < HI16(view_size) / 4 || x < 0 || x > LO16(view_size)))
-                    g_6b08[i].f_005 = 0;
-                if (y > (int16_t)(HI16(view_size) * 3) / 4 && g_6b08[i].f_01f > 0)
-                    g_6b08[i].f_005 = 0;
-                g_6b08[i].f_023 = x;
-                g_6b08[i].f_025 = y;
+                    rockets[i].f_005 = 0;
+                if (y > (int16_t)(HI16(view_size) * 3) / 4 && rockets[i].f_01f > 0)
+                    rockets[i].f_005 = 0;
+                rockets[i].f_023 = x;
+                rockets[i].f_025 = y;
                 if (g_9330) {
                     if (subgame_active) {
-                        g_6b08[i].f_013 = (int32_t)object_records[18]->screen_pos.x << 8;
-                        g_6b08[i].f_017 = (int32_t)object_records[18]->screen_pos.y << 8;
-                        g_6b08[i].f_01b = (int32_t)(object_records[18]->vx >> g_9150) << 2;
-                        g_6b08[i].f_01b = (int32_t)(object_records[18]->vy >> g_9150) << 2;  /* sic */
+                        rockets[i].f_013 = (int32_t)object_records[18]->screen_pos.x << 8;
+                        rockets[i].f_017 = (int32_t)object_records[18]->screen_pos.y << 8;
+                        rockets[i].f_01b = (int32_t)(object_records[18]->vx >> view_shift) << 2;
+                        rockets[i].f_01b = (int32_t)(object_records[18]->vy >> view_shift) << 2;  /* sic */
                         if (!object_records[18]->on_screen)
-                            g_6b08[i].f_005 = 0;
+                            rockets[i].f_005 = 0;
                     } else {
-                        g_6b08[i].f_013 = (int32_t)object_records[6][(int)g_6b08[i].f_001].screen_pos.x << 8;
-                        g_6b08[i].f_017 = (int32_t)object_records[6][(int)g_6b08[i].f_001].screen_pos.y << 8;
-                        g_6b08[i].f_01b = (int32_t)(object_records[6][(int)g_6b08[i].f_001].vx >> g_9150) << 2;
-                        g_6b08[i].f_01b = (int32_t)(object_records[6][(int)g_6b08[i].f_001].vy >> g_9150) << 2;  /* sic */
-                        if (object_records[6][(int)g_6b08[i].f_001].f_18)
-                            g_6b08[i].f_005 = 0;
+                        rockets[i].f_013 = (int32_t)object_records[6][(int)rockets[i].f_001].screen_pos.x << 8;
+                        rockets[i].f_017 = (int32_t)object_records[6][(int)rockets[i].f_001].screen_pos.y << 8;
+                        rockets[i].f_01b = (int32_t)(object_records[6][(int)rockets[i].f_001].vx >> view_shift) << 2;
+                        rockets[i].f_01b = (int32_t)(object_records[6][(int)rockets[i].f_001].vy >> view_shift) << 2;  /* sic */
+                        if (object_records[6][(int)rockets[i].f_001].f_18)
+                            rockets[i].f_005 = 0;
                     }
                 } else {
-                    g_6b08[i].f_013 += g_6b08[i].f_01b;
-                    g_6b08[i].f_017 += g_6b08[i].f_01f;
-                    g_6b08[i].f_01b += msc_lshr(g_6b08[i].f_01b, g_6b08[i].f_00b)
-                                   - msc_lshr(g_6b08[i].f_01b, g_6b08[i].f_00d);
-                    g_6b08[i].f_01f += msc_lshr(g_6b08[i].f_01f, g_6b08[i].f_00b)
-                                   - msc_lshr(g_6b08[i].f_01f, g_6b08[i].f_00d) + g_6b08[i].f_00f;
+                    rockets[i].f_013 += rockets[i].f_01b;
+                    rockets[i].f_017 += rockets[i].f_01f;
+                    rockets[i].f_01b += msc_lshr(rockets[i].f_01b, rockets[i].f_00b)
+                                   - msc_lshr(rockets[i].f_01b, rockets[i].f_00d);
+                    rockets[i].f_01f += msc_lshr(rockets[i].f_01f, rockets[i].f_00b)
+                                   - msc_lshr(rockets[i].f_01f, rockets[i].f_00d) + rockets[i].f_00f;
                 }
             }
-            if (g_6b08[i].f_005 <= 0) {
-                if (!g_6b08[i].f_000) {
-                    g_6b08[i].f_000 = 1;
-                    if (g_6b08[i].f_001 <= 0 || rand() % 100 > 90 || g_9330) {
+            if (rockets[i].f_005 <= 0) {
+                if (!rockets[i].f_000) {
+                    rockets[i].f_000 = 1;
+                    if (rockets[i].f_001 <= 0 || rand() % 100 > 90 || g_9330) {
                         if (!subgame_active)
-                            fn_06_78ea(rand() % 2 * 10, (int16_t)(g_6b08[i].f_013 >> 8), (int16_t)(g_6b08[i].f_017 >> 8),
-                                       (int16_t)(g_6b08[i].f_01b >> 8), (int16_t)(g_6b08[i].f_01f >> 8),
+                            fn_06_78ea(rand() % 2 * 10, (int16_t)(rockets[i].f_013 >> 8), (int16_t)(rockets[i].f_017 >> 8),
+                                       (int16_t)(rockets[i].f_01b >> 8), (int16_t)(rockets[i].f_01f >> 8),
                                        rand() % 1000 + 4000, 4, 50 - rand() % 10);
                     } else {
-                        fn_06_84fc(g_6b08[i].f_002, (int16_t)(g_6b08[i].f_013 >> 8), (int16_t)(g_6b08[i].f_017 >> 8),
-                                   rand() % 1600 + (int16_t)g_6b08[i].f_01b - 800,
-                                   rand() % 1600 + (int16_t)g_6b08[i].f_01f - 800,
-                                   g_6b08[i].f_00b, g_6b08[i].f_00d, g_6b08[i].f_00f,
-                                   rand() % 10 + g_6b08[i].f_007 / 2, g_6b08[i].f_001 - 1);
+                        launch_rocket(rockets[i].f_002, (int16_t)(rockets[i].f_013 >> 8), (int16_t)(rockets[i].f_017 >> 8),
+                                   rand() % 1600 + (int16_t)rockets[i].f_01b - 800,
+                                   rand() % 1600 + (int16_t)rockets[i].f_01f - 800,
+                                   rockets[i].f_00b, rockets[i].f_00d, rockets[i].f_00f,
+                                   rand() % 10 + rockets[i].f_007 / 2, rockets[i].f_001 - 1);
                         if (rand() % 20 < 9)
-                            fn_06_84fc(g_6b08[i].f_002, (int16_t)(g_6b08[i].f_013 >> 8), (int16_t)(g_6b08[i].f_017 >> 8),
-                                       rand() % 1600 + (int16_t)g_6b08[i].f_01b - 800,
-                                       rand() % 1600 + (int16_t)g_6b08[i].f_01f - 800,
-                                       g_6b08[i].f_00b, g_6b08[i].f_00d, g_6b08[i].f_00f,
-                                       rand() % 10 + g_6b08[i].f_007 / 2, g_6b08[i].f_001 - 1);
-                        fn_06_78ea(rand() % 2 * 10, (int16_t)(g_6b08[i].f_013 >> 8), (int16_t)(g_6b08[i].f_017 >> 8),
-                                   (int16_t)(g_6b08[i].f_01b >> 8), (int16_t)(g_6b08[i].f_01f >> 8), 800, 4,
+                            launch_rocket(rockets[i].f_002, (int16_t)(rockets[i].f_013 >> 8), (int16_t)(rockets[i].f_017 >> 8),
+                                       rand() % 1600 + (int16_t)rockets[i].f_01b - 800,
+                                       rand() % 1600 + (int16_t)rockets[i].f_01f - 800,
+                                       rockets[i].f_00b, rockets[i].f_00d, rockets[i].f_00f,
+                                       rand() % 10 + rockets[i].f_007 / 2, rockets[i].f_001 - 1);
+                        fn_06_78ea(rand() % 2 * 10, (int16_t)(rockets[i].f_013 >> 8), (int16_t)(rockets[i].f_017 >> 8),
+                                   (int16_t)(rockets[i].f_01b >> 8), (int16_t)(rockets[i].f_01f >> 8), 800, 4,
                                    50 - rand() % 10);
                     }
                 }
-                if (g_6b08[i].f_005 < (int16_t)(-g_94d2)) {
-                    g_6b08[i].f_002 = 0;
+                if (rockets[i].f_005 < (int16_t)(-g_94d2)) {
+                    rockets[i].f_002 = 0;
                     continue;
                 }
             }
             for (j = 0; j < g_94d4; j++) {
-                if (g_6b08[i].f_007 < j)
+                if (rockets[i].f_007 < j)
                     continue;
-                if (g_6b08[i].f_02b[j] >= g_94d2) {
-                    if (!g_6b08[i].f_000)
+                if (rockets[i].f_02b[j] >= g_94d2) {
+                    if (!rockets[i].f_000)
                         fn_06_8684(i, j);
                 } else {
-                    if (g_6b08[i].f_02b[j] >= 4)
-                        PatBlt(main_dc, g_6b08[i].f_139[g_6b08[i].f_029 + j],
-                               g_6b08[i].f_1b1[g_6b08[i].f_029 + j], 2, 2, BLACKNESS);
-                    if (g_6b08[i].f_02b[j] < (int16_t)(g_94d2 - 4)) {
-                        px = g_6b08[i].f_049[j] >> 8;
-                        py = g_6b08[i].f_085[j] >> 8;
+                    if (rockets[i].f_02b[j] >= 4)
+                        PatBlt(main_dc, rockets[i].f_139[rockets[i].f_029 + j],
+                               rockets[i].f_1b1[rockets[i].f_029 + j], 2, 2, BLACKNESS);
+                    if (rockets[i].f_02b[j] < (int16_t)(g_94d2 - 4)) {
+                        px = rockets[i].f_049[j] >> 8;
+                        py = rockets[i].f_085[j] >> 8;
                         if (py) {
                             old = SelectObject(main_dc,
-                                               g_3b38[g_6b08[i].f_002 + g_6b08[i].f_02b[j]]);
+                                               g_3b38[rockets[i].f_002 + rockets[i].f_02b[j]]);
                             PatBlt(main_dc, px, py, 2, 2, PATCOPY);
                             SelectObject(main_dc, old);
                         }
-                        g_6b08[i].f_139[g_6b08[i].f_029 + j] = px;
-                        g_6b08[i].f_1b1[g_6b08[i].f_029 + j] = py;
-                        g_6b08[i].f_049[j] += g_6b08[i].f_0c1[j];
-                        g_6b08[i].f_085[j] += g_6b08[i].f_0fd[j];
+                        rockets[i].f_139[rockets[i].f_029 + j] = px;
+                        rockets[i].f_1b1[rockets[i].f_029 + j] = py;
+                        rockets[i].f_049[j] += rockets[i].f_0c1[j];
+                        rockets[i].f_085[j] += rockets[i].f_0fd[j];
                     }
-                    g_6b08[i].f_02b[j]++;
+                    rockets[i].f_02b[j]++;
                 }
             }
-            g_6b08[i].f_029 += g_94d4;
-            if (g_6b08[i].f_029 > (int16_t)(g_94d4 * 3))
-                g_6b08[i].f_029 = 0;
-            g_6b08[i].f_007++;
-            g_6b08[i].f_005--;
+            rockets[i].f_029 += g_94d4;
+            if (rockets[i].f_029 > (int16_t)(g_94d4 * 3))
+                rockets[i].f_029 = 0;
+            rockets[i].f_007++;
+            rockets[i].f_005--;
         }
     }
     return done;
@@ -1135,7 +1135,7 @@ void fn_06_62b6(void)
 /* Fireworks: launches new rockets until fireworks_end_ms, then shows the
  * champions table [inferred]. */
 /* 6:5f7a */
-void fn_06_5f7a(int16_t first)
+void fireworks_step(int16_t first)
 {
     int16_t a;
     int16_t v;
@@ -1149,9 +1149,9 @@ void fn_06_5f7a(int16_t first)
     if (now_ms < fireworks_end_ms) {
         if (first) {
             v = rand() % 200 + 100;
-            fn_06_84fc((rand() % 2 + 1) * 10, LO16(view_size) / 2 - 200, HI16(view_size), v, -2500,
+            launch_rocket((rand() % 2 + 1) * 10, LO16(view_size) / 2 - 200, HI16(view_size), v, -2500,
                        32, 32, 25, 0x8c, -1);
-            fn_06_84fc((rand() % 2 + 1) * 10, LO16(view_size) / 2 + 200, HI16(view_size), v = -v, -2500,
+            launch_rocket((rand() % 2 + 1) * 10, LO16(view_size) / 2 + 200, HI16(view_size), v = -v, -2500,
                        32, 32, 25, 0xc3, -1);
             fireworks_next_launch_ms = now_ms + 1700;
         }
@@ -1159,14 +1159,14 @@ void fn_06_5f7a(int16_t first)
             ok = 0;
             switch (sw = rand() % 3) {
             case 0:
-                ok = fn_06_84fc((rand() % 2 + 1) * 10, rand() % 400 + LO16(view_size) / 2 - 200,
+                ok = launch_rocket((rand() % 2 + 1) * 10, rand() % 400 + LO16(view_size) / 2 - 200,
                                 HI16(view_size), 0, -2500, 32, 32, 25, rand() % 30 + 80, -1);
                 break;
             case 1:
-                ok = fn_06_84fc((rand() % 2 + 1) * 10, LO16(view_size) / 2, HI16(view_size), 300, -2500,
+                ok = launch_rocket((rand() % 2 + 1) * 10, LO16(view_size) / 2, HI16(view_size), 300, -2500,
                                 32, 32, 25, rand() % 25 + 40, rand() % 3);
                 if (ok)
-                    ok = fn_06_84fc((rand() % 2 + 1) * 10, LO16(view_size) / 2, HI16(view_size), 300, -2500,
+                    ok = launch_rocket((rand() % 2 + 1) * 10, LO16(view_size) / 2, HI16(view_size), 300, -2500,
                                     32, 32, 25, rand() % 25 + 40, rand() % 3);
                 break;
             case 2:
@@ -1174,7 +1174,7 @@ void fn_06_5f7a(int16_t first)
                 v = rand() % LO16(view_size) + LO16(view_size);
                 if (a)
                     v = -v;
-                ok = fn_06_84fc((rand() % 2 + 1) * 10, a * LO16(view_size), HI16(view_size), v, -2500,
+                ok = launch_rocket((rand() % 2 + 1) * 10, a * LO16(view_size), HI16(view_size), v, -2500,
                                 32, 32, 25, rand() % 58 + 30, 2);
                 break;
             }
@@ -1187,7 +1187,7 @@ void fn_06_5f7a(int16_t first)
         }
     }
     r1 = fn_06_73f6();
-    r2 = fn_06_7c14();
+    r2 = update_rockets();
     if (fireworks_end_ms < now_ms && r2 && r1 && !g_1c3c) {
         g_1c3c = g_94c4 = 1;
         fn_06_62b6();
@@ -1196,7 +1196,7 @@ void fn_06_5f7a(int16_t first)
 
 /* Starts the champions/fireworks screen (state 5) [inferred]. */
 /* 6:5d58 */
-void fn_06_5d58(void)
+void start_champions_screen(void)
 {
     DWORD t;
     POINT p;
@@ -1207,29 +1207,29 @@ void fn_06_5d58(void)
         g_94cc = 0;
         play_sound(0x6e);
     }
-    fn_10_7d58(LO16(view_size) / 2, HI16(view_size) / 2);
-    fn_13_65f2(1);
+    sound_follow_point(LO16(view_size) / 2, HI16(view_size) / 2);
+    child_windows_cmd(1);
     destroy_panel_windows();
     g_1e7c = now_ms + 30000;
     game_state = 5;
     PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
     g_94d8 = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, 0x1ccL);
     g_6b04 = (REC_2E *)GlobalLock(g_94d8);
-    fn_06_6576();
+    build_champions_list();
     if (!g_94cc && (game_score < 200000L || g_93a2 > 3))
-        fn_10_7480(5, 1);
+        play_music(5, 1);
     else
-        fn_10_7480(0xb, 1);
+        play_music(0xb, 1);
     if (!g_94cc)
-        fn_06_885c(1, 1);
+        save_game(1, 1);
     if (g_94cc) {
         fireworks_end_ms = now_ms + 11000;
         fn_06_72d8(5, 5);
         p.y = 0;
         p.x = rand() % LO16(view_size) + LO16(view_size);
-        fn_06_84fc((rand() % 2 + 1) * 10, p.y * LO16(view_size), HI16(view_size) + 100, p.x, -2500,
+        launch_rocket((rand() % 2 + 1) * 10, p.y * LO16(view_size), HI16(view_size) + 100, p.x, -2500,
                    32, 32, 25, 0x26, 0);
-        fn_06_84fc((rand() % 2 + 1) * 10, LO16(view_size), HI16(view_size) + 100, -p.x, -2500,
+        launch_rocket((rand() % 2 + 1) * 10, LO16(view_size), HI16(view_size) + 100, -p.x, -2500,
                    32, 32, 25, 0x15, 0);
     } else {
         if (g_93a2 > 10)
@@ -1244,7 +1244,7 @@ void fn_06_5d58(void)
         fn_06_72d8(3, 5);
     }
     g_94c4 = 0;
-    fn_06_5f7a(1);
+    fireworks_step(1);
     g_1e7c = now_ms + 34000;
 }
 
@@ -1266,10 +1266,10 @@ void fn_06_78ea(int16_t kind, int16_t x, int16_t y, int16_t vx, int16_t vy, int1
         play_sound_at(8, x, y, 4);
     else
         play_sound_at(0x45, x, y, 4);
-    if (g_9330 && !subgame_active && g_92e8 && !g_913a && !object_records[14][main_ship].f_54) {
+    if (g_9330 && !subgame_active && in_demons_gate && !g_913a && !object_records[14][main_ship].f_54) {
         g_88c8.x = x;
         g_88c8.y = y;
-        g_88c8 = fn_08_2bbe(g_88c8);
+        g_88c8 = screen_to_world(g_88c8);
         fn_18_0b1e();
         g_9664 = g_9666 = 0;
         g_913a = 1;
@@ -1331,7 +1331,7 @@ void fn_06_99b6(void)
             if (smarts[i].pilot == -1)
                 continue;
             for (j = 0; j <= last_smart; j++)
-                ((REC_7C *)pilots)[smarts[i].pilot].f_3c[smarts[j].pilot] = smarts[i].f_062[j] / 10;
+                ((REC_7C *)pilots)[smarts[i].pilot].relations[smarts[j].pilot] = smarts[i].relations[j] / 10;
             for (j = 0; j < 4; j++)
                 ((REC_7C *)pilots)[smarts[i].pilot].system_pct[j] = smarts[i].system_pct[j];
             if (!smarts[i].flag)
@@ -1375,32 +1375,32 @@ void fn_06_99b6(void)
                         }
             }
         }
-        g_931c = smarts[main_ship].pilot;
+        player_pilot = smarts[main_ship].pilot;
         ((REC_297C *)g_69f4)[g_94a2].f_0a3 = 0;
         ((REC_297C *)g_69f4)[g_94a2].f_0a0 = 0;
         ((REC_297C *)g_69f4)[g_94a2].f_0a1 = 0;
-        for (i = 0; i < g_9406[9]; i++)
+        for (i = 0; i < object_live_counts[9]; i++)
             if (!object_records[9][i].f_18)
                 ((REC_297C *)g_69f4)[g_94a2].f_0a3++;
-        for (i = 0; i < g_9406[3]; i++) {
+        for (i = 0; i < object_live_counts[3]; i++) {
             if (object_records[3][i].mass == 350 && !object_records[3][i].f_18)
                 ((REC_297C *)g_69f4)[g_94a2].f_0a0++;
             if (object_records[3][i].mass == 1400 && !object_records[3][i].f_18)
                 ((REC_297C *)g_69f4)[g_94a2].f_0a1++;
         }
-        for (i = 0; i < g_9406[8]; i++) {
+        for (i = 0; i < object_live_counts[8]; i++) {
             ((REC_297C *)g_69f4)[g_94a2].f_0ae[i] = object_records[8][i].damage;
             if (g_3d50[i].f_0a == -3)
                 ((REC_297C *)g_69f4)[g_94a2].f_0ae[i] = -((REC_297C *)g_69f4)[g_94a2].f_0ae[i];
             ((REC_297C *)g_69f4)[g_94a2].f_0fe[i] = g_3d50[i].f_2e;
         }
     }
-    fn_06_885c(1, 0);
+    save_game(1, 0);
 }
 
 /* Loads the saved game [inferred]. */
 /* 6:930a */
-int16_t fn_06_930a(void)
+int16_t load_game(void)
 {
     int16_t i;
     int16_t j;
@@ -1420,8 +1420,8 @@ int16_t fn_06_930a(void)
         message_box_ids(main_window, 0x915, -1);
         return 0;
     }
-    g_939a = fn_10_804c(1);
-    g_939e = fn_10_804c(0);
+    g_939a = get_date(1);
+    g_939e = get_date(0);
     lstrcpy(path, local_dir);
     lstrcat(path, games_dir);
     if (flow_interactive) {
@@ -1490,7 +1490,7 @@ int16_t fn_06_930a(void)
     g_94a2 = p->f_02a;
     if (!((REC_297C *)g_69f4)[g_94a2].f_0ad)
         ((REC_297C *)g_69f4)[g_94a2].f_0ad = 1;
-    g_931c = p->f_02c;
+    player_pilot = p->f_02c;
     g_9432 = p->f_02e;
     g_964a = p->f_030;
     g_94a4 = p->f_032;
@@ -1518,7 +1518,7 @@ int16_t fn_06_930a(void)
     lstrcpy(player_name, p->f_004);
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++)
-            g_3824[i][j] = p->f_036[i][j];
+            team_relations[i][j] = p->f_036[i][j];
         for (j = 0; j < 3; j++) {
             g_4eec[i][j] = p->f_0b6[i][j];
             g_4fd0[i][j] = p->f_0e6[i][j];
@@ -1534,14 +1534,14 @@ int16_t fn_06_930a(void)
     for (i = 2; i < 6; i++)
         g_a193[i - 2] = p->f_190[i];
     g_1318 = p->f_173;
-    fn_14_3eda();
+    load_master_shp();
     for (i = 0; i < g_931a; i++) {
         if (((REC_7C *)pilots)[i].team == 7)
             ((REC_7C *)pilots)[i].team = 0;
-        if (((REC_7C *)pilots)[i].ship >= g_95aa || (!i && !fn_14_455c(((REC_7C *)pilots)[i].ship)))
+        if (((REC_7C *)pilots)[i].ship >= shp_count || (!i && !fn_14_455c(((REC_7C *)pilots)[i].ship)))
             ((REC_7C *)pilots)[i].ship = 1;
     }
-    fn_14_4074();
+    free_master_files();
     g_104c[0].b = g_104c[0].a = g_951c = 0;
     g_92e4 = 1;
     if (p->f_15e < 100) {

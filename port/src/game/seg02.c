@@ -20,7 +20,7 @@ int16_t WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmd, int16_t show)
 
     lstrcpy(app_name, "Inner Space");
     lstrcpy(command_line, cmd);
-    fn_11_3fd4(command_line, 1);
+    change_case(command_line, 1);
     SetCursorPos(GetSystemMetrics(SM_CXSCREEN) / 2, GetSystemMetrics(SM_CYSCREEN));
     GetCursorPos((POINT *)&g_1d48);
     if (!init_instance(hInst, hPrev, s)) {
@@ -234,7 +234,7 @@ void update_main_menu(void)
         m = GetSubMenu(main_menu, base + 3);
         EnableMenuItem(m, 1, fl);
         EnableMenuItem(m, 2, fl);
-        for (i = cnt = 0; i < g_9406[2]; i++)
+        for (i = cnt = 0; i < object_live_counts[2]; i++)
             if (g_52ec[i].f_18.a == 14 && g_52ec[i].f_18.b == main_ship) {
                 cnt++;
                 break;
@@ -321,7 +321,7 @@ void open_help_window(void)
         x = x > 760 ? 760 : x;
         g_1dc8 = x + help_left;
         g_1dca = GetSystemMetrics(SM_CYCAPTION) + help_top + 345;
-        fn_10_7480(-2, 0);
+        play_music(-2, 0);
         LoadString(lang_module, 0x886, buf, 80);
         CreateWindow("IS_HELP", buf, WS_VISIBLE | WS_CAPTION | WS_SYSMENU,
                      help_left, help_top, x, GetSystemMetrics(SM_CYCAPTION) + 345,
@@ -379,12 +379,12 @@ void fn_02_0ca4(void)
     }
     if (play_mode)
         b += 20;
-    if (g_0012) {
-        DeleteObject(g_0012);
-        g_0012 = 0;
+    if (view_clip_rgn) {
+        DeleteObject(view_clip_rgn);
+        view_clip_rgn = 0;
     }
     SetRect((RECT *)&g_1d30, l, t, LO16(view_size) - l, HI16(view_size) - b);
-    g_0012 = CreateRectRgn(g_1d30.left, g_1d30.top, g_1d30.right, g_1d30.bottom);
+    view_clip_rgn = CreateRectRgn(g_1d30.left, g_1d30.top, g_1d30.right, g_1d30.bottom);
 }
 
 /* Re-measures the main window after a resize [inferred], clears the
@@ -402,7 +402,7 @@ void fn_02_0ba4(void)
     HI16(view_size) = client_height - 0x55;
     PatBlt(main_dc, object_records[14][main_ship].screen_pos.x - 20, object_records[14][main_ship].screen_pos.y - 20,
            object_records[14][main_ship].size + 40, object_records[14][main_ship].size + 40, BLACKNESS);
-    fn_07_11cc();
+    center_main_ship();
     fn_07_1208();
     g_8e58 = 0;
     g_8e5a = client_height - 0x55;
@@ -442,9 +442,9 @@ void main_on_timer(void)
         task = GetWindowTask(main_window);
         if (GetWindowTask(act) != task) {
             if (g_8e5c)
-                fn_10_8686();
+                sound_focus_lost();
         } else if (!g_8e5c && !IsIconic(main_window))
-            fn_10_86a8();
+            sound_focus_back();
         if (act != (uint16_t)main_window && act != graphics_wait_dialog && act != nav_window) {
             if (game_active)
                 pause_game();
@@ -825,7 +825,7 @@ LONG main_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         main_dc = GetDC(main_window);
         create_game_palette();
         old = SelectPalette(main_dc, game_palette, 0);
-        fn_10_6e76(0x20008L);
+        select_palette_sets(0x20008L);
         SelectPalette(main_dc, old, 0);
         ReleaseDC(main_window, main_dc);
         PostMessage(main_window, 0x9d0, main_dc = 0, 0L);   /* g_13dc is an HDC */
@@ -835,7 +835,7 @@ LONG main_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         fn_06_1b3c();
         break;
     case 0xa04:
-        fn_10_7480(wParam, 0);
+        play_music(wParam, 0);
         break;
     case 0x9f0:
     case 0x9fa:

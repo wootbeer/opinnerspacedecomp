@@ -239,7 +239,7 @@ int16_t fn_09_094c(void)
     int16_t i;
     int16_t found;
 
-    for (i = 0; i < g_9406[0]; i++) {
+    for (i = 0; i < object_live_counts[0]; i++) {
         found = 1;
         if (object_records[0][i].f_18 == 0)
             found = 0;

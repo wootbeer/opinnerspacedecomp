@@ -228,7 +228,7 @@ void fn_06_0a6c(void)
     g_9006 = max(g_9006, 7);
     read_game_settings();
     display_size = GetPrivateProfileInt(app_name, "Size", 1, ini_name);
-    g_9150 = 4 - display_size;
+    view_shift = 4 - display_size;
     g_9152 = g_9154;
     int_to_str(g_8ffc, buf);
     WritePrivateProfileString(app_name, "Calibrate", buf, ini_name);
@@ -347,21 +347,21 @@ void long_to_str(int32_t v, char *buf)
         lstrcpy(buf, "-");
         v = -v;
     }
-    fn_06_10ce(v, buf);
+    append_digits(v, buf);
 }
 
 /* 6:0ef8 */
 void ulong_to_str(uint32_t v, char *buf)
 {
     buf[0] = 0;
-    fn_06_10ce(v, buf);
+    append_digits(v, buf);
 }
 
 /* 6:10aa */
 void fn_06_10aa(uint16_t v, char *buf)
 {
     buf[0] = 0;
-    fn_06_10ce(v, buf);
+    append_digits(v, buf);
 }
 
 /* 6:0f1a */
@@ -372,13 +372,13 @@ void int_to_str(int16_t v, char *buf)
         lstrcpy(buf, "-");
         v = -v;
     }
-    fn_06_10ce(v, buf);
+    append_digits(v, buf);
 }
 
 /* Formats v / div as "int.frac", the fraction cut to width digits [inferred]. */
 /* Long version of fn_06_1010 [inferred]. */
 /* 6:0f54 */
-void fn_06_0f54(int32_t v, int16_t div, int16_t width, char *buf)
+void long_fixed_to_str(int32_t v, int16_t div, int16_t width, char *buf)
 {
     char tmp[16];
     int32_t r;
@@ -389,18 +389,18 @@ void fn_06_0f54(int32_t v, int16_t div, int16_t width, char *buf)
         v = -v;
     }
     tmp[0] = 0;
-    fn_06_10ce(v / div, tmp);
+    append_digits(v / div, tmp);
     lstrcat(buf, tmp);
     lstrcat(buf, ".");
     tmp[0] = 0;
     r = v % div;
-    fn_06_10ce(r, tmp);
+    append_digits(r, tmp);
     tmp[width] = 0;
     lstrcat(buf, tmp);
 }
 
 /* 6:1010 */
-void fn_06_1010(int16_t v, int16_t div, int16_t width, char *buf)
+void fixed_to_str(int16_t v, int16_t div, int16_t width, char *buf)
 {
     char tmp[16];
     int16_t r;
@@ -411,12 +411,12 @@ void fn_06_1010(int16_t v, int16_t div, int16_t width, char *buf)
         v = -v;
     }
     tmp[0] = 0;
-    fn_06_10ce(v / div, tmp);
+    append_digits(v / div, tmp);
     lstrcat(buf, tmp);
     lstrcat(buf, ".");
     tmp[0] = 0;
     r = v % div;
-    fn_06_10ce(r, tmp);
+    append_digits(r, tmp);
     tmp[width] = 0;
     lstrcat(buf, tmp);
 }
@@ -424,7 +424,7 @@ void fn_06_1010(int16_t v, int16_t div, int16_t width, char *buf)
 /* Appends the decimal digits of v to buf (after a "-" already there).
  * Quirk: exactly 1000000000 counts as 9 digits. [inferred] */
 /* 6:10ce */
-void fn_06_10ce(uint32_t v, char *buf)
+void append_digits(uint32_t v, char *buf)
 {
     int16_t i;
     int16_t pos;

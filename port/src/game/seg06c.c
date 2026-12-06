@@ -244,7 +244,7 @@ void fn_06_190c(void)
     main_dc = GetDC(main_window);
     create_game_palette();
     old = SelectPalette(main_dc, game_palette, 0);
-    fn_10_6e76(MAKELONG(-1000, 2));
+    select_palette_sets(MAKELONG(-1000, 2));
     SelectPalette(main_dc, old, 0);
     ReleaseDC(main_window, main_dc);
     main_dc = 0;
@@ -266,9 +266,9 @@ void shut_down(void)
         fn_06_2ebc();
         fn_02_1d58();
         fn_10_022e(1);
-        if (g_0012) {
-            DeleteObject(g_0012);
-            g_0012 = 0;
+        if (view_clip_rgn) {
+            DeleteObject(view_clip_rgn);
+            view_clip_rgn = 0;
         }
         if (main_window)
             SetMenu(main_window, 0);

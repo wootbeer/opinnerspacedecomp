@@ -214,6 +214,19 @@ Left as addresses because the code alone doesn't prove them:
 - DS:9324: an object type, 14 normally and 0x14 in the Inner Demon.
 - DS:8f70: INI QuickIntro, but also set elsewhere.
 - DS:90f8: set by the DEMO / PLAY command line.
+- Ship (smarts) fields +052, +054/+056: probably the ship's current order
+  and its object: the message code (3:06ec) says "I'm Coming To Help
+  You!" for 1, "I'm Attacking %D" for 2 and 3, "I'm Going to Destroy %D"
+  for 4, "I'm Defending %D" for 5, but the AI also sets 20-23 and 62.
+  Watch what a teammate does after "Please Attack" / "Please Defend".
+- Weapon definitions (DS:2f4c) +0c and +12: +0c 1 fires forward, 2
+  drops behind the ship (mines?); +12 2 locks on the ship's target, 5
+  homes on the nearest object. Fire each weapon and compare.
+- DS:9e90 and DS:9e60 (race): the best lap and the race start / final
+  time, as the race display prints them ("BEST LAP:", "RACE TIME:").
+- Object field +48 (DS:1df8 records): the number of debris pieces an
+  explosion makes (scaled by Detail); shots take it from their weapon.
+- 3:0000: whether an object can be targeted (used when picking targets).
 
 ## Done
 - Esc on the right-button menu in a wave no longer asks to leave the wave

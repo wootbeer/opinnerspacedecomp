@@ -18,11 +18,11 @@ int16_t fn_02_1ac8(void)
     HI16(view_size) = client_height - g_0a70;
     g_8e58 = 0;
     g_8e5a = client_height - 0x55;
-    if (g_0012) {
-        DeleteObject(g_0012);
-        g_0012 = 0;
+    if (view_clip_rgn) {
+        DeleteObject(view_clip_rgn);
+        view_clip_rgn = 0;
     }
-    g_0012 = CreateRectRgn(0, 0, LO16(view_size), HI16(view_size));
+    view_clip_rgn = CreateRectRgn(0, 0, LO16(view_size), HI16(view_size));
     srand(GetCurrentTime());
     r = fn_10_0000();
     ReleaseDC(main_window, main_dc);
@@ -81,7 +81,7 @@ void game_frame(void)
     if (help_window)
         fn_17_60d8();
     else
-        fn_07_0000();
+        do_frame();
     if (game_state == 1) {
         debug_print("GameFrame 1 iMainSmart = ");
         int_to_str(main_ship, buf);
@@ -100,13 +100,13 @@ void fn_02_1d58(void)
 {
 
     main_dc = GetDC(main_window);
-    SelectClipRgn(main_dc, g_0012);
+    SelectClipRgn(main_dc, view_clip_rgn);
     fn_10_01fe();
     ReleaseDC(main_window, main_dc);
     main_dc = 0;
-    if (g_0012) {
-        DeleteObject(g_0012);
-        g_0012 = 0;
+    if (view_clip_rgn) {
+        DeleteObject(view_clip_rgn);
+        view_clip_rgn = 0;
     }
     if (g_13de) {
         g_13de = 0;

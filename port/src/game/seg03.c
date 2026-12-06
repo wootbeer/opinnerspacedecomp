@@ -9,7 +9,7 @@ int16_t fn_03_0000(int16_t type, int16_t n)
 
     if (type < 0 || n < 0 || type > g_9324)
         return 0;
-    if (g_92ec[type] <= n)
+    if (object_counts[type] <= n)
         return 0;
     if (type == 0xe && n != main_ship
         && (object_records[type][n].f_18 == 0 || smarts[n].f_147 != 0))
@@ -33,7 +33,7 @@ int16_t fn_03_0000(int16_t type, int16_t n)
 /* Sets the target (type, k) of object n; for the player's object also
  * builds the target description lines [inferred]. */
 /* 3:00f4 */
-void fn_03_00f4(int16_t n, int16_t type, int16_t k)
+void set_target(int16_t n, int16_t type, int16_t k)
 {
     char tmp[30];
     char buf[40];
@@ -60,18 +60,18 @@ void fn_03_00f4(int16_t n, int16_t type, int16_t k)
     lstrcpy(g_960a, "");
     lstrcpy(g_9628, "");
     if (type == 14) {
-        fn_03_1542(0, type, k, buf, 0);
-        if (g_92e8)
+        object_name(0, type, k, buf, 0);
+        if (in_demons_gate)
             LoadString(lang_module, 0x89f, g_960a, 40);
         else if (ship_classes[smarts[main_ship].cls].team
                  == ship_classes[smarts[k].cls].team)
             LoadString(lang_module, 0x142, g_960a, 40);
         else
             get_team_name(ship_classes[smarts[k].cls].team, g_960a);
-        fn_17_8e60(k, g_9628);
+        get_pilot_name(k, g_9628);
     } else if (type == 0) {
         lstrcpy(g_9628, g_57a8[k].f_0c);
-        fn_03_1542(0, type, k, buf, 0);
+        object_name(0, type, k, buf, 0);
         if (object_records[0][k].f_53 == 2) {
             LoadString(lang_module, 0x8a0, tmp, 40);
             lstrcat(buf, tmp);
@@ -81,9 +81,9 @@ void fn_03_00f4(int16_t n, int16_t type, int16_t k)
         }
     } else if (type == 1) {
         lstrcpy(g_9628, g_57a8[g_6038[k]].f_0c);
-        fn_03_1542(0, type, k, buf, 0);
+        object_name(0, type, k, buf, 0);
     } else if (type == 2) {
-        fn_03_1542(0, type, k, buf, 0);
+        object_name(0, type, k, buf, 0);
         LoadString(lang_module, 0x8a2, tmp, 40);
         lstrcat(buf, tmp);
         if (g_52ec[k].f_18.a == 0) {
@@ -94,13 +94,13 @@ void fn_03_00f4(int16_t n, int16_t type, int16_t k)
         } else
             lstrcpy(g_960a, ship_classes[smarts[g_52ec[k].f_18.b].cls].name);
     } else if (type == 7) {
-        fn_03_1542(0, type, k, buf, 0);
+        object_name(0, type, k, buf, 0);
         LoadString(lang_module, 0x8a3, buf, 40);
         LoadString(lang_module, 0x8a4, g_960a, 40);
     } else if (type == 9 || type == 11
                || (type == 8 && g_3d50[k].f_1c == 2 && g_3d50[k].f_0a > 0)
                || fn_13_371c(type, k))
-        fn_03_1542(0, type, k, buf, 0);
+        object_name(0, type, k, buf, 0);
     lstrcpy(g_8718, buf);
     if (info_window_210)
         PostMessage(info_window_210, WM_PAINT, 0, 0L);
@@ -114,7 +114,7 @@ void fn_03_062e(int16_t a, int16_t b, int16_t c, int16_t d)
         g_6e38[2].f_1a.b = c;
         g_6e38[2].f_1a.a = d;
     } else
-        fn_03_00f4(b, c, d);
+        set_target(b, c, d);
 }
 
 /* 3:065e */
@@ -187,8 +187,8 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
     }
     s54 = g_6e38[0].f_1a.b;
     s52 = g_6e38[0].f_1a.a;
-    if (g_0a76 != 3)
-        fn_07_119c(3);
+    if (info_mode != 3)
+        set_info_mode(3);
     if (info_window_210)
         fn_11_3e6e();
     if (type == -1) {
@@ -201,9 +201,9 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
     }
     if (type != 0xe && type != 7 && type != 2)
         return;
-    fn_03_1542(0, type, k, g_8740, 0);
+    object_name(0, type, k, g_8740, 0);
     t = k;
-    if (g_094e) {
+    if (race_mode) {
         if (type == 7)
             g_870c = now_ms + 2500;
         else
@@ -229,7 +229,7 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
         case 3:
             play_sound(0x6c);
             if (smarts[t].f_054 == 9) {
-                if (fn_13_2688(t, main_ship) > -50)
+                if (attitude_to(t, main_ship) > -50)
                     format_string(g_8db0, 0x57a, 2);
                 else
                     format_string(g_8db0, 0x57b, 2);
@@ -478,13 +478,13 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
         break;
     case 85:
         if (g_9602 == 0) {
-            fn_06_1010(g_9604, 100, 2, buf);
+            fixed_to_str(g_9604, 100, 2, buf);
             format_string(g_8db0, 0x23e, 2, (LPSTR)buf);
         } else
             format_string(g_8db0, 0x23f, 2, g_9602, 0x9e2);
         break;
     case 86:
-        fn_06_1010(g_9604, 100, 2, buf);
+        fixed_to_str(g_9604, 100, 2, buf);
         format_string(g_8db0, 0x2a8, 2, (LPSTR)buf);
         break;
     case 181:
@@ -632,11 +632,11 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
         break;
     case 79:
         play_sound(0x3b);
-        fn_03_3498(g_8d38, g_8768, g_87b8);
+        split_in_two_lines(g_8d38, g_8768, g_87b8);
         break;
     case 80:
         play_sound(0x3f);
-        fn_03_3498(g_8d38, g_8768, g_87b8);
+        split_in_two_lines(g_8d38, g_8768, g_87b8);
         break;
     case 89:
         play_sound(0x36);
@@ -830,7 +830,7 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
 /* Writes the name of object (type, n) into buf, with an article chosen
  * by mode; a != 0 adds the pilot name and upper-cases it [inferred]. */
 /* 3:1542 */
-void fn_03_1542(int16_t a, int16_t type, int16_t n, LPSTR buf, int16_t mode)
+void object_name(int16_t a, int16_t type, int16_t n, LPSTR buf, int16_t mode)
 {
     char num[40];
     char art[10];
@@ -901,7 +901,7 @@ void fn_03_1542(int16_t a, int16_t type, int16_t n, LPSTR buf, int16_t mode)
                 mode = 2;
         }
     } else if (type == 4) {
-        switch (g_9214) {
+        switch (meal) {
         case 0:
             LoadString(lang_module, 0x9b, buf, 40);
             break;
@@ -1030,11 +1030,11 @@ void fn_03_31d0(int16_t mode, LPSTR a, LPSTR b)
         lstrcpy(g_8db0, a);
         lstrcat(g_8db0, " ");
         lstrcat(g_8db0, b);
-        fn_03_3498(g_8db0, g_8768, g_87b8);
+        split_in_two_lines(g_8db0, g_8768, g_87b8);
         break;
     case 3:
-        fn_11_3fd4(a, 1);
-        fn_11_3fd4(b, 1);
+        change_case(a, 1);
+        change_case(b, 1);
         lstrcpy(g_8694, a);
         lstrcpy(g_86d0, b);
         break;
@@ -1065,7 +1065,7 @@ void fn_03_332e(int16_t a, int16_t b)
 }
 
 /* 3:3498 */
-void fn_03_3498(LPSTR s, LPSTR a, LPSTR b)
+void split_in_two_lines(LPSTR s, LPSTR a, LPSTR b)
 {
     int16_t half;
     int16_t i;
@@ -1100,7 +1100,7 @@ void fn_03_33b4(int16_t id)
         if (smarts[main_ship].f_054 == 9)
             LoadString(lang_module, 0x578, buf, 40);
         else
-            fn_03_1542(0, smarts[main_ship].f_054, smarts[main_ship].f_056, buf, 0);
+            object_name(0, smarts[main_ship].f_054, smarts[main_ship].f_056, buf, 0);
         g_05c0 = now_ms + 1200;
         format_string(g_8630, 0x57c, g_058c = 1, (LPSTR)buf);
         break;
@@ -1134,7 +1134,7 @@ void fn_03_1b8a(int16_t a, int16_t n)
     target = t = -1;
     kind = LO16(smarts[n].target);
     if (a && kind != 2) {
-        for (i = 0; i < g_9406[2]; i++) {
+        for (i = 0; i < object_live_counts[2]; i++) {
             if (g_52ec[i].f_18.a == 0xe && g_52ec[i].f_18.b == n
                 && object_records[2][i].f_18 == 0) {
                 kind = 2;
@@ -1153,7 +1153,7 @@ void fn_03_1b8a(int16_t a, int16_t n)
         for (; j <= last_smart; j++) {
             if (j == n)
                 continue;
-            score = fn_13_2688(j, n) + 0x3c;
+            score = attitude_to(j, n) + 0x3c;
             score += smarts[j].friend_attitude * 0x32;
             if (ship_classes[smarts[n].cls].team == ship_classes[smarts[j].cls].team)
                 score += 300;
@@ -1200,7 +1200,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
     tt = smarts[o].goal.a;
     tn = smarts[o].goal.b;
     if (tt != 0xe || tn != me || (o == main_ship && play_mode && flow_interactive))
-        fn_03_1542(1, tt, tn, name, 5);
+        object_name(1, tt, tn, name, 5);
     else
         LoadString(lang_module, 0x1c8, name, 40);
     if (o != main_ship || !flow_interactive || help_window)
@@ -1208,10 +1208,10 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
     else
         LoadString(lang_module, 0x43a, pre, 40);
     if (tt == 3)
-        fn_03_1542(1, tt, tn, name, 0);
+        object_name(1, tt, tn, name, 0);
     lstrcpy(line1, pre);
     id = -1;
-    if (o == g_952e && g_9e49 >= 0 && g_9e49 < 9) {
+    if (o == ambulance_ship && g_9e49 >= 0 && g_9e49 < 9) {
         if (g_9e49 >= 6 || (g_1e88 == 0 && object_records[7]->f_18 != 0)) {
             LoadString(lang_module, 0x46e, s1, 40);
             LoadString(lang_module, 0x46f, line2, 40);
@@ -1249,13 +1249,13 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                 LoadString(lang_module, 0x439, s1, 40);
             else {
                 if (g_8e08[o] < 0) {
-                    fn_11_4928(1, abs32(g_8e08[o]), line1);
+                    format_race_time(1, abs32(g_8e08[o]), line1);
                     lstrcat(s1, line1);
                     LoadString(lang_module, 0x43c, line1, 40);
                 } else {
                     LoadString(lang_module, 0x43d, line1, 40);
                     lstrcat(s1, line1);
-                    fn_11_4928(1, abs32(g_8e08[o]), line1);
+                    format_race_time(1, abs32(g_8e08[o]), line1);
                 }
                 lstrcat(s1, line1);
             }
@@ -1293,7 +1293,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                     }
                 } else {
                     if (smarts[o].goal.a == 0xe) {
-                        smarts[o].f_062[smarts[o].goal.b] /= 2;
+                        smarts[o].relations[smarts[o].goal.b] /= 2;
                         smarts[o].f_0c2[smarts[o].goal.b] = -1;
                     }
                     smarts[o].f_094 = 0;
@@ -1366,7 +1366,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                                     else
                                         id = 0x6af;
                                 } else if (LO16(g_8e00) > 0x78 && mood < -2
-                                           && g_1e68 > 900) {
+                                           && frame_count > 900) {
                                     id = 0x6b0;
                                 } else if (smarts[o].enemy_attitude < 2)
                                     id = 0x6b1;
@@ -1444,7 +1444,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                     format_string(line2, 0x1cb, 1, 0xe, smarts[o].f_058, name, 5); /* near name (sic) */
             } else if (smarts[o].f_052 == 1) {
                 if (smarts[o].f_056 != me)
-                    fn_03_1542(0, 0xe, smarts[o].f_056, name, 5);
+                    object_name(0, 0xe, smarts[o].f_056, name, 5);
                 else
                     LoadString(lang_module, 0x1c8, name, 40);
                 id = 0x28dc;
@@ -1565,7 +1565,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                         else
                             format_string(s1, 0x1fc, 1, 0xe, smarts[o].f_056, 5);
                         id = g_a163 + 0x44a;
-                    } else if (fn_13_2688(o, tn) > smarts[o].friend_attitude * 40 + 50)
+                    } else if (attitude_to(o, tn) > smarts[o].friend_attitude * 40 + 50)
                         id = 0x1f3;
                     else if (smarts[o].f_0c2[tn] > 0)
                         id = 0x28e3;
@@ -1620,7 +1620,7 @@ void fn_03_1d0a(int16_t me, int16_t o, int16_t mode)
                         id = 0x1dd;
                 }
             } else if (object_records[tt][tn].f_53 || (o == main_ship && play_mode < 2)) {
-                fn_03_1542(1, tt, tn, name, 2);
+                object_name(1, tt, tn, name, 2);
                 format_string(s1, 0x1de, 1, (LPSTR)name);
                 if (smarts[o].f_052 == 9 || smarts[o].f_052 == 0xc) {
                     if (smarts[o].f_058 == me)
@@ -1700,11 +1700,11 @@ void describe_defender_order_message(int16_t n, int16_t k, int16_t mode)
     t2 = g_52ec[k].f_18.a;
     n2 = g_52ec[k].f_18.b;
     if (t1 != 0xe || n1 != n)
-        fn_03_1542(0, t1, n1, name1, 5);
+        object_name(0, t1, n1, name1, 5);
     else
         LoadString(lang_module, 0x1c8, name1, 40);
     if (t2 != 0xe || n2 != n)
-        fn_03_1542(0, t2, n2, name2, 5);
+        object_name(0, t2, n2, name2, 5);
     else
         LoadString(lang_module, 0x1c8, name2, 40);
     switch (g_52ec[k].f_12) {
@@ -1722,7 +1722,7 @@ void describe_defender_order_message(int16_t n, int16_t k, int16_t mode)
         format_string(g_8d38, 0xbe1, 1, (LPSTR)name1, (LPSTR)name2);
         break;
     }
-    fn_03_3498(g_8d38, line1, line2);
+    split_in_two_lines(g_8d38, line1, line2);
     if (lstrlen(line1) > 40 || lstrlen(line2) > 40)
         g_9498++;
     fn_03_31d0(mode, line1, line2);
@@ -1762,12 +1762,12 @@ void fn_03_045a(int16_t mode)
     if (!fn_03_065e(ctype, cn, mode)) {
         best = 20000;
         for (type = 0; type <= 0xe; type++) {
-            for (n = 0; n < g_9406[type]; n++) {
+            for (n = 0; n < object_live_counts[type]; n++) {
                 if (ctype == type && cn >= n)
                     continue;
                 if (!fn_03_065e(type, n, mode))
                     continue;
-                d = fn_08_285a(&oa, &ob, object_records[0xe][main_ship].pos,
+                d = map_distance(&oa, &ob, object_records[0xe][main_ship].pos,
                                object_records[type][n].pos);
                 if (d < best) {
                     best = d;
@@ -1785,9 +1785,9 @@ void fn_03_045a(int16_t mode)
         start = 0xe;
     else
         start = ctype;
-    if (ctype <= 0xe || cn < g_9406[14]) {
+    if (ctype <= 0xe || cn < object_live_counts[14]) {
         for (type = start; type <= 0xe; type++) {
-            for (n = 0; n < g_9406[type]; n++) {
+            for (n = 0; n < object_live_counts[type]; n++) {
                 if (ctype == type && cn >= n)
                     continue;
                 if (fn_03_065e(type, n, mode))
@@ -1798,7 +1798,7 @@ void fn_03_045a(int16_t mode)
     if (mode != 1)
         start = 0;
     for (type = start; type <= 0xe; type++) {
-        for (n = 0; n < g_9406[type]; n++) {
+        for (n = 0; n < object_live_counts[type]; n++) {
             if (fn_03_065e(type, n, mode)) {
             found:
                 fn_03_062e(flag, main_ship, type, n);

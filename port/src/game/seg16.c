@@ -57,7 +57,7 @@ void fn_16_00a2(void)
         g_111e = 0;
     if (g_9e49 == 0)
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = 0;
-    if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] && object_records[7]->f_2e == 0) {
+    if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] && object_records[7]->dissolve_state == 0) {
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = min(VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] / 5, 3) + 10;
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] += VIEWP(int16_t_u *, g_9e41.f_00, 0)[0];
         if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] > 15) {
@@ -67,7 +67,7 @@ void fn_16_00a2(void)
             VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = 0;
             if (g_9e49 == 8) {
                 g_9e49 = 9;
-                object_records[g_9324][g_952e].f_54 = 0;
+                object_records[g_9324][ambulance_ship].f_54 = 0;
                 object_records[7]->f_54 = 0;
             }
         }
@@ -79,9 +79,9 @@ void fn_16_00a2(void)
         else
             VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 0;
     }
-    if ((g_9e49 != 3 && (g_9e49 != 6 || VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] != 15)) || object_records[7]->f_2e != 0) {
+    if ((g_9e49 != 3 && (g_9e49 != 6 || VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] != 15)) || object_records[7]->dissolve_state != 0) {
         object_records[7]->src_x = (s24 + s22) * VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] + s24;
-        fn_08_0b76(0x700, 1, g_39f2, 0);
+        draw_object(0x700, 1, g_39f2, 0);
     }
     g_9e4f = object_records[7]->vx / 8;
     if (g_9e4f == 0)
@@ -93,8 +93,8 @@ void fn_16_00a2(void)
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 0;
     else if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] < 0)
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 130;
-    if (g_9e49 != 9 && g_952e >= 0
-        && (object_records[g_9324][g_952e].f_18 != 0 || object_records[g_9324][g_952e].f_2e == 1)) {
+    if (g_9e49 != 9 && ambulance_ship >= 0
+        && (object_records[g_9324][ambulance_ship].f_18 != 0 || object_records[g_9324][ambulance_ship].dissolve_state == 1)) {
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[4] = 9;     /* g_9e49, g_9e4b: one dword store */
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[5] = 1200;
     }
@@ -106,7 +106,7 @@ void fn_16_00a2(void)
             if (abs_int16(object_records[7]->vx) < 10 && abs_int16(object_records[7]->vy) < 10) {
                 object_records[7]->vy = 0;
                 object_records[7]->vx = object_records[7]->vy;
-                object_records[g_9324][g_952e].f_54 = 1;
+                object_records[g_9324][ambulance_ship].f_54 = 1;
                 object_records[7]->mass = 100;
                 VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 5;
                 g_9e4f = 0;
@@ -121,26 +121,26 @@ void fn_16_00a2(void)
         if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] == 5)
             g_9e4f = 0;
         g_111e = 1;
-        fn_11_6874(g_952e);
-        object_records[g_9324][g_952e].vy = 0;
-        object_records[g_9324][g_952e].vx = object_records[g_9324][g_952e].vy;
+        fn_11_6874(ambulance_ship);
+        object_records[g_9324][ambulance_ship].vy = 0;
+        object_records[g_9324][ambulance_ship].vx = object_records[g_9324][ambulance_ship].vy;
         if (g_9e51 == 0 || g_9e51 == 4) {
-            if (smarts[g_952e].flag) {
-                g_1c42 = object_records[g_9324][g_952e].heading;
-                object_records[g_9324][g_952e].heading = steer_toward_direction(
-                    object_records[g_9324][g_952e].pos.y, object_records[g_9324][g_952e].pos.x,
-                    object_records[7]->pos.y, object_records[7]->pos.x, object_records[g_9324][g_952e].heading,
-                    2, g_952e, -1, -1, 0);
+            if (smarts[ambulance_ship].flag) {
+                g_1c42 = object_records[g_9324][ambulance_ship].heading;
+                object_records[g_9324][ambulance_ship].heading = steer_toward_direction(
+                    object_records[g_9324][ambulance_ship].pos.y, object_records[g_9324][ambulance_ship].pos.x,
+                    object_records[7]->pos.y, object_records[7]->pos.x, object_records[g_9324][ambulance_ship].heading,
+                    2, ambulance_ship, -1, -1, 0);
             }
-            if ((object_records[g_9324][g_952e].heading == g_1c42 || !smarts[g_952e].flag)
+            if ((object_records[g_9324][ambulance_ship].heading == g_1c42 || !smarts[ambulance_ship].flag)
                 && VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] == 0) {
                 g_9e4f = 0;
                 VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 50;
                 VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 5;
                 VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = 1;
-                g_9e5b = smarts[g_952e].flag;
-                smarts[g_952e].flag = smarts[g_952e].f_147 = 1;
-                if (g_952e == main_ship)
+                g_9e5b = smarts[ambulance_ship].flag;
+                smarts[ambulance_ship].flag = smarts[ambulance_ship].f_147 = 1;
+                if (ambulance_ship == main_ship)
                     g_1e80 = g_1e84 = 0;
                 play_sound_at(0x23, 7, 0, 1);
                 g_6e10 = now_ms + 750;
@@ -149,7 +149,7 @@ void fn_16_00a2(void)
                 g_959e = display_size;
             }
         } else
-            g_1c42 = object_records[g_9324][g_952e].heading;
+            g_1c42 = object_records[g_9324][ambulance_ship].heading;
         break;
     case 2:
         if (g_6e10 < now_ms) {
@@ -157,29 +157,29 @@ void fn_16_00a2(void)
             g_6e10 = now_ms + 1300;
             g_9e49 = 3;
             g_9596 = 1;
-            fn_12_2556(g_9324, g_952e);
-            fn_12_2556(7, 0);
+            create_object_mem_dc(g_9324, ambulance_ship);
+            create_object_mem_dc(7, 0);
             g_9e53 = g_9e4b;
         }
         break;
     case 3:
     case 4:
         if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] == 0 && g_6e10 < now_ms) {
-            if (object_records[7]->f_2e == 0) {
-                fn_12_2556(7, 0);
-                fn_07_13b2(1, 7, 0);
+            if (object_records[7]->dissolve_state == 0) {
+                create_object_mem_dc(7, 0);
+                start_dissolve(1, 7, 0);
             }
-            if (g_952e == main_ship)
+            if (ambulance_ship == main_ship)
                 g_1e88 = now_ms + 1000;
             else
                 g_1e88 = now_ms + 4000;
         }
         break;
     case 6:
-        if (object_records[g_9324][g_952e].mem_dc == 0)
-            fn_12_2556(g_9324, g_952e);
+        if (object_records[g_9324][ambulance_ship].mem_dc == 0)
+            create_object_mem_dc(g_9324, ambulance_ship);
         if (object_records[7]->mem_dc == 0)
-            fn_12_2556(7, 0);
+            create_object_mem_dc(7, 0);
         break;
     case 9:
         g_111e = 0;
@@ -194,7 +194,7 @@ void fn_16_00a2(void)
         g_9e49 = g_111e = 0;
     }
     seg = g_9324;
-    obj = g_952e;
+    obj = ambulance_ship;
     if (g_9e49 == 9) {
         seg = 12;
         obj = 1;
@@ -205,16 +205,16 @@ void fn_16_00a2(void)
         if (g_9e4d == 0 && g_9e51 < 2) {
             idx = fn_08_2658(7, 0, seg, obj);
             v = VIEW(POINT_u, (*object_records[7]).vx, 0);
-            dd.x = (int16_t)(g_1050[idx].x * 500 - v.x * 40) / object_records[7]->mass;
-            dd.y = (int16_t)(g_1050[idx].y * 500 - v.y * 40) / object_records[7]->mass;
+            dd.x = (int16_t)(heading_vectors[idx].x * 500 - v.x * 40) / object_records[7]->mass;
+            dd.y = (int16_t)(heading_vectors[idx].y * 500 - v.y * 40) / object_records[7]->mass;
             object_records[7]->vx += dd.x;
             object_records[7]->vy += dd.y;
             if (g_9e49 == 0) {
                 for (i = 0; i < g_9318; i++) {
-                    d = fn_08_285a(&a, &b, object_records[12][i * 2 + 1].pos, object_records[7]->pos);
+                    d = map_distance(&a, &b, object_records[12][i * 2 + 1].pos, object_records[7]->pos);
                     if (d < 150) {
-                        object_records[7]->vx -= (int16_t)(g_1050[idx].x * 3) / 4;
-                        object_records[7]->vy -= (int16_t)(g_1050[idx].y * 3) / 4;
+                        object_records[7]->vx -= (int16_t)(heading_vectors[idx].x * 3) / 4;
+                        object_records[7]->vy -= (int16_t)(heading_vectors[idx].y * 3) / 4;
                         object_records[7]->vx += (int16_t)(a * 42) / d;
                         object_records[7]->vy += (int16_t)(b * 42) / d;
                         object_records[7]->vx += (int16_t)(b * -25) / d;
@@ -223,24 +223,24 @@ void fn_16_00a2(void)
                 }
             }
         }
-        g_9e4b = fn_08_285a(&a, &b, object_records[7]->pos, object_records[seg][obj].pos);
+        g_9e4b = map_distance(&a, &b, object_records[7]->pos, object_records[seg][obj].pos);
         break;
     case 1:
     case 2:
-        g_9e4b = fn_08_285a(&a, &b, object_records[7]->pos, object_records[seg][obj].pos);
+        g_9e4b = map_distance(&a, &b, object_records[7]->pos, object_records[seg][obj].pos);
         break;
     }
     if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] == 0)
-        fn_08_1b54(0x700, 1);
+        move_object(0x700, 1);
     if (g_9e4d)
         g_9e4d--;
     if (object_records[7]->on_screen) {
         g_943a = 7;
         g_943c = 0;
-        r = fn_08_50aa(0x700);
+        r = find_collision(0x700);
         if (r != 0xffff) {
             g_9e4d = 10;
-            fn_08_5df2(7, 0, HIBYTE(r), LOBYTE(r),
+            damage_object(7, 0, HIBYTE(r), LOBYTE(r),
                        fn_08_546c(r, &object_records[7]->vx, &object_records[7]->vy, object_records[7]->world_size + 2, 800));
             play_sound_at(8, 7, 0, 1);
         }
@@ -259,17 +259,17 @@ int16_t fn_16_085e(int16_t type, int16_t idx, int16_t amount)
 /* 16:0872 */
 void fn_16_0872(void)
 {
-    fn_16_3784(g_952e, 0);
-    fn_03_06ec(g_952e, 7, 0, 0x54);
+    fn_16_3784(ambulance_ship, 0);
+    fn_03_06ec(ambulance_ship, 7, 0, 0x54);
 }
 
 /* 16:08a0 */
 void fn_16_08a0(void)
 {
-    fn_12_2556(7, 0);
-    fn_07_13b2(1, 7, 0);
+    create_object_mem_dc(7, 0);
+    start_dissolve(1, 7, 0);
     VIEWP(int16_t_u *, g_9e41.f_00, 0)[4] = 10;
-    g_952e = -1;
+    ambulance_ship = -1;
     g_111e = 0;
     g_6da8 = 0;
 }
@@ -381,9 +381,9 @@ void fn_16_32a0(void)
     VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = 15;
     fn_16_0872();
     object_records[7]->f_18 = 0;
-    if (object_records[7]->f_2e == -1) {
-        fn_12_2556(7, 0);
-        fn_07_13b2(2, 7, 0);
+    if (object_records[7]->dissolve_state == -1) {
+        create_object_mem_dc(7, 0);
+        start_dissolve(2, 7, 0);
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = 1;
     }
     VIEWP(int16_t_u *, g_9e41.f_00, 0)[4] = 6;
@@ -447,15 +447,15 @@ void fn_16_631c(void)
 /* 16:3306 */
 void fn_16_3306(void)
 {
-    object_records[g_9324][g_952e].f_18 = 0;
+    object_records[g_9324][ambulance_ship].f_18 = 0;
     object_records[7]->f_18 = 0;
     g_6da8 = 0;
-    fn_12_26a4(g_9324, g_952e);
-    fn_12_2556(g_9324, g_952e);
+    free_object_mem_dc(g_9324, ambulance_ship);
+    create_object_mem_dc(g_9324, ambulance_ship);
     fn_11_2f8c();
-    if (object_records[7]->f_2e == -1) {
-        fn_12_2556(7, 0);
-        fn_07_13b2(2, 7, 0);
+    if (object_records[7]->dissolve_state == -1) {
+        create_object_mem_dc(7, 0);
+        start_dissolve(2, 7, 0);
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = 1;
         object_records[7]->mass = 800;
     }
@@ -484,7 +484,7 @@ int16_t fn_16_3f88(int16_t i)
         }
     }
     smarts[main_ship].weapon_count -= 2;
-    fn_12_6d64(main_ship, 0x1a);
+    give_weapon(main_ship, 0x1a);
     return 250;
 }
 
@@ -526,7 +526,7 @@ void fn_16_5762(HWND hwnd, int16_t n, int16_t kind, LPSTR suffix)
         }
         if (n > 999)
             lstrcat(text, "a");
-        fn_06_1010(n, 100, 1, num);
+        fixed_to_str(n, 100, 1, num);
         lstrcat(text, num);
         lstrcat(text, " - ");
         lstrcat(text, suffix);
@@ -550,8 +550,8 @@ int16_t fn_16_33a2(void)
     for (g = 0; g <= g_9324; g++) {
         if (g == 7)
             continue;
-        for (j = 0; j < g_9406[g]; j++) {
-            if (g == g_9324 && j == g_952e)
+        for (j = 0; j < object_live_counts[g]; j++) {
+            if (g == g_9324 && j == ambulance_ship)
                 continue;
             if (object_records[g][j].f_18 == 0 && PtInRect(&rc, object_records[g][j].pos)) {
                 return r = 0;
@@ -581,7 +581,7 @@ void fn_16_5820(HWND hDlg)
     int16_t v;
 
     text[0] = 0;
-    fn_06_0f54(g_9e57, 100, 2, num);
+    long_fixed_to_str(g_9e57, 100, 2, num);
     lstrcat(text, num);
     lstrcat(text, " ");
     append_lang_string(0x30e3, text);
@@ -594,7 +594,7 @@ void fn_16_5820(HWND hDlg)
         v = g_9e55;
     else
         v = g_9e5d;
-    fn_06_1010(v, 100, 2, num);
+    fixed_to_str(v, 100, 2, num);
     lstrcat(text, num);
     lstrcat(text, " ");
     append_lang_string(0x30e3, text);
@@ -937,7 +937,7 @@ void fn_16_4900(HWND hDlg)
             SendMessage(GetDlgItem(hDlg, 0x65), 0x401, 0, (LPARAM)(LPSTR)buf);
             if (str_ends_with(buf, "BODY"))
                 WritePrivateProfileString(app_name, "MainShip",
-                    ship_classes[smarts[g_952e].cls].name, ini_name);
+                    ship_classes[smarts[ambulance_ship].cls].name, ini_name);
             v = fn_16_0000(buf);
             if (hDlg == g_9532) {
                 g_9e57 += v;
@@ -1047,7 +1047,7 @@ void fn_16_64fa(void)
         break;
     case 4:
         if (music_pause_state != -2)
-            fn_10_7480(-2, 1);
+            play_music(-2, 1);
         PatBlt(main_dc, 0, 0, g_6da4->f_02.x, g_6da4->f_02.y, BLACKNESS);
         lstrcpy(buf, g_6da4->f_08);
         draw_letters(2, 6, 0xff00L, g_6da4->f_02.x / 2, g_6da4->f_02.y / 2 - 18, buf);
@@ -1173,16 +1173,16 @@ int16_t fn_16_3468(int16_t idx, int16_t j)
         break;
     case 3:
         if (g_9563) {
-            fn_14_3eda();
+            load_master_shp();
             if (idx == main_ship)
                 GetPrivateProfileString(app_name, "MainShip", "EAGLE", name, 20, ini_name);
             else
                 lstrcpy(name, ship_classes[smarts[idx].cls].name);
-            for (n = 0; n < g_95aa; n++)
+            for (n = 0; n < shp_count; n++)
                 if (lstrcmp(shp_records[n].name, name) == 0)
                     break;
             fn_16_5f78(idx, n);
-            fn_14_4074();
+            free_master_files();
         } else {
             smarts[idx].f_020 = object_records[g_9324][idx].size - 2;
             smarts[idx].f_022 = 1;
@@ -1217,7 +1217,7 @@ int16_t fn_16_3468(int16_t idx, int16_t j)
         smarts[idx].f_0e0 = 1;
         smarts[idx].f_024 = 1;
     }
-    fn_13_33d6(idx);
+    compute_strength(idx);
     return r / 10 * 10;
 }
 
@@ -1256,7 +1256,7 @@ void fn_16_3b18(int16_t idx, int16_t flag)
             money -= (int16_t)(100 - smarts[idx].system_pct[i]);
         }
     }
-    if ((ship_classes[smarts[idx].cls].fuel_max / 5 > smarts[idx].fuel && g_9406[4] < 7)
+    if ((ship_classes[smarts[idx].cls].fuel_max / 5 > smarts[idx].fuel && object_live_counts[4] < 7)
         || ship_classes[smarts[idx].cls].fuel_max / 12 > smarts[idx].fuel) {
         g_9540 = 1;
         g_9e55 += (int16_t)(ship_classes[smarts[idx].cls].fuel_max - smarts[idx].fuel) / 70 * 10;
@@ -1373,7 +1373,7 @@ void fn_16_3784(int16_t idx, int16_t flag)
                 }
             }
             if (smarts[idx].weapon_count == m) {
-                fn_12_6d64(idx, i);
+                give_weapon(idx, i);
                 smarts[idx].credit -= weapon_types[i].price;
             }
         }
@@ -1382,7 +1382,7 @@ void fn_16_3784(int16_t idx, int16_t flag)
         smarts[idx].credit -= fn_16_3e80(idx);
     if (flag || idx == main_ship)
         smarts[idx].credit = saved;
-    fn_13_33d6(idx);
+    compute_strength(idx);
     smarts[idx].f_002 = 0;
     object_records[g_9324][idx].f_26 = 0;
     if (game_state == 1 && idx == main_ship) {
@@ -1475,10 +1475,10 @@ BOOL ambulance_buy_dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam)
 }
 
 /* 16:0b4e */
-int16_t fn_16_0b4e(int16_t i)
+int16_t call_ambulance(int16_t i)
 {
     int16_t k;
-    int16_t bk = 0;
+    int16_t bk;
     int16_t d;
     int16_t b;
     int16_t a;
@@ -1489,7 +1489,7 @@ int16_t fn_16_0b4e(int16_t i)
         return 0;
     if (g_913a != 0 || g_913c != 0)
         return 0;
-    if (g_92e8 != 0 && g_94b2 == 0)
+    if (in_demons_gate != 0 && g_94b2 == 0)
         return 0;
     if (g_9320 == 6 || g_9320 == 7)
         return 0;
@@ -1498,17 +1498,17 @@ int16_t fn_16_0b4e(int16_t i)
         return 0;
     if (i != main_ship && v < 200)
         return 0;
-    if ((object_records[7]->f_2e != 0 && object_records[7]->f_18 == 0) || g_9e49 < 9)
+    if ((object_records[7]->dissolve_state != 0 && object_records[7]->f_18 == 0) || g_9e49 < 9)
         return 0;
     g_9e4b = 0x578;
-    g_952e = i;
+    ambulance_ship = i;
     g_9e49 = 0;
     if (object_records[7]->f_18 != 0) {
         object_records[7]->f_18 = 0;
-        object_records[7]->f_2e = 0;
+        object_records[7]->dissolve_state = 0;
         best = 20000;
         for (k = 0; k < (int16_t)(g_9318 * 2); k += 2) {
-            d = fn_08_285a(&b, &a, object_records[g_9324][g_952e].pos, object_records[12][k].pos);
+            d = map_distance(&b, &a, object_records[g_9324][ambulance_ship].pos, object_records[12][k].pos);
             if (d < best) {
                 bk = k;
                 best = d;
@@ -1523,7 +1523,7 @@ int16_t fn_16_0b4e(int16_t i)
         object_records[7]->prev_screen_pos.y = 100;
         object_records[7]->vx = -20;
         object_records[7]->vy = -70;
-        fn_07_2080(7);
+        trim_live_count(7);
     }
     return 1;
 }
@@ -1565,7 +1565,7 @@ void fn_16_0cfe(int16_t a)
             g_959a = g_952c = 1;
         destroy_panel_windows();
         fn_15_302e();
-        if (g_952e == main_ship)
+        if (ambulance_ship == main_ship)
             g_1e80 = g_1e84 = 0;
         g_914a++;
         break;
@@ -1600,7 +1600,7 @@ void fn_16_0cfe(int16_t a)
         if (pal)
             SelectPalette(dc, pal, 0);
         DeleteDC(dc);
-        format_string(ambulance_line, 0x4a0, 1, 0xe, g_952e, 1);
+        format_string(ambulance_line, 0x4a0, 1, 0xe, ambulance_ship, 1);
         fn_16_2e3c(1, 0);
         g_914a++;
         break;
@@ -1611,12 +1611,12 @@ void fn_16_0cfe(int16_t a)
         if (g_93a6)
             format_string(ambulance_line, 0x7e4, 1, (LPSTR)player_name);
         else {
-            if (ship_classes[smarts[g_952e].cls].f_28 == -1)
+            if (ship_classes[smarts[ambulance_ship].cls].f_28 == -1)
                 n = 3;
             else
                 n = 4;
             for (i = s = 0; i < n; i++)
-                s += smarts[g_952e].system_pct[i];
+                s += smarts[ambulance_ship].system_pct[i];
             s /= n;
             if (!g_9e5b)
                 format_string(ambulance_line, 0x7e5, 1, (LPSTR)player_name);
@@ -1632,7 +1632,7 @@ void fn_16_0cfe(int16_t a)
                 format_string(ambulance_line, 0x49f, 1, id, (LPSTR)player_name);
             }
         }
-        fn_11_3fd4(ambulance_line, 1);
+        change_case(ambulance_line, 1);
         if (s > 0x1b && g_9e5b)
             lstrcat(ambulance_line, g_09ee);
         else
@@ -1649,16 +1649,16 @@ void fn_16_0cfe(int16_t a)
             break;
         }
         for (i = s = 0; i < 3; i++)
-            s += smarts[g_952e].system_pct[i];
+            s += smarts[ambulance_ship].system_pct[i];
         s /= 3;
-        if (ship_classes[smarts[g_952e].cls].fuel_max / 5 > smarts[g_952e].fuel)
+        if (ship_classes[smarts[ambulance_ship].cls].fuel_max / 5 > smarts[ambulance_ship].fuel)
             id = 0x499;
         else if (s < 0x32)
             id = 0x9d4;
-        else if (ship_classes[smarts[g_952e].cls].f_28 != -1
-                 && smarts[g_952e].system_pct[3] < 0x32)
+        else if (ship_classes[smarts[ambulance_ship].cls].f_28 != -1
+                 && smarts[ambulance_ship].system_pct[3] < 0x32)
             id = 0x9d5;
-        else if (ship_classes[smarts[g_952e].cls].fuel_max / 2 > smarts[g_952e].fuel)
+        else if (ship_classes[smarts[ambulance_ship].cls].fuel_max / 2 > smarts[ambulance_ship].fuel)
             id = 0x499;
         else {
             g_914a = 8;
@@ -1671,11 +1671,11 @@ void fn_16_0cfe(int16_t a)
     }
     case 8:
         g_914a++;
-        if (smarts[g_952e].resources > 0) {
-            fn_06_1010(smarts[g_952e].resources, 100, 2, buf);
+        if (smarts[ambulance_ship].resources > 0) {
+            fixed_to_str(smarts[ambulance_ship].resources, 100, 2, buf);
             format_string(ambulance_line, 0x495, 1, (LPSTR)buf);
         } else
-            format_string(ambulance_line, 0x9df, 1, 0xe, g_952e, 1);
+            format_string(ambulance_line, 0x9df, 1, 0xe, ambulance_ship, 1);
         break;
     case 10:
         play_sound(0x6e);
@@ -1685,8 +1685,8 @@ void fn_16_0cfe(int16_t a)
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = 0xf;
         g_111e = 0;
         g_1c44 = now_ms + 2500;
-        g_958e = smarts[g_952e].weapon_count;
-        if (smarts[g_952e].resources > 0) {
+        g_958e = smarts[ambulance_ship].weapon_count;
+        if (smarts[ambulance_ship].resources > 0) {
             g_914a++;
             break;
         }
@@ -1700,9 +1700,9 @@ void fn_16_0cfe(int16_t a)
         }
         break;
     case 13:
-        smarts[g_952e].credit += smarts[g_952e].resources;
-        smarts[g_952e].resources = 0;
-        fn_06_0f54(smarts[g_952e].credit, 100, 2, buf);
+        smarts[ambulance_ship].credit += smarts[ambulance_ship].resources;
+        smarts[ambulance_ship].resources = 0;
+        long_fixed_to_str(smarts[ambulance_ship].credit, 100, 2, buf);
         format_string(ambulance_line, 0x486, 1, (LPSTR)buf);
         g_914a++;
         break;
@@ -1744,11 +1744,11 @@ void fn_16_0cfe(int16_t a)
                 g_9563 = 1;
                 g_9e55 = 600;
                 for (i = 0; i < 4; i++)
-                    if (VIEWP(int16_t_u *, ship_classes[smarts[g_952e].cls].f_22, 0)[i] != -1)
+                    if (VIEWP(int16_t_u *, ship_classes[smarts[ambulance_ship].cls].f_22, 0)[i] != -1)
                         draw_gauge(main_dc, g_3d48 + 0x3b,
                                    i * 25 + g_3d4a + g_3ca8.bottom + 0x16,
                                    g_3ca8.right - 0x50, 10,
-                                   smarts[g_952e].system_pct[i] = 100);
+                                   smarts[ambulance_ship].system_pct[i] = 100);
                 g_9532 = 0;
             }
             fn_16_2144();
@@ -1775,19 +1775,19 @@ void fn_16_0cfe(int16_t a)
     case 24:
         if (g_1c48 < now_ms) {
             for (i = 0; i < 3; i++)
-                ((char *)&pilots[g_931c])[0x38 + i] = 100;
+                ((char *)&pilots[player_pilot])[0x38 + i] = 100;
             g_1c48 = now_ms + 50;
             flag = 1;
             for (i = 0; i < 3; i++)
-                if (smarts[g_952e].system_pct[i] < 100
-                    && VIEWP(int16_t_u *, ship_classes[smarts[g_952e].cls].f_22, 0)[i] != -1) {
-                    if (smarts[g_952e].system_pct[i]++ <= 100)
-                        smarts[g_952e].system_pct[i]++;
+                if (smarts[ambulance_ship].system_pct[i] < 100
+                    && VIEWP(int16_t_u *, ship_classes[smarts[ambulance_ship].cls].f_22, 0)[i] != -1) {
+                    if (smarts[ambulance_ship].system_pct[i]++ <= 100)
+                        smarts[ambulance_ship].system_pct[i]++;
                     else
-                        smarts[g_952e].system_pct[i] = 100;
+                        smarts[ambulance_ship].system_pct[i] = 100;
                     draw_gauge(main_dc, g_3d48 + 0x3b,
                                i * 25 + g_3d4a + g_3ca8.bottom + 0x16,
-                               g_3ca8.right - 0x50, 10, smarts[g_952e].system_pct[i]);
+                               g_3ca8.right - 0x50, 10, smarts[ambulance_ship].system_pct[i]);
                     flag = 0;
                 }
             if (flag)
@@ -1797,12 +1797,12 @@ void fn_16_0cfe(int16_t a)
     case 25:
         if (g_953f) {
             format_string(ambulance_line, 0x497, 1, 0x9d5);
-            pilots[g_931c].f_73 = smarts[main_ship].f_0ac = smarts[main_ship].f_0ad = 1;
-            pilots[g_931c].f_72 = pilots[g_931c].f_73;
-            pilots[g_931c].f_74 = smarts[main_ship].f_024 = smarts[main_ship].f_00a;
+            pilots[player_pilot].f_73 = smarts[main_ship].f_0ac = smarts[main_ship].f_0ad = 1;
+            pilots[player_pilot].f_72 = pilots[player_pilot].f_73;
+            pilots[player_pilot].f_74 = smarts[main_ship].f_024 = smarts[main_ship].f_00a;
             if (smarts[main_ship].f_024 == 2)
                 smarts[main_ship].f_0e0 = smarts[main_ship].f_0e1 = 1;
-            VIEWP(signed char *, pilots[g_931c].gun_powerup, 0)[9] = 100;
+            VIEWP(signed char *, pilots[player_pilot].gun_powerup, 0)[9] = 100;
             g_914a++;
         } else
             g_914a = 0x1f;
@@ -1826,19 +1826,19 @@ void fn_16_0cfe(int16_t a)
         break;
     case 29:
         if (g_1c48 < now_ms) {
-            VIEWP(signed char *, pilots[g_931c].gun_powerup, 0)[9] = 100;
+            VIEWP(signed char *, pilots[player_pilot].gun_powerup, 0)[9] = 100;
             g_1c48 = now_ms + 50;
             flag = 1;
             i = 3;
-            if (smarts[g_952e].system_pct[i] < 100
-                && VIEWP(int16_t_u *, ship_classes[smarts[g_952e].cls].f_22, 0)[i] != -1) {
-                if (smarts[g_952e].system_pct[i]++ <= 100)
-                    smarts[g_952e].system_pct[i]++;
+            if (smarts[ambulance_ship].system_pct[i] < 100
+                && VIEWP(int16_t_u *, ship_classes[smarts[ambulance_ship].cls].f_22, 0)[i] != -1) {
+                if (smarts[ambulance_ship].system_pct[i]++ <= 100)
+                    smarts[ambulance_ship].system_pct[i]++;
                 else
-                    smarts[g_952e].system_pct[i] = 100;
+                    smarts[ambulance_ship].system_pct[i] = 100;
                 draw_gauge(main_dc, g_3d48 + 0x3b,
                            i * 25 + g_3d4a + g_3ca8.bottom + 0x16,
-                           g_3ca8.right - 0x50, 10, smarts[g_952e].system_pct[i]);
+                           g_3ca8.right - 0x50, 10, smarts[ambulance_ship].system_pct[i]);
                 flag = 0;
             }
             if (flag) {
@@ -1870,7 +1870,7 @@ void fn_16_0cfe(int16_t a)
                        keep this copy of the shared fn_16_2e3c(0, ...) tail */
     case 33:
         if (g_9540) {
-            format_string(ambulance_line, 0x9ec, 1, 0xe, g_952e, 1);
+            format_string(ambulance_line, 0x9ec, 1, 0xe, ambulance_ship, 1);
             g_914a++;
         } else
             g_914a = 0x26;
@@ -1882,9 +1882,9 @@ void fn_16_0cfe(int16_t a)
             g_1c48 = now_ms + 50;
             flag = 1;
             i = 4;
-            if (ship_classes[smarts[main_ship].cls].fuel_max > smarts[g_952e].fuel) {
-                smarts[g_952e].fuel = min(ship_classes[smarts[main_ship].cls].fuel_max,
-                                           (int16_t)(smarts[g_952e].fuel + 16));
+            if (ship_classes[smarts[main_ship].cls].fuel_max > smarts[ambulance_ship].fuel) {
+                smarts[ambulance_ship].fuel = min(ship_classes[smarts[main_ship].cls].fuel_max,
+                                           (int16_t)(smarts[ambulance_ship].fuel + 16));
                 draw_gauge(main_dc, g_3d48 + 0x3b,
                            i * 25 + g_3d4a + g_3ca8.bottom + 0x16,
                            g_3ca8.right - 0x50, 10,
@@ -2027,7 +2027,7 @@ void fn_16_0cfe(int16_t a)
         if (!g_9e5d)
             g_914a = 0x38;
         else {
-            fn_06_1010(g_9e5d, 100, 2, buf);
+            fixed_to_str(g_9e5d, 100, 2, buf);
             format_string(ambulance_line, 0x487, 1, (LPSTR)buf);
             g_914a++;
         }
@@ -2036,7 +2036,7 @@ void fn_16_0cfe(int16_t a)
         if (!g_9e55)
             g_914a = 0x3a;
         else {
-            fn_06_1010(g_9e55, 100, 2, buf);
+            fixed_to_str(g_9e55, 100, 2, buf);
             format_string(ambulance_line, 0x49b, 1, (LPSTR)buf);
             g_914a++;
         }
@@ -2046,10 +2046,10 @@ void fn_16_0cfe(int16_t a)
             g_1c48 = 0;
             g_914a = 0x3c;
         } else {
-            smarts[g_952e].credit += g_9e5d;
-            smarts[g_952e].credit -= g_9e55;
+            smarts[ambulance_ship].credit += g_9e5d;
+            smarts[ambulance_ship].credit -= g_9e55;
             g_9e55 = 0;
-            fn_06_0f54(smarts[g_952e].credit, 100, 2, buf);
+            long_fixed_to_str(smarts[ambulance_ship].credit, 100, 2, buf);
             format_string(ambulance_line, 0x486, 1, (LPSTR)buf);
             g_914a++;
         }
@@ -2083,8 +2083,8 @@ void fn_16_0cfe(int16_t a)
         PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
         fn_15_1328(0);
         fn_16_1f24();
-        fn_10_6dd4(0);
-        fn_10_6e76(8L);
+        restore_palette_entries(0);
+        select_palette_sets(8L);
         if (g_93a6)
             game_state = 9;
         else
@@ -2098,7 +2098,7 @@ void fn_16_0cfe(int16_t a)
             break;
         }
         g_9e4b = 0x4b0;
-        object_records[g_9324][g_952e].f_18 = 1;
+        object_records[g_9324][ambulance_ship].f_18 = 1;
         object_records[7]->f_18 = 1;
         g_6da8 = now_ms + 3000;
         sprite_dc_restore();
@@ -2113,13 +2113,13 @@ void fn_16_0cfe(int16_t a)
             SetRect(&rc, pt.x - 800, pt.y - 1200, pt.x + 2240, pt.y + 1200);
             for (i = 0; i <= g_9324; i++) {
                 if (i != 7)
-                    for (j = 0; j < g_9406[i]; j++) {
-                        if (i == g_9324 && j == g_952e)
+                    for (j = 0; j < object_live_counts[i]; j++) {
+                        if (i == g_9324 && j == ambulance_ship)
                             continue;
                         if (PtInRect(&rc, object_records[i][j].pos) || pt.x < 0x410
                             || pt.y < 0x2d0
-                            || (int16_t)((LO16(g_05a0) - 0x82) * 8) < pt.x
-                            || (int16_t)((HI16(g_05a0) - 0x5a) * 8) < pt.y) {
+                            || (int16_t)((LO16(map_size) - 0x82) * 8) < pt.x
+                            || (int16_t)((HI16(map_size) - 0x5a) * 8) < pt.y) {
                             ok = 0;
                             break;
                         }
@@ -2130,33 +2130,33 @@ void fn_16_0cfe(int16_t a)
             if (!ok) {
                 pt.x += (rand() % 150 + 100) * 8;
                 pt.y += (rand() % 150 + 100) * 8;
-                if ((int16_t)(LO16(g_05a0) * 8) < pt.x)
+                if ((int16_t)(LO16(map_size) * 8) < pt.x)
                     pt.x = 0;
-                if ((int16_t)(HI16(g_05a0) * 8) < pt.y)
+                if ((int16_t)(HI16(map_size) * 8) < pt.y)
                     pt.y = 0;
             }
         } while (!ok);
-        object_records[g_9324][g_952e].pos = pt;
+        object_records[g_9324][ambulance_ship].pos = pt;
         object_records[7]->pos = pt;
-        object_records[g_9324][g_952e].screen_pos = fn_08_29ea(pt);
-        (*object_records[7]).screen_pos = object_records[g_9324][g_952e].screen_pos;
-        object_records[g_9324][g_952e].pos.x += 8;
-        object_records[g_9324][g_952e].screen_pos.x++;
-        fn_13_65f2(2);
+        object_records[g_9324][ambulance_ship].screen_pos = world_to_screen(pt);
+        (*object_records[7]).screen_pos = object_records[g_9324][ambulance_ship].screen_pos;
+        object_records[g_9324][ambulance_ship].pos.x += 8;
+        object_records[g_9324][ambulance_ship].screen_pos.x++;
+        child_windows_cmd(2);
         if (flow_interactive)
             SetCursorPos(g_1d48, client_height);
         g_073e = 0;
         if (g_9220 == 1 || g_9220 != 2)
-            fn_10_7480(1, 1);
+            play_music(1, 1);
         else
-            fn_10_7480(2, 1);
+            play_music(2, 1);
         fn_16_0872();
         fn_11_0afe();
         break;
     }
     if (g_958a || g_914a == -1 || (g_93a6 && g_914a >= 2)) {
         g_05a8++;
-        g_1e68++;
+        frame_count++;
         fn_16_64fa();
     }
 }
@@ -2253,7 +2253,7 @@ void fn_16_27ea(void)
     LineTo(g_95a0, g_6e18.x + g_3ca8.left, g_3ca8.bottom - 15);
     LineTo(g_95a0, g_6e18.x + g_3ca8.left + 28, g_3ca8.bottom - 15);
     DeleteObject(SelectObject(g_95a0, oldpen));
-    bmp = fn_10_6c02(250, 0, -1);
+    bmp = load_dll_image(250, 0, -1);
     dc = CreateCompatibleDC(main_dc);
     if (game_palette)
         oldpal = SelectPalette(dc, game_palette, 0);
@@ -2322,14 +2322,14 @@ void fn_16_2144(void)
     oldbr = SelectObject(hdc, g_500a);
     PatBlt(hdc, g_6db0, g_6db2, g_6dac, g_6dae, PATCOPY);
     SelectObject(hdc, oldbr);
-    fn_10_6da6(1, 0);
-    fn_10_6e76(0x20000L);
+    save_palette_entries(1, 0);
+    select_palette_sets(0x20000L);
     for (i = 40; i < 228; i += 4)
-        fn_10_6d7a(i, i, i);
+        add_palette_color(i, i, i);
     animate_game_palette();
     fn_15_454c();
-    fn_10_6e76(0x10000L);
-    fn_10_6dd4(1);
+    select_palette_sets(0x10000L);
+    restore_palette_entries(1);
     pen = SelectObject(hdc, CreatePen(PS_SOLID, 1, RGB(192, 192, 192)));
     MoveTo(hdc, g_6db0 + g_6dac, g_6db2);
     LineTo(hdc, g_6db0, g_6db2);
@@ -2419,10 +2419,10 @@ void fn_16_2144(void)
     if (g_9580) {
         if (g_93a6) {
             if (g_8ffc < 300)
-                fn_07_13b2(2, 0x15, 0);
+                start_dissolve(2, 0x15, 0);
             else
                 for (i = 0; i < 4; i++)
-                    fn_07_13b2(2, i + 0x16, 0);
+                    start_dissolve(2, i + 0x16, 0);
         }
         for (i = 0; i < 120; i++)
             fn_07_158e();
@@ -2549,8 +2549,8 @@ void fn_16_6928(int16_t a)
         do
             pump_sound();
         while (GetCurrentTime() - t < 2000);
-        fn_10_6e76(8L);
-        fn_10_6dd4(0);
+        select_palette_sets(8L);
+        restore_palette_entries(0);
         if (flow_interactive)
             fn_09_6cc4(1);
         else {
@@ -2577,7 +2577,7 @@ void fn_16_6afe(void)
 
     g_92d4 = 0;
     g_93a8 = GlobalAlloc(GHND, 2000L);
-    g_4fcc = GlobalLock(g_93a8);
+    briefing_text = GlobalLock(g_93a8);
     i = sum1 = 0;
     for (; i < 10; i++)
         sum1 += g_a14d[i];
@@ -2587,13 +2587,13 @@ void fn_16_6afe(void)
     smarts[main_ship].credit += smarts[main_ship].resources;
     smarts[main_ship].resources = 0;
     if (sum2 == 0)
-        format_string(g_4fcc, 0x38c, 1, (LPSTR)player_name);
+        format_string(briefing_text, 0x38c, 1, (LPSTR)player_name);
     else {
         format_ordinal(sum1, buf);
-        format_string(g_4fcc, 0x38d, 1, (LPSTR)buf, wave_number, 0x9d6, (LPSTR)player_name);
+        format_string(briefing_text, 0x38d, 1, (LPSTR)buf, wave_number, 0x9d6, (LPSTR)player_name);
     }
     if (sum2 == 0)
-        format_string(g_4fcc, 0x38f, 0);
+        format_string(briefing_text, 0x38f, 0);
     if (g_a161 < 0)
         LoadString(lang_module, 0x123, buf, 150);
     else {
@@ -2601,27 +2601,27 @@ void fn_16_6afe(void)
             LoadString(lang_module, 0x449, buf, 150);
         else
             LoadString(lang_module, 0x390, buf, 150);
-        lstrcat(g_4fcc, buf);
+        lstrcat(briefing_text, buf);
         if (g_a161 == 9)
             LoadString(lang_module, 0x445, buf, 150);
         else
             LoadString(lang_module, g_a161 + 0x44a, buf, 150);
-        lstrcat(g_4fcc, buf);
+        lstrcat(briefing_text, buf);
     }
-    lstrcat(g_4fcc, g_09f2);
-    fn_17_8e60(g_a162, buf);
-    lstrcat(g_4fcc, buf);
-    lstrcat(g_4fcc, " (");
-    lstrcat(g_4fcc, ship_classes[smarts[(int)g_a162].cls].name);
-    lstrcat(g_4fcc, ")");
+    lstrcat(briefing_text, g_09f2);
+    get_pilot_name(g_a162, buf);
+    lstrcat(briefing_text, buf);
+    lstrcat(briefing_text, " (");
+    lstrcat(briefing_text, ship_classes[smarts[(int)g_a162].cls].name);
+    lstrcat(briefing_text, ")");
     LoadString(lang_module, 0x391, buf, 150);
-    lstrcat(g_4fcc, buf);
+    lstrcat(briefing_text, buf);
     fn_10_97ce(buf);
-    lstrcat(g_4fcc, buf);
-    lstrcat(g_4fcc, g_09ee);
-    lstrcat(g_4fcc, "\r\n\r\n");
+    lstrcat(briefing_text, buf);
+    lstrcat(briefing_text, g_09ee);
+    lstrcat(briefing_text, "\r\n\r\n");
     LoadString(lang_module, 0x392, buf, 150);
-    lstrcat(g_4fcc, buf);
+    lstrcat(briefing_text, buf);
     i = cnt = money = 0;
     for (; i < 10; i++) {
         d = g_a14d[i] - g_a157[i];
@@ -2637,19 +2637,19 @@ void fn_16_6afe(void)
                 j = 1;
             else
                 j = 0;
-            format_string(g_4fcc, 0xea, 0, flag, j, d, 0x9d7, i + 0x44a);
+            format_string(briefing_text, 0xea, 0, flag, j, d, 0x9d7, i + 0x44a);
             cnt++;
             money += g_116a[i];
             if (d > 1)
                 money += (int16_t)((d - 1) * (g_116a[i] / 5));
         }
     }
-    lstrcat(g_4fcc, g_09ee);
-    lstrcat(g_4fcc, "\r\n \r\n");
+    lstrcat(briefing_text, g_09ee);
+    lstrcat(briefing_text, "\r\n \r\n");
     LoadString(lang_module, 0x393, buf, 150);
-    lstrcat(g_4fcc, buf);
-    lstrcat(g_4fcc, g_09ee);
-    lstrcat(g_4fcc, "\r\n\r\n");
+    lstrcat(briefing_text, buf);
+    lstrcat(briefing_text, g_09ee);
+    lstrcat(briefing_text, "\r\n\r\n");
     if (sum2 == 0 && money > 0) {
         money /= 3;
         money = money < 100 ? 100 : money;
@@ -2665,19 +2665,19 @@ void fn_16_6afe(void)
     }
     smarts[main_ship].credit -= money;
     format_ordinal(sum1, buf);
-    format_string(g_4fcc, 0x2d3, 0, (LPSTR)buf);
+    format_string(briefing_text, 0x2d3, 0, (LPSTR)buf);
     if ((money != 0 || r < 0 || r > 27) && money != 0) {
-        fn_06_1010((int16_t)money, 100, 2, buf);
-        format_string(g_4fcc, 0x2d5, 0, (LPSTR)buf);
+        fixed_to_str((int16_t)money, 100, 2, buf);
+        format_string(briefing_text, 0x2d5, 0, (LPSTR)buf);
     } else if (r > 0 && r <= 27)
-        format_string(g_4fcc, 0x2d6, 0, r + 0xba);
+        format_string(briefing_text, 0x2d6, 0, r + 0xba);
     else
-        format_string(g_4fcc, 0x276, 0, (g_a157[9] > 3 ? 3 : g_a157[9]) + 0x278);
-    lstrcat(g_4fcc, g_09ee);
-    lstrcat(g_4fcc, "\r\n\r\n");
-    fn_06_0f54(smarts[main_ship].credit, 100, 2, buf);
-    format_string(g_4fcc, 0x486, 0, (LPSTR)buf);
-    lstrcat(g_4fcc, "\r\n \r\n");
+        format_string(briefing_text, 0x276, 0, (g_a157[9] > 3 ? 3 : g_a157[9]) + 0x278);
+    lstrcat(briefing_text, g_09ee);
+    lstrcat(briefing_text, "\r\n\r\n");
+    long_fixed_to_str(smarts[main_ship].credit, 100, 2, buf);
+    format_string(briefing_text, 0x486, 0, (LPSTR)buf);
+    lstrcat(briefing_text, "\r\n \r\n");
     if (money == 0 && (r <= 0 || r > 27)) {
         if (g_a157[9] < 4)
             LoadString(lang_module, 0x27c, buf, 150);
@@ -2685,17 +2685,17 @@ void fn_16_6afe(void)
             LoadString(lang_module, 0x27d, buf, 150);
     } else
         LoadString(lang_module, 0x394, buf, 150);
-    lstrcat(g_4fcc, buf);
-    lstrcat(g_4fcc, g_09f2);
-    lstrcat(g_4fcc, player_name);
-    lstrcat(g_4fcc, g_09ee);
+    lstrcat(briefing_text, buf);
+    lstrcat(briefing_text, g_09f2);
+    lstrcat(briefing_text, player_name);
+    lstrcat(briefing_text, g_09ee);
     if (sum2) {
         LoadString(lang_module, rand() % 4 + 0x35c, buf, 150);
-        lstrcat(g_4fcc, buf);
+        lstrcat(briefing_text, buf);
     }
     for (i = 0; i < 10; i++)
         g_a157[i] = g_a14d[i];
-    fn_11_3fd4(g_4fcc, 1);
+    change_case(briefing_text, 1);
     fn_15_1584(1);
 }
 
@@ -2727,10 +2727,10 @@ void fn_16_51d6(HWND hDlg)
     SendMessage(GetDlgItem(hDlg, 0x6e), WM_SETFONT, arial_font, 1L);
     SendMessage(GetDlgItem(hDlg, 0x70), WM_SETFONT, arial_font, 1L);
     SendMessage(GetDlgItem(hDlg, 0x71), WM_SETFONT, arial_font, 1L);
-    g_9e57 = smarts[g_952e].credit;
+    g_9e57 = smarts[ambulance_ship].credit;
     g_9e55 = 0;
     fn_16_5820(hDlg);
-    fn_06_0f54(smarts[g_952e].credit, 100, 2, buf);
+    long_fixed_to_str(smarts[ambulance_ship].credit, 100, 2, buf);
     lstrcat(buf, " ");
     append_lang_string(0x30e3, buf);
     SetWindowText(GetDlgItem(hDlg, 0x6e), buf);
@@ -2916,7 +2916,7 @@ void fn_16_541c(HWND hDlg)
     SendMessage(GetDlgItem(hDlg, 0x71), WM_SETFONT, arial_font, 1L);
     g_9e5d = 0;
     fn_16_5820(hDlg);
-    fn_06_0f54(smarts[g_952e].credit, 100, 2, buf);
+    long_fixed_to_str(smarts[ambulance_ship].credit, 100, 2, buf);
     lstrcat(buf, " ");
     append_lang_string(0x30e3, buf);
     SetWindowText(GetDlgItem(hDlg, 0x6e), buf);
@@ -3093,7 +3093,7 @@ void self_destruct_ship(int16_t unused, int16_t i)
         }
         g_5078 = flow_interactive == 0 ? g_5078 / 2 : g_5078 * 4 / 5;
         if (flow_interactive == 0 && g_951a == 0)
-            fn_11_aece();
+            switch_main_ship();
     }
     if (subgame_active == 0)
         fn_13_498e(i, 1);

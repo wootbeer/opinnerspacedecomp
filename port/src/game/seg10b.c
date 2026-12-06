@@ -63,8 +63,8 @@ void fn_10_022e(int16_t a)
     if (a)
         sound_end_once();
     for (i = 0; i <= 14; i++)
-        for (j = 0; j < g_92ec[i]; j++)
-            fn_12_26a4(i, j);
+        for (j = 0; j < object_counts[i]; j++)
+            free_object_mem_dc(i, j);
     fn_09_8908();
     fn_09_699e();
     fn_10_5cfa();
@@ -96,7 +96,7 @@ void free_mem_dcs(int16_t a)
 /* 10:0552 */
 void free_mem_dc(int16_t i, int16_t force)
 {
-    if (g_39e8[i]) {
+    if (surface_dcs[i]) {
         if (!force) {
             if (i == 4 || i == 5 || i == 6 || i == 7)
                 return;
@@ -105,14 +105,14 @@ void free_mem_dc(int16_t i, int16_t force)
             if (i == 1 || i == 2 || i == 22 || i == 8 || i == 9 || i == 34)
                 return;
         }
-        if (g_3a5c[i])
-            SelectPalette(g_39e8[i], g_3a5c[i], 0);
-        SelectObject(g_39e8[i], g_3974[i]);
-        DeleteDC(g_39e8[i]);
-        g_39e8[i] = 0;
-        if (g_3ad0[i]) {
-            DeleteObject(g_3ad0[i]);
-            g_3ad0[i] = 0;
+        if (surface_old_palettes[i])
+            SelectPalette(surface_dcs[i], surface_old_palettes[i], 0);
+        SelectObject(surface_dcs[i], surface_old_bitmaps[i]);
+        DeleteDC(surface_dcs[i]);
+        surface_dcs[i] = 0;
+        if (surface_bitmaps[i]) {
+            DeleteObject(surface_bitmaps[i]);
+            surface_bitmaps[i] = 0;
         }
     }
 }
@@ -123,15 +123,15 @@ void fn_10_1eb6(int16_t a)
     int16_t i;
 
     i = a + 40;
-    if (g_39e8[i]) {
-        if (g_3a5c[i])
-            SelectPalette(g_39e8[i], g_3a5c[i], 0);
-        SelectObject(g_39e8[i], g_3974[i]);
-        DeleteDC(g_39e8[i]);
-        g_39e8[i] = 0;
-        if (g_3ad0[i]) {
-            DeleteObject(g_3ad0[i]);
-            g_3ad0[i] = 0;
+    if (surface_dcs[i]) {
+        if (surface_old_palettes[i])
+            SelectPalette(surface_dcs[i], surface_old_palettes[i], 0);
+        SelectObject(surface_dcs[i], surface_old_bitmaps[i]);
+        DeleteDC(surface_dcs[i]);
+        surface_dcs[i] = 0;
+        if (surface_bitmaps[i]) {
+            DeleteObject(surface_bitmaps[i]);
+            surface_bitmaps[i] = 0;
         }
     }
 }
@@ -142,15 +142,15 @@ void fn_10_061a(void)
     int16_t i;
 
     for (i = 0; i < 58; i++) {
-        if (g_39e8[i]) {
-            if (g_3a5c[i])
-                SelectPalette(g_39e8[i], g_3a5c[i], 0);
-            SelectObject(g_39e8[i], g_3974[i]);
-            DeleteDC(g_39e8[i]);
-            g_39e8[i] = 0;
-            if (g_3ad0[i]) {
-                DeleteObject(g_3ad0[i]);
-                g_3ad0[i] = 0;
+        if (surface_dcs[i]) {
+            if (surface_old_palettes[i])
+                SelectPalette(surface_dcs[i], surface_old_palettes[i], 0);
+            SelectObject(surface_dcs[i], surface_old_bitmaps[i]);
+            DeleteDC(surface_dcs[i]);
+            surface_dcs[i] = 0;
+            if (surface_bitmaps[i]) {
+                DeleteObject(surface_bitmaps[i]);
+                surface_bitmaps[i] = 0;
             }
         }
     }
@@ -168,18 +168,18 @@ void fn_10_1f30(int16_t a, int16_t b)
 
     j = b + 40;
     i = a + 40;
-    dc = g_39e8[i];
-    bm = g_3ad0[i];
-    old = g_3974[i];
-    pal = g_3a5c[i];
-    g_39e8[i] = g_39e8[j];
-    g_3ad0[i] = g_3ad0[j];
-    g_3974[i] = g_3974[j];
-    g_3a5c[i] = g_3a5c[j];
-    g_39e8[j] = dc;
-    g_3ad0[j] = bm;
-    g_3974[j] = old;
-    g_3a5c[j] = pal;
+    dc = surface_dcs[i];
+    bm = surface_bitmaps[i];
+    old = surface_old_bitmaps[i];
+    pal = surface_old_palettes[i];
+    surface_dcs[i] = surface_dcs[j];
+    surface_bitmaps[i] = surface_bitmaps[j];
+    surface_old_bitmaps[i] = surface_old_bitmaps[j];
+    surface_old_palettes[i] = surface_old_palettes[j];
+    surface_dcs[j] = dc;
+    surface_bitmaps[j] = bm;
+    surface_old_bitmaps[j] = old;
+    surface_old_palettes[j] = pal;
 }
 
 /* 10:37d0 */
@@ -238,7 +238,7 @@ void fn_10_069a(void)
 {
     int16_t i;
 
-    for (i = 0; i < g_92ec[2]; i++) {
+    for (i = 0; i < object_counts[2]; i++) {
         object_records[2][i].f_18 = 1;
         g_52ec[i].f_10 = -1;
         g_52ec[i].f_12 = 0;
@@ -267,7 +267,7 @@ void fn_10_0136(void)
 {
     int16_t i;
 
-    fn_10_7480(-1, 1);
+    play_music(-1, 1);
     fn_15_1328(1);
     free_mem_dcs(0);
     fn_06_626c();
@@ -314,7 +314,7 @@ void fn_10_38e0(void)
     }
     for (i = k = 0; i < 8; i++)
         for (j = 0; j < 8; j++, k++)
-            g_3824[i][j] = p[k];
+            team_relations[i][j] = p[k];
     if (p) {
         GlobalUnlock(hg);
         p = 0;
@@ -333,21 +333,21 @@ void fn_10_1dd8(void)
     int16_t found;
 
     for (i = 23; i < 28; i++) {
-        if (g_39e8[i]) {
+        if (surface_dcs[i]) {
             for (j = found = 0; j < 2; j++)
                 if (g_4d90[g_4ed4[j]].f_10 == g_38a4[i - 23].b &&
                     g_4d90[g_4ed4[j]].f_0e == g_38a4[i - 23].a &&
                     g_4d90[g_4ed4[j]].f_01 == g_38a4[i - 23].c)
                     found = 1;
             if (!found) {
-                if (g_3a5c[i])
-                    SelectPalette(g_39e8[i], g_3a5c[i], 0);
-                SelectObject(g_39e8[i], g_3974[i]);
-                DeleteDC(g_39e8[i]);
-                g_38a4[i - 23].a = g_38a4[i - 23].b = g_39e8[i] = 0;
-                if (g_3ad0[i]) {
-                    DeleteObject(g_3ad0[i]);
-                    g_3ad0[i] = 0;
+                if (surface_old_palettes[i])
+                    SelectPalette(surface_dcs[i], surface_old_palettes[i], 0);
+                SelectObject(surface_dcs[i], surface_old_bitmaps[i]);
+                DeleteDC(surface_dcs[i]);
+                g_38a4[i - 23].a = g_38a4[i - 23].b = surface_dcs[i] = 0;
+                if (surface_bitmaps[i]) {
+                    DeleteObject(surface_bitmaps[i]);
+                    surface_bitmaps[i] = 0;
                 }
             }
         }
@@ -506,12 +506,12 @@ void fn_10_1fb2(void)
     else
         weapon_types[15].f_3e = -1;
     weapon_types[6].f_14 = 8;
-    weapon_types[6].f_26 = 0xc8;
+    weapon_types[6].lifetime = 0xc8;
     weapon_types[6].f_28 = 0x32;
     weapon_types[6].f_2a = 7;
-    weapon_types[6].f_00 = 0x17;
+    weapon_types[6].shot_size = 0x17;
     weapon_types[6].f_0c = 1;
-    weapon_types[6].f_10 = 1;
+    weapon_types[6].shot_max_damage = 1;
     weapon_types[6].f_40 = 1;
     weapon_types[6].f_2c = 1;
     weapon_types[6].f_42 = 1;
@@ -520,11 +520,11 @@ void fn_10_1fb2(void)
     weapon_types[6].name_id = 0xc0;
     weapon_types[6].f_0a = -1;
     weapon_types[6].surface = -1;
-    weapon_types[6].f_20 = 0x1c;
+    weapon_types[6].fire_sound = 0x1c;
     weapon_types[6].f_0e = 2;
     weapon_types[6].f_12 = 2;
     weapon_types[6].f_24 = 2;
-    weapon_types[6].f_18 = 0x14;
+    weapon_types[6].shot_mass = 0x14;
     weapon_types[6].f_30 = 0x14;
     weapon_types[6].f_3a = 0x2bc;
     weapon_types[6].f_16 = 0x64;
@@ -549,12 +549,12 @@ void fn_10_1fb2(void)
         weapon_types[6].f_3e = 8;
     weapon_types[8].f_14 = 0xa;
     weapon_types[8].f_16 = 0x78;
-    weapon_types[8].f_26 = 0xc8;
+    weapon_types[8].lifetime = 0xc8;
     weapon_types[8].f_28 = 0x28;
     weapon_types[8].f_2a = 9;
-    weapon_types[8].f_00 = 0x17;
+    weapon_types[8].shot_size = 0x17;
     weapon_types[8].f_0c = 1;
-    weapon_types[8].f_10 = 1;
+    weapon_types[8].shot_max_damage = 1;
     weapon_types[8].f_2c = 1;
     weapon_types[8].f_42 = 1;
     weapon_types[8].f_44 = 1;
@@ -563,12 +563,12 @@ void fn_10_1fb2(void)
     weapon_types[8].name_id = 0xc2;
     weapon_types[8].f_0a = -1;
     weapon_types[8].surface = -1;
-    weapon_types[8].f_20 = 0x1c;
+    weapon_types[8].fire_sound = 0x1c;
     weapon_types[8].f_12 = 3;
     weapon_types[8].f_22 = 3;
     weapon_types[8].f_0e = 2;
     weapon_types[8].f_24 = 2;
-    weapon_types[8].f_18 = 0x14;
+    weapon_types[8].shot_mass = 0x14;
     weapon_types[8].f_30 = 0x14;
     weapon_types[8].f_3a = 0x17c;
     weapon_types[8].f_38 = 0x82;
@@ -591,11 +591,11 @@ void fn_10_1fb2(void)
         weapon_types[8].f_3e = -1;
     weapon_types[7].f_12 = 4;
     weapon_types[7].f_16 = 0x64;
-    weapon_types[7].f_18 = 0x14;
-    weapon_types[7].f_26 = 0xc8;
-    weapon_types[7].f_00 = 0x17;
+    weapon_types[7].shot_mass = 0x14;
+    weapon_types[7].lifetime = 0xc8;
+    weapon_types[7].shot_size = 0x17;
     weapon_types[7].f_0c = 1;
-    weapon_types[7].f_10 = 1;
+    weapon_types[7].shot_max_damage = 1;
     weapon_types[7].f_2c = 1;
     weapon_types[7].f_42 = 1;
     weapon_types[7].f_44 = 1;
@@ -605,7 +605,7 @@ void fn_10_1fb2(void)
     weapon_types[7].name_id = 0xc1;
     weapon_types[7].f_0a = -1;
     weapon_types[7].surface = -1;
-    weapon_types[7].f_20 = 0x1c;
+    weapon_types[7].fire_sound = 0x1c;
     weapon_types[7].f_22 = 3;
     weapon_types[7].f_0e = 2;
     weapon_types[7].f_24 = 2;
@@ -634,21 +634,21 @@ void fn_10_1fb2(void)
     weapon_types[12].f_12 = 4;
     weapon_types[12].f_14 = 8;
     weapon_types[12].f_16 = 0x5a;
-    weapon_types[12].f_18 = 0x14;
-    weapon_types[12].f_26 = 0xc8;
+    weapon_types[12].shot_mass = 0x14;
+    weapon_types[12].lifetime = 0xc8;
     weapon_types[12].f_0c = 1;
     weapon_types[12].f_0e = 1;
-    weapon_types[12].f_10 = 1;
+    weapon_types[12].shot_max_damage = 1;
     weapon_types[12].f_1c = 1;
     weapon_types[12].f_2c = 1;
     weapon_types[12].f_42 = 1;
     weapon_types[12].f_48 = 7;
-    weapon_types[12].f_00 = 0x13;
+    weapon_types[12].shot_size = 0x13;
     weapon_types[12].f_06 = 0xa0;
     weapon_types[12].name_id = 0xc6;
     weapon_types[12].f_0a = -1;
     weapon_types[12].surface = -1;
-    weapon_types[12].f_20 = 0x4e;
+    weapon_types[12].fire_sound = 0x4e;
     weapon_types[12].f_1a = 2;
     weapon_types[12].f_1e = 2;
     weapon_types[12].f_22 = 2;
@@ -675,14 +675,14 @@ void fn_10_1fb2(void)
         weapon_types[12].f_3e = 5;
     weapon_types[18].f_14 = 6;
     weapon_types[18].f_16 = 0x4b;
-    weapon_types[18].f_18 = 0x14;
-    weapon_types[18].f_26 = 0x6a;
-    weapon_types[18].f_00 = 0x17;
+    weapon_types[18].shot_mass = 0x14;
+    weapon_types[18].lifetime = 0x6a;
+    weapon_types[18].shot_size = 0x17;
     weapon_types[18].f_06 = 0x14a;
     weapon_types[18].name_id = 0xcc;
     weapon_types[18].f_0a = -1;
     weapon_types[18].surface = -1;
-    weapon_types[18].f_20 = 2;
+    weapon_types[18].fire_sound = 2;
     weapon_types[18].f_02 = 3;
     weapon_types[18].f_24 = 3;
     weapon_types[18].f_30 = 0x10;
@@ -694,7 +694,7 @@ void fn_10_1fb2(void)
     weapon_types[18].f_32 = 4;
     weapon_types[18].f_0c = 1;
     weapon_types[18].f_0e = 1;
-    weapon_types[18].f_10 = 1;
+    weapon_types[18].shot_max_damage = 1;
     weapon_types[18].f_12 = 1;
     weapon_types[18].f_42 = 1;
     weapon_types[18].f_34 = 1;
@@ -716,16 +716,16 @@ void fn_10_1fb2(void)
     else
         weapon_types[18].f_3e = 4;
     weapon_types[19].f_16 = 0x4b;
-    weapon_types[19].f_18 = 0x14;
-    weapon_types[19].f_26 = 0x6a;
+    weapon_types[19].shot_mass = 0x14;
+    weapon_types[19].lifetime = 0x6a;
     weapon_types[19].f_2a = 7;
     weapon_types[19].f_2c = 6;
-    weapon_types[19].f_00 = 0x1b;
+    weapon_types[19].shot_size = 0x1b;
     weapon_types[19].f_06 = 0x14f;
     weapon_types[19].name_id = 0xcd;
     weapon_types[19].f_0a = -1;
     weapon_types[19].surface = -1;
-    weapon_types[19].f_20 = 2;
+    weapon_types[19].fire_sound = 2;
     weapon_types[19].f_02 = 3;
     weapon_types[19].f_22 = 3;
     weapon_types[19].f_24 = 3;
@@ -736,7 +736,7 @@ void fn_10_1fb2(void)
     weapon_types[19].f_32 = 4;
     weapon_types[19].f_0c = 1;
     weapon_types[19].f_0e = 1;
-    weapon_types[19].f_10 = 1;
+    weapon_types[19].shot_max_damage = 1;
     weapon_types[19].f_12 = 1;
     weapon_types[19].f_42 = 1;
     weapon_types[19].f_34 = 1;
@@ -759,15 +759,15 @@ void fn_10_1fb2(void)
         weapon_types[19].f_3e = 0x15;
     weapon_types[20].f_14 = 6;
     weapon_types[20].f_16 = 0x4b;
-    weapon_types[20].f_18 = 0x14;
-    weapon_types[20].f_26 = 0x6a;
+    weapon_types[20].shot_mass = 0x14;
+    weapon_types[20].lifetime = 0x6a;
     weapon_types[20].f_2a = 5;
-    weapon_types[20].f_00 = 0x15;
+    weapon_types[20].shot_size = 0x15;
     weapon_types[20].f_06 = 0xb9;
     weapon_types[20].name_id = 0xce;
     weapon_types[20].f_0a = -1;
     weapon_types[20].surface = -1;
-    weapon_types[20].f_20 = 2;
+    weapon_types[20].fire_sound = 2;
     weapon_types[20].f_02 = 3;
     weapon_types[20].f_24 = 3;
     weapon_types[20].f_30 = 0x10;
@@ -778,7 +778,7 @@ void fn_10_1fb2(void)
     weapon_types[20].f_32 = 4;
     weapon_types[20].f_0c = 1;
     weapon_types[20].f_0e = 1;
-    weapon_types[20].f_10 = 1;
+    weapon_types[20].shot_max_damage = 1;
     weapon_types[20].f_12 = 1;
     weapon_types[20].f_42 = 1;
     weapon_types[20].f_34 = 1;
@@ -801,21 +801,21 @@ void fn_10_1fb2(void)
         weapon_types[20].f_3e = 0xb;
     weapon_types[10].f_14 = 7;
     weapon_types[10].f_16 = 0x32;
-    weapon_types[10].f_18 = 0x14;
-    weapon_types[10].f_26 = 0x40;
-    weapon_types[10].f_10 = 1;
+    weapon_types[10].shot_mass = 0x14;
+    weapon_types[10].lifetime = 0x40;
+    weapon_types[10].shot_max_damage = 1;
     weapon_types[10].f_12 = 1;
     weapon_types[10].f_2c = 1;
     weapon_types[10].f_42 = 1;
     weapon_types[10].f_2a = 6;
     weapon_types[10].f_2e = 6;
     weapon_types[10].f_48 = 6;
-    weapon_types[10].f_00 = 0x16;
+    weapon_types[10].shot_size = 0x16;
     weapon_types[10].name_id = 0xc4;
     weapon_types[10].f_06 = 0x96;
     weapon_types[10].f_0a = 0x96;
     weapon_types[10].surface = -1;
-    weapon_types[10].f_20 = 0x18;
+    weapon_types[10].fire_sound = 0x18;
     weapon_types[10].f_22 = 3;
     weapon_types[10].f_0c = 2;
     weapon_types[10].f_24 = 2;
@@ -842,13 +842,13 @@ void fn_10_1fb2(void)
     else
         weapon_types[10].f_3e = -1;
     weapon_types[11].f_14 = 7;
-    weapon_types[11].f_18 = 0x14;
+    weapon_types[11].shot_mass = 0x14;
     weapon_types[11].f_16 = 0x64;
-    weapon_types[11].f_26 = 0x64;
+    weapon_types[11].lifetime = 0x64;
     weapon_types[11].f_2a = 8;
-    weapon_types[11].f_00 = 0x17;
+    weapon_types[11].shot_size = 0x17;
     weapon_types[11].f_0c = 1;
-    weapon_types[11].f_10 = 1;
+    weapon_types[11].shot_max_damage = 1;
     weapon_types[11].f_12 = 1;
     weapon_types[11].f_2c = 1;
     weapon_types[11].f_42 = 1;
@@ -858,7 +858,7 @@ void fn_10_1fb2(void)
     weapon_types[11].name_id = 0xc5;
     weapon_types[11].f_0a = -1;
     weapon_types[11].surface = -1;
-    weapon_types[11].f_20 = 0x1c;
+    weapon_types[11].fire_sound = 0x1c;
     weapon_types[11].f_0e = 2;
     weapon_types[11].f_24 = 2;
     weapon_types[11].f_30 = 0xc;
@@ -885,25 +885,25 @@ void fn_10_1fb2(void)
         weapon_types[11].f_3e = -1;
     weapon_types[9].f_14 = 9;
     weapon_types[9].f_16 = 0x46;
-    weapon_types[9].f_18 = 0x14;
+    weapon_types[9].shot_mass = 0x14;
     weapon_types[9].f_12 = 4;
     weapon_types[9].f_1c = 4;
-    weapon_types[9].f_26 = 0xc8;
+    weapon_types[9].lifetime = 0xc8;
     weapon_types[9].f_0e = 1;
-    weapon_types[9].f_10 = 1;
+    weapon_types[9].shot_max_damage = 1;
     weapon_types[9].f_40 = 1;
     weapon_types[9].f_2c = 1;
     weapon_types[9].f_42 = 1;
     weapon_types[9].f_46 = 1;
     weapon_types[9].f_48 = 5;
-    weapon_types[9].f_00 = 0x15;
+    weapon_types[9].shot_size = 0x15;
     weapon_types[9].f_06 = 0xa1;
     weapon_types[9].name_id = 0xc3;
     weapon_types[9].f_0a = -1;
     weapon_types[9].surface = -1;
     weapon_types[9].f_0c = 2;
     weapon_types[9].f_1a = 2;
-    weapon_types[9].f_20 = 2;
+    weapon_types[9].fire_sound = 2;
     weapon_types[9].f_22 = 2;
     weapon_types[9].f_1e = 3;
     weapon_types[9].f_02 = 3;
@@ -961,13 +961,13 @@ void fn_10_1fb2(void)
         weapon_types[13].f_3e = 0x10;
     weapon_types[27].f_0e = 5;
     weapon_types[27].f_16 = 0x46;
-    weapon_types[27].f_18 = 0x14;
-    weapon_types[27].f_26 = 0x32;
+    weapon_types[27].shot_mass = 0x14;
+    weapon_types[27].lifetime = 0x32;
     weapon_types[27].f_28 = 0x2d;
     weapon_types[27].f_1a = 2;
     weapon_types[27].f_2a = 2;
     weapon_types[27].f_0c = 1;
-    weapon_types[27].f_10 = 1;
+    weapon_types[27].shot_max_damage = 1;
     weapon_types[27].f_12 = 1;
     weapon_types[27].f_2c = 1;
     weapon_types[27].f_42 = 1;
@@ -983,9 +983,9 @@ void fn_10_1fb2(void)
     weapon_types[27].f_44 = 0;
     weapon_types[27].f_46 = 0;
     weapon_types[27].f_2e = 0;
-    weapon_types[27].f_00 = 0;
+    weapon_types[27].shot_size = 0;
     weapon_types[27].f_06 = 0;
-    weapon_types[27].f_20 = 0;
+    weapon_types[27].fire_sound = 0;
     weapon_types[27].f_22 = 0;
     weapon_types[27].f_24 = 0;
     weapon_types[27].f_30 = 0;
@@ -1003,20 +1003,20 @@ void fn_10_1fb2(void)
     weapon_types[14].f_0e = 2;
     weapon_types[14].f_12 = 4;
     weapon_types[14].f_14 = 7;
-    weapon_types[14].f_18 = 0x14;
-    weapon_types[14].f_26 = 0xd2;
+    weapon_types[14].shot_mass = 0x14;
+    weapon_types[14].lifetime = 0xd2;
     weapon_types[14].f_0c = 1;
-    weapon_types[14].f_10 = 1;
+    weapon_types[14].shot_max_damage = 1;
     weapon_types[14].f_1e = 1;
     weapon_types[14].f_2c = 1;
     weapon_types[14].f_42 = 1;
     weapon_types[14].f_46 = 1;
-    weapon_types[14].f_00 = 0x15;
+    weapon_types[14].shot_size = 0x15;
     weapon_types[14].f_06 = 0x2a8;
     weapon_types[14].name_id = 0xc8;
     weapon_types[14].f_0a = -1;
     weapon_types[14].surface = -1;
-    weapon_types[14].f_20 = 0x1c;
+    weapon_types[14].fire_sound = 0x1c;
     weapon_types[14].f_2a = 6;
     weapon_types[14].f_22 = 6;
     weapon_types[14].f_1c = 3;
@@ -1046,14 +1046,14 @@ void fn_10_1fb2(void)
     weapon_types[17].f_12 = 5;
     weapon_types[17].f_14 = 7;
     weapon_types[17].f_16 = 0x78;
-    weapon_types[17].f_18 = 0x14;
-    weapon_types[17].f_26 = 0x3c;
-    weapon_types[17].f_00 = 9;
+    weapon_types[17].shot_mass = 0x14;
+    weapon_types[17].lifetime = 0x3c;
+    weapon_types[17].shot_size = 9;
     weapon_types[17].f_06 = 0x35c;
     weapon_types[17].name_id = 0xcb;
     weapon_types[17].f_0a = -1;
     weapon_types[17].surface = -1;
-    weapon_types[17].f_20 = 0x1c;
+    weapon_types[17].fire_sound = 0x1c;
     weapon_types[17].f_22 = 6;
     weapon_types[17].f_0c = 3;
     weapon_types[17].f_02 = 3;
@@ -1071,7 +1071,7 @@ void fn_10_1fb2(void)
     weapon_types[17].f_48 = 0;
     weapon_types[17].f_4a = 0;
     weapon_types[17].fuel_cost = 0;
-    weapon_types[17].f_10 = 1;
+    weapon_types[17].shot_max_damage = 1;
     weapon_types[17].f_2a = 1;
     weapon_types[17].f_2c = 1;
     weapon_types[17].f_42 = 1;
@@ -1086,16 +1086,16 @@ void fn_10_1fb2(void)
         weapon_types[17].f_3e = -1;
     weapon_types[21].f_14 = 4;
     weapon_types[21].f_16 = 0x5f;
-    weapon_types[21].f_18 = 0x14;
-    weapon_types[21].f_26 = 0x55;
-    weapon_types[21].f_00 = 0xf;
+    weapon_types[21].shot_mass = 0x14;
+    weapon_types[21].lifetime = 0x55;
+    weapon_types[21].shot_size = 0xf;
     weapon_types[21].f_06 = 0xbc;
     weapon_types[21].name_id = 0xcf;
     weapon_types[21].f_1a = -1;
     weapon_types[21].f_0a = -1;
     weapon_types[21].surface = -1;
-    weapon_types[21].f_20 = 2;
-    weapon_types[21].f_10 = 3;
+    weapon_types[21].fire_sound = 2;
+    weapon_types[21].shot_max_damage = 3;
     weapon_types[21].f_2a = 3;
     weapon_types[21].f_02 = 3;
     weapon_types[21].f_22 = 3;
@@ -1129,19 +1129,19 @@ void fn_10_1fb2(void)
     weapon_types[16].f_0c = 2;
     weapon_types[16].f_14 = 7;
     weapon_types[16].f_16 = 0x32;
-    weapon_types[16].f_18 = 0x14;
-    weapon_types[16].f_26 = 0x15e;
+    weapon_types[16].shot_mass = 0x14;
+    weapon_types[16].lifetime = 0x15e;
     weapon_types[16].f_2e = 8;
     weapon_types[16].f_2a = 6;
     weapon_types[16].f_48 = 6;
-    weapon_types[16].f_00 = 0x17;
+    weapon_types[16].shot_size = 0x17;
     weapon_types[16].name_id = 0xca;
     weapon_types[16].f_06 = 0x348;
     weapon_types[16].f_0a = 0x348;
     weapon_types[16].surface = -1;
-    weapon_types[16].f_20 = 0x18;
+    weapon_types[16].fire_sound = 0x18;
     weapon_types[16].f_30 = 0xe;
-    weapon_types[16].f_10 = 1;
+    weapon_types[16].shot_max_damage = 1;
     weapon_types[16].f_12 = 1;
     weapon_types[16].f_2c = 1;
     weapon_types[16].f_42 = 1;
@@ -1170,11 +1170,11 @@ void fn_10_1fb2(void)
         weapon_types[16].f_3e = -1;
     weapon_types[22].f_14 = 5;
     weapon_types[22].f_16 = 0x50;
-    weapon_types[22].f_26 = 0xc8;
-    weapon_types[22].f_18 = 0x14;
+    weapon_types[22].lifetime = 0xc8;
+    weapon_types[22].shot_mass = 0x14;
     weapon_types[22].f_2a = 0x14;
     weapon_types[22].f_0c = 1;
-    weapon_types[22].f_10 = 1;
+    weapon_types[22].shot_max_damage = 1;
     weapon_types[22].f_2c = 1;
     weapon_types[22].f_42 = 1;
     weapon_types[22].f_44 = 1;
@@ -1183,11 +1183,11 @@ void fn_10_1fb2(void)
     weapon_types[22].f_0a = 0xc7;
     weapon_types[22].f_06 = -1;
     weapon_types[22].surface = -1;
-    weapon_types[22].f_20 = 0x1c;
+    weapon_types[22].fire_sound = 0x1c;
     weapon_types[22].f_12 = 3;
     weapon_types[22].f_22 = 3;
     weapon_types[22].f_0e = 2;
-    weapon_types[22].f_00 = 2;
+    weapon_types[22].shot_size = 2;
     weapon_types[22].f_24 = 2;
     weapon_types[22].f_30 = 0x1e;
     weapon_types[22].f_3a = 0x168;
@@ -1412,7 +1412,7 @@ int16_t fn_10_0000(void)
     }
     if (game_state == 1) {
         g_1016 = g_001a = 0;
-        fn_10_6e76(8L);
+        select_palette_sets(8L);
         animate_game_palette();
         free_mem_dcs(0);
         fn_10_5c42();
@@ -1460,16 +1460,16 @@ void fn_10_0736(int16_t n)
     again = 1;
     do {
         object_records[0][n].f_54 = 0;
-        object_records[0][n].pos.x = (rand() % (int16_t)((LO16(g_05a0)) - 150) + 150) << 3;
-        object_records[0][n].pos.y = (rand() % (int16_t)((HI16(g_05a0)) - 150) + 150) << 3;
+        object_records[0][n].pos.x = (rand() % (int16_t)((LO16(map_size)) - 150) + 150) << 3;
+        object_records[0][n].pos.y = (rand() % (int16_t)((HI16(map_size)) - 150) + 150) << 3;
         object_records[0][n].screen_pos.x = object_records[0][n].prev_screen_pos.x = -1000;
         object_records[0][n].screen_pos.y = object_records[0][n].prev_screen_pos.y = -1000;
         object_records[0][n].f_2f = 0;
         again = 0;
-        SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(view_size) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 - HI16(view_size) / 2) << g_9150,
-                (LO16(view_size) / 2 + (LO16(g_05a0)) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 + HI16(view_size) / 2) << g_9150);
+        SetRect(&rc, ((LO16(map_size)) / 2 - LO16(view_size) / 2) << view_shift,
+                ((HI16(map_size)) / 2 - HI16(view_size) / 2) << view_shift,
+                (LO16(view_size) / 2 + (LO16(map_size)) / 2) << view_shift,
+                ((HI16(map_size)) / 2 + HI16(view_size) / 2) << view_shift);
         if (PtInRect(&rc, object_records[0][n].pos))
             again = 1;
     } while (again);
@@ -1485,19 +1485,19 @@ void fn_10_0a26(int16_t n)
 
     again = 1;
     do {
-        object_records[9][n].pos.x = (rand() % (int16_t)((LO16(g_05a0)) - 150) + 150) << 3;
-        object_records[9][n].pos.y = (rand() % (int16_t)((HI16(g_05a0)) - 150) + 150) << 3;
+        object_records[9][n].pos.x = (rand() % (int16_t)((LO16(map_size)) - 150) + 150) << 3;
+        object_records[9][n].pos.y = (rand() % (int16_t)((HI16(map_size)) - 150) + 150) << 3;
         object_records[9][n].screen_pos.x = object_records[9][n].prev_screen_pos.x = -1000;
         object_records[9][n].screen_pos.y = object_records[9][n].prev_screen_pos.y = -1000;
         object_records[9][n].vx = 25 - rand() % 50;
         object_records[9][n].vy = 25 - rand() % 50;
         object_records[9][n].f_18 = 0;
-        object_records[9][n].f_2e = 0;
+        object_records[9][n].dissolve_state = 0;
         object_records[9][n].f_26 = rand() % 900;
-        SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(view_size) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 - HI16(view_size) / 2) << g_9150,
-                ((LO16(g_05a0)) / 2 + LO16(view_size) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 + HI16(view_size) / 2) << g_9150);
+        SetRect(&rc, ((LO16(map_size)) / 2 - LO16(view_size) / 2) << view_shift,
+                ((HI16(map_size)) / 2 - HI16(view_size) / 2) << view_shift,
+                ((LO16(map_size)) / 2 + LO16(view_size) / 2) << view_shift,
+                ((HI16(map_size)) / 2 + HI16(view_size) / 2) << view_shift);
         again = 0;
         if (PtInRect(&rc, object_records[9][n].pos))
             again = 1;
@@ -1515,8 +1515,8 @@ void fn_10_0864(int16_t n)
     again = 1;
     do {
         object_records[3][n].f_50 = 0;
-        object_records[3][n].pos.x = (rand() % (int16_t)((LO16(g_05a0)) - 150) + 150) << 3;
-        object_records[3][n].pos.y = (rand() % (int16_t)((HI16(g_05a0)) - 150) + 150) << 3;
+        object_records[3][n].pos.x = (rand() % (int16_t)((LO16(map_size)) - 150) + 150) << 3;
+        object_records[3][n].pos.y = (rand() % (int16_t)((HI16(map_size)) - 150) + 150) << 3;
         object_records[3][n].screen_pos.x = object_records[3][n].prev_screen_pos.x = -1000;
         object_records[3][n].screen_pos.y = object_records[3][n].prev_screen_pos.y = -1000;
         object_records[3][n].vx = 25 - rand() % 50;
@@ -1525,13 +1525,13 @@ void fn_10_0864(int16_t n)
             object_records[3][n].vx += 20;
         object_records[3][n].f_18 = 0;
         object_records[3][n].f_2f = 0;
-        object_records[3][n].f_2e = 0;
+        object_records[3][n].dissolve_state = 0;
         object_records[3][n].f_6a = 0;
         object_records[3][n].f_26 = rand() % 1700;
-        SetRect(&rc, ((LO16(g_05a0)) / 2 - LO16(view_size) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 - HI16(view_size) / 2) << g_9150,
-                ((LO16(g_05a0)) / 2 + LO16(view_size) / 2) << g_9150,
-                ((HI16(g_05a0)) / 2 + HI16(view_size) / 2) << g_9150);
+        SetRect(&rc, ((LO16(map_size)) / 2 - LO16(view_size) / 2) << view_shift,
+                ((HI16(map_size)) / 2 - HI16(view_size) / 2) << view_shift,
+                ((LO16(map_size)) / 2 + LO16(view_size) / 2) << view_shift,
+                ((HI16(map_size)) / 2 + HI16(view_size) / 2) << view_shift);
         again = 0;
         if (PtInRect(&rc, object_records[3][n].pos))
             again = 1;
@@ -2052,7 +2052,7 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
 
     free = 0;
     for (i = 23; i < 28; i++) {
-        if (!g_39e8[i])
+        if (!surface_dcs[i])
             free = i;
         if (g_38a4[i - 23].b == k1 && g_38a4[i - 23].a == k2 && g_38a4[i - 23].c == type)
             return i;
@@ -2066,7 +2066,7 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
     g_38a4[k].a = k2;
     g_38a4[k].c = type;
     if (k1 != -1) {
-        bm0 = fn_10_6c02(k1, 3, -1);
+        bm0 = load_dll_image(k1, 3, -1);
         GetObject(bm0, 14, &bmp);
         dc0 = CreateCompatibleDC(main_dc);
         old0 = SelectObject(dc0, bm0);
@@ -2076,7 +2076,7 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
         dc0 = 0;
     }
     cell = object_records[8]->frame_gap;
-    if (game_state == 1 && ((HI16(g_1e68)) || (LO16(g_1e68)))) {
+    if (game_state == 1 && ((HI16(frame_count)) || (LO16(frame_count)))) {
         if (ini_quick == 1 || ini_quick == 2)
             mode = 1;
         else
@@ -2091,13 +2091,13 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
         col = 15;
     else
         col = 12;
-    fn_10_6ee6(28, k2, "", 1, 100, type, type, 1, -1, col, col, 0, mode);
-    SelectObject(g_39e8[28], g_3974[28]);
-    bm1 = make_dll_mask(g_3ad0[28]);
-    SelectObject(g_39e8[28], g_3ad0[28]);
+    build_surface(28, k2, "", 1, 100, type, type, 1, -1, col, col, 0, mode);
+    SelectObject(surface_dcs[28], surface_old_bitmaps[28]);
+    bm1 = make_dll_mask(surface_bitmaps[28]);
+    SelectObject(surface_dcs[28], surface_bitmaps[28]);
     dc1 = CreateCompatibleDC(main_dc);
     old1 = SelectObject(dc1, bm1);
-    bm2 = fn_10_6c02(k2, 0, -1);
+    bm2 = load_dll_image(k2, 0, -1);
     GetObject(bm2, 14, &bmp);
     sz = image_height();
     DeleteObject(bm2);
@@ -2108,24 +2108,24 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
     else
         m = sz0;
     for (i = 23; i < 28; i++)
-        if (!g_39e8[i])
+        if (!surface_dcs[i])
             free = i;
     if (m & 1)
         cell = 5;
     else
         cell = 6;
-    g_39e8[free] = CreateCompatibleDC(main_dc);
-    g_3ad0[free] = CreateCompatibleBitmap(main_dc, m * 16 + cell * 17, cell * 2 + m);
-    g_3974[free] = SelectObject(g_39e8[free], g_3ad0[free]);
+    surface_dcs[free] = CreateCompatibleDC(main_dc);
+    surface_bitmaps[free] = CreateCompatibleBitmap(main_dc, m * 16 + cell * 17, cell * 2 + m);
+    surface_old_bitmaps[free] = SelectObject(surface_dcs[free], surface_bitmaps[free]);
     if (game_palette) {
         if (dc0)
             pal0 = SelectPalette(dc0, game_palette, 0);
-        g_3a5c[free] = SelectPalette(g_39e8[free], game_palette, 0);
+        surface_old_palettes[free] = SelectPalette(surface_dcs[free], game_palette, 0);
     }
-    PatBlt(g_39e8[free], 0, 0, m * 16 + cell * 17, cell * 2 + m, BLACKNESS);
+    PatBlt(surface_dcs[free], 0, 0, m * 16 + cell * 17, cell * 2 + m, BLACKNESS);
     if (k1 != -1) {
         for (i = 0; i < 16; i++)
-            BitBlt(g_39e8[free], (int16_t)(m - sz0) / 2 + (cell + m) * i + cell, (int16_t)(m - sz0) / 2 + cell,
+            BitBlt(surface_dcs[free], (int16_t)(m - sz0) / 2 + (cell + m) * i + cell, (int16_t)(m - sz0) / 2 + cell,
                    sz0, sz0, dc0, 0, 0, SRCCOPY);
         SelectObject(dc0, old0);
         if (pal0)
@@ -2141,21 +2141,21 @@ int16_t fn_10_18b0(int16_t k1, int16_t k2, int16_t type, int16_t flag, int16_t r
         for (i = 0, ang = 270; i < 16; i++, ang -= i % 2 + 22) {
             d.x = (int16_t)(cos_deg(ang) * r) / 128 + half;
             d.y = half - (int16_t)(sin_deg(ang) * r) / 128;
-            BitBlt(g_39e8[free], (cell + m) * i + m / 2 - d.x + cell, m / 2 - d.y + cell,
+            BitBlt(surface_dcs[free], (cell + m) * i + m / 2 - d.x + cell, m / 2 - d.y + cell,
                    sz, sz, dc1, i * sz, 0, SRCAND);
-            BitBlt(g_39e8[free], (cell + m) * i + m / 2 - d.x + cell, m / 2 - d.y + cell,
-                   sz, sz, g_39e8[28], i * sz, 0, SRCPAINT);
+            BitBlt(surface_dcs[free], (cell + m) * i + m / 2 - d.x + cell, m / 2 - d.y + cell,
+                   sz, sz, surface_dcs[28], i * sz, 0, SRCPAINT);
         }
     } else {
         for (i = 0; i < 16; i++)
-            BitBlt(g_39e8[free], (cell + m) * i + (int16_t)(m - sz) / 2 + cell, (int16_t)(m - sz) / 2 + cell,
-                   sz, sz, g_39e8[28], i * sz, 0, SRCCOPY);
+            BitBlt(surface_dcs[free], (cell + m) * i + (int16_t)(m - sz) / 2 + cell, (int16_t)(m - sz) / 2 + cell,
+                   sz, sz, surface_dcs[28], i * sz, 0, SRCCOPY);
     }
     free_mem_dc(28, 0);
     SelectObject(dc1, old1);
     DeleteDC(dc1);
     DeleteObject(bm1);
-    fn_10_6308(free, 1, 1, 1);
+    rescale_surface(free, 1, 1, 1);
     if (m & 1) {
         cell = 4;
         m++;
@@ -2177,7 +2177,7 @@ void fn_10_0b94(void)
     int16_t v6;
     int16_t v8;
 
-    for (i = 0; i < g_92ec[0]; i++) {
+    for (i = 0; i < object_counts[0]; i++) {
         object_records[0][i].size = SC(32);
         object_records[0][i].world_size = 256;
         object_records[0][i].frame_gap = SC(6);
@@ -2185,30 +2185,30 @@ void fn_10_0b94(void)
         object_records[0][i].mass = 160;
         object_records[0][i].hit_sound = 18;
         object_records[0][i].radar_brush = 2;
-        object_records[0][i].draw_radar = fn_11_39d8;
+        object_records[0][i].draw_radar = draw_radar_square;
         object_records[0][i].on_damage = fn_07_233c;
         object_records[0][i].f_53 = 1;
         object_records[0][i].heading = i;
     }
-    for (i = 0; i < g_92ec[1]; i++) {
+    for (i = 0; i < object_counts[1]; i++) {
         object_records[1][i].size = SC(20);
         object_records[1][i].frame_gap = SC(6);
         object_records[1][i].world_size = 160;
         object_records[1][i].mass = 60;
         object_records[1][i].hit_sound = 18;
-        object_records[1][i].f_4c = 0x808000L;
+        object_records[1][i].radar_color = 0x808000L;
         object_records[1][i].max_damage = 14;
         object_records[1][i].damage = 0;
         object_records[1][i].f_18 = 1;
         object_records[1][i].pos.x = -1000;
         object_records[1][i].pos.y = -1000;
         object_records[1][i].on_destroy = fn_07_2e02;
-        object_records[1][i].draw_radar = fn_11_3914;
-        object_records[1][i].on_damage = fn_07_2652;
+        object_records[1][i].draw_radar = draw_radar_dot;
+        object_records[1][i].on_damage = add_damage;
         object_records[1][i].f_53 = 0;
         object_records[1][i].f_48 = 1;
     }
-    for (i = 0; i < g_92ec[2]; i++) {
+    for (i = 0; i < object_counts[2]; i++) {
         object_records[2][i].size = SC(14);
         object_records[2][i].frame_gap = SC(2);
         object_records[2][i].world_size = 104;
@@ -2216,13 +2216,13 @@ void fn_10_0b94(void)
         object_records[2][i].f_48 = 0;
         object_records[2][i].hit_sound = 7;
         object_records[2][i].f_2f = 4;
-        object_records[2][i].f_4c = 0xffffL;
-        object_records[2][i].draw_radar = fn_11_3914;
+        object_records[2][i].radar_color = 0xffffL;
+        object_records[2][i].draw_radar = draw_radar_dot;
         object_records[2][i].on_damage = fn_08_95f2;
         object_records[2][i].f_53 = 0;
     }
-    for (i = 0; i < g_92ec[3]; i++) {
-        if (i < (int16_t)(g_92ec[3] - g_92ea)) {
+    for (i = 0; i < object_counts[3]; i++) {
+        if (i < (int16_t)(object_counts[3] - g_92ea)) {
             object_records[3][i].size = SC(44);
             object_records[3][i].world_size = 344;
             object_records[3][i].mass = 1400;
@@ -2233,7 +2233,7 @@ void fn_10_0b94(void)
             object_records[3][i].size = SC(22);
             object_records[3][i].world_size = 168;
             object_records[3][i].mass = 350;
-            object_records[3][i].draw_radar = fn_11_3914;
+            object_records[3][i].draw_radar = draw_radar_dot;
             object_records[3][i].max_damage = 200;
             object_records[3][i].frame_gap = SC(4);
             if (display_size == 2)
@@ -2246,25 +2246,25 @@ void fn_10_0b94(void)
         object_records[3][i].f_48 = 9;
         object_records[3][i].hit_sound = 8;
         object_records[3][i].radar_brush = 4;
-        object_records[3][i].f_4c = 0xc0c0c0L;
+        object_records[3][i].radar_color = 0xc0c0c0L;
         object_records[3][i].on_damage = fn_07_5090;
         object_records[3][i].f_53 = 0;
         object_records[3][i].f_54 = 0;
     }
-    if (!g_9214) {
+    if (!meal) {
         v6 = 36;
         v8 = 6;
     } else {
         v6 = 30;
         v8 = 4;
     }
-    for (i = 0; i < g_92ec[4]; i++) {
+    for (i = 0; i < object_counts[4]; i++) {
         object_records[4][i].size = SC(v6);
         object_records[4][i].world_size = v6 * 8;
         object_records[4][i].frame_gap = SC(v8);
         object_records[4][i].mass = 110;
         object_records[4][i].hit_sound = 30;
-        object_records[4][i].f_4c = 0xffL;
+        object_records[4][i].radar_color = 0xffL;
         object_records[4][i].f_48 = 10;
         object_records[4][i].radar_brush = 5;
         object_records[4][i].draw_radar = fn_11_3bae;
@@ -2272,23 +2272,23 @@ void fn_10_0b94(void)
         object_records[4][i].f_53 = 1;
         object_records[4][i].f_54 = 0;
     }
-    for (i = 0; i < g_92ec[5]; i++) {
+    for (i = 0; i < object_counts[5]; i++) {
         object_records[5][i].mass = 120;
         object_records[5][i].hit_sound = 100;
-        object_records[5][i].f_4c = 0xffL;
-        object_records[5][i].draw_radar = fn_11_3914;
+        object_records[5][i].radar_color = 0xffL;
+        object_records[5][i].draw_radar = draw_radar_dot;
         object_records[5][i].on_damage = fn_07_570a;
         object_records[5][i].f_53 = 0;
         object_records[5][i].f_54 = 0;
     }
-    for (i = 0; i < g_92ec[6]; i++) {
+    for (i = 0; i < object_counts[6]; i++) {
         object_records[6][i].mass = 20;
         object_records[6][i].hit_sound = 6;
-        object_records[6][i].f_4c = 0x7f00L;
+        object_records[6][i].radar_color = 0x7f00L;
         object_records[6][i].max_damage = -1;
         object_records[6][i].f_48 = 5;
-        object_records[6][i].draw_radar = fn_11_3914;
-        object_records[6][i].on_damage = fn_07_2652;
+        object_records[6][i].draw_radar = draw_radar_dot;
+        object_records[6][i].on_damage = add_damage;
         object_records[6][i].f_53 = 0;
         object_records[6][i].f_54 = 0;
     }
@@ -2301,17 +2301,17 @@ void fn_10_0b94(void)
     object_records[7][0].max_damage = 800;
     object_records[7][0].radar_brush = 1;
     object_records[7][0].f_48 = 7;
-    object_records[7][0].on_destroy = fn_12_274a;
-    object_records[7][0].draw_radar = fn_11_37a0;
+    object_records[7][0].on_destroy = explode_object;
+    object_records[7][0].draw_radar = draw_radar_ship;
     object_records[7][0].on_damage = fn_16_085e;
     object_records[7][0].f_53 = 0;
     object_records[7][0].f_54 = 0;
-    for (i = 0; i < g_92ec[8]; i++) {
+    for (i = 0; i < object_counts[8]; i++) {
         object_records[8][i].vx = 0;
         object_records[8][i].vy = 0;
         object_records[8][i].f_53 = 0;
     }
-    for (i = 0; i < g_92ec[9]; i++) {
+    for (i = 0; i < object_counts[9]; i++) {
         object_records[9][i].size = SC(38);
         object_records[9][i].world_size = 296;
         object_records[9][i].frame_gap = SC(4);
@@ -2321,14 +2321,14 @@ void fn_10_0b94(void)
         object_records[9][i].radar_brush = 6;
         object_records[9][i].max_damage = 80;
         object_records[9][i].f_48 = 4;
-        object_records[9][i].draw_radar = fn_11_39d8;
-        object_records[9][i].on_damage = fn_07_2652;
-        object_records[9][i].on_destroy = fn_12_274a;
+        object_records[9][i].draw_radar = draw_radar_square;
+        object_records[9][i].on_damage = add_damage;
+        object_records[9][i].on_destroy = explode_object;
         object_records[9][i].f_53 = 0;
         object_records[9][i].f_54 = 0;
         object_records[9][i].f_2f = 7;
     }
-    for (i = 0; i < g_92ec[10]; i++) {
+    for (i = 0; i < object_counts[10]; i++) {
         object_records[10][i].size = SC(12);
         object_records[10][i].world_size = 96;
         object_records[10][i].frame_gap = SC(6);
@@ -2338,16 +2338,16 @@ void fn_10_0b94(void)
         object_records[10][i].f_18 = 1;
         object_records[10][i].hit_sound = 6;
         object_records[10][i].radar_brush = 4;
-        object_records[10][i].f_4c = 0x7f7f7fL;
+        object_records[10][i].radar_color = 0x7f7f7fL;
         object_records[10][i].max_damage = -1;
         object_records[10][i].f_48 = 0;
-        object_records[10][i].on_destroy = fn_12_274a;
-        object_records[10][i].draw_radar = fn_11_3914;
-        object_records[10][i].on_damage = fn_07_2652;
+        object_records[10][i].on_destroy = explode_object;
+        object_records[10][i].draw_radar = draw_radar_dot;
+        object_records[10][i].on_damage = add_damage;
         object_records[10][i].f_53 = 0;
         object_records[10][i].f_54 = 0;
     }
-    for (i = 0; i < g_92ec[11]; i++) {
+    for (i = 0; i < object_counts[11]; i++) {
         object_records[11][i].frame_gap = SC(4);
         object_records[11][i].mass = 101;
         object_records[11][i].f_18 = 1;
@@ -2355,8 +2355,8 @@ void fn_10_0b94(void)
         object_records[11][i].radar_brush = 2;
         object_records[11][i].max_damage = 400;
         object_records[11][i].f_48 = 5;
-        object_records[11][i].draw_radar = fn_11_39d8;
-        object_records[11][i].on_damage = fn_07_2652;
+        object_records[11][i].draw_radar = draw_radar_square;
+        object_records[11][i].on_damage = add_damage;
         object_records[11][i].on_destroy = fn_12_6a60;
         object_records[11][i].f_53 = 1;
         object_records[11][i].f_54 = 0;

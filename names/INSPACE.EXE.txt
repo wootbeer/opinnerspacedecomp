@@ -5,7 +5,7 @@
 # Functions
 1050:72e0 handle_cheat_key  # keys match the SDi website's cheat list (F3-F9 arrive as 'r'-'x')
 1060:b6f2 report_crime  # HANDOFF name; F6 "Enforcer enters wave to arrest me" calls it
-1068:6d64 give_weapon [inferred]  # F7 "all Noble Weapons" calls it with 3 weapon ids
+1058:6d64 give_weapon  # F7 "all Noble Weapons" calls it with 3 weapon ids (HANDOFF said 1068:6d64, where no function starts): adds weapon b to smarts[a] with 20 ammo unless it has it
 1008:0000 WinMain  # confirmed: the C runtime startup (5:2072) passes hInstance, hPrevInstance, lpCmdLine, nCmdShow to it
 1040:8934 draw_briefing_panel_with_esc_prompt
 1060:1fc2 spawn_gun_shot
@@ -31,7 +31,7 @@
 # Data (DS = 1090)
 1090:9646 main_ship  # cheats act on it ("main ship"); debug string traces it as iMainSmart
 1090:9320 wave_type [inferred]  # 6 = race (cheat '1'), 7 = Dodge City (cheat '2')
-1090:92e8 in_demons_gate [inferred]  # cheat '5' only works there
+1090:92e8 in_demons_gate  # cheat '5' only works there; set when the directory ends in string 760 "DEMON'S GATE" (6:2ebc), and the wave's briefing is then ENG_LANG text 5000/102 "WELCOME TO THE DEMON'S GATE..." (9:5cca)
 1090:104c cheat_invulnerable [inferred]  # F8 toggle
 1090:1048 new_defenders_enabled [inferred]  # F9 clears it
 1090:6b00 fireworks_end_ms
@@ -283,6 +283,139 @@
 1090:6098 gun_shots  # the shots spawn_gun_shot starts (object type 0x1e in the damage code, 8:5df2)
 1090:1e58 game_score  # "SCORE: %l" (string 2536, game over) and "SCORE : %l" (3035, pilot panel)
 1090:91f8 wave_number  # "WAVE %d" (string 3035) and "LAST WAVE: %d" (2532)
+# Naming pass 3: from the names above (fields, globals, callers), strings, ISPACE.DLL ordinals.
+1038:29ea world_to_screen  # pos minus the view origin (view_origin_x/y), wrapped the short way round the map, >> view_shift; REC_70 pos becomes screen_pos through it (8:0b76)
+1038:2bbe screen_to_world  # the inverse of world_to_screen: << view_shift plus the view origin, wrapped at map_size * 8
+1038:285a map_distance  # distance from a to b in 8-unit cells, the short way round the map_size wrap, with dx, dy stored to *p, *q
+1038:19b0 vector_heading  # 0-15 from the slope dy * 100 / dx (0 up, 4 right, 8 down, 12 left); sets REC_70 heading from the velocity
+1048:6c02 load_dll_image  # ISPACE.DLL ordinal 1 (dll_load_image) with main_dc, getting it when there is none
+1048:7480 play_music  # ISPACE.DLL ordinal 7 mode 11 (the music piece, ispace_music.c); -2 pauses and saves the piece, -3 resumes it
+1068:3eda load_master_shp  # reads <ShipPath>MASTER.SHP whole into shp_records (after load_master_bod)
+1068:3db6 load_master_bod  # reads <ShipPath>MASTER.BOD whole into bod_records
+1068:4074 free_master_files  # GlobalUnlock/GlobalFree of shp_records and bod_records
+1028:10ce append_digits  # writes the decimal digits of v after the '-' int_to_str may have put in buf
+1028:1010 fixed_to_str  # "int.frac" of v / div with the fraction cut to width digits
+1028:0f54 long_fixed_to_str  # fixed_to_str for a long
+1030:2652 add_damage  # damage += amount; on_destroy when it passes max_damage: the on_damage handler of REC_70
+1050:4c72 toggle_cloak  # CAPSLOCK for a ship with has_cloak: cloaks (needs fuel 0x78) or uncloaks, sets cloaked, last_seen_pos
+1050:4b00 toggle_shield  # CAPSLOCK for a ship with has_shield: toggles shielded and rebuilds the sprite with or without the shield frames
+1010:3498 split_in_two_lines  # cuts s at the space nearest its middle into a and b
+1048:804c get_date  # time() when a is set, else year << 16 | month << 8 | day from localtime
+1080:8e60 get_pilot_name  # pilots[pilot].name, or string 788 "Officer" and a number made from the ship index
+1048:6b54 read_joystick  # ISPACE.DLL ordinal 41 into joystick_reading
+1048:8686 sound_focus_lost  # ordinal 7 mode 3 (the game loses the focus, ispace_sound.c)
+1048:86a8 sound_focus_back  # ordinal 7 mode 4 (the game has the focus again)
+1048:6ea0 load_palette_set  # ordinal 4 mode 7
+1048:6e76 select_palette_sets  # ordinal 4 mode 1, then animate_game_palette
+1048:6d7a add_palette_color  # ordinal 4 mode 6 (the first free entry takes the colour r, g, b)
+1048:6da6 save_palette_entries  # ordinal 4 mode 4, then animate_game_palette
+1048:6dd4 restore_palette_entries  # ordinal 4 mode 5, then animate_game_palette
+1048:7370 cut_sprite_side  # ordinal 15 (dll_cut: a side of an object cut off its sprite sheet, ispace_cut.c)
+1048:6bca blit_double  # ordinal 36
+1048:73a6 smooth_image  # ordinal 12
+1048:9526 build_room  # ordinal 32 (dll_room: draws a room of IGRAPHIC.DLL)
+1048:7dd4 collide_round  # ordinal 29 (dll_collide: two round objects meeting)
+1048:7328 quick_draw_frame  # ordinal 17
+1048:6fec build_surface_bitmap  # ordinal 2 (dll_build_surface), the bitmap returned
+1048:6ee6 build_surface  # ordinal 2 into surface_bitmaps[a], selected into a new surface_dcs[a], then rescale_surface
+1048:6308 rescale_surface  # StretchBlt of surface a's bitmap (or bitmap c) to the display_size scale
+1090:39e8 surface_dcs  # memory DC of each surface slot: build_surface creates it, free_mem_dc deletes it
+1090:3ad0 surface_bitmaps  # the bitmap of each surface slot (ordinal 2's result in build_surface)
+1090:3974 surface_old_bitmaps  # SelectObject(surface_dcs[a], surface_bitmaps[a])'s result (build_surface)
+1090:3a5c surface_old_palettes  # SelectPalette(surface_dcs[a], game_palette)'s result (build_surface)
+1090:05a0 map_size  # low word width, high word height in 8-unit cells: pos wraps at map_size * 8 (8:1b54); ordinal 7 mode 0's wave size
+1090:240c view_origin_x  # world x of the view's corner: world_to_screen subtracts it
+1090:2410 view_origin_y  # world y of it
+1090:9150 view_shift  # 4 - display_size: world_to_screen shifts world units down by it
+1090:1e68 frame_count  # one more each frame (7:2206), 0 when the wave's objects are built (9:6624)
+1090:95a6 shp_handle  # GlobalAlloc of shp_records (load_master_shp)
+1090:95aa shp_count  # MASTER.SHP length / sizeof(REC_41)
+1090:95ac bod_handle  # GlobalAlloc of bod_records (load_master_bod)
+1090:95ae bod_count  # MASTER.BOD length / sizeof(REC2C)
+1030:0000 do_frame  # game_frame runs it with main_dc set (unless the help window is open); its debug traces say "Frame iMainSmart = "; counts frame_count
+1090:0012 view_clip_rgn  # CreateRectRgn(0, 0, view width, view height) (2:1ac8), SelectClipRgn of main_dc
+1010:1542 object_name  # LoadString of the object's kind name (Icon, Ambulance, Defender, the ship class name, ...) into buf with an article by mode
+1050:3fd4 change_case  # mode 0 lower case, 1 upper case, 2 capitals after spaces, 3 after '.', '!' and line ends
+1038:1cbe clamp_velocity  # vx and vy of object r kept within -v..v
+1038:1d54 slow_down  # vx and vy one unit nearer 0 once |vx| + |vy| reaches v
+1038:1b54 move_object  # pos += n * (vx, vy), wrapped at map_size * 8; pulls the tether first
+1038:1290 sqrt_step  # (n / g + g) / 2: one Newton step of the square root of n from guess g
+1038:0b76 draw_object  # BitBlt of the object's sprite to main_dc at screen_pos (world_to_screen of pos), PatBlt BLACKNESS of the uncovered part of prev_screen_pos
+1058:2556 create_object_mem_dc  # CreateCompatibleDC/Bitmap into the object's mem_dc, mem_bitmap, the current heading frame copied from sprite_dc
+1058:26a4 free_object_mem_dc  # selects old_bitmap/old_palette back, DeleteDC mem_dc, DeleteObject mem_bitmap
+1030:13b2 start_dissolve  # takes a free slot of dissolves (type, idx, radius), clears its dissolve_map, dissolve_active_count++, sets the object's dissolve_state
+1090:221c dissolves  # the 4 dissolve slots start_dissolve fills (type -1 free) next to dissolve_map
+1050:7c12 fire_weapon  # weapon k of object (type, n): takes a free type 6 (shot) object, pays ammo or fuel_cost, sizes and aims it from weapon_types[k]
+1050:4928 format_race_time  # t frames * 27.8 ms (1000 / 36) as "mm:ss:cc" (mode 0) or "s.cc", "---:---:---" for 0; draw_race_hud prints BEST LAP, RACE TIME (frame_count - start), FINAL TIME with it
+1010:00f4 set_target  # stores (type, k) in smarts[n].target; for main_ship also the target display lines (strings 2205 "NO TARGETS" / 2206 "AVAILABLE", team, pilot name)
+1058:7256 draw_clipped_line  # MoveTo/LineTo of a-b clipped to 0..view_size
+1050:1774 draw_bevel_frame  # grey, black and white pens around (l, t, rt, b) at depth c on main_dc
+1060:2688 attitude_to  # i's attitude to j: smarts[i].relations[j] + team_relations[team i][team j], moved by friend_attitude/enemy_attitude
+1090:3824 team_relations  # [team][team] table attitude_to adds to a ship's own relations
+1038:5df2 damage_object  # (type, idx) takes dmg from (stype, sidx): system_pct damage for ships, scores, then the record's on_damage
+1038:50aa find_collision  # the reference of an object touching r ((type << 8) | idx), 0x1000 for the sub-game border, -1 for none
+1058:274a explode_object  # on_destroy of shots and others: PatBlt the sprite away and start debris particles by detail_level
+1028:885c save_game  # writes <LocalPath><Games><name>.sav (mode 0), <Dead>...ded (1) or .don (2): the header, pilots, directory records
+1028:930a load_game  # reads the .sav file from <LocalPath><Games> back (the REC_SAVE header first)
+1028:8b90 load_race_records  # <RacePath><track>.rac read into race_records (0x42-byte records)
+1028:8dfe save_race_records  # race_records written back to <RacePath><track>.rac
+1090:6afc race_records  # GlobalLock of race_records_handle: the .rac file's 0x42-byte records
+1090:94e0 race_records_handle  # GlobalAlloc of the .rac records (load_race_records)
+1090:94c8 race_record_count  # .rac length / 0x42
+1028:8eea fill_save_header  # fills the game file's 0x1a9-byte header (REC_SAVE score, wave, credit_tens, ...) from main_ship's smarts
+1060:33d6 compute_strength  # smarts[n].strength from ship_classes armor, the pilot's armour powerups, thrust, drag, weapons, has_repair/has_cloak/has_shield
+1050:33cc redraw_radar  # PatBlt the radar DC black, frames the view, calls every object's draw_radar(type, idx, radar_dc)
+1050:367c redraw_radar_ships  # the radar redraw for ships only: draw_radar of every type 0xe object into radar_dc
+1050:37a0 draw_radar_ship  # a ship's draw_radar: 5 x 5 heading cell blitted at its radar point with radar_brushes[radar_brush] (white for main_ship)
+1050:3914 draw_radar_dot  # a draw_radar handler: SetPixel at the radar point in the object's radar_color (fire_weapon gives it to shots)
+1050:39d8 draw_radar_square  # a draw_radar handler: PatBlt square at the radar point with radar_brushes[radar_brush]
+1090:93ce radar_dc  # the DC every draw_radar(type, idx, dc) draws into (redraw_radar)
+1090:5004 radar_brushes  # radar_brushes[radar_brush] of each blip (draw_radar_ship, draw_radar_square)
+1090:5048 radar_rect  # the radar's inner rectangle: blips are drawn only when PtInRect(radar_rect)
+1060:65f2 child_windows_cmd  # 3 hides, 2 shows, 1 closes watch_window, icon_window and smart_window; 0 reopens those the INI turned on
+1070:6558 describe_drive  # drive letter, string 937 ":" and the volume label of drive ("Unknown_HD" when none)
+1040:6a12 draw_game_over  # string 325 "GAME OVER", "LAST WAVE: %d", "CAPTURED: %d", "DESTROYED: %d", "SCORE: %l" (2532-2536)
+1040:6dec draw_debriefing  # "WAVE %d MISSION DEBRIEFING" (3003) and "PRESS 'ESC' TO CONTINUE" (2238) frame, then types the debriefing text
+1040:8bec draw_arial_text  # TextOut of s in a CreateFont(size, width, ... "Arial") with a white shadow from size 14 up
+1040:0d6c game_over  # closes the child windows and panel windows, game_state 4 (GAME OVER), draw_game_over
+1090:92ec object_counts  # allocated records of each object_records type: fire_weapon grows it with GlobalReAlloc
+1090:9406 object_live_counts  # one past the last record in use of each type (7:2080 trims it); the object loops run below it
+1030:2080 trim_live_count  # object_live_counts[t] lowered to one past the last record still in use
+1028:8eb4 free_race_records  # GlobalUnlock/GlobalFree of race_records_handle
+1028:92b8 delete_demo_game  # OpenFile(<LocalPath><Games>demogame.sav, OF_DELETE)
+1028:4190 dir_has_exe  # _dos_findfirst of dir\*.exe
+1030:5ae8 count_icon  # one more icons_captured (b) or icons_destroyed in the current directory record, and the destroying ship's destroyed
+1030:119c set_info_mode  # sets info_mode and repaints info_window_210
+1090:0a76 info_mode  # what info_window_210 shows: set_info_mode; 2 and 3 show the g_6e38 targets, 4 the frame rate (7:0000)
+1030:11cc center_main_ship  # main_ship's screen_pos to the middle of view_size
+1038:0764 gun_shot_to_screen  # world_to_screen of each pos_x/pos_y of gun_shots[a] into its x/y
+1038:7ba8 near_view  # PtInRect of pt in the view rectangle grown by 50 on each side
+1040:6db0 refuel_ships  # every ship's fuel = ship_classes fuel_max
+1048:7d58 sound_follow_point  # ISPACE.DLL ordinal 8 (dll_sound_follow) at (x, y)
+1048:946a copy_check  # ISPACE.DLL ordinal 24 (dll_check, the copy checks of ispace_reg.c)
+1080:306e free_text_buf  # GlobalUnlock/GlobalFree of text_buf_handle
+1080:56fe team_relation_text  # get_team_name(i) + "...(" team_relations[i][the player's team] / 10 ")"
+1078:0b4e call_ambulance  # needs resources + credit; sets ambulance_ship = i and brings object 7 (string 347 "Ambulance") in from the nearest block
+1090:952e ambulance_ship  # the ship the ambulance serves: call_ambulance sets it, -1 when none (9:5cca, 16:08a0)
+1090:9214 meal  # INI Lunch / Breakfast / Coffee / Tea time (10:9672): 3, 4, 1, 2, else 0; object_name calls the fuel tank Coffee, Tea, French Fries, ... by it
+1048:9672 check_meal_time  # meal from the INI Lunch, Breakfast, Coffee, Tea times when now is within the half hour after one
+1048:5586 weapon_in_play  # 1 when a ship in play carries weapon a in a slot or a block (type 8) holds it
+1090:1050 heading_vectors  # direction of each heading 0-15: heading_vectors[heading] is the thrust direction (11:63b4) and a forward shot's velocity / 4 (fire_weapon)
+1090:4fcc briefing_text  # LockResource of ENG_LANG text 5000/101 ("ENTER INNER SPACE, CAPTURE OR DESTROY ALL ICONS..."), 102 Demon's Gate, 103 race, 104 duel, or a built text (9:5cca)
+1090:094e race_mode  # set when the directory ends in string 739 " - RACE" (6:2ebc): racers from INI Racers/DRacers; the wave gets the racing briefing (text 103)
+1090:0950 duel_mode  # set when the directory ends in string 736 " - DUEL"; the wave gets the duel briefing (text 104)
+1090:9ea0 race_laps  # INI DLaps: 1, 5 or 10 laps (6:2ebc); 9:3202 picks 5 or 10 (or 1); the race lap-time table g_3d4c has race_laps entries per ship
+1050:3f2e format_attitude  # attitude_text = string 580-584 NEMESIS, HOSTILE, NEUTRAL, FRIENDLY, ALLY by v (-250, -80, 80, 250) and " +v/10"
+1090:93e0 attitude_text  # format_attitude's output
+1050:aece switch_main_ship  # main_ship moves to the next live ship of the same team, swapping destroyed, captured and pilot; play_mode 1
+1090:931c player_pilot  # smarts[main_ship].pilot (switch_main_ship); the game file header's ship is pilots[player_pilot].ship (fill_save_header)
+1050:41bc draw_race_hud  # strings 2198 "BEST LAP:", 2199 "LAP", 2201 "RACE TIME:", 2202 "FINAL TIME:" with format_race_time
+1028:84fc launch_rocket  # takes a free slot of rockets: position (x, y) << 8, velocity, fuse d, with a launch sound; the fireworks (6:5f7a) and weapons without a sprite (fire_weapon) start them
+1028:7c14 update_rockets  # moves and draws every rocket of rockets and its sparks; 1 when none is active
+1090:6b08 rockets  # GlobalLock of g_94da: the rocket slots launch_rocket fills and update_rockets moves
+1028:5f7a fireworks_step  # launch_rocket pairs and volleys until fireworks_end_ms, fireworks_next_launch_ms between them, then the champions table
+1028:5d58 start_champions_screen  # game_state 5 (champions), build_champions_list, fireworks_end_ms, the first fireworks_step
+1028:6576 build_champions_list  # reads every *.sav, *.ded and *.don game file, best score first, with strings 2105-2107 ALIVE / DEAD / DONE!
 #
 # Record fields: struct TYPE+OFF name, TYPE as game.h names the merged record,
 # OFF the byte offset in hex. port_merge.py renames the field in game.h and
@@ -421,3 +554,13 @@ struct REC_SAVE_seg06b+15c destroyed  # the player's smarts destroyed (6:8eea)
 struct REC_SAVE_seg06b+162 credit_tens  # the player's smarts credit / 10 (6:8eea)
 struct REC_SAVE_seg06b+164 resources  # the player's smarts resources (6:8eea)
 struct REC_SAVE_seg06b+172 weapon_sel  # the player's smarts weapon_sel (6:8eea)
+# --- naming pass 3
+struct REC_70+2e dissolve_state  # start_dissolve sets it to the kind; draw_object draws from mem_dc while it is nonzero (-1: hidden, -2: done), 7:158e steps it back to 0
+struct REC_70+4c radar_color  # the SetPixel colour of draw_radar_dot (fire_weapon gives shots 0x7f00)
+struct REC_15A+062 relations  # per other ship: attitude_to adds relations[j] to team_relations; 13:2714 changes it; pilots keep relations / 10 (6:99b6, 9:2828)
+struct REC_50+00 shot_size  # fire_weapon: the shot's size is SC(shot_size), its world_size shot_size * 8
+struct REC_50+10 shot_max_damage  # fire_weapon copies it to the shot's max_damage
+struct REC_50+18 shot_mass  # fire_weapon copies it to the shot's mass
+struct REC_50+20 fire_sound  # fire_weapon plays it at the new shot (10:7944)
+struct REC_50+26 lifetime  # fire_weapon reuses a shot slot once its age (g_6670 r.right) reaches it
+struct REC_7C+3c relations  # per other pilot: smarts relations[j] / 10 of the two ships' pilots (6:99b6, 9:2828)

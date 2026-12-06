@@ -65,9 +65,9 @@ void fn_06_1d9a(void)
     char str[100];
     char buf[80];
 
-    fn_10_7480(-1, 1);
+    play_music(-1, 1);
     LoadString(lang_module, 0x85d, str, 100);
-    fn_15_6558(g_94ac, buf);
+    describe_drive(g_94ac, buf);
     lstrcat(str, buf);
     lstrcat(str, "...");
     draw_letters(0, 6, RGB(0, 255, 0), LO16(view_size) / 2, client_height / 2 - 40, str);
@@ -165,7 +165,7 @@ int16_t fn_06_301a(void)
     if (game_state == 1)
         return 0;
     lstrcpy(g_38c8, g_6990);
-    g_92e8 = 0;
+    in_demons_gate = 0;
     lstrcpy(path, g_6990);
     path[lstrlen(path) - 1] = 0;
     lstrcpy(path2, path);
@@ -176,74 +176,74 @@ int16_t fn_06_301a(void)
         lstrcpy(path, g_6990);
         path[1] = ' ';
         if ((r = fn_06_3f4c(path)) == 3)
-            return g_92e8 = 0;
-        g_92e8 = 1;
+            return in_demons_gate = 0;
+        in_demons_gate = 1;
         lstrcpy(g_38c8, str);
         lstrcpy(g_6990, str);
     } else {
-        g_92e8 = 0;
-        if (!g_094e) {
+        in_demons_gate = 0;
+        if (!race_mode) {
             LoadString(lang_module, 0x2e3, str, 40);
             if (str_ends_with(path, str)) {
                 if (!g_0e32 || (g_90f8 && demo_type == 0x209)) {
-                    g_094e = 2;
+                    race_mode = 2;
                     if (!flow_interactive)
                         g_0e32 = 1;
                 }
             }
         }
-        if (!g_0950) {
+        if (!duel_mode) {
             LoadString(lang_module, 0x2e0, str, 40);
             if (str_ends_with(path, str)) {
                 if (!g_0e32 || (g_90f8 && demo_type == 0x20a)) {
-                    g_0950 = 2;
+                    duel_mode = 2;
                     if (!flow_interactive)
                         g_0e32 = 1;
                 }
             }
         }
-        if (!g_094e && !g_0950)
+        if (!race_mode && !duel_mode)
             g_0e32 = 0;
         else {
             lstrcpy(path, g_6990);
             path[1] = ' ';
             if ((r = fn_06_3f4c(path)) == 3) {
-                g_094e = g_0950 = 0;
+                race_mode = duel_mode = 0;
                 return 0;
             }
         }
-        if (g_094e) {
+        if (race_mode) {
             if (g_90f8 && g_8e5e) {
                 int16_t k;
 
                 if ((sel = GetPrivateProfileInt(app_name, "DRacers", 0, ini_name)) == 0)
-                    g_094e = 1;
+                    race_mode = 1;
                 else
-                    g_094e = sel + 1;
+                    race_mode = sel + 1;
                 g_94a8 = GetPrivateProfileInt(app_name, "DDiff", 0, ini_name);
                 g_94aa = 2;
                 if ((k = GetPrivateProfileInt(app_name, "DLaps", 0, ini_name)) == 0) {
                     switch (k = rand() % 7) {
                     case 4:
-                        g_9ea0 = 1;
+                        race_laps = 1;
                         break;
                     case 5:
-                        g_9ea0 = 10;
+                        race_laps = 10;
                         break;
                     default:
-                        g_9ea0 = 5;
+                        race_laps = 5;
                         break;
                     }
                 } else
                     switch (k) {
                     case 1:
-                        g_9ea0 = 1;
+                        race_laps = 1;
                         break;
                     case 2:
-                        g_9ea0 = 5;
+                        race_laps = 5;
                         break;
                     case 3:
-                        g_9ea0 = 10;
+                        race_laps = 10;
                         break;
                     }
             } else {
@@ -251,9 +251,9 @@ int16_t fn_06_301a(void)
                 int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "Racers", str, ini_name);
                 if (sel == 0)
-                    g_094e = 1;
+                    race_mode = 1;
                 else
-                    g_094e = sel + 1;
+                    race_mode = sel + 1;
                 sel = SendMessage(GetDlgItem(nav_window, 0x8e), CB_GETCURSEL, 0, 0L);
                 int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "RaceDiff", str, ini_name);
@@ -267,13 +267,13 @@ int16_t fn_06_301a(void)
                 WritePrivateProfileString(app_name, "RaceLaps", str, ini_name);
                 switch (sel) {
                 case 0:
-                    g_9ea0 = 1;
+                    race_laps = 1;
                     break;
                 case 1:
-                    g_9ea0 = 5;
+                    race_laps = 5;
                     break;
                 case 2:
-                    g_9ea0 = 10;
+                    race_laps = 10;
                     break;
                 }
             }
@@ -282,20 +282,20 @@ int16_t fn_06_301a(void)
             for (i = 0; i < 3; i++) {
                 LoadString(lang_module, 0x2e4 + i, str, 40);
                 if (str_ends_with(path2, str)) {
-                    g_094e += i << 2;
+                    race_mode += i << 2;
                     lstrcpy(g_38c8, str);
                     lstrcpy(g_6990, str);
                 }
             }
-        } else if (g_0950) {
+        } else if (duel_mode) {
             if (g_90f8) {
                 g_94a8 = GetPrivateProfileInt(app_name, "DuelDiff", 0, ini_name);
-                g_0950 = g_94aa = 2;
+                duel_mode = g_94aa = 2;
             } else {
                 sel = SendMessage(GetDlgItem(nav_window, 0x91), CB_GETCURSEL, 0, 0L);
                 int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "Duelers", str, ini_name);
-                g_0950 = sel + 2;
+                duel_mode = sel + 2;
                 sel = SendMessage(GetDlgItem(nav_window, 0x92), CB_GETCURSEL, 0, 0L);
                 int_to_str(sel, str);
                 WritePrivateProfileString(app_name, "DuelDiff", str, ini_name);
@@ -310,13 +310,13 @@ int16_t fn_06_301a(void)
             for (i = 0; i < 1; i++) {
                 LoadString(lang_module, 0x2ee + i, str, 40);
                 if (str_ends_with(path2, str)) {
-                    g_0950 += i << 2;
+                    duel_mode += i << 2;
                     lstrcpy(g_38c8, str);
                     lstrcpy(g_6990, str);
                 }
             }
         } else {
-            if (!fn_06_4190(g_38c8))
+            if (!dir_has_exe(g_38c8))
                 return 0;
             if ((r = fn_06_3f4c(g_6990)) >= 2)
                 return 0;
@@ -551,7 +551,7 @@ int16_t fn_06_3f4c(char *path)
 }
 
 /* 6:4190 */
-int16_t fn_06_4190(char *dir)
+int16_t dir_has_exe(char *dir)
 {
     struct find_t ft;
     int16_t r;
@@ -578,7 +578,7 @@ int16_t fn_06_45be(char *dir)
         root = 0;
     if (dir[lstrlen(dir) - 1] != '\\')
         lstrcat(dir, "\\");
-    if (fn_06_4190(dir))
+    if (dir_has_exe(dir))
         return 1;
     if (root)
         return 0;
@@ -604,14 +604,14 @@ int16_t fn_06_4650(char *dir)
     if ((ft.attrib & _A_SUBDIR) && ft.name[0] != '.') {
         lstrcpy(path, dir);
         lstrcat(path, ft.name);
-        if (fn_06_4190(path))
+        if (dir_has_exe(path))
             return 1;
     }
     while (_dos_findnext((struct _find_t *)&ft) == 0) {
         if ((ft.attrib & _A_SUBDIR) && ft.name[0] != '.') {
             lstrcpy(path, dir);
             lstrcat(path, ft.name);
-            if (fn_06_4190(path))
+            if (dir_has_exe(path))
                 return 1;
         }
     }
@@ -662,13 +662,13 @@ void fn_06_5b4c(HDC hdc, int16_t frame)
     main_dc = hdc;
     if (game_palette)
         pal = SelectPalette(main_dc, game_palette, 0);
-    fn_11_1774(-1, rc.left, rc.bottom - 25, rc.right, rc.bottom);
-    fn_11_3fd4(g_6a24, 3);
-    fn_09_8bec(main_dc, 5, rc.bottom - 20, 14, 0, 0, g_6a24);
+    draw_bevel_frame(-1, rc.left, rc.bottom - 25, rc.right, rc.bottom);
+    change_case(g_6a24, 3);
+    draw_arial_text(main_dc, 5, rc.bottom - 20, 14, 0, 0, g_6a24);
     pt.y = 0x55;
     pt.x = rc.right - 0x60;
     if (frame) {
-        fn_11_1774(4, pt.x, 0x55, pt.x + 0x48, 0x9d);
+        draw_bevel_frame(4, pt.x, 0x55, pt.x + 0x48, 0x9d);
         PatBlt(main_dc, pt.x + 4, pt.y + 4, 64, 64, BLACKNESS);
     }
     memdc = CreateCompatibleDC(main_dc);
@@ -811,7 +811,7 @@ void fn_06_49c0(DRAWITEMSTRUCT *dis)
     else
         SetTextColor(dis->hDC, GetSysColor(COLOR_WINDOWTEXT));
     SetBkMode(dis->hDC, TRANSPARENT);
-    fn_11_3fd4(buf, 0);
+    change_case(buf, 0);
     k = lstrlen(buf);
     TextOut(dis->hDC, x + rc.left + 18, rc.top, buf, lstrlen(buf));
     SelectObject(dis->hDC, oldfont);
@@ -863,7 +863,7 @@ void fn_06_47e8(DRAWITEMSTRUCT *dis)
     else
         SetTextColor(dis->hDC, GetSysColor(COLOR_WINDOWTEXT));
     SetBkMode(dis->hDC, TRANSPARENT);
-    fn_11_3fd4(buf, 0);
+    change_case(buf, 0);
     TextOut(dis->hDC, rc.left + 15, rc.top, buf, lstrlen(buf));
     SelectObject(dis->hDC, oldfont);
     DeleteObject(brush);
@@ -1551,7 +1551,7 @@ void fn_06_37ca(void)
     HWND list;
     int16_t found;
 
-    g_0950 = g_094e = 0;
+    duel_mode = race_mode = 0;
     ini_tree = GetPrivateProfileInt(app_name, "Tree", 0, ini_name);
     if (g_920c != -1 && g_920c != 2)
         g_94b2 = 0;
@@ -1661,7 +1661,7 @@ void fn_06_37ca(void)
                     for (i = 0; i < 3; i++) {
                         LoadString(lang_module, 0x2e4 + i, s, 40);
                         if (!lstrcmp(s, g_6990))
-                            g_094e = (i << 2) + 1;
+                            race_mode = (i << 2) + 1;
                     }
                     break;
                 case 0x20a:
@@ -1669,7 +1669,7 @@ void fn_06_37ca(void)
                     for (i = 0; i < 1; i++) {
                         LoadString(lang_module, 0x2ee + i, s, 40);
                         if (!lstrcmp(s, g_6990))
-                            g_0950 = (i << 2) + 1;
+                            duel_mode = (i << 2) + 1;
                     }
                     break;
                 }

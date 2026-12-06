@@ -42,7 +42,7 @@ void fn_15_0760(void)
             return;
         }
     }
-    g_9294 = fn_10_9526(g_3cc0, g_92a6, 0x73, 0L, 0, 0L, 0, LO16(view_size), client_height, x, y, 0);
+    g_9294 = build_room(g_3cc0, g_92a6, 0x73, 0L, 0, 0L, 0, LO16(view_size), client_height, x, y, 0);
     g_929a = CreateCompatibleDC(main_dc);
     g_9296 = SelectObject(g_929a, g_9294);
     if (game_palette)
@@ -164,8 +164,8 @@ void fn_15_0cb0(void)
         if (!ini_show_launch)
             g_92d4 = 9;
         else {
-            fn_10_6da6(0, 1);
-            fn_10_6e76(0x2006dL);
+            save_palette_entries(0, 1);
+            select_palette_sets(0x2006dL);
             if (!g_92a6) {
                 g_92a6 = GlobalAlloc(GHND, 8L);
                 if (!g_92a6)
@@ -177,7 +177,7 @@ void fn_15_0cb0(void)
                 }
             }
             timeGetTime();
-            g_9294 = fn_10_9526(g_3cc0, g_92a6, 100, 0L, 0, 0L, 0, LO16(view_size), client_height, x, y, 0);
+            g_9294 = build_room(g_3cc0, g_92a6, 100, 0L, 0, 0L, 0, LO16(view_size), client_height, x, y, 0);
             g_929a = CreateCompatibleDC(main_dc);
             g_9296 = SelectObject(g_929a, g_9294);
             if (game_palette)
@@ -227,19 +227,19 @@ void fn_15_0f2e(void)
     HPALETTE oldpal = 0;
     int16_t id;
 
-    g_9214 = 0;
-    fn_10_9672();
-    if (!g_9214)
+    meal = 0;
+    check_meal_time();
+    if (!meal)
         return;
-    if (g_9214 == 1)
+    if (meal == 1)
         id = 0x110;
-    if (g_9214 == 2)
+    if (meal == 2)
         id = 0x112;
-    if (g_9214 == 3)
+    if (meal == 3)
         id = 0x116;
-    if (g_9214 == 4)
+    if (meal == 4)
         id = (rand() % 2 + 35) * 2;
-    bmp = fn_10_6c02(id, 0, -1);
+    bmp = load_dll_image(id, 0, -1);
     bmp2 = make_dll_mask(bmp);
     dc1 = CreateCompatibleDC(main_dc);
     dc2 = CreateCompatibleDC(main_dc);
@@ -328,7 +328,7 @@ void fn_15_10be(void)
     switch (g_92d4) {
     case 0:
         if (game_state != 9)
-            fn_10_7480(-1, 1);
+            play_music(-1, 1);
         if (GetCurrentTime() > g_3cc4) {
             fn_15_52e4();
             g_92d4++;
@@ -399,8 +399,8 @@ void fn_15_10be(void)
             do
                 pump_sound();
             while (GetCurrentTime() - t2 < 450);
-            fn_10_6e76(8L);
-            fn_10_6dd4(0);
+            select_palette_sets(8L);
+            restore_palette_entries(0);
             g_95b8 = 7;
             if (!g_92e4)
                 wave_number = 0;
@@ -524,20 +524,20 @@ void fn_15_3590(void)
             fn_10_993a(2, 0x89);
         }
         if (game_state == 6) {
-            fn_10_6e76(MAKELONG(-1, 1));
+            select_palette_sets(MAKELONG(-1, 1));
             for (i = 40; i < 228; i += 4)
-                fn_10_6d7a(i, i, i);
+                add_palette_color(i, i, i);
             animate_game_palette();
-            fn_10_6da6(1, 0);
-            fn_10_6e76(0x20000L);
+            save_palette_entries(1, 0);
+            select_palette_sets(0x20000L);
             for (i = 40; i < 228; i += 4)
-                fn_10_6d7a(i, i, i);
+                add_palette_color(i, i, i);
             animate_game_palette();
             fn_15_482e();
-            fn_10_6e76(MAKELONG(-1, 1));
-            fn_10_6dd4(1);
+            select_palette_sets(MAKELONG(-1, 1));
+            restore_palette_entries(1);
         } else
-            fn_10_6e76(MAKELONG(-2, 2));
+            select_palette_sets(MAKELONG(-2, 2));
         fn_15_374c(1);
         break;
     case 1:
@@ -756,7 +756,7 @@ void fn_15_1a42(void)
     PatBlt(g_3cdc[0], 0, 0, g_3d08[k].x, sum, BLACKNESS);
     SetStretchBltMode(g_3cdc[0], 3);
     if (game_state == 9 && g_92be == 2)
-        fn_07_13b2(1, 20, 0);
+        start_dissolve(1, 20, 0);
     if (!g_0928) {
         for (i = 0; i < 16; i++) {
             fn_10_9962(0, g_3cdc[0], 0, g_3ce8[i], g_3d08[i].x, g_3d08[i].y, g_929e, 0, 0,
@@ -973,10 +973,10 @@ int16_t fn_15_2a08(void)
         sc = 4;
     else
         sc = 2;
-    fn_14_3eda();
+    load_master_shp();
     if (g_92b0[0] == 0) {
         GetPrivateProfileString(app_name, "MainShip", "EAGLE", buf, 20, ini_name);
-        for (i = 0; i < g_95aa; i++)
+        for (i = 0; i < shp_count; i++)
             if (lstrcmp(shp_records[i].name, buf) == 0)
                 break;
         if (bod_records[shp_records[i].body].flags & 4)
@@ -1001,7 +1001,7 @@ int16_t fn_15_2a08(void)
         else
             c0 = 0;
         v1a = bod_records[shp_records[i].body].f_1a;
-        g_92b0[0] = fn_10_73a6(id, name, -2, -2, 2, 0, 1, (char)c7, (char)c8);
+        g_92b0[0] = smooth_image(id, name, -2, -2, 2, 0, 1, (char)c7, (char)c8);
         GetObject(g_92b0[0], sizeof(BITMAP), &bm);
         sz = bm.bmHeight / sc;
         off = (int16_t)(sz - v1a) / 2;
@@ -1023,7 +1023,7 @@ int16_t fn_15_2a08(void)
         c2 = smarts[main_ship].f_0e4;
         v19 = bod_records[shp_records[pilots[smarts[main_ship].pilot].ship].body].f_19;
     }
-    fn_14_4074();
+    free_master_files();
     if (g_92b0[2]) {
         DeleteObject(g_92b0[2]);
         g_92b0[2] = 0;
@@ -1069,11 +1069,11 @@ int16_t fn_15_2a08(void)
         BitBlt(dcs1[1], 0, 0, sc * sz, sc * sz, dcs1[0], 0, 0, SRCPAINT);
     }
     if (g_92e4) {
-        if (!pilots[g_931c].f_72 && be) {
+        if (!pilots[player_pilot].f_72 && be) {
             PatBlt(dcs1[1], 0, 0, sc * off, sc * sz, BLACKNESS);
             PatBlt(dcs1[0], 0, 0, sc * off, sc * sz, BLACKNESS);
         }
-        if (!pilots[g_931c].f_73 && be) {
+        if (!pilots[player_pilot].f_73 && be) {
             PatBlt(dcs1[1], (sz - off) * sc, 0, sc * off, sc * sz, BLACKNESS);
             PatBlt(dcs1[0], (sz - off) * sc, 0, sc * off, sc * sz, BLACKNESS);
         }
@@ -1293,8 +1293,8 @@ void fn_15_1584(int16_t a)
     }
     if (a && g_92d4 < 2) {
         g_92d4 = 2;
-        for (k = g_17ea; lstrlen(g_4fcc) > k; k++)
-            if (g_4fcc[k] == 13 && g_4fcc[k + 2] == ' ') {
+        for (k = g_17ea; lstrlen(briefing_text) > k; k++)
+            if (briefing_text[k] == 13 && briefing_text[k + 2] == ' ') {
                 g_17ea = k;
                 return;
             }
@@ -1313,27 +1313,27 @@ void fn_15_1584(int16_t a)
     SetTextAlign(main_dc, 0);
     oldtc = SetTextColor(main_dc, RGB(0, 255, 0));
     for (k = 0; k < cnt; k++) {
-        if (g_4fcc[g_17ea] < 13 && g_4fcc[g_17ea] != 0 && g_4fcc[g_17ea] != 10)
-            g_4fcc[g_17ea] = 13;
+        if (briefing_text[g_17ea] < 13 && briefing_text[g_17ea] != 0 && briefing_text[g_17ea] != 10)
+            briefing_text[g_17ea] = 13;
         wrap = 0;
-        if (g_4fcc[g_17ea] == ' ') {
+        if (briefing_text[g_17ea] == ' ') {
             int16_t x;
 
             n = 0;
             j = g_17ea;
             do
-                word[++n] = g_4fcc[++j];
-            while (g_4fcc[j] != 0 && g_4fcc[j] != ' ' && g_4fcc[j] != 13);
+                word[++n] = briefing_text[++j];
+            while (briefing_text[j] != 0 && briefing_text[j] != ' ' && briefing_text[j] != 13);
             word[n + 1] = 0;
             x = GetTextExtent(main_dc, word, n) + g_17e2.x;
             m = 9;
             if ((int16_t)(g_6084.right - m) < x)
                 wrap = 1;
         }
-        if (g_4fcc[g_17ea] == 13 || wrap) {
+        if (briefing_text[g_17ea] == 13 || wrap) {
             g_17ec++;
             g_17e2.x = g_3d48 + 29;
-            if (g_4fcc[g_17ea] == 13)
+            if (briefing_text[g_17ea] == 13)
                 g_17ea++;
             if ((int16_t)(g_92d2 - 58) / (int16_t)(h + 1) <= g_17ec) {
                 int16_t s;
@@ -1352,8 +1352,8 @@ void fn_15_1584(int16_t a)
             if (g_17ea)
                 PatBlt(main_dc, g_17e6.x + 2, (int16_t)(h * 10) / -13 + g_17e6.y + h, (int16_t)(h * 6) / 13, (int16_t)(h * 10) / 13,
                        BLACKNESS);
-            TextOut(main_dc, g_17e2.x, g_17e2.y, g_4fcc + g_17ea, 1);
-            sz = GetTextExtent(main_dc, g_4fcc + g_17ea, 1);
+            TextOut(main_dc, g_17e2.x, g_17e2.y, briefing_text + g_17ea, 1);
+            sz = GetTextExtent(main_dc, briefing_text + g_17ea, 1);
             g_17e2.x += LOWORD(sz);
             old = SelectObject(main_dc, CreateSolidBrush(RGB(0x80, 0xff, 0)));
             PatBlt(main_dc, g_17e2.x + 2, (int16_t)(h * 10) / -13 + g_17e2.y + h, (int16_t)(h * 6) / 13, (int16_t)(h * 10) / 13,
@@ -1363,11 +1363,11 @@ void fn_15_1584(int16_t a)
         }
         g_17ea++;
         play_sound_at(0x2b, 0, 0, 0);
-        if (!a && g_4fcc[g_17ea] == 13 && g_4fcc[g_17ea - 1] == 10) {
+        if (!a && briefing_text[g_17ea] == 13 && briefing_text[g_17ea - 1] == 10) {
             g_17ee = now_ms + 1900;
             break;
         }
-        if (g_4fcc[g_17ea] == 13 && g_4fcc[g_17ea + 2] == ' ') {
+        if (briefing_text[g_17ea] == 13 && briefing_text[g_17ea + 2] == ' ') {
             if (game_state == 8)
                 g_929c++;
             else if (game_state == 9)
@@ -1376,7 +1376,7 @@ void fn_15_1584(int16_t a)
                 g_92d4++;
             break;
         }
-        if (g_4fcc[g_17ea] == 0) {
+        if (briefing_text[g_17ea] == 0) {
             if (game_state == 8)
                 g_929c++;
             else if (game_state == 9)
@@ -1422,14 +1422,14 @@ void fn_15_52e4(void)
     OFSTRUCT of;
 
     g_93a8 = GlobalAlloc(GHND, 2000L);
-    g_4fcc = GlobalLock(g_93a8);
+    briefing_text = GlobalLock(g_93a8);
     LoadString(lang_module, 0x24e, buf, 30);
-    lstrcpy(g_4fcc, buf);
+    lstrcpy(briefing_text, buf);
     v1 = fn_10_9764(1);
     v2 = fn_10_9764(0);
     if (v2 == 2)
         v2 = -41;
-    format_string(g_4fcc, 0xbd8, 1, v2 != 3, v1 + 0x24f, v2 + 0x27f, v2 == 3, 0x282,
+    format_string(briefing_text, 0xbd8, 1, v2 != 3, v1 + 0x24f, v2 + 0x27f, v2 == 3, 0x282,
                (LPSTR)player_name);
     lstrcpy(buf, local_dir);
     lstrcat(buf, games_dir);
@@ -1467,12 +1467,12 @@ void fn_15_52e4(void)
                 LoadString(lang_module, 0x9e1, str, 40);
         } else
             format_string(str, 0x9c4, 1, rec->f_160);
-        format_string(g_4fcc, 0xbb8, 0, 0, rec->f_024, min, 0x9c9, sec, 0x9c8, rec->f_032, 0x13e,
+        format_string(briefing_text, 0xbb8, 0, 0, rec->f_024, min, 0x9c9, sec, 0x9c8, rec->f_032, 0x13e,
                    (LPSTR)str);
         if (rec->f_15a || rec->f_15c)
-            format_string(g_4fcc, 0xbb9, 0, rec->f_156 + rec->f_158, 0x9d3, rec->f_15a, rec->f_15a,
+            format_string(briefing_text, 0xbb9, 0, rec->f_156 + rec->f_158, 0x9d3, rec->f_15a, rec->f_15a,
                        0x9d3, rec->f_15c, rec->f_15c, 0x9d3);
-        format_string(g_4fcc, 0xbd7, 0, rec->f_164 > 400, rec->f_15e + 0x137);
+        format_string(briefing_text, 0xbd7, 0, rec->f_164 > 400, rec->f_15e + 0x137);
         GlobalUnlock(hmem);
         GlobalFree(hmem);
     } else {
@@ -1482,9 +1482,9 @@ void fn_15_52e4(void)
         if (hres)
             lp = LockResource(hres);
         len1 = lstrlen(lp);
-        len2 = lstrlen(g_4fcc);
+        len2 = lstrlen(briefing_text);
         for (i = 0; i < len1; i++, len2++)
-            g_4fcc[len2] = lp[i];
+            briefing_text[len2] = lp[i];
         if (lp) {
             GlobalUnlock(hres);
             lp = 0;
@@ -1494,7 +1494,7 @@ void fn_15_52e4(void)
             hres = 0;
         }
     }
-    switch (g_9214) {
+    switch (meal) {
     case 1:
         id = 0xeb;
         break;
@@ -1511,9 +1511,9 @@ void fn_15_52e4(void)
         id = 0x288;
         break;
     }
-    format_string(g_4fcc, 0xbd6, 0, g_9214 != 3, g_9214 == 3, !g_9214, g_9214 != 0, id,
+    format_string(briefing_text, 0xbd6, 0, meal != 3, meal == 3, !meal, meal != 0, id,
                (LPSTR)player_name);
-    fn_11_3fd4(g_4fcc, 1);
+    change_case(briefing_text, 1);
     fn_15_1584(1);
 }
 
@@ -1589,14 +1589,14 @@ void fn_15_302e(void)
     int16_t jx;
 
     jy = jx = 0;
-    fn_13_65f2(3);
+    child_windows_cmd(3);
     if (game_state != 9)
-        fn_10_7480(-2, 1);
+        play_music(-2, 1);
     if (game_state != 9 || !g_92be) {
         play_sound(0x6e);
         if (!g_93a6)
             PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
-        fn_10_6da6(0, 1);
+        save_palette_entries(0, 1);
         if (!g_93a6 && (g_8ffc < 850 || (g_8ffc < 1600 && color_bits < 8))) {
             lstrcpy(s, "");
             if (LO16(view_size) > 700) {
@@ -1624,7 +1624,7 @@ void fn_15_302e(void)
             }
         }
         if (game_state == 6) {
-            g_9294 = fn_10_9526(g_3cc0, g_92a6, 0x69, 0L, 0, 0L, 0, LO16(view_size), client_height, jx, jy, 0);
+            g_9294 = build_room(g_3cc0, g_92a6, 0x69, 0L, 0, 0L, 0, LO16(view_size), client_height, jx, jy, 0);
             g_929a = CreateCompatibleDC(main_dc);
             g_9296 = SelectObject(g_929a, g_9294);
             if (game_palette)
@@ -1632,7 +1632,7 @@ void fn_15_302e(void)
             g_92de = g_3cc0->bottom;
             g_92d6 = g_3cc0[1].top - 40;
         } else if (game_state == 8) {
-            g_9294 = fn_10_9526(g_3cc0, g_92a6, 0x6e, 0L, 0, 0L, 0, LO16(view_size), client_height, jx, jy, 0);
+            g_9294 = build_room(g_3cc0, g_92a6, 0x6e, 0L, 0, 0L, 0, LO16(view_size), client_height, jx, jy, 0);
             g_929a = CreateCompatibleDC(main_dc);
             g_9296 = SelectObject(g_929a, g_9294);
             if (game_palette)
@@ -1642,7 +1642,7 @@ void fn_15_302e(void)
             g_92d6 = g_3ca8.top + 20;
         } else if (game_state == 9) {
             if (!g_92be) {
-                g_9294 = fn_10_9526(g_3cc0, g_92a6, 0x78, 0L, 0, 0L, 0, LO16(view_size), client_height, jx, jy, 0);
+                g_9294 = build_room(g_3cc0, g_92a6, 0x78, 0L, 0, 0L, 0, LO16(view_size), client_height, jx, jy, 0);
                 g_929a = CreateCompatibleDC(main_dc);
                 g_9296 = SelectObject(g_929a, g_9294);
                 if (game_palette)
@@ -1652,11 +1652,11 @@ void fn_15_302e(void)
                 g_92de = client_height;
             } else if (g_92be == 2) {
                 PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
-                fn_10_6da6(1, 1);
+                save_palette_entries(1, 1);
                 jy = -201;
                 jx = 500;
                 play_sound(0x6e);
-                g_9294 = fn_10_9526(g_3cc0, g_92a6, 100, 0L, 0, 0L, 0, LO16(view_size), client_height, jx, jy, 0x4b);
+                g_9294 = build_room(g_3cc0, g_92a6, 100, 0L, 0, 0L, 0, LO16(view_size), client_height, jx, jy, 0x4b);
                 g_929a = CreateCompatibleDC(main_dc);
                 g_9296 = SelectObject(g_929a, g_9294);
                 if (game_palette)
@@ -1894,7 +1894,7 @@ void fn_15_20ca(void)
     else
         be = 0;
     sz = pilots[smarts[main_ship].pilot].f_7a + (pilots[smarts[main_ship].pilot].f_7b - 6) / 2;
-    g_92b0[0] = fn_10_73a6(ship_classes[smarts[main_ship].cls].f_36, ship_classes[smarts[main_ship].cls].f_84,
+    g_92b0[0] = smooth_image(ship_classes[smarts[main_ship].cls].f_36, ship_classes[smarts[main_ship].cls].f_84,
                            -2, -2, 2, 0, 1, LO8(ship_classes[smarts[main_ship].cls].f_18),
                            LO8(ship_classes[smarts[main_ship].cls].f_1a));
     g_92b0[1] = CreateCompatibleBitmap(main_dc, sc * sz, sc * sz);
@@ -1917,7 +1917,7 @@ void fn_15_20ca(void)
         old2[i] = SelectObject(dcs2[i], g_3cc8[i]);
         pal2[i] = SelectPalette(dcs2[i], game_palette, 0);
     }
-    fn_14_3eda();
+    load_master_shp();
     if (!ship_classes[smarts[main_ship].cls].f_48) {
         if (game_state == 9)
             fn_10_9962(0, dcs1[1], 0, sc * sz - 1, sc * sz, -(sc * sz), dcs1[0], 0, 0, sc * sz,
@@ -1966,7 +1966,7 @@ void fn_15_20ca(void)
                        18, 18, SRCPAINT);
         }
     }
-    fn_14_4074();
+    free_master_files();
     if (ship_classes[smarts[main_ship].cls].f_48) {
         if (game_state == 9) {
             fn_10_9962(0, dcs1[1], 0, sc * sz, sc * sz, -(sc * sz), mdc, 0, 0, sc * sz, sc * sz,
@@ -1980,9 +1980,9 @@ void fn_15_20ca(void)
             BitBlt(dcs1[1], 0, 0, sc * sz, sc * sz, dcs1[0], 0, 0, SRCPAINT);
             BitBlt(dcs1[2], 0, 0, sc * sz, sc * sz, dcs1[0], 0, 0, SRCCOPY);
         }
-        fn_14_3eda();
+        load_master_shp();
         off = sz / 2 - bod_records[shp_records[pilots[smarts[main_ship].pilot].ship].body].f_1a / 2;
-        fn_14_4074();
+        free_master_files();
         if (!smarts[main_ship].f_0ac && ship_classes[smarts[main_ship].cls].f_28 == 3) {
             PatBlt(dcs1[1], 0, 0, sc * off, sc * sz, BLACKNESS);
             PatBlt(dcs1[2], 0, 0, sc * off, sc * sz, BLACKNESS);
