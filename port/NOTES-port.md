@@ -339,7 +339,8 @@ the overrides; `src/inspace/` is unchanged.
   taken, the time and value went to slot 3 of `g_4fd0[k]` and
   `g_6b10[k]`, which is slot 0 of row k + 1: written
   `(&g_4fd0[k][0])[i]`, the same word. 4:79ae: with no target (sel -1)
-  the relation test read byte 0x13d of the record: read as
+  the relation tests (two of them; the second found by UBSan in a wave)
+  read byte 0x13d of the record: read as
   `((char *)&g_7090[n])[0x13e + sel]`. Bytes the merged record keeps in
   other fields: 8:6f3c `f30[2]` (byte 0x32 of the pilot record), 16:0cfe
   `f32[6 + i]` (0x38-0x3a), 13:8570 `f_0b6[k + 10]` for k 14 (0xd0), read
@@ -470,7 +471,10 @@ the overrides; `src/inspace/` is unchanged.
   (`__attribute__((aligned(1)))` typedefs in game.h, tools/port_merge.py),
   so the compiler never assumes an alignment the data lacks (GCC, MinGW,
   clang; on x86 and arm64 the same loads as before). Fields of the packed
-  records were already known unaligned.
+  records were already known unaligned. Inline struct views (13:3748's
+  pair at DS:9e41, odd; UBSan when the ambulance picks you up) are
+  spelled `struct __attribute__((packed))` when their fields lie back to
+  back (tools/port_translate.py `view_cast`).
 
 ## Far pointers and save files
 

@@ -178,10 +178,12 @@ def strip_pp(text):
             out.append(' ' * len(ln))
         else:
             out.append(ln)
-    text = re.sub(r'__attribute__\(\(\w+\(\d+\)\)\)', lambda m: ' ' * len(m.group()), '\n'.join(out))
+    text = ATTRIBUTE.sub(lambda m: ' ' * len(m.group()), '\n'.join(out))
     return COMMENT.sub(lambda m: m.group() if m.group(1) is None else re.sub(r'[^\n]', ' ', m.group()), text)
 
 
+# __attribute__((aligned(1))), ((packed)): layout only, blanked for pycparser
+ATTRIBUTE = re.compile(r'__attribute__\(\(\w+(?:\(\d+\))?\)\)')
 COMMENT = re.compile(r'''"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|(/\*.*?\*/|//[^\n]*)''', re.S)
 
 def mangle(text, mangled):
@@ -1147,7 +1149,8 @@ class Pass:
     def parse_type(self, text):
         key = ('type', text)
         if key not in self.macro_cache:
-            decl = text.replace('(*)', '(*__t)', 1) if '(*)' in text else text + ' __t'
+            decl = ATTRIBUTE.sub('', text)
+            decl = decl.replace('(*)', '(*__t)', 1) if '(*)' in decl else decl + ' __t'
             ast = self.parser.parse(self.short + '\n%s;\n' % decl, 'type')
             self.macro_cache[key] = self.ctype(ast.ext[-1].type)
         return self.macro_cache[key]

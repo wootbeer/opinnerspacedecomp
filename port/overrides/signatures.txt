@@ -357,8 +357,9 @@ fix seg04.c fn_04_7636: g_6b10[k][i] => (&g_6b10[k][0])[i]
 fix seg04.c fn_04_7636: g_6b10[k][i] => (&g_6b10[k][0])[i]
 fix seg04.c fn_04_7636: g_6b10[k][i] => (&g_6b10[k][0])[i]
 # 4:79ae: with no target (sel -1) the relation test read byte 0x13d of
-# the record, the byte before the relation row f13e.
+# the record, the byte before the relation row f13e (both tests).
 fix seg04.c fn_04_79ae: rand() % 4 <= 2 && g_7090[n].f13e[sel] < 2 => rand() % 4 <= 2 && ((char far *)&g_7090[n])[0x13e + sel] < 2
+fix seg04.c fn_04_79ae: !flag && g_7090[n].f13e[sel] > 2 => !flag && ((char far *)&g_7090[n])[0x13e + sel] > 2
 # Pilot record bytes the merged record splits into other fields: f30[2]
 # (8:6f3c) is byte 0x32, f32[6 + i] (16:0cfe) bytes 0x38-0x3a.
 fix seg08b.c fn_08_6f3c: g_6e24[g_70ae[g_6098[n].f7c].fb8].f30[2] => ((char far *)&g_6e24[g_70ae[g_6098[n].f7c].fb8])[0x32]

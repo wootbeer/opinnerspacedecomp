@@ -438,7 +438,23 @@ class FileTranslator:
             el = self.sp.typename(vt.of)
             pt = '%s *' % pm.unaligned(el) if pm.unaligned(el) != el else self.sp.typename(Ptr(vt.of, True))
             return ('VIEWP(%s, ' % pt, path, ', %d)' % off)
-        return ('VIEW(%s, ' % pm.unaligned(self.sp.typename(self.port_vt(vt))), path, ', %d)' % off)
+        tn = pm.unaligned(self.sp.typename(self.port_vt(vt)))
+        if tn.startswith('struct {') and self.unpadded(vt):
+            # an inline struct view of packed data (DS:9e41 is odd): the
+            # same layout with the alignment of a byte
+            tn = 'struct __attribute__((packed)) {' + tn[len('struct {'):]
+        return ('VIEW(%s, ' % tn, path, ', %d)' % off)
+
+    @staticmethod
+    def unpadded(t):
+        """A struct whose fields lie back to back (packing it keeps the
+        layout)."""
+        off = 0
+        for _, ft, foff in t.fields:
+            if foff != off:
+                return False
+            off += ft.size()
+        return off == t.size()
 
     def port_vt(self, vt):
         return vt

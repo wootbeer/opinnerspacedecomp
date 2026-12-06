@@ -2421,11 +2421,11 @@ void fn_13_3748(int16_t n)
             object_records[g_9324][n].vy = 0;
             free_object_mem_dc(g_9324, ambulance_ship);
             free_object_mem_dc(7, 0);
-            VIEW(struct {
+            VIEW(struct __attribute__((packed)) {
         int16_t f_00;
         int16_t f_02;
     }, g_9e41.f_00, 0).f_00 = -1;
-            VIEW(struct {
+            VIEW(struct __attribute__((packed)) {
         int16_t f_00;
         int16_t f_02;
     }, g_9e41.f_00, 0).f_02 = 50;
@@ -2461,12 +2461,12 @@ void fn_13_3748(int16_t n)
                 play_sound_at(0x23, 7, 0, 1);
                 free_object_mem_dc(g_9324, ambulance_ship);
                 free_object_mem_dc(7, 0);
-                VIEW(struct {
+                VIEW(struct __attribute__((packed)) {
         int16_t f_00;
         int16_t f_02;
     }, g_9e41.f_00, 0).f_02 = 50;
                 g_9e4f = 0;
-                VIEW(struct {
+                VIEW(struct __attribute__((packed)) {
         int16_t f_00;
         int16_t f_02;
     }, g_9e41.f_00, 0).f_00 = -1;

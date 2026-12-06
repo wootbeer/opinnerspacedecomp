@@ -2986,7 +2986,7 @@ void fn_04_79ae(int16_t n)
                 msg = 0x409;
         }
         msg2 = 0x414;
-    } else if (!flag && smarts[n].f_13e[sel] > 2) {
+    } else if (!flag && ((char *)&smarts[n])[0x13e + sel] > 2) {
         if (smarts[n].has_shield) {
             if (toggle_shield(n))
                 msg = 0x408;
