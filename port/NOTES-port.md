@@ -957,9 +957,24 @@ in ispace_room.h.
   limits it; the combo box gives it the focus; Up, Down, F4, Alt+Up,
   Alt+Down and every key while the list is open go to the combo box.
   IsDialogMessage takes messages for a control's children (the field) as
-  the control's. [uncertain: Windows 3.1 drew the field and the arrow
-  button apart; the port draws them in one frame like the drop-down
-  list.]
+  the control's. While the list is open the field keeps its editing
+  keys; Page Up/Down, Return and Escape go to the list, and the list's
+  highlight follows the typing (the first item starting with the text;
+  the selection changes only when an item is taken). Theme Win31 draws
+  the field's frame and the arrow button's apart, 1 pixel of dialog
+  between (Theme.combo_gap; Modern -1: one shared line), drops the list
+  under the field only [uncertain], and opens it only from the button.
+- **Combo box lists** (both kinds): as high as the height given less the
+  field's, in whole items, however few items there are, as in Windows
+  3.1 (the game sizes the Save and Restore Game lists to their items
+  itself); the arrow button shows pressed (Win31: glyph moved 1 pixel)
+  while the mouse holds it. Closing sends CBN_SELCHANGE (when the item
+  changed), CBN_SELENDOK or CBN_SELENDCANCEL, then CBN_CLOSEUP (all in
+  Windows 3.1's WINDOWS.H); the game reads only CBN_SELCHANGE, and the
+  Joystick dialog's re-read of CB_GETCURSEL on any code is unchanged by
+  them. A combo box destroyed while open closes its list silently.
+  CBS_SIMPLE is not modelled (no template or CreateWindow of the game's
+  uses it; 32 CBS_DROPDOWNLIST, one CBS_DROPDOWN).
 - **Uncertain:** CB_FINDSTRING with an empty string finds item 0 (the
   Restore Game dialog relies on it while INI Restore is unset; the Save
   Game dialog then shows the first saved game).

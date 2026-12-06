@@ -29,6 +29,9 @@
 #define CB_GETDROPPEDSTATE (WM_USER + 23)
 #define CBN_EDITCHANGE 5
 #define CBN_DROPDOWN 7
+#define CBN_CLOSEUP 8
+#define CBN_SELENDOK 9
+#define CBN_SELENDCANCEL 10
 #define EN_KILLFOCUS 0x0200
 #define EN_CHANGE 0x0300
 #define EM_LIMITTEXT (WM_USER + 21)
@@ -37,6 +40,7 @@
 #define CTLCOLOR_EDIT 1
 #define CTLCOLOR_LISTBOX 2
 #define CTLCOLOR_BTN 3
+#define CTLCOLOR_DLG 4
 #define CTLCOLOR_STATIC 6
 #define ARROW_W 17              /* SM_CXVSCROLL */
 #define MAX_ITEMS 256
@@ -47,7 +51,7 @@
 
 typedef struct {
     HFONT font;
-    int pressed, tracking;      /* buttons */
+    int pressed, tracking;      /* buttons; a combo box's arrow button held */
     int checked;                /* check boxes */
     HICON icon;                 /* icon statics */
     /* combo box */
@@ -519,52 +523,77 @@ static int combo_field_h(HWND h)
     return combo_item_h(h) + 6;
 }
 
+/* The right edge of the field's frame: the whole width for a drop-down
+ * list, whose arrow button is inside the frame; for CBS_DROPDOWN the
+ * edit field's own frame, the theme's gap left of the button's. */
+static int combo_field_right(HWND h)
+{
+    RECT r;
+
+    GetClientRect(h, &r);
+    return ctl(h)->edit ? r.right - ARROW_W - theme()->combo_gap : r.right;
+}
+
+/* Windows 3.1's combo box arrow: a triangle pointing down over a bar,
+ * 7 pixels wide, centred on (x, y). */
+static void combo_arrow(HDC dc, int x, int y, COLORREF ink)
+{
+    int i;
+
+    for (i = 0; i < 4; i++)
+        ctl_fill(dc, x - 3 + i, y - 3 + i, x + 4 - i, y - 2 + i, ink);
+    ctl_fill(dc, x - 3, y + 2, x + 4, y + 3, ink);
+}
+
 static void combo_paint(HWND h)
 {
     Ctl *c = ctl(h);
     HFONT old;
     HDC dc = ctl_dc(h, &old);
+    HWND parent = GetParent(h);
     RECT r;
-    COLORREF glyph;
-    int wd, ht, ax, i;
+    int wd, ht, ax, fr, push;
 
     GetClientRect(h, &r);
     wd = r.right;
     ht = r.bottom;
     ax = wd - ARROW_W;
+    fr = combo_field_right(h);
+    push = c->pressed ? theme()->press_shift : 0;
+    SetRect(&r, (int16_t)fr, 0, (int16_t)ax, (int16_t)ht);
+    if (fr < ax)                /* the gap, in the dialog's colour */
+        FillRect(dc, &r, (HBRUSH)SendMessage(parent, WM_CTLCOLOR, dc, MAKELONG(parent, CTLCOLOR_DLG)));
     ctl_color(h, dc, CTLCOLOR_EDIT);
-    ctl_fill(dc, 0, 0, wd, ht, theme_color(TC_LINE));
-    ctl_fill(dc, 1, 1, ax, ht - 1, GetSysColor(COLOR_WINDOW));
+    ctl_fill(dc, 0, 0, fr, ht, theme_color(TC_LINE));
+    ctl_fill(dc, 1, 1, fr - 1, ht - 1, GetSysColor(COLOR_WINDOW));
+    ctl_fill(dc, ax, 0, wd, ht, theme_color(TC_LINE));
     SetBkMode(dc, TRANSPARENT);
-    if (GetFocus() == h && !c->list) {
+    if (!c->edit && GetFocus() == h && !c->list) {
         ctl_fill(dc, 3, 3, ax - 2, ht - 3, GetSysColor(COLOR_HIGHLIGHT));
         SetTextColor(dc, GetSysColor(COLOR_HIGHLIGHTTEXT));
     }
     if (!c->edit && c->sel >= 0 && c->sel < c->count)
         ctl_label(dc, 4, (ht - combo_item_h(h)) / 2, c->items[c->sel], (int)SDL_strlen(c->items[c->sel]), 1, 1);
-    if (GetFocus() == h && !c->list) {
+    if (!c->edit && GetFocus() == h && !c->list) {
         SetRect(&r, 3, 3, (int16_t)(ax - 2), (int16_t)(ht - 3));
         theme()->focus(dc, &r);
     }
-    theme()->bar_button(dc, ax + 1, 1, wd - 1, ht - 1, 0);
-    glyph = theme_color(IsWindowEnabled(h) ? TC_GLYPH : COLOR_BTNSHADOW);
-    for (i = 0; i < 4; i++)
-        ctl_fill(dc, ax + 5 + i, ht / 2 - 3 + i, wd - 5 - i, ht / 2 - 2 + i, glyph);
-    ctl_fill(dc, ax + 5, ht / 2 + 2, wd - 5, ht / 2 + 3, theme_color(TC_GLYPH));
+    theme()->bar_button(dc, ax + 1, 1, wd - 1, ht - 1, c->pressed);
+    combo_arrow(dc, ax + ARROW_W / 2 + push, ht / 2 + push,
+                theme_color(IsWindowEnabled(h) ? TC_GLYPH : COLOR_BTNSHADOW));
     ctl_release(h, dc, old);
     if (c->edit)
         InvalidateRect(c->edit, NULL, 0);       /* painted over: the field again */
 }
 
-/* The edit field inside the frame, left of the arrow [uncertain: Windows
- * 3.1 drew the field and the arrow button apart]. */
+/* The edit field inside its frame. */
 static void combo_place_edit(HWND h)
 {
     Ctl *c = ctl(h);
     RECT r;
 
     GetClientRect(h, &r);
-    MoveWindow(c->edit, 3, 2, (int16_t)(r.right - ARROW_W - 4), (int16_t)(r.bottom - 4), 1);
+    MoveWindow(c->edit, 3, 2, (int16_t)(combo_field_right(h) - 5), (int16_t)(r.bottom - 4), 1);
 }
 
 /* The edit field's text (and so the combo box's), all selected. */
@@ -591,23 +620,51 @@ static void combo_select(HWND h, int i, int tell)
         notify(h, CBN_SELCHANGE);
 }
 
-static void combo_close(HWND h, int take)
+static void combo_drop_list(HWND h)
 {
     Ctl *c = ctl(h);
     HWND list = c->list;
 
-    if (!list)
-        return;
     c->list = 0;
+    c->pressed = 0;
     ReleaseCapture();
     DestroyWindow(list);
+    InvalidateRect(h, NULL, 0);
+}
+
+/* Closes the open list, taking its item (Return, a click on it) or not
+ * (Escape, a click elsewhere, the focus gone), and tells the parent in
+ * Windows 3.1's order: CBN_SELCHANGE when the item changed, then
+ * CBN_SELENDOK or CBN_SELENDCANCEL, CBN_CLOSEUP once the list is gone. */
+static void combo_close(HWND h, int take)
+{
+    Ctl *c = ctl(h);
+
+    if (!c->list)
+        return;
     if (take)
         combo_select(h, c->hot, 1);
-    InvalidateRect(h, NULL, 0);
+    notify(h, take ? CBN_SELENDOK : CBN_SELENDCANCEL);
+    if (c->list)
+        combo_drop_list(h);
+    notify(h, CBN_CLOSEUP);
 }
 
 static void list_set_hot(HWND combo, int i);
 
+/* The list's width: the combo box's, or with a gap the field's alone
+ * [uncertain: Windows 3.1's CBS_DROPDOWN list under the field only]. */
+static int combo_list_w(HWND h)
+{
+    RECT r;
+
+    GetClientRect(h, &r);
+    return theme()->combo_gap > 0 ? combo_field_right(h) : r.right;
+}
+
+/* Drops the list, as high as the template's height less the field's in
+ * whole items (at least one) however few there are, as in Windows 3.1
+ * (the game sizes the Save and Restore Game lists to their items). */
 static void combo_open(HWND h)
 {
     Wnd *w = wnd_get(h);
@@ -620,12 +677,10 @@ static void combo_open(HWND h)
     if (lh < ih + 2)
         lh = ih + 2;
     lh = (lh - 2) / ih * ih + 2;
-    if (lh > c->count * ih + 2)
-        lh = c->count * ih + 2;
     c->hot = c->sel;
     c->top = 0;
     c->list = CreateWindow(LIST_CLASS, "", WS_POPUP | WS_BORDER, w->rect.left, w->rect.bottom,
-                           (int16_t)(w->rect.right - w->rect.left), (int16_t)lh, h, 0, 0, NULL);
+                           (int16_t)combo_list_w(h), (int16_t)lh, h, 0, 0, NULL);
     if (c->hot >= 0)
         list_set_hot(h, c->hot);
     ShowWindow(c->list, SW_SHOWNA);
@@ -823,9 +878,13 @@ static LRESULT combo_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
     case WM_GETDLGCODE:
         return DLGC_WANTARROWS | DLGC_WANTCHARS | (c->list ? DLGC_WANTMESSAGE : 0);
     case WM_LBUTTONDOWN:
-    case WM_LBUTTONDBLCLK:
+    case WM_LBUTTONDBLCLK:          /* CBS_DROPDOWN: the arrow button only */
+        if (c->edit && (int16_t)LOWORD(lp) < w->rect.right - w->rect.left - ARROW_W)
+            return 0;
         SetFocus(h);
         combo_open(h);
+        c->pressed = c->list != 0;
+        InvalidateRect(h, NULL, 0);
         return 0;
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:
@@ -863,6 +922,8 @@ static LRESULT combo_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
     case WM_COMMAND:            /* from the edit field */
         if (HIWORD(lp) == EN_CHANGE) {
             GetWindowText(c->edit, w->text, sizeof w->text);
+            if (c->list && (i = combo_search(h, -1, w->text, 0)) >= 0)
+                list_set_hot(h, i);     /* the open list follows the typing */
             notify(h, CBN_EDITCHANGE);
         } else if (HIWORD(lp) == EN_KILLFOCUS) {
             combo_close(h, 0);
@@ -903,7 +964,8 @@ static LRESULT combo_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
     case CB_GETDROPPEDSTATE:
         return c->list != 0;
     case WM_DESTROY:
-        combo_close(h, 0);
+        if (c->list)
+            combo_drop_list(h);
         return 0;
     }
     return common(h, msg, wp, lp);
@@ -999,6 +1061,10 @@ static LRESULT list_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         if (i >= 0 && i < c->count && i != c->hot && (msg != WM_MOUSEMOVE || wp & MK_LBUTTON)) {
             c->hot = i;
             InvalidateRect(h, NULL, 0);
+        }
+        if (msg == WM_LBUTTONUP && c->pressed) {
+            c->pressed = 0;
+            InvalidateRect(combo, NULL, 0);
         }
         if (msg == WM_LBUTTONUP && i >= 0)
             combo_close(combo, 1);

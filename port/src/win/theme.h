@@ -32,6 +32,9 @@ typedef struct {
     COLORREF color[TC_COUNT];
     int hover;                      /* push buttons show the mouse over them */
     int press_shift;                /* a pressed button's label moves right and down */
+    /* From a CBS_DROPDOWN combo box's field to its arrow button: pixels
+     * of dialog between their frames, -1 for one shared line. */
+    int combo_gap;
     /* A window's border b pixels wide (1: WS_BORDER), notch: the sizing
      * border's marks from each corner. */
     void (*frame)(HDC dc, int wd, int ht, int b, int notch, int sizing, int on);

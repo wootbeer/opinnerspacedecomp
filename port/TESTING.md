@@ -136,8 +136,15 @@ Checks that need a person, real hardware or the original game. Items move to
       should be gone (an edit no longer inverts its caret once hidden);
       not reproduced headless. If it comes back, note theme, window mode
       and what was clicked or typed.
-- [ ] Combo boxes with a typing field (Save Game) look only roughly like
-      Win3.1.
+- [ ] Combo boxes, Theme=Win31: the Save Game field and its arrow button
+      are separate boxes 1 pixel apart, the list drops under the field
+      only; the button looks pressed while the mouse holds it, and a
+      click in the field doesn't open the list. Typing with the list open
+      moves its highlight to the first match; Escape closes it keeping
+      the typed text, Return takes the highlighted name. Lists keep the
+      height the game gives them even with few items. Compare with a
+      real Windows 3.1 if you can (the list's width is a guess).
+      Theme=Modern: field and button still one frame.
 - [ ] Window titles and menus use the 16 px System font, slightly larger
       than before.
 - [ ] Display Options reaches the right edge of the screen (placed from its

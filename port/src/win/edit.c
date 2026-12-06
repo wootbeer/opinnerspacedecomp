@@ -333,11 +333,22 @@ static HWND combo_of(HWND h)
     return SDL_strcasecmp(cls, "ComboBox") ? 0 : p;
 }
 
-/* Keys for a combo box's list: up and down, F4, and all while it is
- * open. */
+/* Keys for a combo box's list: up, down and F4, and while it is open
+ * the page keys, Return and Escape; the field keeps the others. */
 static int combo_key(HWND combo, int vk)
 {
-    return combo && (vk == VK_UP || vk == VK_DOWN || vk == VK_F4 || SendMessage(combo, CB_GETDROPPEDSTATE, 0, 0));
+    switch (combo ? vk : 0) {
+    case VK_UP:
+    case VK_DOWN:
+    case VK_F4:
+        return 1;
+    case VK_PRIOR:
+    case VK_NEXT:
+    case VK_RETURN:
+    case VK_ESCAPE:
+        return SendMessage(combo, CB_GETDROPPEDSTATE, 0, 0) != 0;
+    }
+    return 0;
 }
 
 /* The character boundary nearest to x. */

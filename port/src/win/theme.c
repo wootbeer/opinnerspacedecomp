@@ -399,7 +399,7 @@ static const Theme win31 = {
         SILVER, GRAY, GRAY, BLACK, BLACK, WHITE,
         WHITE, BLACK, BLACK, BLACK, BLACK, GRAY, SILVER,
     },
-    0, 1,
+    0, 1, 1,
     w31_frame, w31_caption, w31_title, w31_sysbox, w31_button, w31_check, w31_bar_button, w31_thumb,
     DrawFocusRect, w31_icon,
 };
@@ -411,7 +411,7 @@ static const Theme modern = {
         CREAM, MID_GRAY, GRAY, BLACK, GRAY, WHITE,
         CREAM, MID_GRAY, MID_GRAY, GRAY, BLACK, MID_GRAY, CREAM,
     },
-    1, 0,
+    1, 0, -1,
     modern_frame, modern_caption, modern_title, modern_sysbox, modern_button, modern_check, modern_bar_button,
     modern_thumb, modern_focus, modern_icon,
 };
