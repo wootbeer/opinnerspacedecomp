@@ -4,8 +4,12 @@
  * WaveMix kept them for a mono session (the game's are all so); every
  * sample frame the playing waves are added, clipped to 8 bits as WaveMix
  * did, and sent to both sides at the device's left and right volume
- * (waveOutSetVolume), then [Port] Reverb's tail (reverb.c).  Mixing runs on the platform's audio thread; the
- * state it reads is changed only under platform_audio_lock. */
+ * (waveOutSetVolume), then [Port] Reverb's tail (reverb.c).  [Port]
+ * Stereo instead adds each channel's sound into the two sides at its
+ * own pan, each side clipped the same way.  Mixing runs on the
+ * platform's audio thread; the state it reads is changed only under
+ * platform_audio_lock. */
+#include <SDL3/SDL_stdinc.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,6 +21,8 @@
 #define RATE 11025
 #define CHANNELS 32             /* WaveMix's most was 8; more for [Port] MixChannels */
 #define SESSION 1               /* the one session */
+#define UNITY 256               /* a gain of 1: a sample's 8 bits to 16 */
+#define EDGE_SHARE 0.7f         /* [Port] Stereo: the louder side's share at a pan of -1 or 1 */
 
 struct MixWave {
     uint8_t *pcm;               /* unsigned 8-bit mono at RATE */
@@ -29,6 +35,7 @@ typedef struct {
     uint16_t loops;             /* repeats left; 0xffff: until flushed */
     HWND notify;
     int done;                   /* finished: MM_WOM_DONE to post */
+    int gain[2];                /* left and right under [Port] Stereo */
 } Voice;
 
 static struct {
@@ -38,8 +45,11 @@ static struct {
     Voice ch[CHANNELS];
     Voice snd;                  /* sndPlaySound's sound */
     MixWave snd_wave;
-    uint16_t vol_left, vol_right;
-} mix = {-1, 0, 0, {{0}}, {0}, {0}, 0xffff, 0xffff};
+    uint16_t vol[2];            /* the device's left and right volume */
+    int stereo;                 /* [Port] Stereo */
+} mix = {.device = -1, .vol = {0xffff, 0xffff}};
+
+static const int mono[2] = {UNITY, UNITY};
 
 /* One sample of v (0 when silent); moves it on and ends it. */
 static int voice_sample(Voice *v)
@@ -60,20 +70,64 @@ static int voice_sample(Voice *v)
     return s;
 }
 
+/* Every frame each side is the playing sounds at their gains (all UNITY
+ * without Stereo: WaveMix's mono sum), clipped to 8 bits' range, at the
+ * device's volume for that side. */
 static void mix_frames(int16_t *out, int count, void *user)
 {
-    int i, c;
+    int i, c, side;
 
     (void)user;
     for (i = 0; i < count; i++) {
-        int s = voice_sample(&mix.snd);
-        for (c = 0; c < CHANNELS && mix.active; c++)
-            s += voice_sample(&mix.ch[c]);
-        s = s < -128 ? -128 : s > 127 ? 127 : s;
-        out[2 * i] = (int16_t)(s * 256 * (long)mix.vol_left / 0xffff);
-        out[2 * i + 1] = (int16_t)(s * 256 * (long)mix.vol_right / 0xffff);
+        int s = voice_sample(&mix.snd) * UNITY;
+        long sum[2] = {s, s};
+        for (c = 0; c < CHANNELS && mix.active; c++) {
+            const int *gain = mix.stereo ? mix.ch[c].gain : mono;
+            s = voice_sample(&mix.ch[c]);
+            for (side = 0; side < 2; side++)
+                sum[side] += s * gain[side];
+        }
+        for (side = 0; side < 2; side++) {
+            sum[side] = SDL_clamp(sum[side], -128 * UNITY, 127 * UNITY);
+            out[2 * i + side] = (int16_t)(sum[side] * mix.vol[side] / 0xffff);
+        }
     }
     reverb_process(out, count);
+}
+
+/* A constant-power pan, gentle: at pan -1 or 1 the louder side has
+ * EDGE_SHARE and is at UNITY, so no side is ever louder than the mono
+ * mix (in the middle both are at about 0.77 of it, for headroom). */
+static void pan_gains(float pan, int gain[2])
+{
+    float edge = SDL_atanf(EDGE_SHARE / (1 - EDGE_SHARE));
+    float angle = SDL_PI_F / 4 + SDL_clamp(pan, -1.0f, 1.0f) * (edge - SDL_PI_F / 4);
+    float scale = UNITY / SDL_sinf(edge);
+
+    gain[0] = (int)SDL_lroundf(scale * SDL_cosf(angle));
+    gain[1] = (int)SDL_lroundf(scale * SDL_sinf(angle));
+}
+
+/* [Port] Stereo: the settings screen's choices and their effect, at once
+ * for the sounds starting from then. */
+int wavemix_stereo_choice(int which, int i, const char **value, const char **label)
+{
+    static const char *const choices[][2] = {{"0", "Off (1994 mono)"}, {"1", "On"}};
+
+    (void)which;
+    if (i < 0 || i >= (int)SDL_arraysize(choices))
+        return 0;
+    *value = choices[i][0];
+    *label = choices[i][1];
+    return 1;
+}
+
+void wavemix_stereo_set(int which, const char *value)
+{
+    (void)which;
+    platform_audio_lock();
+    mix.stereo = SDL_atoi(value) != 0;
+    platform_audio_unlock();
 }
 
 /* The output device, opened on first use; 0 when there is none. */
@@ -208,22 +262,26 @@ MixWave *WaveMixOpenWaveData(HANDLE session, const void *riff, DWORD size)
 /* Starts p->wave on its channel at once, in place of anything there
  * (WMIX_CLEARQUEUE | WMIX_HIPRIORITY, the only way ISPACE.DLL plays);
  * the wave plays 1 + p->loops times [uncertain: whether wLoops counted
- * the first play].  MM_WOM_DONE goes to p->notify when it ends. */
+ * the first play].  MM_WOM_DONE goes to p->notify when it ends.  Under
+ * [Port] Stereo it plays at p->pan. */
 UINT WaveMixPlay(const MIXPLAYPARAMS *p)
 {
     Voice *v;
+    int gain[2];
 
     if (p->session != SESSION || p->channel < 0 || p->channel >= mix.open || !p->wave)
         return MMSYSERR_INVALPARAM;
     if (!mix.active)
         return MMSYSERR_ERROR;
     v = &mix.ch[p->channel];
+    pan_gains(p->pan, gain);
     platform_audio_lock();
     v->wave = p->wave;
     v->pos = 0;
     v->loops = p->loops;
     v->notify = p->notify;
     v->done = 0;
+    memcpy(v->gain, gain, sizeof v->gain);
     platform_audio_unlock();
     return 0;
 }
@@ -336,7 +394,7 @@ BOOL sndPlaySound(LPCSTR sound, UINT flags)
 UINT waveOutGetVolume(UINT dev, DWORD *vol)
 {
     (void)dev;
-    *vol = MAKELONG(mix.vol_left, mix.vol_right);
+    *vol = MAKELONG(mix.vol[0], mix.vol[1]);
     return 0;
 }
 
@@ -344,8 +402,8 @@ UINT waveOutSetVolume(UINT dev, DWORD vol)
 {
     (void)dev;
     platform_audio_lock();
-    mix.vol_left = LOWORD(vol);
-    mix.vol_right = HIWORD(vol);
+    mix.vol[0] = LOWORD(vol);
+    mix.vol[1] = HIWORD(vol);
     platform_audio_unlock();
     return 0;
 }

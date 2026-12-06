@@ -113,6 +113,7 @@ static const Chooser PAD_KEYS = {pad_choice, 0, NULL};
 static const Chooser KEYBOARD_KEYS = {keyboard_choice, 0, NULL};
 static const Chooser MIX = {ispace_sound_mix_choice, 0, ispace_sound_mix_set};
 static const Chooser REVERB = {reverb_choice, 0, reverb_set};
+static const Chooser STEREO = {wavemix_stereo_choice, 0, wavemix_stereo_set};
 
 /* Phones and tablets fit the picture to the screen, as before. */
 #ifdef SDL_PLATFORM_ANDROID
@@ -146,6 +147,7 @@ static const struct {
     {"Interpolate", "Smooth motion:", &CHOICE, &SMOOTH, "0", 0, PORT_OPTIONS},
     {"MixChannels", "Mix channels:", &CHOICE, &MIX, "", 0, PORT_OPTIONS},
     {"Reverb", "Reverb:", &CHOICE, &REVERB, "", 0, PORT_OPTIONS},
+    {"Stereo", "Stereo:", &CHOICE, &STEREO, "0", 0, PORT_OPTIONS},
     {"DefendersFrom", "Defenders:", &WAVES, NULL, "", 0, GAMEPLAY},
 };
 

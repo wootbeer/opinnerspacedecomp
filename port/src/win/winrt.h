@@ -127,7 +127,9 @@ UINT waveOutGetDevCaps(UINT dev, WAVEOUTCAPS *caps, UINT size);
 /* The wave output (wavemix.c): WaveMix as ISPACE.DLL uses it,
  * sndPlaySound and the device volume.  wavemix_device opens the output
  * (0: no sound device); wavemix_notify posts the MM_WOM_DONE of waves
- * that have ended (called with the input events). */
+ * that have ended (called with the input events).  [Port] Stereo places
+ * each WaveMix sound at its MIXPLAYPARAMS pan; the settings screen's
+ * choices are wavemix_stereo_choice's. */
 #define MMSYSERR_ERROR 1
 #define MMSYSERR_INVALPARAM 11
 #define MM_WOM_DONE 0x3bd
@@ -144,9 +146,12 @@ typedef struct {
     MixWave *wave;
     HWND notify;
     uint16_t loops;
+    float pan;                  /* the port's: -1 left to 1 right, for [Port] Stereo */
 } MIXPLAYPARAMS;
 int wavemix_device(void);
 void wavemix_notify(void);
+int wavemix_stereo_choice(int which, int i, const char **value, const char **label);
+void wavemix_stereo_set(int which, const char *value);
 HANDLE WaveMixConfigureInit(void);          /* a mono session */
 UINT WaveMixOpenChannel(HANDLE session, int16_t count, DWORD flags);
 UINT WaveMixActivate(HANDLE session, BOOL on);

@@ -47,8 +47,8 @@ point says otherwise.
   switch, plus reduced-flash and reduced-motion options, only if wanted.
 
 ## Audio
-- More channels than WaveMix's 8, optional stereo and reverb. The original
-  mix stays available.
+- More channels than WaveMix's 8, optional stereo and reverb (done). The
+  original mix stays available.
 
 ## Testing only
 - Input recording and replay, for testing. Not a user feature; build it

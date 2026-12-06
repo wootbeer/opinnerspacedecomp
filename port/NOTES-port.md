@@ -1848,7 +1848,7 @@ FreeWave, Pump, CloseChannel, CloseSession).
   times, never for want of a channel.  The mix is mono: Stereo Effect
   and the 3-D Dynamic system only set the device's left and right volume
   from the followed sound (ordinal 8), for everything playing; the port
-  does the same, so there is no stereo to add.
+  does the same (and adds an optional stereo mix: Port: stereo).
 - **Port: more channels** (`[Port] MixChannels=16` or `32`, default
   empty: the game's count).  With the game on WaveMix (Mix Channels 2 or
   more) the DLL's table and WaveMix open that many channels instead;
@@ -1875,6 +1875,29 @@ FreeWave, Pump, CloseChannel, CloseSession).
   tiny constant on the input keeps the dying tail out of denormal floats
   (without it 0.3-0.5 ms per buffer).  It starts from silence when its
   strength changes; applied at once.
+- **Port: stereo** (`[Port] Stereo=1`, default 0: the mono mix).  Each
+  sound started on a WaveMix channel is panned by where ordinal 9's p is
+  across the view, measured as ordinal 8 measures it (the view's middle
+  from q's x and view's width, the shorter way round the wave): -1 at
+  the view's left edge to 1 at its right, held there beyond; sounds from
+  everywhere (FAR_X: the dialogs' and the game's sounds with no source)
+  are centred, and the player's own ship is about the view's middle;
+  StereoSwap turns it round.  The pan is
+  set when the sound starts and kept.  wavemix.c adds each channel into
+  the two sides at constant-power gains (the angle 45 degrees plus at
+  most 21.8, so 70/30 at the edges), the louder side at 1 at the edges,
+  so no side is louder than the mono mix and a centred sound is about
+  0.77 of it on each; each side is clipped to 8 bits' range as the mono
+  sum is, then the device volume and Reverb as before.  Off, every gain
+  is 1 and the output is the mono mix to the sample.  sndPlaySound (Mix
+  Channels 1) stays mono.  With SoundSystem 3 (3-D Dynamic) the device's
+  left and right volume still follow the followed sound on top, as in
+  1994.  Nothing the game or the DLL's table sees changes.  Checked: a
+  wave rendered through wavemix.c at pans -1, 0, 0.5, 1 gives left
+  shares 0.70, 0.50, 0.40, 0.30 at equal power; in a duel with
+  --audio-dump, Stereo off has left equal to right in every sample,
+  on 50 ms windows lean 0.42-0.65 either way with fewer clipped samples
+  than off (Mix Channels 6, Reverb off).
 
 ### Music
 

@@ -94,7 +94,12 @@ Checks that need a person, real hardware or the original game. Items move to
 
 - [ ] Sound (Alt+P): Mix channels 16/32 in a big fight (sounds overlap
       instead of being cut short; mix denser); Reverb Light/Medium (short
-      room tail on effects, effects a little quieter, no crackle).
+      room tail on effects, effects a little quieter, no crackle); Stereo
+      On (shots, hits and explosions left or right of your ship lean to
+      that side, gently, never only in one ear; your own ship's sounds
+      and the dialogs' stay in the middle; with StereoSwap, the game's
+      Swap left/right, the sides swap; no crackle when Stereo is turned on
+      or off mid-fight).
 
 - [ ] Bloom (Alt+P, needs Vulkan; from the next start): Light/Strong glow
       on bright pixels; check it runs on your GPU (the row is hidden where

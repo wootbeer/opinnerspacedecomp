@@ -290,6 +290,12 @@ game, on the settings screen ("Settings screen").
 - `Reverb=Light` or `Reverb=Medium` (default off): a light reverb on the
   sound effects (not the music), the effects a little quieter to leave
   room for it. Applies at once (NOTES-port.md "Sound and music").
+- `Stereo=1` (default 0, the 1994 mono mix): with the game's sound on
+  WaveMix (Mix Channels 2 or more), each sound effect leans left or right
+  by where it starts across the view, gently (at most 70/30 at the
+  view's edges); sounds from no place in the view (dialogs, the
+  player's own ship in the middle) stay centred. Applies at once to the
+  sounds starting from then.
 - `DefendersFrom=<wave>`: changes 1994 play. Icons create no defenders
   before that wave; from it on, 1994's rules (more defenders at higher
   waves, the Detail and Complex limits). `Never` (or 0): no defenders at
@@ -339,8 +345,9 @@ time counts in the game. On it:
   (`Scale`) and the filter (`Filter`) of "Display", applied on OK, the
   screen size (`Screen`, from the next start) and Smooth motion
   (`Interpolate`, experimental: Off or On), the sound's Mix channels
-  (`MixChannels`: 1994, the game's own count, 16 or 32) and Reverb
-  (`Reverb`: Off, Light or Medium), applied on OK. The game's own sound
+  (`MixChannels`: 1994, the game's own count, 16 or 32), Reverb
+  (`Reverb`: Off, Light or Medium) and Stereo (`Stereo`: Off or On),
+  applied on OK. The game's own sound
   settings are in Game Settings, Audio.
 - Gameplay (changes 1994 play; from the next wave): Defenders
   (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never; a wave

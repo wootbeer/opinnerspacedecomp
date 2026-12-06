@@ -11,7 +11,9 @@
  * device's left and right volume, for everything playing, from where
  * that sound is.  The DLL looked for WAVEMIX.DLL in the Windows folder;
  * the port's is always there.  [Port] MixChannels (16 or 32) opens more
- * WaveMix channels than the game's count, the table growing with them. */
+ * WaveMix channels than the game's count, the table growing with them;
+ * [Port] Stereo pans each WaveMix sound by where it starts across the
+ * view (wavemix.c). */
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_stdinc.h>
 #include <stdlib.h>
@@ -742,6 +744,21 @@ int16_t ispace_sound_follow(POINT p, int16_t x, int16_t y, int32_t view)
     return set ? 0 : 1;
 }
 
+/* [Port] Stereo: where p is across the view (as ordinal 8 takes x and
+ * view), -1 at its left edge to 1 at its right and beyond; 0 for sounds
+ * from everywhere.  StereoSwap turns it round. */
+static float view_pan(POINT p, int16_t x, int32_t view)
+{
+    int16_t width = x ? LO16(view) : snd.view.x;
+    int16_t offset = x ? x : snd.offset.x;
+    float pan;
+
+    if (p.x == FAR_X || width < 2)
+        return 0;
+    pan = (float)axis_distance(p.x, width, offset, snd.world.x) / (width / 2);
+    return SDL_clamp(pan, -1.0f, 1.0f) * (cfg.swap ? -1 : 1);
+}
+
 /* 9:10ae: whether sound a (on screen: r) may play and becomes the
  * followed one: -1 not played, 1 followed, 0 played unfollowed. */
 static int16_t take_over(int16_t a, int16_t r, int16_t loops)
@@ -794,8 +811,9 @@ static int16_t pick_channel(int16_t a)
 }
 
 /* 9:11f4: plays sound a (file path when named) looping loops more times
- * and records it; 1 when it started. */
-static int start_sound(int16_t a, const char *path, int16_t loops, int16_t take, int16_t r)
+ * and records it; 1 when it started.  WaveMix plays it at pan ([Port]
+ * Stereo); sndPlaySound's one sound stays in the middle. */
+static int start_sound(int16_t a, const char *path, int16_t loops, int16_t take, int16_t r, float pan)
 {
     int16_t c = pick_channel(a);
     MIXPLAYPARAMS mp;
@@ -819,6 +837,7 @@ static int start_sound(int16_t a, const char *path, int16_t loops, int16_t take,
         mp.channel = c;
         mp.notify = snd.notify;
         mp.loops = (uint16_t)loops;
+        mp.pan = pan;
         ok = WaveMixPlay(&mp) == 0;
     }
     if (!ok)
@@ -917,7 +936,7 @@ int16_t ispace_sound_play(int16_t a, POINT p, int16_t r, int32_t q, int32_t view
     snd.quiet_until = now;
     if (r && a >= 0x26 && a < 0x26 + (int16_t)SDL_arraysize(quiet_ms))
         snd.quiet_until += (DWORD)quiet_ms[a - 0x26];
-    if (!start_sound(a, file, loops, take, r))
+    if (!start_sound(a, file, loops, take, r, view_pan(p, HI16(q), view)))
         return 0;
     if (asked == 0x66)
         snd.last_cheer = k;
