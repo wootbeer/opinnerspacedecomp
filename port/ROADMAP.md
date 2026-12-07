@@ -33,7 +33,7 @@ point says otherwise.
 
 ## Controls
 - Remapping for the gamepad (done: every button and Back + Start) and the
-  keyboard (next), in the settings screen.
+  keyboard (done), in the settings screen.
 - Touch controls (Android, touch screens; Android is on hold).
 
 ## Display
