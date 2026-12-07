@@ -563,7 +563,7 @@ int16_t main_on_syscommand(UINT wParam)
         r = run_ispace_dialog(5);
         if (r) {
             if (r == 1) {
-                if (g_920c == 0 || g_920c == 1) {
+                if (registration_state == 0 || registration_state == 1) {
                     game_state = 9;
                     run_ispace_dialog(12);
                 }

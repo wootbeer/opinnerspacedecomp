@@ -147,7 +147,7 @@ void fn_09_60bc(void)
     fn_13_2dcc();
     g_a197 = 0;
     g_913e = 0;
-    if (g_9334 > 4 && in_demons_gate == 0 && g_9320 != 6 && g_9320 != 7 && g_920c != 0 && g_920c != 3
+    if (g_9334 > 4 && in_demons_gate == 0 && g_9320 != 6 && g_9320 != 7 && registration_state != 0 && registration_state != 3
         && ((int16_t)(g_0992 + 30) < g_932a || (int16_t)(wave_number - g_93ac) > 15)) {
         for (i = cnt = 0; i < smarts[main_ship].weapon_count; i++) {
             w = smarts[main_ship].weapon[i];
@@ -170,7 +170,7 @@ void fn_09_60bc(void)
         hit = 0;
         if (g_94b0 == 0) {
             for (t = 0; t <= 8; t++)
-                if (i != main_ship && g_69f4[g_94a2].f_1c0[t] == smarts[i].pilot)
+                if (i != main_ship && dir_records[cur_dir_record].f_1c0[t] == smarts[i].pilot)
                     hit = 1;
         }
         if (hit != 0 && g_9320 != 6) {
@@ -468,21 +468,21 @@ void fn_09_6fee(void)
     }
     append_text_string(0x221);
     lstrcat(text_buf, g_38c8);
-    fn_17_42ea(1);
+    append_text_newline(1);
     format_string(text_buf, 0xbbc, 0, race_mode == 0, game_score);
     if (g_38c8[1] == ':' && g_9320 != 6) {
-        v = g_94a6 - g_69f4[g_94a2].icons_destroyed - g_69f4[g_94a2].icons_captured;
-        if (g_69f4[g_94a2].f_1d0 == 2) {
+        v = g_94a6 - dir_records[cur_dir_record].icons_destroyed - dir_records[cur_dir_record].icons_captured;
+        if (dir_records[cur_dir_record].f_1d0 == 2) {
             format_string(text_buf, 0xbbd, 0, (LPSTR)g_38c8, (LPSTR)player_name, g_94a6 > 20,
                        g_94a6 < 50, 0x8c2, 0x8c3);
-            format_string(text_buf, 0xbbe, 0, g_94a6 > 1, g_94a6, 0x9d3, g_69f4[g_94a2].icons_captured,
-                       0x9ca, g_69f4[g_94a2].icons_destroyed, 0x9ca);
+            format_string(text_buf, 0xbbe, 0, g_94a6 > 1, g_94a6, 0x9d3, dir_records[cur_dir_record].icons_captured,
+                       0x9ca, dir_records[cur_dir_record].icons_destroyed, 0x9ca);
         } else {
-            format_string(text_buf, 0xbbf, 0, g_69f4[g_94a2].icons_captured, 0x9cb, g_69f4[g_94a2].icons_destroyed,
+            format_string(text_buf, 0xbbf, 0, dir_records[cur_dir_record].icons_captured, 0x9cb, dir_records[cur_dir_record].icons_destroyed,
                        0x9cb, v == 1, 0x9cd, 0x9cc, v, 0x9d3);
         }
-        fn_17_42ea(1);
-        fn_17_42ea(1);
+        append_text_newline(1);
+        append_text_newline(1);
     }
     if (show) {
         DWORD ldiff;
@@ -503,7 +503,7 @@ void fn_09_6fee(void)
             k3 = 2;
             break;
         }
-        n = fn_06_8cb2(g_9322, main_ship, 0, k3, 1);
+        n = update_race_record(g_9322, main_ship, 0, k3, 1);
         for (i = 0; i <= n4; i++) {
             order[i] = i;
             if (object_records[14][i].f_51 == 2)
@@ -538,25 +538,25 @@ void fn_09_6fee(void)
                 append_text_string(0x896);
                 format_race_time(1, g_9e90[order[i]], buf);
                 lstrcat(text_buf, buf);
-                fn_17_42ea(0);
+                append_text_newline(0);
             }
         }
-        fn_17_42ea(1);
+        append_text_newline(1);
         i = mins[3][0] = mins[3][1] = mins[2][0] = mins[2][1] = mins[1][0] = mins[1][1] =
             mins[0][0] = mins[0][1] = 0;
         for (; i < (int16_t)race_record_count; i++)
             for (j = 0; j < 2; j++) {
-                if (k3 > 0 && race_records[i].f_32[k3][j] &&
-                    (race_records[i].f_32[k3][j] < mins[0][j] || mins[0][j] == 0))
-                    mins[0][j] = race_records[i].f_32[k3][j];
-                if (race_records[i].f_32[0][j] &&
-                    (race_records[i].f_32[0][j] < mins[1][j] || mins[1][j] == 0))
-                    mins[1][j] = race_records[i].f_32[0][j];
+                if (k3 > 0 && race_records[i].best_times[k3][j] &&
+                    (race_records[i].best_times[k3][j] < mins[0][j] || mins[0][j] == 0))
+                    mins[0][j] = race_records[i].best_times[k3][j];
+                if (race_records[i].best_times[0][j] &&
+                    (race_records[i].best_times[0][j] < mins[1][j] || mins[1][j] == 0))
+                    mins[1][j] = race_records[i].best_times[0][j];
             }
         for (j = 0; j < 2; j++) {
             if (k3 > 0)
-                mins[2][j] = race_records[n].f_32[k3][j];
-            mins[3][j] = race_records[n].f_32[0][j];
+                mins[2][j] = race_records[n].best_times[k3][j];
+            mins[3][j] = race_records[n].best_times[0][j];
         }
         for (i = 0; i <= n4; i++) {
             if (i == main_ship && flow_interactive != 0)
@@ -565,17 +565,17 @@ void fn_09_6fee(void)
                 flag4 = 1;
             if (object_records[14][i].f_51 != 0) {
                 if (k3 > 0) {
-                    fn_06_8cb2(g_9322, i, min(g_9e60[i], 0xfa00), k3, 1);
+                    update_race_record(g_9322, i, min(g_9e60[i], 0xfa00), k3, 1);
                     if (!flag4)
-                        fn_06_8cb2(g_9322, i, min(g_9e60[i], 0xfa00), k3, 0);
+                        update_race_record(g_9322, i, min(g_9e60[i], 0xfa00), k3, 0);
                 }
-                fn_06_8cb2(g_9322, i, min(g_9e90[i], 0xfa00), 0, 1);
+                update_race_record(g_9322, i, min(g_9e90[i], 0xfa00), 0, 1);
                 if (!flag4)
-                    fn_06_8cb2(g_9322, i, min(g_9e90[i], 0xfa00), 0, 0);
+                    update_race_record(g_9322, i, min(g_9e90[i], 0xfa00), 0, 0);
             }
         }
         append_text_string(0x8d0);
-        fn_17_42ea(1);
+        append_text_newline(1);
         if (k3 > 0) {
             append_text_string(0x8cf);
             append_text_string(0x8cc);
@@ -588,7 +588,7 @@ void fn_09_6fee(void)
             lstrcat(text_buf, "\t435");
             format_race_time(0, mins[0][0], buf);
             lstrcat(text_buf, buf);
-            fn_17_42ea(1);
+            append_text_newline(1);
             object_name(0, 14, main_ship, buf, 0);
             lstrcat(text_buf, buf);
             append_text_string(0x8cc);
@@ -600,7 +600,7 @@ void fn_09_6fee(void)
             lstrcat(text_buf, "\t435");
             format_race_time(0, mins[2][0], buf);
             lstrcat(text_buf, buf);
-            fn_17_42ea(1);
+            append_text_newline(1);
         }
         append_text_string(0x8cf);
         append_text_string(0x8cd);
@@ -611,7 +611,7 @@ void fn_09_6fee(void)
         lstrcat(text_buf, "\t435");
         format_race_time(0, mins[1][0], buf);
         lstrcat(text_buf, buf);
-        fn_17_42ea(1);
+        append_text_newline(1);
         object_name(0, 14, main_ship, buf, 0);
         lstrcat(text_buf, buf);
         append_text_string(0x8cd);
@@ -622,8 +622,8 @@ void fn_09_6fee(void)
         lstrcat(text_buf, "\t435");
         format_race_time(0, mins[3][0], buf);
         lstrcat(text_buf, buf);
-        fn_17_42ea(1);
-        fn_17_42ea(1);
+        append_text_newline(1);
+        append_text_newline(1);
         if (n4 != 0 && object_records[14][main_ship].f_51 == 2) {
             flag5 = 0;
             if (order[0] == main_ship) {
@@ -646,17 +646,17 @@ void fn_09_6fee(void)
                 mins[0][0] = mins[0][1] = 0;
             for (; i < (int16_t)race_record_count; i++)
                 for (j = 0; j < 2; j++) {
-                    if (k3 > 0 && race_records[i].f_32[k3][j] &&
-                        (race_records[i].f_32[k3][j] < mins[0][j] || mins[0][j] == 0))
-                        mins[0][j] = race_records[i].f_32[k3][j];
-                    if (race_records[i].f_32[0][j] &&
-                        (race_records[i].f_32[0][j] < mins[1][j] || mins[1][j] == 0))
-                        mins[1][j] = race_records[i].f_32[0][j];
+                    if (k3 > 0 && race_records[i].best_times[k3][j] &&
+                        (race_records[i].best_times[k3][j] < mins[0][j] || mins[0][j] == 0))
+                        mins[0][j] = race_records[i].best_times[k3][j];
+                    if (race_records[i].best_times[0][j] &&
+                        (race_records[i].best_times[0][j] < mins[1][j] || mins[1][j] == 0))
+                        mins[1][j] = race_records[i].best_times[0][j];
                 }
             for (j = 0; j < 2; j++) {
                 if (k3 > 0)
-                    mins[2][j] = race_records[n].f_32[k3][j];
-                mins[3][j] = race_records[n].f_32[0][j];
+                    mins[2][j] = race_records[n].best_times[k3][j];
+                mins[3][j] = race_records[n].best_times[0][j];
             }
             a = b = d = 0;
             if (k3 > 0) {
@@ -870,8 +870,8 @@ void fn_09_6fee(void)
                     fn_09_8838(idx[i]);
             }
         }
-        fn_17_42ea(1);
-        fn_17_42ea(1);
+        append_text_newline(1);
+        append_text_newline(1);
         for (i = 0; i < 2; i++) {
             val[i] = 0;
             best[i] = -1;
@@ -960,9 +960,9 @@ void fn_09_6fee(void)
         } else
             append_text_string(0x315);
         if (g_93b6 != -1) {
-            fn_17_42ea(1);
-            fn_17_42ea(1);
-            object_name(1, 14, fn_14_4520(g_93b6, last_smart), buf, 1);
+            append_text_newline(1);
+            append_text_newline(1);
+            object_name(1, 14, smart_of_pilot(g_93b6, last_smart), buf, 1);
             lstrcat(text_buf, buf);
             append_text_string(0x275);
         }
@@ -1250,9 +1250,9 @@ void fn_09_94ba(void)
     int16_t i;
 
     for (i = 0; i < 8; i++) {
-        if ((g_69f4[g_94a2].f_1c0 + 8)[i])
-            fn_07_2512(i, (g_69f4[g_94a2].f_1c0 + 8)[i] - 1);
-        if ((g_69f4[g_94a2].f_1c0 + 8)[i] == 2)
+        if ((dir_records[cur_dir_record].f_1c0 + 8)[i])
+            fn_07_2512(i, (dir_records[cur_dir_record].f_1c0 + 8)[i] - 1);
+        if ((dir_records[cur_dir_record].f_1c0 + 8)[i] == 2)
             object_records[0][i].f_2f = (char)0x9c;
         if (g_9320 == 2 && (g_9334 == 0 || rand() % 3 == 0))
             fn_07_2512(i, 0);

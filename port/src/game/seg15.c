@@ -60,7 +60,7 @@ void fn_15_5786(void)
             g_8f70 = 0;
     }
     g_9516 = g_001a = 0;
-    fn_10_885e(0);
+    check_registration(0);
     g_95b8 = 0;
     now_ms = GetCurrentTime();
     g_6e28 = now_ms + 65000L;
@@ -112,7 +112,7 @@ void fn_15_5932(void)
 void fn_15_80b0(POINT a, POINT b)
 {
     fn_15_80da();
-    fn_11_a4a6(a, g_3b98 = b, 14);
+    draw_lightning(a, g_3b98 = b, 14);
 }
 
 /* 15:80da */
@@ -228,7 +228,7 @@ void fn_15_6890(void)
     LPSTR ptr;
 
     fn_15_681c(app_instance, ver);
-    if (!g_920c)
+    if (!registration_state)
         LoadString(lang_module, 0x922, buf, 45);
     else
         LoadString(lang_module, 0x921, buf, 45);
@@ -244,7 +244,7 @@ void fn_15_6890(void)
         oldtext = SetTextColor(main_dc, RGB(0, 0xff, 0xc8));
     else
         oldtext = SetTextColor(main_dc, PALETTERGB(0x80, 0x80, 0xff));
-    if (g_920c == 0 || g_920c == 1)
+    if (registration_state == 0 || registration_state == 1)
         id = 0x88;
     else
         id = 0xc8;
@@ -714,7 +714,7 @@ void fn_15_5962(int16_t a)
         return;
     if (g_95b8 == 4 && g_95d6 < 1) {
         g_95d6++;
-        if (g_920c == 1 || g_920c == 0)
+        if (registration_state == 1 || registration_state == 0)
             g_6e28 = now_ms + 27000;
         else
             g_6e28 = now_ms + 17000;
@@ -793,7 +793,7 @@ void fn_15_5962(int16_t a)
         break;
     case 4:
         sound_follow_point(LO16(view_size) / 2, HI16(view_size) / 2);
-        if (g_920c == 0 || g_920c == 1)
+        if (registration_state == 0 || registration_state == 1)
             g_6e28 = now_ms + 25000;
         else
             g_6e28 = now_ms + 18000;
@@ -1006,7 +1006,7 @@ void fn_15_6cdc(void)
             }
             font = CreateFont(35, 19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0x22, "Arial");
             oldfont = SelectObject(main_dc, font);
-            if (g_920c == 0)
+            if (registration_state == 0)
                 LoadString(lang_module, 0x922, buf, 45);
             else
                 LoadString(lang_module, 0x921, buf, 45);
@@ -1021,7 +1021,7 @@ void fn_15_6cdc(void)
             font = CreateFont(22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0x22, "Arial");
             oldfont = SelectObject(main_dc, font);
             if (g_11aa == 0) {
-                if (g_920c == 3)
+                if (registration_state == 3)
                     lstrcpy(buf, "");
                 else
                     load_lang_string(0x923, buf);
@@ -1035,11 +1035,11 @@ void fn_15_6cdc(void)
             lstrcat(buf, buf2);
             SetTextColor(main_dc, PALETTERGB(0xc0, 0xc0, 0xc0));
             fn_15_7970(LO16(view_size) / 2, client_height / 2 + g_95de - 186, buf);
-            fn_10_885e(0);
+            check_registration(0);
             flag = 0;
             SetTextColor(main_dc, PALETTERGB(0xc0, 0xc0, 0xc0));
-            if (g_920c != 3) {
-                if (g_920c == -1) {
+            if (registration_state != 3) {
+                if (registration_state == -1) {
                     GetProfileString(app_name, "CDDrive", "", buf, 40);
                     if (buf[0] == 0) {
                         load_lang_string(0x84c, buf2);
@@ -1049,7 +1049,7 @@ void fn_15_6cdc(void)
                         lstrcpy(buf2, "CD: ");
                         lstrcat(buf2, buf);
                     }
-                } else if (g_920c == 2) {
+                } else if (registration_state == 2) {
                     int16_t n;
 
                     n = -g_9224;
@@ -1129,7 +1129,7 @@ void fn_15_6cdc(void)
             if (game_palette)
                 g_95c4 = SelectPalette(g_95c2, game_palette, 0);
             SetStretchBltMode(main_dc, 3);
-            fn_10_9962(1, main_dc, LO16(view_size) / 2 - 138, client_height / 2 + g_95de - 155, 276, 210,
+            stretch_blt(1, main_dc, LO16(view_size) / 2 - 138, client_height / 2 + g_95de - 155, 276, 210,
                        g_95c2, 0, 0, 138, 105, SRCCOPY);
             if (game_palette)
                 SelectPalette(g_95c2, g_95c4, 0);
@@ -1153,7 +1153,7 @@ void fn_15_6cdc(void)
                 if (game_palette)
                     g_95c4 = SelectPalette(g_95c2, game_palette, 0);
                 SetStretchBltMode(g_95c2, 3);
-                fn_10_9962(1, g_95c2, 0, 0, 276, 276, mdc, 0, 0, 138, 138, SRCCOPY);
+                stretch_blt(1, g_95c2, 0, 0, 276, 276, mdc, 0, 0, 138, 138, SRCCOPY);
                 if (game_palette)
                     SelectPalette(mdc, oldpal, 0);
                 SelectObject(mdc, oldbmp);

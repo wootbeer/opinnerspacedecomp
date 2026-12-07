@@ -40,11 +40,11 @@ void fn_11_1bcc(void)
             }
             if (smarts[i].weapon[smarts[i].weapon_sel] == 3) {
                 if (i == main_ship)
-                    object_records[g_9324][i].f_50 += (0x6d - object_records[g_9324][i].f_50) / 2;
+                    object_records[ship_type][i].f_50 += (0x6d - object_records[ship_type][i].f_50) / 2;
                 else
-                    object_records[g_9324][i].f_50 += (0x6d - object_records[g_9324][i].f_50) / 5;
+                    object_records[ship_type][i].f_50 += (0x6d - object_records[ship_type][i].f_50) / 5;
             }
-            object_records[g_9324][i].mass = smarts[i].fuel / 20 + ship_classes[smarts[i].cls].mass;
+            object_records[ship_type][i].mass = smarts[i].fuel / 20 + ship_classes[smarts[i].cls].mass;
         }
         fn_11_04a0(6);
         fn_13_2dcc();
@@ -66,7 +66,7 @@ int16_t switch_main_ship(void)
         return 0;
     ok = g_1032 = 0;
     start = main_ship;
-    if (object_records[g_9324][start].f_18 != 0)
+    if (object_records[ship_type][start].f_18 != 0)
         return 0;
     if (in_demons_gate != 0)
         return 0;
@@ -76,7 +76,7 @@ int16_t switch_main_ship(void)
         else
             main_ship = 0;
         ok = 1;
-        if (object_records[g_9324][main_ship].f_18 != 0 || smarts[main_ship].flag == 0)
+        if (object_records[ship_type][main_ship].f_18 != 0 || smarts[main_ship].flag == 0)
             ok = 0;
         if (start == main_ship)
             ok = 1;
@@ -93,7 +93,7 @@ int16_t switch_main_ship(void)
     tmp = smarts[cand].captured;
     smarts[cand].captured = smarts[main_ship].captured;
     smarts[main_ship].captured = tmp;
-    fn_03_06ec(main_ship, g_9324, cand, 0x71);
+    show_ship_message(main_ship, ship_type, cand, 0x71);
     main_ship = cand;
     ship_classes[smarts[cand].cls].f_42 = 1;
     r = objref_of(fn_13_2206());
@@ -103,7 +103,7 @@ int16_t switch_main_ship(void)
     g_1e80 = g_1e84 = 0;
     play_mode = 1;
     if (g_951a == 0)
-        VIEW(int32_t_u, g_6b50, 0) = VIEW(int32_t_u, object_records[g_9324][start].pos, 0);
+        VIEW(int32_t_u, g_6b50, 0) = VIEW(int32_t_u, object_records[ship_type][start].pos, 0);
     g_951a = 1;
     fn_11_3cc2(main_ship);
     fn_11_ae94();

@@ -134,7 +134,7 @@ void fn_15_09e6(void)
     SetStretchBltMode(g_3cdc[0], COLORONCOLOR);
     for (i = 0; i < 16; i++) {
         pump_sound();
-        fn_10_9962(0, g_3cdc[0], 0, g_3ce8[i], g_3d08[i].x, g_3d08[i].y, dc, 0, 0,
+        stretch_blt(0, g_3cdc[0], 0, g_3ce8[i], g_3d08[i].x, g_3d08[i].y, dc, 0, 0,
                    size, size, SRCCOPY);
     }
     SelectObject(g_3cdc[0], g_3cd0[0]);
@@ -247,10 +247,10 @@ void fn_15_0f2e(void)
     old1 = SelectObject(dc1, bmp);
     if (game_palette)
         oldpal = SelectPalette(dc1, game_palette, 0);
-    fn_10_9962(0, g_929a, g_3cd4.left, g_3cd4.top, g_3cd4.right - g_3cd4.left,
+    stretch_blt(0, g_929a, g_3cd4.left, g_3cd4.top, g_3cd4.right - g_3cd4.left,
                g_3cd4.bottom - g_3cd4.top, dc2, 0, 0, 29, 29, SRCAND);
     SetStretchBltMode(g_929a, COLORONCOLOR);
-    fn_10_9962(0, g_929a, g_3cd4.left, g_3cd4.top, g_3cd4.right - g_3cd4.left,
+    stretch_blt(0, g_929a, g_3cd4.left, g_3cd4.top, g_3cd4.right - g_3cd4.left,
                g_3cd4.bottom - g_3cd4.top, dc1, 0, 0, 29, 29, SRCPAINT);
     SelectObject(dc1, old1);
     SelectObject(dc2, old2);
@@ -520,8 +520,8 @@ void fn_15_3590(void)
         if (!g_93a6)
             PatBlt(main_dc, 0, 0, LO16(view_size), client_height, BLACKNESS);
         if (!g_0928) {
-            fn_10_993a(3, 0xcc);
-            fn_10_993a(2, 0x89);
+            scale_palette_colors(3, 0xcc);
+            scale_palette_colors(2, 0x89);
         }
         if (game_state == 6) {
             select_palette_sets(MAKELONG(-1, 1));
@@ -596,7 +596,7 @@ void fn_15_1eac(void)
     PatBlt(g_3cdc[0], 0, 0, g_3d08[0].x, h, BLACKNESS);
     SetStretchBltMode(g_3cdc[0], COLORONCOLOR);
     for (i = 0; i < 2; i++)
-        fn_10_9962(0, g_3cdc[0], 0, g_3ce8[i], g_3d08[i].x, g_3d08[i].y, dc[i], 0, 0,
+        stretch_blt(0, g_3cdc[0], 0, g_3ce8[i], g_3d08[i].x, g_3d08[i].y, dc[i], 0, 0,
                    size, size, SRCCOPY);
     SelectObject(g_3cdc[0], g_3cd0[0]);
     g_3ccc[1] = make_dll_mask(g_3ccc[0]);
@@ -759,7 +759,7 @@ void fn_15_1a42(void)
         start_dissolve(1, 20, 0);
     if (!g_0928) {
         for (i = 0; i < 16; i++) {
-            fn_10_9962(0, g_3cdc[0], 0, g_3ce8[i], g_3d08[i].x, g_3d08[i].y, g_929e, 0, 0,
+            stretch_blt(0, g_3cdc[0], 0, g_3ce8[i], g_3d08[i].x, g_3d08[i].y, g_929e, 0, 0,
                        size, size, SRCCOPY);
             if (game_state == 9 && g_92be == 2 && i > 6)
                 fn_07_158e();
@@ -776,8 +776,8 @@ void fn_15_1a42(void)
     DeleteDC(g_929e);
     if (k == 15) {
         g_92d6 -= g_3d08[15].y + 10;
-        fn_10_993a(3, 0x31);
-        fn_10_993a(2, 0x49);
+        scale_palette_colors(3, 0x31);
+        scale_palette_colors(2, 0x49);
     }
 }
 
@@ -1058,9 +1058,9 @@ int16_t fn_15_2a08(void)
             BitBlt(dcs1[1], pt.x * sc, pt.y * sc, 36, 36, dcs2[1], 0, off14 * 2, SRCAND);
             BitBlt(dcs1[1], pt.x * sc, pt.y * sc, 36, 36, dcs2[0], 0, off14 * 2, SRCPAINT);
         } else {
-            fn_10_9962(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, sc * 9, dcs2[1], 0, off14,
+            stretch_blt(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, sc * 9, dcs2[1], 0, off14,
                        18, 18, SRCAND);
-            fn_10_9962(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, sc * 9, dcs2[0], 0, off14,
+            stretch_blt(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, sc * 9, dcs2[0], 0, off14,
                        18, 18, SRCPAINT);
         }
     }
@@ -1172,11 +1172,11 @@ void fn_15_4c76(int16_t a, int16_t b)
             else
                 oldbrush = SelectObject(dc[0], g_5ea8[1]);
             if (color_bits <= 8)
-                fn_10_9962(0, dc[0], v.w / 2 - sz4 / 2, 9, sz4, sz4, dc[2], 0, 0, hgt, hgt,
+                stretch_blt(0, dc[0], v.w / 2 - sz4 / 2, 9, sz4, sz4, dc[2], 0, 0, hgt, hgt,
                            0x00a803a9L);
             SelectObject(dc[0], oldbrush);
-            fn_10_9962(0, dc[0], v.w / 2 - sz4 / 2, 5, sz4, sz4, dc[2], 0, 0, hgt, hgt, SRCAND);
-            fn_10_9962(0, dc[0], v.w / 2 - sz4 / 2, 5, sz4, sz4, dc[1], 0, 0, hgt, hgt, SRCPAINT);
+            stretch_blt(0, dc[0], v.w / 2 - sz4 / 2, 5, sz4, sz4, dc[2], 0, 0, hgt, hgt, SRCAND);
+            stretch_blt(0, dc[0], v.w / 2 - sz4 / 2, 5, sz4, sz4, dc[1], 0, 0, hgt, hgt, SRCPAINT);
             for (i = 1; i < 3; i++) {
                 SelectObject(dc[i], old[i]);
                 if (pal[i])
@@ -1778,8 +1778,8 @@ int16_t fn_15_0000(int16_t a)
         if (!old17d0)
             old17d0 = 1;
         v = (int16_t)(g_17d0 * 100) / old17d0;
-        fn_10_993a(3, v);
-        fn_10_993a(2, (int16_t)(v + 200) / 3);
+        scale_palette_colors(3, v);
+        scale_palette_colors(2, (int16_t)(v + 200) / 3);
     }
     if (a == 2)
         g_17cc = g_17da.top;
@@ -1920,7 +1920,7 @@ void fn_15_20ca(void)
     load_master_shp();
     if (!ship_classes[smarts[main_ship].cls].f_48) {
         if (game_state == 9)
-            fn_10_9962(0, dcs1[1], 0, sc * sz - 1, sc * sz, -(sc * sz), dcs1[0], 0, 0, sc * sz,
+            stretch_blt(0, dcs1[1], 0, sc * sz - 1, sc * sz, -(sc * sz), dcs1[0], 0, 0, sc * sz,
                        sc * sz, SRCCOPY);
         else
             BitBlt(dcs1[1], 0, 0, sc * sz, sc * sz, dcs1[0], 0, 0, SRCCOPY);
@@ -1946,34 +1946,34 @@ void fn_15_20ca(void)
             PatBlt(dcs1[1], 0, 0, sc * sz, sc * sz, BLACKNESS);
         if (colors_256 == 0) {
             if (game_state == 9) {
-                fn_10_9962(0, dcs1[1], pt.x * sc, pt.y * sc, 36, -36, dcs2[1], 0, off14 * 2,
+                stretch_blt(0, dcs1[1], pt.x * sc, pt.y * sc, 36, -36, dcs2[1], 0, off14 * 2,
                            36, 36, SRCAND);
-                fn_10_9962(0, dcs1[1], pt.x * sc, pt.y * sc, 36, -36, dcs2[0], 0, off14 * 2,
+                stretch_blt(0, dcs1[1], pt.x * sc, pt.y * sc, 36, -36, dcs2[0], 0, off14 * 2,
                            36, 36, SRCPAINT);
             } else {
                 BitBlt(dcs1[1], pt.x * sc, pt.y * sc, 36, 36, dcs2[1], 0, off14 * 2, SRCAND);
                 BitBlt(dcs1[1], pt.x * sc, pt.y * sc, 36, 36, dcs2[0], 0, off14 * 2, SRCPAINT);
             }
         } else if (game_state == 9) {
-            fn_10_9962(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, -(sc * 9), dcs2[1], 0, off14,
+            stretch_blt(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, -(sc * 9), dcs2[1], 0, off14,
                        18, 18, SRCAND);
-            fn_10_9962(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, -(sc * 9), dcs2[0], 0, off14,
+            stretch_blt(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, -(sc * 9), dcs2[0], 0, off14,
                        18, 18, SRCPAINT);
         } else {
-            fn_10_9962(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, sc * 9, dcs2[1], 0, off14,
+            stretch_blt(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, sc * 9, dcs2[1], 0, off14,
                        18, 18, SRCAND);
-            fn_10_9962(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, sc * 9, dcs2[0], 0, off14,
+            stretch_blt(0, dcs1[1], pt.x * sc, pt.y * sc, sc * 9, sc * 9, dcs2[0], 0, off14,
                        18, 18, SRCPAINT);
         }
     }
     free_master_files();
     if (ship_classes[smarts[main_ship].cls].f_48) {
         if (game_state == 9) {
-            fn_10_9962(0, dcs1[1], 0, sc * sz, sc * sz, -(sc * sz), mdc, 0, 0, sc * sz, sc * sz,
+            stretch_blt(0, dcs1[1], 0, sc * sz, sc * sz, -(sc * sz), mdc, 0, 0, sc * sz, sc * sz,
                        SRCAND);
-            fn_10_9962(0, dcs1[1], 0, sc * sz, sc * sz, -(sc * sz), dcs1[0], 0, 0, sc * sz,
+            stretch_blt(0, dcs1[1], 0, sc * sz, sc * sz, -(sc * sz), dcs1[0], 0, 0, sc * sz,
                        sc * sz, SRCPAINT);
-            fn_10_9962(0, dcs1[2], 0, sc * sz, sc * sz, -(sc * sz), dcs1[0], 0, 0, sc * sz,
+            stretch_blt(0, dcs1[2], 0, sc * sz, sc * sz, -(sc * sz), dcs1[0], 0, 0, sc * sz,
                        sc * sz, SRCCOPY);
         } else {
             BitBlt(dcs1[1], 0, 0, sc * sz, sc * sz, mdc, 0, 0, SRCAND);
@@ -2101,8 +2101,8 @@ int16_t fn_15_3caa(int16_t a)
             if (!old1812)
                 old1812 = 1;
             v = (int16_t)(g_1812 * 100) / old1812;
-            fn_10_993a(3, v);
-            fn_10_993a(2, (int16_t)(v + 200) / 3);
+            scale_palette_colors(3, v);
+            scale_palette_colors(2, (int16_t)(v + 200) / 3);
         }
         if (game_state == 9) {
             if (g_180e == 0) {

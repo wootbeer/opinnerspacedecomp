@@ -51,7 +51,7 @@ int16_t init_instance(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
         free_dlls(1);
         return 0;
     }
-    if (fn_10_885e(1) == -10)
+    if (check_registration(1) == -10)
         return 0;
     ini_ignore_res = GetPrivateProfileInt(app_name, "IgnoreRes", 0, ini_name);
     if ((res = GetFreeSystemResources(GFSR_GDIRESOURCES)) < 30) {
@@ -214,7 +214,7 @@ void create_main_window(void)
         w = GetSystemMetrics(SM_CXSCREEN);
         h = GetSystemMetrics(SM_CYSCREEN);
     }
-    if (!g_920c)
+    if (!registration_state)
         LoadString(lang_module, 0x922, title, 40);
     else
         LoadString(lang_module, 0x921, title, 40);
@@ -301,7 +301,7 @@ int16_t alloc_object_records(void)
             return 0;
         }
     }
-    g_94a4 = 0;
+    dir_record_count = 0;
     if ((g_912a = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, 8L)) == 0)
         return 0;
     if ((joystick_reading = GlobalLock(g_912a)) == 0) {

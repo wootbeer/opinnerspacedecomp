@@ -16,7 +16,7 @@ int32_t fn_11_1ab6(int32_t x)
     if (race_mode) {
         w = (LO16(map_size)) << 2;
     } else
-        w = LOWORD(g_951a == 0 ? VIEW(int32_t_u, object_records[g_9324][main_ship].pos, 0) : VIEW(int32_t_u, g_6b50, 0));
+        w = LOWORD(g_951a == 0 ? VIEW(int32_t_u, object_records[ship_type][main_ship].pos, 0) : VIEW(int32_t_u, g_6b50, 0));
     x >>= 3;
     w >>= 3;
     if ((int16_t)x > w) {
@@ -43,7 +43,7 @@ int32_t fn_11_1b44(int32_t y)
     if (race_mode)
         h = (HI16(map_size)) << 2;
     else
-        h = HIWORD(g_951a == 0 ? VIEW(int32_t_u, object_records[g_9324][main_ship].pos, 0) : VIEW(int32_t_u, g_6b50, 0));
+        h = HIWORD(g_951a == 0 ? VIEW(int32_t_u, object_records[ship_type][main_ship].pos, 0) : VIEW(int32_t_u, g_6b50, 0));
     y >>= 3;
     h >>= 3;
     if ((int16_t)y > h) {

@@ -564,3 +564,36 @@ struct REC_50+18 shot_mass  # fire_weapon copies it to the shot's mass
 struct REC_50+20 fire_sound  # fire_weapon plays it at the new shot (10:7944)
 struct REC_50+26 lifetime  # fire_weapon reuses a shot slot once its age (g_6670 r.right) reaches it
 struct REC_7C+3c relations  # per other pilot: smarts relations[j] / 10 of the two ships' pilots (6:99b6, 9:2828)
+# Naming pass 4: from the names above, strings and NOTES-port.md.
+1010:06ec show_ship_message  # only for n == main_ship: info_mode 3 ("MESSAGE from", string 929): object_name of ship k into message_sender, the order text ("I'm Coming To Help You!" 293, "I'm Defending %D" 295, ...) into message_text, split into message_line1/2; type -1 "NO MESSAGE" (2213)
+1048:9962 stretch_blt  # StretchBlt, or blit_double (ordinal 36) with INI BadVideo on a palette display when the copy is exactly twice the size (or w or h is negative)
+1060:2714 change_relations  # team_relations[team a][team b] += c and smarts[a].relations[b] += d (with smaller shares back and to bystanders), clamped to -200..200; repaints the info window when it shows a
+1080:42ea append_text_newline  # appends " " and, unless g_93aa is 11 or the flag is set, "\r\n" to text_buf
+1048:993a scale_palette_colors  # ordinal 14 (dll_pal_scale: the colours scaled to percent) of game_palette on main_window, main_dc
+1068:4520 smart_of_pilot  # the smarts index 0..last whose pilot is key, -1 for none
+1028:4118 append_three_digits  # appends the characters '0' + a, '0' + b, '0' + c to s
+1088:0b1e create_color_brushes  # CreateSolidBrush of 8 colours (red, dark red, yellow, olive, cyan, teal, white, grey) into color_brushes, once
+1088:0ba0 delete_color_brushes  # DeleteObject of the 8 color_brushes, zeroed
+1048:885e check_registration  # the copy check of NOTES-port "Registration" (10:885e): WIN.INI CDDrive with ordinal 24 mode 21 ("Drive %s is not a CD drive", 2543/2544), mode 2, the SYSTEM.INI vidsp / PDev key and the demo days; sets registration_state
+1068:455c shp_offered  # 0 for MASTER.SHP record k whose body is one of the images NOTES-port "Registration" lists as left out of an unregistered copy (178, 310, ..., 950), else 1; 1 for all when DS:11aa is set
+1018:5d9c strength_ratio  # 100 * (strength * system_pct[0] / (system_pct[0] / 2 + 50)) of smarts a over the same of b; 100 when either is no ship
+1028:8cb2 update_race_record  # finds (or appends, GlobalReAlloc of race_records_handle) the race_records entry of smarts[n]'s class name; a time v below its best_times[j][k] (or 0) is stored there with the pilot's name (get_pilot_name) or "----"; returns the entry
+1040:27da draw_loading_gauge  # draw_gauge of percent a at the bottom of the view; the wave set-up (9:22b4, "LOADING GRAPHICS") calls it with 1, 4, 9, ..., 81
+1050:a4a6 draw_lightning  # a jagged line from a to b in random 30-unit steps with random forks and twigs, pale cyan (green for type 9), through draw_clipped_line
+1090:9324 ship_type  # the object_records type of the ships (smarts), the last type in use: 14 (the radar draws type 0xe ships; object_records[ship_type][i] for i up to last_smart), 0x14 in the sub-game (18:08bc), where the player's ship is object_records[20][main_ship] (18:621e); type loops end at it
+1090:88d8 color_brushes  # the 8 brushes of create_color_brushes
+1090:920c registration_state  # check_registration's copy state: -1 registered, 0 unregistered, 1/2 demo days, 3 (NOTES-port "Registration Benefits", "Plus Pack")
+1090:8db0 message_text  # show_ship_message's format_string output, split into message_line1/2
+1090:8740 message_sender  # object_name of the ship whose message shows; the info window draws it under "MESSAGE from" (11:238e)
+1090:8768 message_line1  # first half of message_text (split_in_two_lines), drawn in the info window in yellow
+1090:87b8 message_line2  # second half of it
+1090:870c message_end_ms  # now_ms + 2500..9000 when a message shows; once past, do_frame puts the info window back
+1090:69f4 dir_records  # GlobalLock of dir_records_handle: the REC_297 directory records (NOTES-port "Save files")
+1090:94ae dir_records_handle  # GlobalAlloc/GlobalReAlloc of dir_records, 0x297 bytes each
+1090:94a4 dir_record_count  # number of dir_records (fill_save_header stores it, load_game reads it back)
+1090:94a2 cur_dir_record  # the dir_records index whose dir_path is the wave's directory (6:301a looks it up, else appends a record)
+struct REC_297+152 dir_path  # the directory with its trailing "\\": records are found by lstrcmp of it with the wave's directory
+struct REC_42+00 class_name  # ship_classes name of the ship the race record is for (update_race_record)
+struct REC_42+14 holder_names  # get_pilot_name of the ship that set best_times[j], or "----"
+struct REC_42+32 best_times  # lowest race times (frames, at most 64000) by [j][k]; 0 for none
+struct REC_SAVE_seg06b+032 dir_count  # dir_record_count (fill_save_header), read back by load_game

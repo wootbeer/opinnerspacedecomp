@@ -80,7 +80,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
         pause = 1;
     else
         pause = 0;
-    if ((smarts[main_ship].f_084 > now_ms || object_records[g_9324][main_ship].f_18) && !pause)
+    if ((smarts[main_ship].f_084 > now_ms || object_records[ship_type][main_ship].f_18) && !pause)
         return;
     if (msg == 0x99e || GetKeyState(VK_CONTROL) & 0x8000)
         ctrl = 1;
@@ -115,7 +115,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             PostMessage(main_window, 0x9a5, 0, 0L);
             break;
         case 'P':
-            if (g_920c != 3)
+            if (registration_state != 3)
                 g_1032 = 1;
             break;
         case VK_CAPITAL:
@@ -140,7 +140,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             || wparam == 'W' || wparam == 0xbd || wparam == 0xbb)
         switch (wparam) {
         case VK_DELETE:
-            if (g_920c == 2 || g_920c == -1) {
+            if (registration_state == 2 || registration_state == -1) {
                 g_951c = !g_951c;
                 if (!g_951c)
                     g_104c[0].a = 0;
@@ -157,7 +157,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             break;
         case 'X':
             if (ctrl && alt)
-                self_destruct_ship(g_9324, main_ship);
+                self_destruct_ship(ship_type, main_ship);
             break;
         case VK_RETURN:
         case 'Z':
@@ -171,11 +171,11 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
                 fn_13_9ae8(main_ship);
             else if (!ctrl && flow_interactive) {
                 if (call_ambulance(main_ship))
-                    fn_03_06ec(main_ship, 7, 0, 7);
+                    show_ship_message(main_ship, 7, 0, 7);
                 else if ((int16_t)((u4 = LO16(smarts[main_ship].credit)) + smarts[main_ship].resources) < -300)
-                    fn_03_06ec(main_ship, 7, 0, 0x84);
+                    show_ship_message(main_ship, 7, 0, 0x84);
                 else
-                    fn_03_06ec(main_ship, 7, 0, 8);
+                    show_ship_message(main_ship, 7, 0, 8);
             }
             break;
         case 'F':
@@ -216,7 +216,7 @@ void fn_11_6b64(int16_t msg, WPARAM wparam, int32_t lparam)
             if (alt) {
                 found = -1;
                 for (i = 0; i < object_live_counts[2]; i++)
-                    if (g_52ec[i].f_18.a == g_9324 && g_52ec[i].f_18.b == main_ship) {
+                    if (g_52ec[i].f_18.a == ship_type && g_52ec[i].f_18.b == main_ship) {
                         fn_08_9028(i, 0xf, 0xc, 1);
                         found = i;
                     }

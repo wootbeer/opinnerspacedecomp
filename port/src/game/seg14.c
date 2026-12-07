@@ -4,7 +4,7 @@
 #define SC(n) ((n) << display_size >> 1)
 
 /* 14:455c */
-int16_t fn_14_455c(int16_t k)
+int16_t shp_offered(int16_t k)
 {
     if (g_11aa)
         return 1;
@@ -30,7 +30,7 @@ int16_t fn_14_31d0(int16_t a, LPSTR out)
         ok = 1;
         if (shp_records[k].name[0] == 0)
             ok = 0;
-        if (!fn_14_455c(k))
+        if (!shp_offered(k))
             ok = 0;
         if (shp_records[k].team == 7 && a == 0)
             ok = 0;
@@ -42,7 +42,7 @@ int16_t fn_14_31d0(int16_t a, LPSTR out)
 }
 
 /* 14:4520 */
-int16_t fn_14_4520(int16_t key, int16_t last)
+int16_t smart_of_pilot(int16_t key, int16_t last)
 {
     int16_t i;
 
@@ -236,8 +236,8 @@ void fn_14_11a8(int16_t n)
         pilots[smarts[n].pilot].f_7a = (char)r;
         pilots[smarts[n].pilot].f_7b = (char)v;
     } else if (!f1) {
-        object_records[g_9324][n].size = r;
-        object_records[g_9324][n].frame_gap = v;
+        object_records[ship_type][n].size = r;
+        object_records[ship_type][n].frame_gap = v;
     }
     u = smarts[n].pilot;
     if (u != -1)
@@ -359,10 +359,10 @@ void fn_14_0dd6(int16_t n, int16_t s, int16_t k0)
                 MessageBeep(0);
                 bi = 10;
             }
-            for (i = 0; i < g_94a4; i++)
+            for (i = 0; i < dir_record_count; i++)
                 for (m = 0; m < 8; m++)
-                    if (g_69f4[i].f_1c0[m] == bi)
-                        g_69f4[i].f_1c0[m] = -1;
+                    if (dir_records[i].f_1c0[m] == bi)
+                        dir_records[i].f_1c0[m] = -1;
             k = bi;
         } else {
             g_931a++;
@@ -403,15 +403,15 @@ void fn_14_0dd6(int16_t n, int16_t s, int16_t k0)
         fn_09_5be0(n, k);
     } else {
         k = k0;
-        for (i = 0; i < g_94a4; i++)
+        for (i = 0; i < dir_record_count; i++)
             for (j = 0; j < 10; j++)
-                if (g_69f4[i].f_1c0[j] == k) {
-                    g_69f4[i].f_1c0[j] = -1;
+                if (dir_records[i].f_1c0[j] == k) {
+                    dir_records[i].f_1c0[j] = -1;
                     break;
                 }
         for (j = 0; j < 8; j++)
-            if (g_69f4[g_94a2].f_1c0[j] == -1) {
-                g_69f4[g_94a2].f_1c0[j] = k;
+            if (dir_records[cur_dir_record].f_1c0[j] == -1) {
+                dir_records[cur_dir_record].f_1c0[j] = k;
                 break;
             }
         if (pilots[k].last_wave < (int16_t)(wave_number - 1))
@@ -463,8 +463,8 @@ void fn_14_1430(int16_t n)
     smarts[n].f_148 = smarts[n].f_149 = -1;
     smarts[n].f_094 = 0;
     smarts[n].shielded = 0;
-    object_records[g_9324][n].heading = 0;
-    object_records[g_9324][n].f_51 = 0;
+    object_records[ship_type][n].heading = 0;
+    object_records[ship_type][n].f_51 = 0;
     smarts[n].f_010 = 0;
     smarts[n].f_002 = 0;
     smarts[n].cloaked = 0;
@@ -474,7 +474,7 @@ void fn_14_1430(int16_t n)
         smarts[n].f_052 = 0;
     if (ship_classes[c].team == 7 && smarts[n].enemy_attitude > 1) {
         smarts[n].f_052 = 0x14;
-        smarts[n].f_054 = g_9324;
+        smarts[n].f_054 = ship_type;
         smarts[n].f_056 = main_ship;
     }
     if (g_9320 == 7 && (n != main_ship || !flow_interactive)) {
@@ -557,8 +557,8 @@ void fn_14_1430(int16_t n)
         smarts[n].ammo[2] = 20;
         if (smarts[n].enemy_attitude == 0) {
             smarts[n].f_052 = 0x17;
-            smarts[n].f_054 = g_9324;
-            smarts[n].f_056 = fn_14_4520(g_9346, last_smart);
+            smarts[n].f_054 = ship_type;
+            smarts[n].f_056 = smart_of_pilot(g_9346, last_smart);
             smarts[n].f_0cd = (char)smarts[n].f_056;
             if (smarts[n].f_0cd < 0)
                 smarts[n].f_0cd = (char)(smarts[n].f_056 = main_ship);
@@ -678,18 +678,18 @@ void fn_14_1b84(int16_t n, int16_t c, int16_t t, int16_t g)
     ship_classes[c].f_3c = SC(bod_records[shp_records[g].body].f_1a) / 2;
     lstrcpy(ship_classes[c].name, shp_records[g].name);
     ship_classes[c].f_4e = 1;
-    object_records[g_9324][n].mass = ship_classes[c].mass;
-    object_records[g_9324][n].hit_sound = ship_classes[c].hit_sound;
-    object_records[g_9324][n].radar_brush = ship_classes[c].f_2c;
-    object_records[g_9324][n].max_damage = 200;
-    object_records[g_9324][n].f_48 = ship_classes[c].f_30;
-    object_records[g_9324][n].damage = 0;
-    object_records[g_9324][n].on_destroy = (FNPTR)self_destruct_ship;
-    object_records[g_9324][n].draw_radar = draw_radar_ship;
-    object_records[g_9324][n].on_damage = fn_08_45e0;
-    object_records[g_9324][n].dissolve_state = 0;
-    object_records[g_9324][n].mem_dc = 0;
-    object_records[g_9324][n].f_54 = 0;
+    object_records[ship_type][n].mass = ship_classes[c].mass;
+    object_records[ship_type][n].hit_sound = ship_classes[c].hit_sound;
+    object_records[ship_type][n].radar_brush = ship_classes[c].f_2c;
+    object_records[ship_type][n].max_damage = 200;
+    object_records[ship_type][n].f_48 = ship_classes[c].f_30;
+    object_records[ship_type][n].damage = 0;
+    object_records[ship_type][n].on_destroy = (FNPTR)self_destruct_ship;
+    object_records[ship_type][n].draw_radar = draw_radar_ship;
+    object_records[ship_type][n].on_damage = fn_08_45e0;
+    object_records[ship_type][n].dissolve_state = 0;
+    object_records[ship_type][n].mem_dc = 0;
+    object_records[ship_type][n].f_54 = 0;
     smarts[n].flag = 1;
     smarts[n].thrust = ship_classes[c].thrust;
     smarts[n].drag = ship_classes[c].drag;
@@ -866,9 +866,9 @@ void fn_14_0000(int16_t arg)
                 for (i = 0; i < 8; i++) {
                     if ((int16_t)(g_0994 * 30 + g_0992) > g_932a)
                         break;
-                    if (g_69f4[g_94a2].f_1c0[i] != -1)
-                        if (n < 6 && pilots[(int)g_69f4[g_94a2].f_1c0[i]].f_78 < 5 && fn_14_455c(g_69f4[g_94a2].f_1c0[i])) {
-                        smarts[n].pilot = g_69f4[g_94a2].f_1c0[i];
+                    if (dir_records[cur_dir_record].f_1c0[i] != -1)
+                        if (n < 6 && pilots[(int)dir_records[cur_dir_record].f_1c0[i]].f_78 < 5 && shp_offered(dir_records[cur_dir_record].f_1c0[i])) {
+                        smarts[n].pilot = dir_records[cur_dir_record].f_1c0[i];
                         if (g_92e4 == 0)
                             a54[n] = 0;
                         if (pilots[smarts[n].pilot].team == pilots[player_pilot].team)
@@ -931,12 +931,12 @@ void fn_14_0000(int16_t arg)
         goto done;
     if (in_demons_gate == 0) {
         if (arg == -1 || arg == 20) {
-            if ((g_9346 != -1 && fn_14_4520(g_9346, n) != -1) || arg == 20) {
+            if ((g_9346 != -1 && smart_of_pilot(g_9346, n) != -1) || arg == 20) {
                 g_4ed8[0] = s = fn_14_2300(5, n);
                 smarts[n].pilot = -1;
                 smarts[n].enemy_attitude = 0;
                 n++;
-                if (g_9334 > 6 && fn_14_4520(g_9346, n) == main_ship
+                if (g_9334 > 6 && smart_of_pilot(g_9346, n) == main_ship
                     && g_a14d[0] > 2 && n < 7) {
                     smarts[n].pilot = -1;
                     smarts[n].enemy_attitude = 0;
@@ -1003,11 +1003,11 @@ done:
             fn_10_1eb6(i);
     }
     last_smart = n - 1;
-    object_counts[g_9324] = object_live_counts[g_9324] = n;
-    GlobalUnlock(object_record_handles[g_9324]);
-    object_record_handles[g_9324] = GlobalReAlloc(object_record_handles[g_9324],
-        (int32_t)(object_counts[g_9324] < 1 ? 1 : object_counts[g_9324]) * (int32_t)sizeof *object_records[0], GHND);
-    object_records[g_9324] = (REC_70 *)GlobalLock(object_record_handles[g_9324]);
+    object_counts[ship_type] = object_live_counts[ship_type] = n;
+    GlobalUnlock(object_record_handles[ship_type]);
+    object_record_handles[ship_type] = GlobalReAlloc(object_record_handles[ship_type],
+        (int32_t)(object_counts[ship_type] < 1 ? 1 : object_counts[ship_type]) * (int32_t)sizeof *object_records[0], GHND);
+    object_records[ship_type] = (REC_70 *)GlobalLock(object_record_handles[ship_type]);
     if (arg == -1) {
         for (i = 0; i < n; i++) {
             if (a54[i] != 0) {
@@ -1051,18 +1051,18 @@ done:
             ship_classes[smarts[i].cls].f_2a = w = pilots[smarts[i].pilot].f_7a;
             h = pilots[smarts[i].pilot].f_7b;
         } else {
-            ship_classes[smarts[i].cls].f_2a = w = object_records[g_9324][i].size;
-            h = object_records[g_9324][i].frame_gap;
+            ship_classes[smarts[i].cls].f_2a = w = object_records[ship_type][i].size;
+            h = object_records[ship_type][i].frame_gap;
         }
         if (display_size == 0 && (w & 1)) {
             w++;
             h = 4;
         }
-        object_records[g_9324][i].size = SC(w);
-        object_records[g_9324][i].frame_gap = SC(h);
-        d26 = (int16_t)(bm.bmHeight - object_records[g_9324][i].frame_gap)
-            / (int16_t)(object_records[g_9324][i].size + object_records[g_9324][i].frame_gap);
-        object_records[g_9324][i].world_size = w << 3;
+        object_records[ship_type][i].size = SC(w);
+        object_records[ship_type][i].frame_gap = SC(h);
+        d26 = (int16_t)(bm.bmHeight - object_records[ship_type][i].frame_gap)
+            / (int16_t)(object_records[ship_type][i].size + object_records[ship_type][i].frame_gap);
+        object_records[ship_type][i].world_size = w << 3;
         smarts[i].f_05b = d26 - 1;
         ship_classes[smarts[i].cls].f_02 = ship_classes[smarts[i].cls].f_00 = w / 2;
         if (ship_classes[smarts[i].cls].f_04 < 0)
@@ -1108,7 +1108,7 @@ int16_t fn_14_2300(int16_t t, int16_t n)
     if (g_9516 == 0) {
         GetPrivateProfileString(app_name, "MainShip", "EAGLE", main, 20, ini_name);
         for (i = 0; i < shp_count; i++)
-            if (lstrcmp(shp_records[i].name, main) == 0 && !fn_14_455c(i)) {
+            if (lstrcmp(shp_records[i].name, main) == 0 && !shp_offered(i)) {
                 lstrcpy(main, "TRANSFORMER");
                 WritePrivateProfileString(app_name, "MainShip", main, ini_name);
             }
@@ -1117,7 +1117,7 @@ int16_t fn_14_2300(int16_t t, int16_t n)
     for (k = 0; k < shp_count; k++) {
         if (shp_records[k].name[0] == 0)
             r = -1000;
-        else if (!fn_14_455c(k))
+        else if (!shp_offered(k))
             r = -1000;
         else if (n == 0 && (g_9320 == 6 || g_9320 == 7) && g_90f8 && g_8e5e
                  && lstrcmp(shp_records[k].name, ship1) == 0) {
@@ -1417,7 +1417,7 @@ int16_t fn_14_3274(int16_t t, int16_t n)
         /* r keeps its value into the next pass (the -888 test above) */
         if (k == player_pilot || pilots[k].system_pct[0] <= 0 || r == -888)
             r = -1000;
-        else if (!fn_14_455c(pilots[k].ship))
+        else if (!shp_offered(pilots[k].ship))
             r = -1000;
         else if (g_9320 == 6 && n != main_ship && shp_records[pilots[k].ship].team != 7) {
             r = 0;

@@ -43,7 +43,7 @@ RECT *g_3cc0;
 DWORD *g_3d4c;
 char *briefing_text;
 char *text_buf;
-REC_297 *g_69f4;
+REC_297 *dir_records;
 REC_31 *g_6af8;
 REC_42 *race_records;
 REC_2E *g_6b04;

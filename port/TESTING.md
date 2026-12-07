@@ -223,7 +223,6 @@ Checks that need a person, real hardware or the original game. Items move to
 Left as addresses because the code alone doesn't prove them:
 - DS:2f4c: 0x50-byte records, probably weapon definitions (names such as
   TARGETTING MISSILE, DEATH HEAD, FIRE DEMON; indexed by a ship's slots).
-- DS:9324: an object type, 14 normally and 0x14 in the Inner Demon.
 - DS:8f70: INI QuickIntro, but also set elsewhere.
 - DS:90f8: set by the DEMO / PLAY command line.
 - Ship (smarts) fields +052, +054/+056: probably the ship's current order

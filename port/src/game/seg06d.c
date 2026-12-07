@@ -330,39 +330,39 @@ int16_t fn_06_301a(void)
         g_1e70 = now_ms;
     }
     g_94b0 = 1;
-    for (i = 0; i < g_94a4; i++) {
-        if (!lstrcmp(g_69f4[i].f_152, g_6990)) {
+    for (i = 0; i < dir_record_count; i++) {
+        if (!lstrcmp(dir_records[i].dir_path, g_6990)) {
             g_94b0 = 0;
-            g_94a2 = i;
+            cur_dir_record = i;
             break;
         }
     }
     if (g_94b0) {
-        if (!g_94a4) {
-            if (!(g_94ae = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, 0x297L)))
+        if (!dir_record_count) {
+            if (!(dir_records_handle = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, 0x297L)))
                 return 0;
-            if (!(g_69f4 = (REC_297 *)GlobalLock(g_94ae))) {
-                GlobalFree(g_94ae);
+            if (!(dir_records = (REC_297 *)GlobalLock(dir_records_handle))) {
+                GlobalFree(dir_records_handle);
                 return 0;
             }
-            g_94a4 = 1;
+            dir_record_count = 1;
         } else {
-            g_94a4++;
-            GlobalUnlock(g_94ae);
-            g_94ae = GlobalReAlloc(g_94ae, (int32_t)g_94a4 * 0x297, GMEM_MOVEABLE | GMEM_ZEROINIT);
-            g_69f4 = (REC_297 *)GlobalLock(g_94ae);
+            dir_record_count++;
+            GlobalUnlock(dir_records_handle);
+            dir_records_handle = GlobalReAlloc(dir_records_handle, (int32_t)dir_record_count * 0x297, GMEM_MOVEABLE | GMEM_ZEROINIT);
+            dir_records = (REC_297 *)GlobalLock(dir_records_handle);
         }
-        lstrcpy(g_69f4[g_94a4 - 1].f_152, g_6990);
-        g_94a2 = g_94a4 - 1;
+        lstrcpy(dir_records[dir_record_count - 1].dir_path, g_6990);
+        cur_dir_record = dir_record_count - 1;
         for (i = 0; i < 8; i++)
-            g_69f4[g_94a2].f_1c0[i] = -1;
+            dir_records[cur_dir_record].f_1c0[i] = -1;
     }
     fn_06_2ebc();
     return 1;
 }
 
 /* 6:4118 */
-void fn_06_4118(char *s, int16_t a, int16_t b, int16_t c)
+void append_three_digits(char *s, int16_t a, int16_t b, int16_t c)
 {
     int16_t n;
 
@@ -513,7 +513,7 @@ int16_t fn_06_3f4c(char *path)
     if (dir[lstrlen(dir) - 1] != '\\')
         lstrcat(dir, "\\");
     r = 0;
-    if (!g_920c && flow_interactive) {
+    if (!registration_state && flow_interactive) {
         LoadString(lang_module, 0x2e4, s1, 40);
         LoadString(lang_module, 0x2e3, s2, 40);
         lstrcat(s2, "\\");
@@ -530,7 +530,7 @@ int16_t fn_06_3f4c(char *path)
         if (r == 3)
             return 3;
     }
-    if (g_920c != -1 && g_920c != 2) {
+    if (registration_state != -1 && registration_state != 2) {
         LoadString(lang_module, 0x2f8, s2, 40);
         lstrcat(s2, "\\");
         if (str_ends_with(dir, s2))
@@ -538,9 +538,9 @@ int16_t fn_06_3f4c(char *path)
         if (r == 3)
             return 3;
     }
-    for (i = 0; i < g_94a4; i++) {
-        if (!lstrcmp(g_69f4[i].f_152, dir)) {
-            if (g_69f4[i].f_1d0 == 2)
+    for (i = 0; i < dir_record_count; i++) {
+        if (!lstrcmp(dir_records[i].dir_path, dir)) {
+            if (dir_records[i].f_1d0 == 2)
                 r = 2;
             else
                 r = 1;
@@ -993,7 +993,7 @@ int16_t fn_06_4f46(void)
                     a = 1;
                 b = fn_06_3f4c(buf);
                 lstrcpy(buf, g_69f8.name);
-                fn_06_4118(buf, depth + 1, a, b);
+                append_three_digits(buf, depth + 1, a, b);
                 SendMessage(hwnd, LB_INSERTSTRING, sel, (LPARAM)(LPSTR)buf);
                 g_94b6++;
             }
@@ -1100,8 +1100,8 @@ void fn_06_5524(void)
     g_94c2 = g_94c0 = g_94a6 = 0;
     lstrcpy(g_6a24, "");
     notfound = 1;
-    for (i = 0; i < g_94a4; i++)
-        if (!lstrcmp(g_69f4[i].f_152, g_6990)) {
+    for (i = 0; i < dir_record_count; i++)
+        if (!lstrcmp(dir_records[i].dir_path, g_6990)) {
             idx = i;
             notfound = 0;
             break;
@@ -1196,17 +1196,17 @@ void fn_06_5524(void)
                     EnableWindow(GetDlgItem(nav_window, 1), 0);
                 } else {
                     nexe += ndll;
-                    if (!notfound && (g_69f4[idx].f_1d0 == 2 ||
-                                      (int16_t)(g_69f4[idx].icons_destroyed + g_69f4[idx].icons_captured) > g_94a6)) {
+                    if (!notfound && (dir_records[idx].f_1d0 == 2 ||
+                                      (int16_t)(dir_records[idx].icons_destroyed + dir_records[idx].icons_captured) > g_94a6)) {
                         LoadString(lang_module, 0x2fd, buf, 400);
                         lstrcat(buf, g_09ee);
-                        if (g_69f4[idx].f_1d0 != 2) {
+                        if (dir_records[idx].f_1d0 != 2) {
                             HWND h;
                             int16_t k;
                             char text[120];
 
                             h = GetDlgItem(nav_window, 0x65);
-                            g_69f4[idx].f_1d0 = 2;
+                            dir_records[idx].f_1d0 = 2;
                             SendMessage(h, LB_GETTEXT, k = (int16_t)SendMessage(h, LB_GETCURSEL, 0, 0L),
                                         (LPARAM)(LPSTR)text);
                             text[lstrlen(text) - 1] = '2';
@@ -1224,8 +1224,8 @@ void fn_06_5524(void)
                         lstrcat(buf, str);
                         lstrcat(buf, g_09ee);
                     } else
-                        format_string(buf, 0xbd5, 0, g_69f4[idx].icons_captured, 0x9ca,
-                                   g_69f4[idx].icons_destroyed, 0x9ca);
+                        format_string(buf, 0xbd5, 0, dir_records[idx].icons_captured, 0x9ca,
+                                   dir_records[idx].icons_destroyed, 0x9ca);
                     lstrcpy(g_6a24, buf);
                     fn_06_5b4c(0, 0);
                 }
@@ -1553,7 +1553,7 @@ void fn_06_37ca(void)
 
     duel_mode = race_mode = 0;
     ini_tree = GetPrivateProfileInt(app_name, "Tree", 0, ini_name);
-    if (g_920c != -1 && g_920c != 2)
+    if (registration_state != -1 && registration_state != 2)
         g_94b2 = 0;
     else
         g_94b2 = 1;
@@ -1573,7 +1573,7 @@ void fn_06_37ca(void)
         b = fn_06_3f4c(buf);
     if (b < 2)
         g_94b2 = 0;
-    fn_06_4118(buf, 1, a, b);
+    append_three_digits(buf, 1, a, b);
     lstrcpy(s, " ");
     lstrcat(s, buf);
     SendMessage(list, LB_ADDSTRING, 0, (LPARAM)(LPSTR)s);
@@ -1592,7 +1592,7 @@ void fn_06_37ca(void)
                 if ((b = fn_06_3f4c(buf)) < 2)
                     g_94b2 = 0;
                 lstrcpy(buf, g_69f8.name);
-                fn_06_4118(buf, 1, a, b);
+                append_three_digits(buf, 1, a, b);
                 SendMessage(list, LB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
                 g_94b6++;
             }
@@ -1600,12 +1600,12 @@ void fn_06_37ca(void)
     } while (!_dos_findnext((struct _find_t *)&g_69f8));
     LoadString(lang_module, 0x2f8, buf, 40);
     b = a = 0;
-    if (g_920c != -1 && g_920c != 2)
+    if (registration_state != -1 && registration_state != 2)
         b = 3;
-    fn_06_4118(buf, 1, a, b);
+    append_three_digits(buf, 1, a, b);
     SendMessage(list, LB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
     g_94b6++;
-    if (g_920c == 3)
+    if (registration_state == 3)
         lim = 1;
     else
         lim = 3;
@@ -1615,9 +1615,9 @@ void fn_06_37ca(void)
         LoadString(lang_module, 0x2e3, s, 40);
         lstrcat(buf, s);
         b = a = 0;
-        if (!g_920c && i > 0 && flow_interactive)
+        if (!registration_state && i > 0 && flow_interactive)
             b = 3;
-        fn_06_4118(buf, 1, a, b);
+        append_three_digits(buf, 1, a, b);
         SendMessage(list, LB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
         g_94b6++;
     }
@@ -1627,16 +1627,16 @@ void fn_06_37ca(void)
         LoadString(lang_module, 0x2e0, s, 40);
         lstrcat(buf, s);
         b = a = 0;
-        if (!g_920c && flow_interactive)
+        if (!registration_state && flow_interactive)
             b = 3;
-        fn_06_4118(buf, 1, a, b);
+        append_three_digits(buf, 1, a, b);
         SendMessage(list, LB_ADDSTRING, 0, (LPARAM)(LPSTR)buf);
         g_94b6++;
     }
     SendMessage(list, WM_SETREDRAW, 1, 0L);
     cnt = 0;
     if (wave_number) {
-        lstrcpy(g_6990, g_69f4[g_94a2].f_152);
+        lstrcpy(g_6990, dir_records[cur_dir_record].dir_path);
         if (g_6990[1] != ':') {
             lstrcpy(s, g_6990);
             lstrcpy(g_6990, g_0d18);

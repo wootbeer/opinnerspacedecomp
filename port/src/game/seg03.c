@@ -7,7 +7,7 @@
 int16_t fn_03_0000(int16_t type, int16_t n)
 {
 
-    if (type < 0 || n < 0 || type > g_9324)
+    if (type < 0 || n < 0 || type > ship_type)
         return 0;
     if (object_counts[type] <= n)
         return 0;
@@ -160,7 +160,7 @@ int16_t fn_03_065e(int16_t a, int16_t b, int16_t c)
 /* Builds the message lines for event kind about target (type, k) of the
  * player's object n [inferred]. */
 /* 3:06ec */
-void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
+void show_ship_message(int16_t n, int16_t type, int16_t k, int16_t kind)
 {
     char buf[50];
     int16_t i;
@@ -192,79 +192,79 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
     if (info_window_210)
         fn_11_3e6e();
     if (type == -1) {
-        LoadString(lang_module, 0x8a5, g_8740, 40);
-        lstrcpy(g_8768, "");
-        lstrcpy(g_87b8, "");
-        g_870c = now_ms + 3000;
+        LoadString(lang_module, 0x8a5, message_sender, 40);
+        lstrcpy(message_line1, "");
+        lstrcpy(message_line2, "");
+        message_end_ms = now_ms + 3000;
         g_9608 = 0;
         return;
     }
     if (type != 0xe && type != 7 && type != 2)
         return;
-    object_name(0, type, k, g_8740, 0);
+    object_name(0, type, k, message_sender, 0);
     t = k;
     if (race_mode) {
         if (type == 7)
-            g_870c = now_ms + 2500;
+            message_end_ms = now_ms + 2500;
         else
-            g_870c = now_ms + 5000;
+            message_end_ms = now_ms + 5000;
     } else
-        g_870c = now_ms + 7000;
+        message_end_ms = now_ms + 7000;
     g_9608 = 0;
     g_1cb2 = k;
     g_1cb0 = kind;
     switch (kind) {
     case 1:
-        g_870c = now_ms + 9000;
+        message_end_ms = now_ms + 9000;
         switch (smarts[t].f_052) {
         case 1:
             play_sound(0x37);
-            format_string(g_8db0, 0x125, 2);
+            format_string(message_text, 0x125, 2);
             break;
         case 5:
             play_sound(0x6d);
-            format_string(g_8db0, 0x127, 2, tt, tn, 5, tt == 0xe && tn == main_ship);
+            format_string(message_text, 0x127, 2, tt, tn, 5, tt == 0xe && tn == main_ship);
             break;
         case 2:
         case 3:
             play_sound(0x6c);
             if (smarts[t].f_054 == 9) {
                 if (attitude_to(t, main_ship) > -50)
-                    format_string(g_8db0, 0x57a, 2);
+                    format_string(message_text, 0x57a, 2);
                 else
-                    format_string(g_8db0, 0x57b, 2);
+                    format_string(message_text, 0x57b, 2);
             } else
-                format_string(g_8db0, 0x128, 2, tt, tn, 5, tt == 0xe && tn == main_ship);
+                format_string(message_text, 0x128, 2, tt, tn, 5, tt == 0xe && tn == main_ship);
             break;
         case 4:
             play_sound(0x6c);
-            format_string(g_8db0, 0x129, 2, tt, tn, 5, tt == 0xe && tn == main_ship);
+            format_string(message_text, 0x129, 2, tt, tn, 5, tt == 0xe && tn == main_ship);
             break;
         case 7:
-            format_string(g_8db0, 0x16f, 2);
+            format_string(message_text, 0x16f, 2);
             break;
         case 9:
-            format_string(g_8db0, 0x185, 1, tt, tn, 5);
+            format_string(message_text, 0x185, 1, tt, tn, 5);
             break;
         case 12:
-            format_string(g_8db0, 0x1bc, 2);
+            format_string(message_text, 0x1bc, 2);
             break;
         case 13:
             if (smarts[t].f_056 == t) {
                 play_sound(0x44);
-                format_string(g_8db0, 0x1c2, 2);
+                format_string(message_text, 0x1c2, 2);
             } else
-                format_string(g_8db0, 0x2a9, 2);
+                format_string(message_text, 0x2a9, 2);
             break;
         case 10:
             play_sound(0x36);
-            format_string(g_8db0, 0x1aa, 2);
+            format_string(message_text, 0x1aa, 2);
             break;
         }
         break;
     case 2:
     case 52:
-        g_870c = 0;
+        message_end_ms = 0;
         g_9608 = 1;
         if (kind == 2) {
             a = smarts[n].f_052;
@@ -285,26 +285,26 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
             else
                 play_sound(0x40);
             if (smarts[n].f_054 == 9)
-                format_string(g_8db0, 0xbcb, 2);
+                format_string(message_text, 0xbcb, 2);
             else
-                format_string(g_8db0, 0x12e, 2, b, c, 5);
+                format_string(message_text, 0x12e, 2, b, c, 5);
             break;
         case 5:
             play_sound(0x34);
-            format_string(g_8db0, 0x12f, 2, b, c, 5);
+            format_string(message_text, 0x12f, 2, b, c, 5);
             break;
         case 1:
             play_sound(0x34);
-            format_string(g_8db0, 0xbcc, 2, (LPSTR)player_name);
+            format_string(message_text, 0xbcc, 2, (LPSTR)player_name);
             break;
         case 9:
-            format_string(g_8db0, 0x184, 2, b, c, 5);
+            format_string(message_text, 0x184, 2, b, c, 5);
             break;
         case 10:
-            format_string(g_8db0, 0x1ac, 2);
+            format_string(message_text, 0x1ac, 2);
             break;
         case 12:
-            format_string(g_8db0, 0x1ba, 2);
+            format_string(message_text, 0x1ba, 2);
             break;
         }
         break;
@@ -312,30 +312,30 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
         switch (smarts[t].f_052) {
         case 1:
             play_sound(0x44);
-            format_string(g_8db0, 0x156, 2);
+            format_string(message_text, 0x156, 2);
             break;
         case 2:
         case 3:
         case 4:
             play_sound(0x44);
-            format_string(g_8db0, 0x158, 2, tt, tn, 5);
+            format_string(message_text, 0x158, 2, tt, tn, 5);
             break;
         case 5:
             play_sound(0x44);
-            format_string(g_8db0, 0x159, 2, tt, tn, 0);
+            format_string(message_text, 0x159, 2, tt, tn, 0);
             break;
         case 6:
             play_sound(0x6b);
-            format_string(g_8db0, 0x159, 2, tt, tn, 5);
+            format_string(message_text, 0x159, 2, tt, tn, 5);
             break;
         case 9:
-            format_string(g_8db0, 0x183, 2, tt, tn, 5);
+            format_string(message_text, 0x183, 2, tt, tn, 5);
             break;
         case 10:
-            format_string(g_8db0, 0x1a8, 2);
+            format_string(message_text, 0x1a8, 2);
             break;
         case 12:
-            format_string(g_8db0, 0x1be, 2);
+            format_string(message_text, 0x1be, 2);
             break;
         }
         break;
@@ -343,88 +343,88 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
         switch (smarts[n].f_052) {
         case 1:
             play_sound(0x3b);
-            format_string(g_8db0, 0x12c, 2, (LPSTR)player_name);
+            format_string(message_text, 0x12c, 2, (LPSTR)player_name);
             break;
         case 2:
         case 3:
         case 4:
             play_sound(0x3b);
-            format_string(g_8db0, 0x186, 2, (LPSTR)player_name);
+            format_string(message_text, 0x186, 2, (LPSTR)player_name);
             break;
         case 9:
             play_sound(0x66);
-            format_string(g_8db0, 0x198, 2, tt, tn, 5);
+            format_string(message_text, 0x198, 2, tt, tn, 5);
             break;
         }
         break;
     case 4:
-        format_string(g_8db0, 0x148, 2, s54, s52, 5);
+        format_string(message_text, 0x148, 2, s54, s52, 5);
         break;
     case 100:
-        format_string(g_8db0, 0x148, 2, (LPSTR)player_name);
+        format_string(message_text, 0x148, 2, (LPSTR)player_name);
         break;
     case 24:
         play_sound(0x3c);
-        format_string(g_8db0, 0x173, 2);
+        format_string(message_text, 0x173, 2);
         break;
     case 5:
-        format_string(g_8db0, 0x14b, 2, s54, s52, 5);
+        format_string(message_text, 0x14b, 2, s54, s52, 5);
         break;
     case 6:
-        format_string(g_8db0, 0x149, 2);
+        format_string(message_text, 0x149, 2);
         break;
     case 14:
-        format_string(g_8db0, 0x14c, 2, (LPSTR)player_name);
+        format_string(message_text, 0x14c, 2, (LPSTR)player_name);
         break;
     case 15:
-        format_string(g_8db0, 0x14e, 2, 0x14e);
+        format_string(message_text, 0x14e, 2, 0x14e);
         break;
     case 20:
-        format_string(g_8db0, 0x14e, 2, s54, s52, 2);
+        format_string(message_text, 0x14e, 2, s54, s52, 2);
         break;
     case 16:
         play_sound(0x3c);
-        format_string(g_8db0, 0x154, 2);
+        format_string(message_text, 0x154, 2);
         break;
     case 17:
-        format_string(g_8db0, 0x150, 2, player_name);   /* near pointer (sic) */
+        format_string(message_text, 0x150, 2, player_name);   /* near pointer (sic) */
         break;
     case 18:
-        format_string(g_8db0, 0x152, 2);
+        format_string(message_text, 0x152, 2);
         break;
     case 22:
         play_sound(0x3f);
-        format_string(g_8db0, 0x164, 2);
+        format_string(message_text, 0x164, 2);
         break;
     case 21:
         play_sound(0x3f);
-        format_string(g_8db0, 0x166, 2);
+        format_string(message_text, 0x166, 2);
         break;
     case 23:
-        format_string(g_8db0, 0x168, 2, smarts[main_ship].f_006, smarts[main_ship].f_008, 5);
+        format_string(message_text, 0x168, 2, smarts[main_ship].f_006, smarts[main_ship].f_008, 5);
         break;
     case 7:
         play_sound(0x33);
-        format_string(g_8db0, 0x6e, 2, (LPSTR)player_name);
+        format_string(message_text, 0x6e, 2, (LPSTR)player_name);
         break;
     case 132:
         play_sound(0x2c);
-        format_string(g_8db0, 0x470, 2);
+        format_string(message_text, 0x470, 2);
         break;
     case 8:
         play_sound(0x2c);
-        format_string(g_8db0, 0x15c, 2);
+        format_string(message_text, 0x15c, 2);
         break;
     case 9:
         play_sound(0x2c);
-        format_string(g_8db0, 0x79, 2);
+        format_string(message_text, 0x79, 2);
         break;
     case 13:
         if (g_1cb4 < now_ms) {
             g_1cb4 = now_ms + 4000;
             play_sound(0x67);
         }
-        format_string(g_8db0, 0x15e, 2, (LPSTR)player_name);
+        format_string(message_text, 0x15e, 2, (LPSTR)player_name);
         break;
     case 10:
     case 11:
@@ -434,124 +434,124 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
             play_sound(0x2d);
         else
             play_sound(0x2c);
-        format_string(g_8db0, 0x86, 2, kind + 0x75, kind == 10, 0x207, 0x87,
+        format_string(message_text, 0x86, 2, kind + 0x75, kind == 10, 0x207, 0x87,
                    LO16(view_size) > 700);
         break;
     case 82:
     case 83:
-        format_string(g_8db0, 0x205, 2, kind + 0x2e);
+        format_string(message_text, 0x205, 2, kind + 0x2e);
         break;
     case 84:
-        format_string(g_8db0, 0x8a, 2, (LPSTR)player_name);
+        format_string(message_text, 0x8a, 2, (LPSTR)player_name);
         break;
     case 31:
-        format_string(g_8db0, 0x181, 2);
+        format_string(message_text, 0x181, 2);
         break;
     case 25:
         play_sound(0x3f);
-        format_string(g_8db0, 0x175, 2);
+        format_string(message_text, 0x175, 2);
         break;
     case 26:
-        format_string(g_8db0, 0x177, 2);
+        format_string(message_text, 0x177, 2);
         break;
     case 30:
-        format_string(g_8db0, 0x17d, 2, 0xe, main_ship, 0);
+        format_string(message_text, 0x17d, 2, 0xe, main_ship, 0);
         break;
     case 29:
         play_sound(0x3f);
-        format_string(g_8db0, 0x17b, 2);
+        format_string(message_text, 0x17b, 2);
         break;
     case 27:
-        format_string(g_8db0, 0x17f, 2);
+        format_string(message_text, 0x17f, 2);
         break;
     case 28:
-        format_string(g_8db0, 0x179, 2);
+        format_string(message_text, 0x179, 2);
         break;
     case 32:
-        format_string(g_8db0, 0x188, 2, tt, tn, 5);
+        format_string(message_text, 0x188, 2, tt, tn, 5);
         break;
     case 33:
-        format_string(g_8db0, 0x18a, 2, tt, tn, 5);
+        format_string(message_text, 0x18a, 2, tt, tn, 5);
         break;
     case 34:
-        format_string(g_8db0, 0x18c, 2, tt, tn, 5);
+        format_string(message_text, 0x18c, 2, tt, tn, 5);
         break;
     case 85:
         if (g_9602 == 0) {
             fixed_to_str(g_9604, 100, 2, buf);
-            format_string(g_8db0, 0x23e, 2, (LPSTR)buf);
+            format_string(message_text, 0x23e, 2, (LPSTR)buf);
         } else
-            format_string(g_8db0, 0x23f, 2, g_9602, 0x9e2);
+            format_string(message_text, 0x23f, 2, g_9602, 0x9e2);
         break;
     case 86:
         fixed_to_str(g_9604, 100, 2, buf);
-        format_string(g_8db0, 0x2a8, 2, (LPSTR)buf);
+        format_string(message_text, 0x2a8, 2, (LPSTR)buf);
         break;
     case 181:
-        format_string(g_8db0, 0x798, 2);
+        format_string(message_text, 0x798, 2);
         break;
     case 35:
         play_sound(0x3c);
-        format_string(g_8db0, 0x18e, 2, s54, s52, 5);
+        format_string(message_text, 0x18e, 2, s54, s52, 5);
         break;
     case 36:
         play_sound(0x3c);
-        format_string(g_8db0, 0x190, 2, s54, s52, 2);
+        format_string(message_text, 0x190, 2, s54, s52, 2);
         break;
     case 37:
         play_sound(0x3c);
-        format_string(g_8db0, 0x191, 2, s54, s52, 2);
+        format_string(message_text, 0x191, 2, s54, s52, 2);
         break;
     case 113:
-        format_string(g_8db0, 0x429, 2);
+        format_string(message_text, 0x429, 2);
         break;
     case 38:
         play_sound(0x3c);
-        format_string(g_8db0, 0x194, 2);
+        format_string(message_text, 0x194, 2);
         break;
     case 39:
-        format_string(g_8db0, 0x196, 2);
+        format_string(message_text, 0x196, 2);
         break;
     case 48:
-        format_string(g_8db0, 0x199, 2);
+        format_string(message_text, 0x199, 2);
         break;
     case 41:
     case 42:
     case 43:
-        format_string(g_8db0, kind + 0x172, 2);
+        format_string(message_text, kind + 0x172, 2);
         break;
     case 45:
-        format_string(g_8db0, kind + 0x171, 2);
+        format_string(message_text, kind + 0x171, 2);
         break;
     case 51:
-        format_string(g_8db0, 0x1b2, 2, s54, s52, 5);
+        format_string(message_text, 0x1b2, 2, s54, s52, 5);
         break;
     case 50:
-        format_string(g_8db0, 0x1ae, 2);
+        format_string(message_text, 0x1ae, 2);
         break;
     case 49:
-        format_string(g_8db0, 0x1b0, 2);
+        format_string(message_text, 0x1b0, 2);
         break;
     case 71:
-        format_string(g_8db0, 0x28a, 2);
+        format_string(message_text, 0x28a, 2);
         break;
     case 55:
-        format_string(g_8db0, 0x1b8, 2);
+        format_string(message_text, 0x1b8, 2);
         break;
     case 54:
-        format_string(g_8db0, 0x1b4, 2);
+        format_string(message_text, 0x1b4, 2);
         break;
     case 53:
-        format_string(g_8db0, 0x1b6, 2);
+        format_string(message_text, 0x1b6, 2);
         break;
     case 56:
-        format_string(g_8db0, 0x1c0, 2);
+        format_string(message_text, 0x1c0, 2);
         break;
     case 57:
-        format_string(g_8db0, 0x1c4, 2);
+        format_string(message_text, 0x1c4, 2);
         break;
     case 64:
-        format_string(g_8db0, 0x22b, 2);
+        format_string(message_text, 0x22b, 2);
         break;
     case 59:
     case 60:
@@ -575,255 +575,255 @@ void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind)
             play_sound(0x3f);
             break;
         }
-        format_string(g_8db0, kind + 0x1eb, 2);
+        format_string(message_text, kind + 0x1eb, 2);
         break;
     case 92:
-        format_string(g_8db0, 0x3b6, 2);
+        format_string(message_text, 0x3b6, 2);
         break;
     case 69:
-        format_string(g_8db0, 0x23a, 2);
+        format_string(message_text, 0x23a, 2);
         break;
     case 192:
-        format_string(g_8db0, 0x3c4, 2);
+        format_string(message_text, 0x3c4, 2);
         break;
     case 70:
-        format_string(g_8db0, 0x23c, 2);
+        format_string(message_text, 0x23c, 2);
         break;
     case 93:
-        format_string(g_8db0, 0x3c0, 2);
+        format_string(message_text, 0x3c0, 2);
         break;
     case 101:
-        format_string(g_8db0, 0x3c1, 2);
+        format_string(message_text, 0x3c1, 2);
         break;
     case 134:
-        format_string(g_8db0, 0x3c2, 2);
+        format_string(message_text, 0x3c2, 2);
         break;
     case 185:
-        format_string(g_8db0, 0x3c3, 2);
+        format_string(message_text, 0x3c3, 2);
         break;
     case 135:
-        format_string(g_8db0, 0x58f, 2);
+        format_string(message_text, 0x58f, 2);
         break;
     case 72:
         play_sound(0x67);
-        format_string(g_8db0, 0x28c, 2);
+        format_string(message_text, 0x28c, 2);
         break;
     case 73:
-        format_string(g_8db0, 0x28e, 2, smarts[k].goal.a, smarts[k].goal.b, 0);
+        format_string(message_text, 0x28e, 2, smarts[k].goal.a, smarts[k].goal.b, 0);
         break;
     case 74:
-        format_string(g_8db0, 0x28f, 2);
+        format_string(message_text, 0x28f, 2);
         break;
     case 75:
-        format_string(g_8db0, 0x291, 2);
+        format_string(message_text, 0x291, 2);
         break;
     case 76:
-        format_string(g_8db0, 0x293, 2);
+        format_string(message_text, 0x293, 2);
         break;
     case 77:
-        format_string(g_8db0, 0x295, 2);
+        format_string(message_text, 0x295, 2);
         break;
     case 78:
-        format_string(g_8db0, 0x297, 2);
+        format_string(message_text, 0x297, 2);
         break;
     case 81:
         play_sound(0x3b);
-        format_string(g_8db0, 0x299, 2);
+        format_string(message_text, 0x299, 2);
         break;
     case 79:
         play_sound(0x3b);
-        split_in_two_lines(g_8d38, g_8768, g_87b8);
+        split_in_two_lines(g_8d38, message_line1, message_line2);
         break;
     case 80:
         play_sound(0x3f);
-        split_in_two_lines(g_8d38, g_8768, g_87b8);
+        split_in_two_lines(g_8d38, message_line1, message_line2);
         break;
     case 89:
         play_sound(0x36);
-        format_string(g_8db0, 0x2ab, 2);
+        format_string(message_text, 0x2ab, 2);
         break;
     case 90:
         play_sound(0x3c);
-        format_string(g_8db0, 0x2ad, 2);
+        format_string(message_text, 0x2ad, 2);
         break;
     case 91:
-        format_string(g_8db0, 0x2af, 2, 4, 0x2b0, (LPSTR)player_name);
+        format_string(message_text, 0x2af, 2, 4, 0x2b0, (LPSTR)player_name);
         break;
     case 112:
-        format_string(g_8db0, 0x428, 2, 4, 0x2b0, (LPSTR)player_name);
+        format_string(message_text, 0x428, 2, 4, 0x2b0, (LPSTR)player_name);
         break;
     case 94:
-        format_string(g_8db0, 0x2b4, 2, 4, 0x2b0, (LPSTR)player_name);
+        format_string(message_text, 0x2b4, 2, 4, 0x2b0, (LPSTR)player_name);
         break;
     case 99:
-        format_string(g_8db0, 0x422, 2);
+        format_string(message_text, 0x422, 2);
         break;
     case 95:
-        format_string(g_8db0, 0x41a, 2);
+        format_string(message_text, 0x41a, 2);
         break;
     case 137:
-        format_string(g_8db0, 0x591, 2);
+        format_string(message_text, 0x591, 2);
         break;
     case 96:
-        format_string(g_8db0, 0x41c, 2, 0xe, smarts[k].f_008, 5);
+        format_string(message_text, 0x41c, 2, 0xe, smarts[k].f_008, 5);
         break;
     case 97:
-        format_string(g_8db0, 0x41e, 2, 0xe, smarts[k].f_008, 5);
+        format_string(message_text, 0x41e, 2, 0xe, smarts[k].f_008, 5);
         break;
     case 98:
-        format_string(g_8db0, 0x41e, 2, smarts[k].f_006, smarts[k].f_008, 2);
+        format_string(message_text, 0x41e, 2, smarts[k].f_006, smarts[k].f_008, 2);
         break;
     case 102:
-        format_string(g_8db0, 0x2b5, 2, smarts[k].goal.a, smarts[k].goal.b, 5);
+        format_string(message_text, 0x2b5, 2, smarts[k].goal.a, smarts[k].goal.b, 5);
         break;
     case 103:
         play_sound(0x3f);
-        format_string(g_8db0, 0x2b7, 2);
+        format_string(message_text, 0x2b7, 2);
         break;
     case 182:
-        format_string(g_8db0, 0x25b, 2);
+        format_string(message_text, 0x25b, 2);
         break;
     case 104:
         play_sound(0x2c);
-        format_string(g_8db0, 0x2b9, 2);
+        format_string(message_text, 0x2b9, 2);
         break;
     case 106:
         play_sound(0x37);
-        format_string(g_8db0, 0x2bf, 2);
+        format_string(message_text, 0x2bf, 2);
         break;
     case 105:
         play_sound(0x2c);
-        format_string(g_8db0, 0x2bb, 2);
+        format_string(message_text, 0x2bb, 2);
         break;
     case 108:
-        format_string(g_8db0, 0x2c1, 2);
+        format_string(message_text, 0x2c1, 2);
         break;
     case 107:
         play_sound(0x30);
-        format_string(g_8db0, 0x2bd, 2);
+        format_string(message_text, 0x2bd, 2);
         break;
     case 110:
         play_sound(0x30);
-        format_string(g_8db0, 0x2c3, 2);
+        format_string(message_text, 0x2c3, 2);
         break;
     case 109:
         play_sound(0x2c);
-        format_string(g_8db0, 0x2da, 2);
+        format_string(message_text, 0x2da, 2);
         break;
     case 111:
         get_team_name(ship_classes[smarts[k].cls].team, buf);
-        format_string(g_8db0, 0x426, 2, (LPSTR)buf);
+        format_string(message_text, 0x426, 2, (LPSTR)buf);
         break;
     case 115:
         play_sound(0x34);
-        format_string(g_8db0, 0x579, 2);
+        format_string(message_text, 0x579, 2);
         break;
     case 116:
-        format_string(g_8db0, 0x580, 2);
+        format_string(message_text, 0x580, 2);
         break;
     case 117:
         play_sound(0x3b);
-        format_string(g_8db0, 0x581, 2);
+        format_string(message_text, 0x581, 2);
         break;
     case 118:
         play_sound(0x3b);
-        format_string(g_8db0, 0x582, 2);
+        format_string(message_text, 0x582, 2);
         break;
     case 119:
         play_sound(0x3b);
         if (smarts[main_ship].goal.a == 0xe)
-            format_string(g_8db0, 0x583, 2);
+            format_string(message_text, 0x583, 2);
         else
-            format_string(g_8db0, 0x584, 2);
+            format_string(message_text, 0x584, 2);
         break;
     case 127:
         play_sound(0x3f);
-        format_string(g_8db0, 0x588, 2);
+        format_string(message_text, 0x588, 2);
         break;
     case 128:
-        format_string(g_8db0, 0x589, 2);
+        format_string(message_text, 0x589, 2);
         break;
     case 129:
-        format_string(g_8db0, 0x58a, 2);
+        format_string(message_text, 0x58a, 2);
         break;
     case 130:
-        format_string(g_8db0, 0x58b, 2);
+        format_string(message_text, 0x58b, 2);
         break;
     case 136:
-        format_string(g_8db0, 0x590, 2);
+        format_string(message_text, 0x590, 2);
         break;
     case 138:
         play_sound(0x44);
-        format_string(g_8db0, 0x592, 2);
+        format_string(message_text, 0x592, 2);
         break;
     case 141:
         play_sound(0x3c);
-        format_string(g_8db0, 0x73c, 2,
+        format_string(message_text, 0x73c, 2,
                    (int16_t)((smarts[k].f_098 - now_ms) / 1000));
         break;
     case 139:
-        format_string(g_8db0, 0x73a, 2, 4, 0, 0);
+        format_string(message_text, 0x73a, 2, 4, 0, 0);
         break;
     case 140: case 142: case 143: case 144: case 145: case 146: case 147:
     case 148: case 149: case 150: case 151: case 152: case 153: case 154:
     case 155: case 156: case 157: case 158: case 159: case 160: case 161:
     case 162: case 163:
-        format_string(g_8db0, kind + 0x6af, 2);
+        format_string(message_text, kind + 0x6af, 2);
         break;
     case 164:
         play_sound(0x30);
-        format_string(g_8db0, 0x593, 2);
+        format_string(message_text, 0x593, 2);
         break;
     case 165: case 166: case 167: case 168: case 169: case 170: case 171:
     case 172: case 173:
-        format_string(g_8db0, kind + 0x6c7, 2);
+        format_string(message_text, kind + 0x6c7, 2);
         break;
     case 175: case 176: case 177: case 178:
-        format_string(g_8db0, kind + 0x6d1, 2);
+        format_string(message_text, kind + 0x6d1, 2);
         break;
     case 179:
-        format_string(g_8db0, 0x784, 2, 4, 0, 0);
+        format_string(message_text, 0x784, 2, 4, 0, 0);
         break;
     case 174:
-        format_string(g_8db0, 0x794, 2);
+        format_string(message_text, 0x794, 2);
         break;
     case 180:
-        format_string(g_8db0, 0x796, 2);
+        format_string(message_text, 0x796, 2);
         break;
     case 186:
-        format_string(g_8db0, 0x78a, 2);
+        format_string(message_text, 0x78a, 2);
         break;
     case 187:
-        format_string(g_8db0, 0x78c, 2);
+        format_string(message_text, 0x78c, 2);
         break;
     case 188:
-        format_string(g_8db0, 0x79c, 2, 4, 0, 2);
+        format_string(message_text, 0x79c, 2, 4, 0, 2);
         break;
     case 189:
-        format_string(g_8db0, 0x7d0, 2, tt, tn, 5);
+        format_string(message_text, 0x7d0, 2, tt, tn, 5);
         break;
     case 190:
-        format_string(g_8db0, 0x7d5, 2);
+        format_string(message_text, 0x7d5, 2);
         break;
     case 191:
-        format_string(g_8db0, 0x7d2, 2);
+        format_string(message_text, 0x7d2, 2);
         break;
     case 183:
         play_sound(0x36);
-        format_string(g_8db0, 0x1aa, 2);
+        format_string(message_text, 0x1aa, 2);
         break;
     case 184:
-        format_string(g_8db0, 0x1aa, 2, (int16_t)smarts[k].f_148,
+        format_string(message_text, 0x1aa, 2, (int16_t)smarts[k].f_148,
                    (int16_t)smarts[k].f_149, 5);
         break;
     }
     if (LO16(view_size) > 0x27b) {
-        for (i = 0; i < lstrlen(g_8768); i++)
-            if (g_8768[i] < '{' && g_8768[i] > '`')
-                g_8768[i] -= 0x20;
-        for (i = 0; i < lstrlen(g_87b8); i++)
-            if (g_87b8[i] < '{' && g_87b8[i] > '`')
-                g_87b8[i] -= 0x20;
+        for (i = 0; i < lstrlen(message_line1); i++)
+            if (message_line1[i] < '{' && message_line1[i] > '`')
+                message_line1[i] -= 0x20;
+        for (i = 0; i < lstrlen(message_line2); i++)
+            if (message_line2[i] < '{' && message_line2[i] > '`')
+                message_line2[i] -= 0x20;
     }
 }
 
@@ -1027,10 +1027,10 @@ void fn_03_31d0(int16_t mode, LPSTR a, LPSTR b)
         lstrcat(a, ".");
     switch (mode) {
     case 2:
-        lstrcpy(g_8db0, a);
-        lstrcat(g_8db0, " ");
-        lstrcat(g_8db0, b);
-        split_in_two_lines(g_8db0, g_8768, g_87b8);
+        lstrcpy(message_text, a);
+        lstrcat(message_text, " ");
+        lstrcat(message_text, b);
+        split_in_two_lines(message_text, message_line1, message_line2);
         break;
     case 3:
         change_case(a, 1);
@@ -1168,13 +1168,13 @@ void fn_03_1b8a(int16_t a, int16_t n)
             target = best;
     }
     if (target == -1)
-        fn_03_06ec(n, 7, 0, 100);
+        show_ship_message(n, 7, 0, 100);
     else {
         if (kind == 0xe)
             fn_03_1d0a(n, target, 2);
         else
             describe_defender_order_message(n, target, 2);
-        fn_03_06ec(n, kind, target, 0x3a);
+        show_ship_message(n, kind, target, 0x3a);
     }
 }
 

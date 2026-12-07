@@ -412,11 +412,11 @@ void fn_17_32de(int16_t flag)
         append_text_string(0x221);
         object_name(0, 0xe, g_9464, a, 0);
         lstrcat(text_buf, a);
-        fn_17_42ea(1);
+        append_text_newline(1);
         append_text_string(0x131);
         get_pilot_name(g_9464, b);
         lstrcat(text_buf, b);
-        fn_17_42ea(1);
+        append_text_newline(1);
         append_text_string(0x132);
         get_team_name(ship_classes[smarts[g_9464].cls].team, a);
         lstrcat(text_buf, a);
@@ -424,8 +424,8 @@ void fn_17_32de(int16_t flag)
         smarts[g_9464].system_pct[0] = 100;
         compute_strength(g_9464);
         smarts[g_9464].system_pct[0] = saved;
-        fn_17_42ea(1);
-        fn_17_42ea(1);
+        append_text_newline(1);
+        append_text_newline(1);
         fn_17_3746();
     } else
         fn_17_33ee();
@@ -526,7 +526,7 @@ void fn_17_7b44(void)
 }
 
 /* 17:42ea */
-void fn_17_42ea(int16_t flag)
+void append_text_newline(int16_t flag)
 {
     lstrcat(text_buf, " ");
     if (g_93aa != 11 || flag) {
@@ -954,52 +954,52 @@ void fn_17_67e6(void)
                                   help_window, (HMENU)0x6c, app_instance, NULL);
             call_ctl3d_subclass_ctl(g_947a[7]);
             load_race_records((int16_t)(g_9468 - 1) / 2);
-            fn_06_8cb2((int16_t)(g_9468 - 1) / 2, main_ship, 0, 0, 1);
+            update_race_record((int16_t)(g_9468 - 1) / 2, main_ship, 0, 0, 1);
             sel = -1;
             for (j = 0; j < (int16_t)race_record_count; j++) {
                 best = 60000;
                 bi = -1;
                 for (i = 0; i < (int16_t)race_record_count; i++) {
-                    if (race_records[i].f_32[0][1] > 1 && race_records[i].f_32[0][1] < best) {
+                    if (race_records[i].best_times[0][1] > 1 && race_records[i].best_times[0][1] < best) {
                         bi = i;
-                        best = race_records[i].f_32[0][1];
-                    } else if (race_records[i].f_32[0][1] == 0 && best == 60000) {
+                        best = race_records[i].best_times[0][1];
+                    } else if (race_records[i].best_times[0][1] == 0 && best == 60000) {
                         best = 59999;
                         bi = i;
                     }
                 }
                 if (bi >= 0) {
-                    if (lstrcmp(ship_classes[smarts[main_ship].cls].name, race_records[bi].f_00) == 0)
+                    if (lstrcmp(ship_classes[smarts[main_ship].cls].name, race_records[bi].class_name) == 0)
                         sel = j;
                     format_ordinal(j + 1, buf);
                     lstrcat(buf, "\t050");
-                    lstrcat(buf, race_records[bi].f_00);
+                    lstrcat(buf, race_records[bi].class_name);
                     lstrcat(buf, "\t185");
-                    format_race_time(2, race_records[bi].f_32[0][1], text);
+                    format_race_time(2, race_records[bi].best_times[0][1], text);
                     lstrcat(buf, text);
                     lstrcat(buf, "\t250");
-                    format_race_time(2, race_records[bi].f_32[0][0], text);
+                    format_race_time(2, race_records[bi].best_times[0][0], text);
                     lstrcat(buf, text);
                     lstrcat(buf, "\t310");
-                    format_race_time(0, race_records[bi].f_32[1][1], text);
+                    format_race_time(0, race_records[bi].best_times[1][1], text);
                     lstrcat(buf, text);
                     lstrcat(buf, "\t370");
-                    format_race_time(0, race_records[bi].f_32[1][0], text);
+                    format_race_time(0, race_records[bi].best_times[1][0], text);
                     lstrcat(buf, text);
                     lstrcat(buf, "\t450");
-                    format_race_time(0, race_records[bi].f_32[2][1], text);
+                    format_race_time(0, race_records[bi].best_times[2][1], text);
                     lstrcat(buf, text);
                     lstrcat(buf, "\t510");
-                    format_race_time(0, race_records[bi].f_32[2][0], text);
+                    format_race_time(0, race_records[bi].best_times[2][0], text);
                     lstrcat(buf, text);
                     lstrcat(buf, "\t250");
-                    lstrcat(buf, race_records[bi].f_14[0]);
+                    lstrcat(buf, race_records[bi].holder_names[0]);
                     lstrcat(buf, "\t370");
-                    lstrcat(buf, race_records[bi].f_14[1]);
+                    lstrcat(buf, race_records[bi].holder_names[1]);
                     lstrcat(buf, "\t510");
-                    lstrcat(buf, race_records[bi].f_14[2]);
+                    lstrcat(buf, race_records[bi].holder_names[2]);
                     SendMessage(g_947a[7], 0x401, 0, (LPARAM)(LPSTR)buf);
-                    race_records[bi].f_32[0][1] = 1;
+                    race_records[bi].best_times[0][1] = 1;
                 }
             }
             if (sel < 0)
@@ -1441,7 +1441,7 @@ void fn_17_3746(void)
             lstrcat(text_buf, buf1);
         append_text_string(i + 0x107);
         if (i < 6)
-            fn_17_42ea(1);
+            append_text_newline(1);
     }
 }
 
@@ -1467,8 +1467,8 @@ void fn_17_33ee(void)
                    (LPSTR)buf3e, (LPSTR)buf66);
         if (help_window)
             return;
-        fn_17_42ea(1);
-        fn_17_42ea(1);
+        append_text_newline(1);
+        append_text_newline(1);
     } else {
         if (ship_classes[smarts[g_9464].cls].team != 7 && smarts[g_9464].pilot >= 0
             && pilots[smarts[g_9464].pilot].waves_played > 1)
@@ -1511,12 +1511,12 @@ void fn_17_33ee(void)
         if (help_window) {
             lstrcpy(buff2, g_8d38);
             fn_03_1d0a(main_ship, g_9464, 2);
-            lstrcpy(g_8db0, g_8d38);
-            change_case(g_8db0, 1);
-            split_in_two_lines(g_8db0, g_8768, g_87b8);
+            lstrcpy(message_text, g_8d38);
+            change_case(message_text, 1);
+            split_in_two_lines(message_text, message_line1, message_line2);
             long_fixed_to_str(smarts[g_9464].credit, 100, 2, buf3e);
             fixed_to_str(smarts[g_9464].resources, 100, 2, buf66);
-            format_string(text_buf, 0xbde, 0, (LPSTR)g_8768, (LPSTR)g_87b8,
+            format_string(text_buf, 0xbde, 0, (LPSTR)message_line1, (LPSTR)message_line2,
                        (LPSTR)buf3e, (LPSTR)buf66);
             lstrcpy(g_8d38, buff2);
             return;
@@ -2534,7 +2534,7 @@ int16_t fn_17_193c(int16_t reset)
         g_18b4 = k = 0;
         old = SelectObject(main_dc, (g_576c + 10)[0]);
         SetStretchBltMode(main_dc, 2);
-        fn_10_9962(0, main_dc, g_6084.right / 2 - 200, g_5002 + 50, 13, 13, surface_dcs[0],
+        stretch_blt(0, main_dc, g_6084.right / 2 - 200, g_5002 + 50, 13, 13, surface_dcs[0],
                    object_records[2]->frame_gap, object_records[2]->frame_gap, object_records[2]->size, object_records[2]->size, 0xc000caL);
         SelectObject(main_dc, old);
         break;
@@ -2549,7 +2549,7 @@ int16_t fn_17_193c(int16_t reset)
             k = 49 - g_18b4;
         old = SelectObject(main_dc, (g_576c + 10)[k / 5]);
         SetStretchBltMode(main_dc, 2);
-        fn_10_9962(0, main_dc, g_6084.right / 2 - 200, g_5002 + 50, 13, 13, surface_dcs[0],
+        stretch_blt(0, main_dc, g_6084.right / 2 - 200, g_5002 + 50, 13, 13, surface_dcs[0],
                    object_records[2]->frame_gap, object_records[2]->frame_gap, object_records[2]->size, object_records[2]->size, 0xc000caL);
         SelectObject(main_dc, old);
         if (help_window != 0 && g_9474 != 0) {
@@ -2697,18 +2697,18 @@ void fn_17_76e4(void)
     lstrcpy(text_buf, "");
     if (help_window && ((g_9468 + 1) & 1)) {
         load_race_records((int16_t)(g_9468 - 1) / 2);
-        fn_06_8cb2((int16_t)(g_9468 - 1) / 2, main_ship, 0, 0, 1);
+        update_race_record((int16_t)(g_9468 - 1) / 2, main_ship, 0, 0, 1);
         for (i = 0; i < 3; i++)
             for (j = 0; j < 2; j++)
                 best[i][j] = 0;
         for (i = 0; i < (int16_t)race_record_count; i++)
             for (j = 0; j < 3; j++)
                 for (k = 0; k < 2; k++)
-                    if (race_records[i].f_32[j][k]
-                        && (race_records[i].f_32[j][k] < best[j][k] || best[j][k] == 0)) {
-                        best[j][k] = race_records[i].f_32[j][k];
+                    if (race_records[i].best_times[j][k]
+                        && (race_records[i].best_times[j][k] < best[j][k] || best[j][k] == 0)) {
+                        best[j][k] = race_records[i].best_times[j][k];
                         if (k == 0)
-                            lstrcpy(names[j], race_records[i].f_14[j]);
+                            lstrcpy(names[j], race_records[i].holder_names[j]);
                     }
         append_text_string(0x823);
         lstrcat(text_buf, "\t185");
@@ -2729,7 +2729,7 @@ void fn_17_76e4(void)
         lstrcat(text_buf, "\t510");
         format_race_time(0, best[2][0], buf);
         lstrcat(text_buf, buf);
-        fn_17_42ea(1);
+        append_text_newline(1);
         lstrcat(text_buf, "\t250");
         if (best[0][0])
             lstrcat(text_buf, names[0]);
@@ -2747,8 +2747,8 @@ void fn_17_76e4(void)
         append_text_string(n * 2 + 0x641);
         lstrcat(text_buf, g_09ee);
         if (race_mode && (int16_t)(race_mode - 1) / 4 == n) {
-            fn_17_42ea(1);
-            fn_17_42ea(1);
+            append_text_newline(1);
+            append_text_newline(1);
             append_text_string(0x824);
             int_to_str(race_laps, buf);
             lstrcat(text_buf, buf);
@@ -3192,7 +3192,7 @@ int16_t fn_17_0600(int16_t reset)
             left = (int16_t)(g_6084.right - total - g_6084.left) / 2;
             x = left - (int16_t)(g_1882 + 4) / 2 + g_187e * step + g_6084.left + 32;
             y = (int16_t)(g_6084.top - g_6084.bottom) / 2 - (int16_t)(g_1882 + 4) / 2 + g_6084.bottom + 52;
-            fn_10_9962(0, main_dc, x, y, g_1882 + 4, g_1882 + 4, surface_dcs[13],
+            stretch_blt(0, main_dc, x, y, g_1882 + 4, g_1882 + 4, surface_dcs[13],
                        (sz + org) * g_1880 + org, org, sz, sz, SRCCOPY);
             g_1882 += 3;
             if (g_1882 == 12)
@@ -3234,7 +3234,7 @@ int16_t fn_17_0600(int16_t reset)
                 total = step * g_91fc;
                 left = (int16_t)(g_6084.right - total - g_6084.left) / 2;
                 x = left + g_187e * step + g_6084.left;
-                fn_10_9962(0, main_dc, x, y, 64, 64, surface_dcs[13],
+                stretch_blt(0, main_dc, x, y, 64, 64, surface_dcs[13],
                            (sz + org) * g_1880 + org, org, sz, sz, SRCCOPY);
                 fn_17_0c2e(g_1880, x, y);
                 do
@@ -3260,7 +3260,7 @@ int16_t fn_17_0600(int16_t reset)
         left = (int16_t)(g_6084.right - total - g_6084.left) / 2;
         x = left - (int16_t)(g_1884 + 4) / 2 + g_1880 * step + g_6084.left + 32;
         y = (int16_t)(g_6084.top - g_6084.bottom) / 2 - (int16_t)(g_1882 + 4) / 2 + g_6084.bottom + 52;
-        fn_10_9962(0, main_dc, x, y, g_1884 + 4, g_1884 + 4, surface_dcs[13],
+        stretch_blt(0, main_dc, x, y, g_1884 + 4, g_1884 + 4, surface_dcs[13],
                    (sz + org) * g_1880 + org - 2, org - 2, sz + 4, sz + 4, SRCCOPY);
         g_1884 = g_1882;
         g_1882 -= 4;
@@ -3315,7 +3315,7 @@ int16_t fn_17_0d22(int16_t reset)
         pt.y = (int16_t)(g_6084.top - g_6084.bottom) / 2 - sz / 2 + g_6084.bottom;
         a = object_records[4]->frame_gap;
         SetStretchBltMode(main_dc, 3);
-        fn_10_9962(0, main_dc, pt.x, pt.y, sz, sz, g_39f0, a, a, b, b, SRCCOPY);
+        stretch_blt(0, main_dc, pt.x, pt.y, sz, sz, g_39f0, a, a, b, b, SRCCOPY);
         PatBlt(main_dc, sz + pt.x, pt.y, 2, sz, BLACKNESS);
         g_188a++;
         if (g_188a > 40) {
@@ -3336,7 +3336,7 @@ int16_t fn_17_0d22(int16_t reset)
             g_5002 = pt.y - 17;
             fn_17_2c5a(1, 1);
             SetStretchBltMode(main_dc, 3);
-            fn_10_9962(0, main_dc, pt.x, pt.y, 72, 72, g_39f0, a, a, b, b, SRCCOPY);
+            stretch_blt(0, main_dc, pt.x, pt.y, 72, 72, g_39f0, a, a, b, b, SRCCOPY);
         } else {
             r = fn_17_2c5a(0, 0);
             if (r == 1) {
@@ -3358,7 +3358,7 @@ int16_t fn_17_0d22(int16_t reset)
         pt.x = g_608c / 2 - sz / 2 - g_188e - 30;
         pt.y = (int16_t)(g_6084.top - g_6084.bottom) / 2 - sz / 2 + g_6084.bottom;
         SetStretchBltMode(main_dc, 3);
-        fn_10_9962(0, main_dc, pt.x, pt.y, sz, sz, g_39f0, a - 3, a - 3, b + 6, b + 6, SRCCOPY);
+        stretch_blt(0, main_dc, pt.x, pt.y, sz, sz, g_39f0, a - 3, a - 3, b + 6, b + 6, SRCCOPY);
         PatBlt(main_dc, pt.x - 10, pt.y, 10, sz, BLACKNESS);
         PatBlt(main_dc, pt.x - 20, pt.y - 20, sz + 20, 20, BLACKNESS);
         g_188c = g_188a;
@@ -3439,7 +3439,7 @@ int16_t fn_17_1b3e(int16_t reset, int16_t kind)
         x = g_608c / 2 - size / 2 - g_18be - 30;
         y = (int16_t)(g_6084.top - g_6084.bottom) / 2 - size / 2 + g_6084.bottom;
         SetStretchBltMode(main_dc, 3);
-        fn_10_9962(0, main_dc, x, y, size, size, surface_dcs[spr], (org + sz) * (g_18c0 / 2) + org,
+        stretch_blt(0, main_dc, x, y, size, size, surface_dcs[spr], (org + sz) * (g_18c0 / 2) + org,
                    org, sz, sz, SRCCOPY);
         PatBlt(main_dc, size + x, y, 2, size, BLACKNESS);
         g_18ba++;
@@ -3464,7 +3464,7 @@ int16_t fn_17_1b3e(int16_t reset, int16_t kind)
             g_5002 = y - 10;
             fn_17_2c5a(1, 1);
             SetStretchBltMode(main_dc, 3);
-            fn_10_9962(0, main_dc, x, y, size, size, surface_dcs[spr], (org + sz) * (frames / 2) + org,
+            stretch_blt(0, main_dc, x, y, size, size, surface_dcs[spr], (org + sz) * (frames / 2) + org,
                        org, sz, sz, SRCCOPY);
             break;
         }
@@ -3477,7 +3477,7 @@ int16_t fn_17_1b3e(int16_t reset, int16_t kind)
             x = g_608c / 2 - size / 2 - g_18be - 30;
             y = (int16_t)(g_6084.top - g_6084.bottom) / 2 - size / 2 + g_6084.bottom;
             SetStretchBltMode(main_dc, 3);
-            fn_10_9962(0, main_dc, x, y, size, size, surface_dcs[spr], (org + sz) * (g_18c0 / 2) + org,
+            stretch_blt(0, main_dc, x, y, size, size, surface_dcs[spr], (org + sz) * (g_18c0 / 2) + org,
                        org, sz, sz, SRCCOPY);
             PatBlt(main_dc, size + x, y, 2, size, BLACKNESS);
             if (++g_18c0 >= (int16_t)(frames * 2))
@@ -3500,7 +3500,7 @@ int16_t fn_17_1b3e(int16_t reset, int16_t kind)
         x = g_608c / 2 - size / 2 - g_18be - 30;
         y = (int16_t)(g_6084.top - g_6084.bottom) / 2 - size / 2 + g_6084.bottom;
         SetStretchBltMode(main_dc, 3);
-        fn_10_9962(0, main_dc, x, y, size, size, surface_dcs[spr], (org + sz) * (g_18c0 / 2) + org - 2,
+        stretch_blt(0, main_dc, x, y, size, size, surface_dcs[spr], (org + sz) * (g_18c0 / 2) + org - 2,
                    org - 2, sz + 4, sz + 4, SRCCOPY);
         PatBlt(main_dc, x - 4, y, 4, size, BLACKNESS);
         PatBlt(main_dc, x - 10, y - 10, size + 10, 10, BLACKNESS);
@@ -3555,7 +3555,7 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
         SetStretchBltMode(main_dc, 3);
         PatBlt(main_dc, g_5000, g_5002, g_6084.right - g_5000, g_6084.bottom - g_5002, BLACKNESS);
         PatBlt(main_dc, g_6084.left, g_5002, g_5000 - 100, g_6084.bottom - g_5002, BLACKNESS);
-        fn_10_9962(0, main_dc, g_1906.x, g_1906.y, mult * size, mult * size, surface_dcs[bmp],
+        stretch_blt(0, main_dc, g_1906.x, g_1906.y, mult * size, mult * size, surface_dcs[bmp],
                    pe, pe, pc, pc, SRCCOPY);
         pilot_panel_header(g_9464);
         fn_17_30b0(g_93aa, 3000L);
@@ -3632,7 +3632,7 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
         g_1906.y = g_1904 - ha / 2;
         g_1906.x = (int16_t)(ha * h1c) / -100 / 2 + g_1902;
         SetStretchBltMode(main_dc, 3);
-        fn_10_9962(0, main_dc, g_1906.x, g_1906.y, (int16_t)(ha * h1c) / 100, ha, surface_dcs[bmp],
+        stretch_blt(0, main_dc, g_1906.x, g_1906.y, (int16_t)(ha * h1c) / 100, ha, surface_dcs[bmp],
                    (pe + pc) * h6 + pe, pe, pc, pc, SRCCOPY);
         PatBlt(main_dc, g_1906.x - 20, g_1906.y - 20, 20, ha + 20, BLACKNESS);
         g_1902 = (g_18d2 += h1e) / 10;
@@ -3688,7 +3688,7 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
             pilot_panel_header(g_9464);
             fn_17_2c5a(1, 1);
             SetStretchBltMode(main_dc, 3);
-            fn_10_9962(0, main_dc, g_1906.x, g_1906.y, mult * size, mult * size, surface_dcs[bmp],
+            stretch_blt(0, main_dc, g_1906.x, g_1906.y, mult * size, mult * size, surface_dcs[bmp],
                        pe, pe, pc, pc, SRCCOPY);
             break;
         }
@@ -3715,7 +3715,7 @@ int16_t fn_17_20fa(int16_t reset, int16_t a, int16_t b)
         g_1906.y = g_1904 - ha / 2;
         g_1906.x = (int16_t)(ha * h1c) / -100 / 2 + g_1902;
         SetStretchBltMode(main_dc, 3);
-        fn_10_9962(0, main_dc, g_1906.x, g_1906.y, (int16_t)(ha * h1c) / 100, ha, surface_dcs[bmp],
+        stretch_blt(0, main_dc, g_1906.x, g_1906.y, (int16_t)(ha * h1c) / 100, ha, surface_dcs[bmp],
                    (pe + pc) * h6 + pe, pe, pc, pc, SRCCOPY);
         PatBlt(main_dc, g_1906.x - 20, g_1906.y - 20, (int16_t)(ha * h1c) / 100 + 20, 20, BLACKNESS);
         PatBlt(main_dc, g_1906.x - 20, ha + g_1906.y, (int16_t)(ha * h1c) / 100 + 20, 20, BLACKNESS);
@@ -3816,7 +3816,7 @@ int16_t fn_17_16cc(int16_t reset, int16_t n)
         old = SelectObject(hdc, g_9490);
         oldpal = SelectPalette(hdc, game_palette, 0);
         SetStretchBltMode(main_dc, 3);
-        fn_10_9962(0, main_dc, g_6084.right / 2 - g_18ac.x - 200, g_5002 + 50, g_18ac.x * 2, g_18ac.y * 2,
+        stretch_blt(0, main_dc, g_6084.right / 2 - g_18ac.x - 200, g_5002 + 50, g_18ac.x * 2, g_18ac.y * 2,
                    hdc, 0, 0, g_18ac.x, g_18ac.y, SRCCOPY);
         SelectPalette(hdc, oldpal, 0);
         SelectObject(hdc, old);
@@ -3829,7 +3829,7 @@ int16_t fn_17_16cc(int16_t reset, int16_t n)
             old = SelectObject(hdc, g_9490);
             oldpal = SelectPalette(hdc, game_palette, 0);
             SetStretchBltMode(main_dc, 3);
-            fn_10_9962(0, main_dc, g_6084.right / 2 - g_18ac.x - 200, g_5002 + 50, g_18ac.x * 2, g_18ac.y * 2,
+            stretch_blt(0, main_dc, g_6084.right / 2 - g_18ac.x - 200, g_5002 + 50, g_18ac.x * 2, g_18ac.y * 2,
                        hdc, 0, 0, g_18ac.x, g_18ac.y, SRCCOPY);
             SelectPalette(hdc, oldpal, 0);
             SelectObject(hdc, old);

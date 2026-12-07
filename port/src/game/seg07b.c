@@ -235,7 +235,7 @@ void do_frame(void)
         }
         if (g_1e80 && g_1e80 <= now_ms) {
             if (!flow_interactive) {
-                if (g_69f4[g_94a2].f_1d0 == 2 && g_0d26)
+                if (dir_records[cur_dir_record].f_1d0 == 2 && g_0d26)
                     delete_demo_game();
                 if (g_93a4) {
                     game_state = 8;
@@ -261,7 +261,7 @@ void do_frame(void)
             return;
         }
         if (g_1e84 && g_1e84 <= now_ms) {
-            if (!g_920c)
+            if (!registration_state)
                 message_box_ids(main_window, 0x918, 0x919);
             g_1e84 = 0;
             start_champions_screen();
@@ -312,7 +312,7 @@ void do_frame(void)
             if (g_1e6c - 500 <= now_ms && !g_914e)
                 fn_08_9564();
         }
-        if (!object_records[g_9324][main_ship].f_18) {
+        if (!object_records[ship_type][main_ship].f_18) {
             if (now_ms >= g_05a4)
                 g_05a4 = now_ms + 50;
             if (g_05b8 < now_ms) {
@@ -406,10 +406,10 @@ void do_frame(void)
         fn_07_1d0c();
     g_9146 = 0;
     fn_08_4e14();
-    if (g_870c && now_ms > g_870c) {
-        g_870c = 0;
+    if (message_end_ms && now_ms > message_end_ms) {
+        message_end_ms = 0;
         if (g_9608)
-            fn_03_06ec(main_ship, 14, smarts[main_ship].f_058, 2);
+            show_ship_message(main_ship, 14, smarts[main_ship].f_058, 2);
         else
             set_info_mode(2);
     }
@@ -510,7 +510,7 @@ void do_frame(void)
                     && smarts[smarts[main_ship].goal.b].goal.b != main_ship) {
                     g_0596++;
                     if (g_0596 > 1) {
-                        fn_13_2714(smarts[smarts[main_ship].goal.b].goal.b, main_ship,
+                        change_relations(smarts[smarts[main_ship].goal.b].goal.b, main_ship,
                             (10 - min((smarts[smarts[main_ship].goal.b].f_0f6[0] + 7)[main_ship * 9], 10)) * 2,
                             (10 - min((smarts[smarts[main_ship].goal.b].f_0f6[0] + 7)[main_ship * 9], 10)) * 5,
                             0, 7);
@@ -524,7 +524,7 @@ void do_frame(void)
             }
             fn_08_9ab8();
             fn_13_3302();
-            for (i = 0; i <= g_9324; i++)
+            for (i = 0; i <= ship_type; i++)
                 if (object_live_counts[i] < 0 || object_counts[i] < object_live_counts[i])
                     object_live_counts[i] = object_counts[i];
             for (i = 0; i <= last_smart; i++) {
@@ -533,9 +533,9 @@ void do_frame(void)
                     smarts[i].f_0c2[main_ship]--;
                     smarts[main_ship].f_13e[i] = smarts[i].f_13e[main_ship] = 0;
                 }
-                if (object_records[g_9324][i].f_18 == 1 && ship_classes[smarts[i].cls].team == 7
+                if (object_records[ship_type][i].f_18 == 1 && ship_classes[smarts[i].cls].team == 7
                     && smarts[i].enemy_attitude == 1) {
-                    object_records[g_9324][i].f_18 = 100;
+                    object_records[ship_type][i].f_18 = 100;
                     smarts[i].flag = 1;
                 }
             }
@@ -742,7 +742,7 @@ void fn_07_158e(void)
                                     for (j = 0; j < 8 && frame_count / 10 - g_937a[j] < 20; j++) {
                                         if (g_938a[j] == dissolves[i].type && g_9392[j] == dissolves[i].idx) {
                                             play_sound_at(0x73, dissolves[i].type, dissolves[i].idx, 1);
-                                            fn_03_06ec(main_ship, 7, 0, 0x70);
+                                            show_ship_message(main_ship, 7, 0, 0x70);
                                             game_score += 800;
                                             break;
                                         }

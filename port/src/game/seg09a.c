@@ -10,7 +10,7 @@ void fn_09_0000(int16_t max)
 
     g_9204 = max;
     g_9206 = g_9200 = g_9202 = 0;
-    g_69f4[g_94a2].f_1d0 = 2;
+    dir_records[cur_dir_record].f_1d0 = 2;
     lstrcpy(path, g_38c8);
     lstrcat(path, "*.exe");
     for (r = _dos_findfirst(path, _A_RDONLY, &g_3948); r == 0; r = _dos_findnext(&g_3948)) {
@@ -31,8 +31,8 @@ doneexe:
         fn_09_0156(path);
     }
 donedll:
-    if (g_9202 && g_69f4[g_94a2].f_1d0 != 1)
-        g_69f4[g_94a2].f_1d0 = 0;
+    if (g_9202 && dir_records[cur_dir_record].f_1d0 != 1)
+        dir_records[cur_dir_record].f_1d0 = 0;
     g_91fe = g_91fc = g_91fa = min(g_9206, g_9204);
     g_9204 = 8;
 }
@@ -246,7 +246,7 @@ int16_t fn_09_094c(void)
         if (found)
             return i;
     }
-    g_69f4[g_94a2].f_1d0 = 1;
+    dir_records[cur_dir_record].f_1d0 = 1;
     g_9206++;
     return -1;
 }
@@ -261,9 +261,9 @@ void fn_09_09b0(int16_t slot)
         g_57a8[slot].f_02 = g_57a8[slot].f_00 = 0;
         g_57a8[slot].f_0a = g_57a8[slot].f_0b = -1;
         g_57a8[slot].f_19 = 0;
-        if (g_69f4[g_94a2].f_1d2[slot] < 0)
-            g_69f4[g_94a2].f_1d2[slot] = 0;
-        object_records[0][slot].damage = g_69f4[g_94a2].f_1d2[slot];
+        if (dir_records[cur_dir_record].f_1d2[slot] < 0)
+            dir_records[cur_dir_record].f_1d2[slot] = 0;
+        object_records[0][slot].damage = dir_records[cur_dir_record].f_1d2[slot];
         g_57a8[slot].f_06 = g_9200 - 1;
         lstrcpy(g_57a8[slot].f_0c, g_3948.name);
         object_records[0][slot].f_18 = 0;
@@ -272,7 +272,7 @@ void fn_09_09b0(int16_t slot)
         object_records[0][slot].vy = rand() % 60 - 30;
         g_9202++;
     } else
-        g_69f4[g_94a2].f_1d0 = 1;
+        dir_records[cur_dir_record].f_1d0 = 1;
     g_9206++;
 }
 
@@ -286,7 +286,7 @@ int16_t fn_09_0ac4(int16_t n, int16_t count)
     mask = 1 << (n % 8);
     if (count)
         g_9200++;
-    if (g_69f4[g_94a2].f_1e2[idx] & mask)
+    if (dir_records[cur_dir_record].f_1e2[idx] & mask)
         return 1;
     return 0;
 }

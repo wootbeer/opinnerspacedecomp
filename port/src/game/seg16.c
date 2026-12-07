@@ -67,7 +67,7 @@ void fn_16_00a2(void)
             VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] = VIEWP(int16_t_u *, g_9e41.f_00, 0)[0] = 0;
             if (g_9e49 == 8) {
                 g_9e49 = 9;
-                object_records[g_9324][ambulance_ship].f_54 = 0;
+                object_records[ship_type][ambulance_ship].f_54 = 0;
                 object_records[7]->f_54 = 0;
             }
         }
@@ -94,7 +94,7 @@ void fn_16_00a2(void)
     else if (VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] < 0)
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 130;
     if (g_9e49 != 9 && ambulance_ship >= 0
-        && (object_records[g_9324][ambulance_ship].f_18 != 0 || object_records[g_9324][ambulance_ship].dissolve_state == 1)) {
+        && (object_records[ship_type][ambulance_ship].f_18 != 0 || object_records[ship_type][ambulance_ship].dissolve_state == 1)) {
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[4] = 9;     /* g_9e49, g_9e4b: one dword store */
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[5] = 1200;
     }
@@ -106,7 +106,7 @@ void fn_16_00a2(void)
             if (abs_int16(object_records[7]->vx) < 10 && abs_int16(object_records[7]->vy) < 10) {
                 object_records[7]->vy = 0;
                 object_records[7]->vx = object_records[7]->vy;
-                object_records[g_9324][ambulance_ship].f_54 = 1;
+                object_records[ship_type][ambulance_ship].f_54 = 1;
                 object_records[7]->mass = 100;
                 VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 5;
                 g_9e4f = 0;
@@ -122,17 +122,17 @@ void fn_16_00a2(void)
             g_9e4f = 0;
         g_111e = 1;
         fn_11_6874(ambulance_ship);
-        object_records[g_9324][ambulance_ship].vy = 0;
-        object_records[g_9324][ambulance_ship].vx = object_records[g_9324][ambulance_ship].vy;
+        object_records[ship_type][ambulance_ship].vy = 0;
+        object_records[ship_type][ambulance_ship].vx = object_records[ship_type][ambulance_ship].vy;
         if (g_9e51 == 0 || g_9e51 == 4) {
             if (smarts[ambulance_ship].flag) {
-                g_1c42 = object_records[g_9324][ambulance_ship].heading;
-                object_records[g_9324][ambulance_ship].heading = steer_toward_direction(
-                    object_records[g_9324][ambulance_ship].pos.y, object_records[g_9324][ambulance_ship].pos.x,
-                    object_records[7]->pos.y, object_records[7]->pos.x, object_records[g_9324][ambulance_ship].heading,
+                g_1c42 = object_records[ship_type][ambulance_ship].heading;
+                object_records[ship_type][ambulance_ship].heading = steer_toward_direction(
+                    object_records[ship_type][ambulance_ship].pos.y, object_records[ship_type][ambulance_ship].pos.x,
+                    object_records[7]->pos.y, object_records[7]->pos.x, object_records[ship_type][ambulance_ship].heading,
                     2, ambulance_ship, -1, -1, 0);
             }
-            if ((object_records[g_9324][ambulance_ship].heading == g_1c42 || !smarts[ambulance_ship].flag)
+            if ((object_records[ship_type][ambulance_ship].heading == g_1c42 || !smarts[ambulance_ship].flag)
                 && VIEWP(int16_t_u *, g_9e41.f_00, 0)[3] == 0) {
                 g_9e4f = 0;
                 VIEWP(int16_t_u *, g_9e41.f_00, 0)[1] = 50;
@@ -149,7 +149,7 @@ void fn_16_00a2(void)
                 g_959e = display_size;
             }
         } else
-            g_1c42 = object_records[g_9324][ambulance_ship].heading;
+            g_1c42 = object_records[ship_type][ambulance_ship].heading;
         break;
     case 2:
         if (g_6e10 < now_ms) {
@@ -157,7 +157,7 @@ void fn_16_00a2(void)
             g_6e10 = now_ms + 1300;
             g_9e49 = 3;
             g_9596 = 1;
-            create_object_mem_dc(g_9324, ambulance_ship);
+            create_object_mem_dc(ship_type, ambulance_ship);
             create_object_mem_dc(7, 0);
             g_9e53 = g_9e4b;
         }
@@ -176,8 +176,8 @@ void fn_16_00a2(void)
         }
         break;
     case 6:
-        if (object_records[g_9324][ambulance_ship].mem_dc == 0)
-            create_object_mem_dc(g_9324, ambulance_ship);
+        if (object_records[ship_type][ambulance_ship].mem_dc == 0)
+            create_object_mem_dc(ship_type, ambulance_ship);
         if (object_records[7]->mem_dc == 0)
             create_object_mem_dc(7, 0);
         break;
@@ -193,7 +193,7 @@ void fn_16_00a2(void)
         VIEWP(int16_t_u *, g_9e41.f_00, 0)[2] = 5;
         g_9e49 = g_111e = 0;
     }
-    seg = g_9324;
+    seg = ship_type;
     obj = ambulance_ship;
     if (g_9e49 == 9) {
         seg = 12;
@@ -260,7 +260,7 @@ int16_t fn_16_085e(int16_t type, int16_t idx, int16_t amount)
 void fn_16_0872(void)
 {
     fn_16_3784(ambulance_ship, 0);
-    fn_03_06ec(ambulance_ship, 7, 0, 0x54);
+    show_ship_message(ambulance_ship, 7, 0, 0x54);
 }
 
 /* 16:08a0 */
@@ -447,11 +447,11 @@ void fn_16_631c(void)
 /* 16:3306 */
 void fn_16_3306(void)
 {
-    object_records[g_9324][ambulance_ship].f_18 = 0;
+    object_records[ship_type][ambulance_ship].f_18 = 0;
     object_records[7]->f_18 = 0;
     g_6da8 = 0;
-    free_object_mem_dc(g_9324, ambulance_ship);
-    create_object_mem_dc(g_9324, ambulance_ship);
+    free_object_mem_dc(ship_type, ambulance_ship);
+    create_object_mem_dc(ship_type, ambulance_ship);
     fn_11_2f8c();
     if (object_records[7]->dissolve_state == -1) {
         create_object_mem_dc(7, 0);
@@ -547,11 +547,11 @@ int16_t fn_16_33a2(void)
     pt = object_records[7]->pos;
     r = 1;
     SetRect(&rc, pt.x - 560, pt.y - 640, pt.x + 1600, pt.y + 640);
-    for (g = 0; g <= g_9324; g++) {
+    for (g = 0; g <= ship_type; g++) {
         if (g == 7)
             continue;
         for (j = 0; j < object_live_counts[g]; j++) {
-            if (g == g_9324 && j == ambulance_ship)
+            if (g == ship_type && j == ambulance_ship)
                 continue;
             if (object_records[g][j].f_18 == 0 && PtInRect(&rc, object_records[g][j].pos)) {
                 return r = 0;
@@ -657,7 +657,7 @@ void fn_16_638a(int16_t w, LPARAM lParam, int16_t flag)
         else
             hit = 0;
     }
-    if (!g_920c && hit) {
+    if (!registration_state && hit) {
         message_box_ids(g_9532, 0x912, -1);
     } else if (hit) {
         switch (g_9530) {
@@ -881,7 +881,7 @@ void fn_16_44fa(HWND hDlg)
             g_958e--;
             ok = 0;
         }
-        if (hDlg == g_9532 && g_920c == 0 && (flag || match) && flow_interactive) {
+        if (hDlg == g_9532 && registration_state == 0 && (flag || match) && flow_interactive) {
             message_box_ids(g_9532, 0x910, 0x911);
             ok = 0;
         }
@@ -1033,12 +1033,12 @@ void fn_16_64fa(void)
     switch (g_9530) {
     case 3:
         PatBlt(main_dc, 0, 0, g_6da4->f_02.x, g_6da4->f_02.y, BLACKNESS);
-        if (g_920c == 0)
+        if (registration_state == 0)
             load_lang_string(0x91a, buf);
         else
             load_lang_string(0x7eb, buf);
         draw_letters(2, 6, 0xff00L, g_6da4->f_02.x / 2, g_6da4->f_02.y / 2 - 18, buf);
-        if (g_920c == 0)
+        if (registration_state == 0)
             load_lang_string(0x91b, buf);
         else
             lstrcpy(buf, g_6da4->f_08);
@@ -1184,14 +1184,14 @@ int16_t fn_16_3468(int16_t idx, int16_t j)
             fn_16_5f78(idx, n);
             free_master_files();
         } else {
-            smarts[idx].f_020 = object_records[g_9324][idx].size - 2;
+            smarts[idx].f_020 = object_records[ship_type][idx].size - 2;
             smarts[idx].f_022 = 1;
-            object_records[g_9324][idx].mass = ship_classes[smarts[idx].cls].mass;
+            object_records[ship_type][idx].mass = ship_classes[smarts[idx].cls].mass;
             b1 = smarts[idx].f_0ac;
             b2 = smarts[idx].f_0ad;
             smarts[idx].f_0ac = 0;
             fn_14_11a8(idx);
-            object_records[g_9324][idx].sprite_dc = g_3a38[idx];
+            object_records[ship_type][idx].sprite_dc = g_3a38[idx];
             if (g_92e4) {
                 smarts[idx].f_0ac = b1;
                 smarts[idx].f_0ad = b2;
@@ -1384,7 +1384,7 @@ void fn_16_3784(int16_t idx, int16_t flag)
         smarts[idx].credit = saved;
     compute_strength(idx);
     smarts[idx].f_002 = 0;
-    object_records[g_9324][idx].f_26 = 0;
+    object_records[ship_type][idx].f_26 = 0;
     if (game_state == 1 && idx == main_ship) {
         if (info_window_220)
             PostMessage(info_window_220, WM_PAINT, 0, 0L);
@@ -1508,7 +1508,7 @@ int16_t call_ambulance(int16_t i)
         object_records[7]->dissolve_state = 0;
         best = 20000;
         for (k = 0; k < (int16_t)(g_9318 * 2); k += 2) {
-            d = map_distance(&b, &a, object_records[g_9324][ambulance_ship].pos, object_records[12][k].pos);
+            d = map_distance(&b, &a, object_records[ship_type][ambulance_ship].pos, object_records[12][k].pos);
             if (d < best) {
                 bk = k;
                 best = d;
@@ -2098,7 +2098,7 @@ void fn_16_0cfe(int16_t a)
             break;
         }
         g_9e4b = 0x4b0;
-        object_records[g_9324][ambulance_ship].f_18 = 1;
+        object_records[ship_type][ambulance_ship].f_18 = 1;
         object_records[7]->f_18 = 1;
         g_6da8 = now_ms + 3000;
         sprite_dc_restore();
@@ -2111,10 +2111,10 @@ void fn_16_0cfe(int16_t a)
         do {
             ok = 1;
             SetRect(&rc, pt.x - 800, pt.y - 1200, pt.x + 2240, pt.y + 1200);
-            for (i = 0; i <= g_9324; i++) {
+            for (i = 0; i <= ship_type; i++) {
                 if (i != 7)
                     for (j = 0; j < object_live_counts[i]; j++) {
-                        if (i == g_9324 && j == ambulance_ship)
+                        if (i == ship_type && j == ambulance_ship)
                             continue;
                         if (PtInRect(&rc, object_records[i][j].pos) || pt.x < 0x410
                             || pt.y < 0x2d0
@@ -2136,12 +2136,12 @@ void fn_16_0cfe(int16_t a)
                     pt.y = 0;
             }
         } while (!ok);
-        object_records[g_9324][ambulance_ship].pos = pt;
+        object_records[ship_type][ambulance_ship].pos = pt;
         object_records[7]->pos = pt;
-        object_records[g_9324][ambulance_ship].screen_pos = world_to_screen(pt);
-        (*object_records[7]).screen_pos = object_records[g_9324][ambulance_ship].screen_pos;
-        object_records[g_9324][ambulance_ship].pos.x += 8;
-        object_records[g_9324][ambulance_ship].screen_pos.x++;
+        object_records[ship_type][ambulance_ship].screen_pos = world_to_screen(pt);
+        (*object_records[7]).screen_pos = object_records[ship_type][ambulance_ship].screen_pos;
+        object_records[ship_type][ambulance_ship].pos.x += 8;
+        object_records[ship_type][ambulance_ship].screen_pos.x++;
         child_windows_cmd(2);
         if (flow_interactive)
             SetCursorPos(g_1d48, client_height);
@@ -2465,14 +2465,14 @@ void fn_16_5f78(int16_t i, int16_t v)
         a++;
         b = 4;
     }
-    object_records[g_9324][i].size = (int16_t)(a << display_size) >> 1;
-    object_records[g_9324][i].frame_gap = (int16_t)(b << display_size) >> 1;
+    object_records[ship_type][i].size = (int16_t)(a << display_size) >> 1;
+    object_records[ship_type][i].frame_gap = (int16_t)(b << display_size) >> 1;
     SelectObject(g_3a38[i], g_39c4[i]);
     GetObject(g_3b20[i], sizeof(BITMAP), &bm);
     SelectObject(g_3a38[i], g_3b20[i]);
-    q = (int16_t)(bm.bmHeight - object_records[g_9324][i].frame_gap) /
-        (int16_t)(object_records[g_9324][i].size + object_records[g_9324][i].frame_gap);
-    object_records[g_9324][i].world_size = a << 3;
+    q = (int16_t)(bm.bmHeight - object_records[ship_type][i].frame_gap) /
+        (int16_t)(object_records[ship_type][i].size + object_records[ship_type][i].frame_gap);
+    object_records[ship_type][i].world_size = a << 3;
     smarts[i].f_05b = q - 1;
     ship_classes[n - 1 + 1].f_02 = ship_classes[n - 1 + 1].f_00 = a / 2;
     if (ship_classes[n - 1 + 1].f_04 < 0)
@@ -2481,7 +2481,7 @@ void fn_16_5f78(int16_t i, int16_t v)
     fn_10_1460(n);
     fn_10_1620(n);
     fn_10_1502(n);
-    object_records[g_9324][i].sprite_dc = g_3a38[i];
+    object_records[ship_type][i].sprite_dc = g_3a38[i];
 }
 
 /* 16:6928 */
@@ -2761,11 +2761,11 @@ void fn_16_4bd8(HWND hDlg)
     hList = GetDlgItem(hDlg, 0x65);
     SendMessage(hList, WM_SETREDRAW, 0, 0L);
     SendMessage(hList, 0x405, 0, (LPARAM)(LPSTR)"");
-    if (g_9e5b == 0 && (g_11aa || g_920c != 3)) {
+    if (g_9e5b == 0 && (g_11aa || registration_state != 3)) {
         load_lang_string(0x361, buf);
         fn_16_5762(hList, v = 600, 2, buf);
     } else {
-        if (flow_interactive && (g_11aa || g_920c != 3)) {
+        if (flow_interactive && (g_11aa || registration_state != 3)) {
             load_lang_string(0x361, buf);
             fn_16_5762(hList, v = 600, 0, buf);
         }
@@ -3048,7 +3048,7 @@ void self_destruct_ship(int16_t unused, int16_t i)
                 g_1e90[j].f_00 = 1;
                 g_1e90[j].f_10 = now_ms + (int16_t)(k * 20);
                 g_1e90[j].f_02 = 10;
-                g_1e90[j].f_06 = g_9324;
+                g_1e90[j].f_06 = ship_type;
                 g_1e90[j].f_08 = i;
                 if (k == 0) {
                     dy = 16;
@@ -3057,17 +3057,17 @@ void self_destruct_ship(int16_t unused, int16_t i)
                     dx = rand() % 60 - 12;
                     dy = rand() % 60 - 12;
                 }
-                g_5170[j].x = object_records[g_9324][i].screen_pos.x + dx;
-                g_5170[j].y = object_records[g_9324][i].screen_pos.y + dy;
-                g_5224[j].x = object_records[g_9324][i].pos.x + 128;
-                g_5224[j].y = object_records[g_9324][i].pos.y + 128;
+                g_5170[j].x = object_records[ship_type][i].screen_pos.x + dx;
+                g_5170[j].y = object_records[ship_type][i].screen_pos.y + dy;
+                g_5224[j].x = object_records[ship_type][i].pos.x + 128;
+                g_5224[j].y = object_records[ship_type][i].pos.y + 128;
                 g_9430++;
                 break;
             }
         }
     }
     smarts[i].f_0e2 = 1;
-    object_records[g_9324][i].f_26 = 1;
+    object_records[ship_type][i].f_26 = 1;
     smarts[i].f_084 = now_ms + 6000;
     fn_13_4710(i);
     smarts[i].flag = 0;
@@ -3082,7 +3082,7 @@ void self_destruct_ship(int16_t unused, int16_t i)
         if (dx)
             g_6670[0].f_1a = -1;
     }
-    play_sound_at(0x45, g_9324, i, 1);
+    play_sound_at(0x45, ship_type, i, 1);
     if (i == main_ship) {
         if (flow_interactive) {
             g_1e84 = now_ms + 8000;

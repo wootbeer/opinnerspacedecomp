@@ -158,11 +158,11 @@ void fn_06_9932(HGLOBAL h, HFILE f, int16_t keep)
         GlobalFree(h);
     }
     if (!keep) {
-        if (g_94ae) {
-            GlobalUnlock(g_94ae);
-            GlobalFree(g_94ae);
-            g_94ae = 0;
-            g_69f4 = 0;
+        if (dir_records_handle) {
+            GlobalUnlock(dir_records_handle);
+            GlobalFree(dir_records_handle);
+            dir_records_handle = 0;
+            dir_records = 0;
         }
         if (g_95a4) {
             GlobalUnlock(g_95a4);
@@ -351,28 +351,28 @@ void fn_06_7042(void)
 /* Finds or adds the race record for player n's name and stores a new
  * best value v in slot [j][k] [inferred]. */
 /* 6:8cb2 */
-int16_t fn_06_8cb2(int16_t unused, int16_t n, uint16_t v, int16_t j, int16_t k)
+int16_t update_race_record(int16_t unused, int16_t n, uint16_t v, int16_t j, int16_t k)
 {
     char name[30];
     int16_t i;
     (void)unused;
 
     lstrcpy(name, ship_classes[smarts[n].cls].name);
-    for (i = 0; i < (int16_t)race_record_count && lstrcmp(race_records[i].f_00, name); i++)
+    for (i = 0; i < (int16_t)race_record_count && lstrcmp(race_records[i].class_name, name); i++)
         { }
     if ((uint16_t)i == race_record_count) {
         race_record_count++;
         GlobalUnlock(race_records_handle);
         race_records_handle = GlobalReAlloc(race_records_handle, (uint16_t)(race_record_count * 0x42), GMEM_MOVEABLE | GMEM_ZEROINIT);
         race_records = (REC_42 *)GlobalLock(race_records_handle);
-        lstrcpy(race_records[i].f_00, ship_classes[smarts[n].cls].name);
+        lstrcpy(race_records[i].class_name, ship_classes[smarts[n].cls].name);
     }
-    if (v && (race_records[i].f_32[j][k] > v || race_records[i].f_32[j][k] == 0)) {
-        race_records[i].f_32[j][k] = v;
+    if (v && (race_records[i].best_times[j][k] > v || race_records[i].best_times[j][k] == 0)) {
+        race_records[i].best_times[j][k] = v;
         if (n == main_ship && flow_interactive)
-            get_pilot_name(n, race_records[i].f_14[j]);
+            get_pilot_name(n, race_records[i].holder_names[j]);
         else
-            lstrcpy(race_records[i].f_14[j], "----");
+            lstrcpy(race_records[i].holder_names[j], "----");
     }
     return i;
 }
@@ -566,7 +566,7 @@ void build_champions_list(void)
             ((REC_31 *)g_6af8)[g_94c6].f_1e = p[best].f_1e;
             ((REC_31 *)g_6af8)[g_94c6].f_00 = p[best].f_00;
             ((REC_31 *)g_6af8)[g_94c6].f_22 = p[best].f_22;
-            if (p[best].f_22 > (int16_t)(shp_count - 1) || !fn_14_455c(p[best].f_22)) {
+            if (p[best].f_22 > (int16_t)(shp_count - 1) || !shp_offered(p[best].f_22)) {
                 p[best].f_22 = 0;
                 ((REC_31 *)g_6af8)[g_94c6].f_22 = 0;
             }
@@ -676,11 +676,11 @@ void fill_save_header(REC_SAVE_seg06b *p)
     p->friend_attitude = smarts[main_ship].friend_attitude;
     p->enemy_attitude = smarts[main_ship].enemy_attitude;
     p->wave = wave_number;
-    p->f_02a = g_94a2;
+    p->f_02a = cur_dir_record;
     p->f_02c = player_pilot;
     p->f_02e = g_9432;
     p->f_030 = g_964a;
-    p->f_032 = g_94a4;
+    p->dir_count = dir_record_count;
     p->f_034 = g_931a;
     p->score = game_score;
     p->f_16a = g_5078;
@@ -711,8 +711,8 @@ void fill_save_header(REC_SAVE_seg06b *p)
     p->f_01b = HIBYTE(LOWORD(t));
     p->f_01c = LOBYTE(LOWORD(t));
     p->f_01d = LOBYTE(HIWORD(t));
-    for (i = 0; i < g_94a4; i++)
-        if (((REC_297B *)g_69f4)[i].f_1d0 == 2)
+    for (i = 0; i < dir_record_count; i++)
+        if (((REC_297B *)dir_records)[i].f_1d0 == 2)
             p->f_160++;
     lstrcpy(p->f_004, player_name);
     if (ship_classes[smarts[main_ship].cls].f_28 == -1)
@@ -768,7 +768,7 @@ int16_t save_game(int16_t ask, int16_t mode)
 
     if (mode && game_score < 1000)
         return 0;
-    if (!g_920c && flow_interactive) {
+    if (!registration_state && flow_interactive) {
         if (ask && !mode)
             message_box_ids(main_window, 0x914, -1);
         return 0;
@@ -829,13 +829,13 @@ int16_t save_game(int16_t ask, int16_t mode)
         return 0;
     }
     fill_save_header(p);
-    if (!h || !g_94ae || !g_95a4) {
+    if (!h || !dir_records_handle || !g_95a4) {
         _lclose(hf);
         return 0;
     }
     if (!lwrite_all(hf, (char *)p, size = GlobalSize(h))
         || !lwrite_all(hf, (char *)pilots, size = GlobalSize(g_95a4))
-        || (!mode && !lwrite_all(hf, (char *)g_69f4, size = GlobalSize(g_94ae)))) {
+        || (!mode && !lwrite_all(hf, (char *)dir_records, size = GlobalSize(dir_records_handle)))) {
         GlobalUnlock(h);
         GlobalFree(h);
         _lclose(hf);
@@ -1270,7 +1270,7 @@ void fn_06_78ea(int16_t kind, int16_t x, int16_t y, int16_t vx, int16_t vy, int1
         g_88c8.x = x;
         g_88c8.y = y;
         g_88c8 = screen_to_world(g_88c8);
-        fn_18_0b1e();
+        create_color_brushes();
         g_9664 = g_9666 = 0;
         g_913a = 1;
         play_sound_at(0x27, g_88c8.x, g_88c8.y, 4);
@@ -1361,38 +1361,38 @@ void fn_06_99b6(void)
             me = main_ship;
             if (!smarts[i].flag || smarts[i].f_082 < 0 || i == me) {
                 for (j = 0; j < 8; j++)
-                    if (((REC_297C *)g_69f4)[g_94a2].f_1c0[j] == smarts[i].pilot)
-                        ((REC_297C *)g_69f4)[g_94a2].f_1c0[j] = -1;
+                    if (((REC_297C *)dir_records)[cur_dir_record].f_1c0[j] == smarts[i].pilot)
+                        ((REC_297C *)dir_records)[cur_dir_record].f_1c0[j] = -1;
             } else {
                 for (j = found = 0; j < 8; j++)
-                    if (((REC_297C *)g_69f4)[g_94a2].f_1c0[j] == smarts[i].pilot)
+                    if (((REC_297C *)dir_records)[cur_dir_record].f_1c0[j] == smarts[i].pilot)
                         found = 1;
                 if (!found)
                     for (j = 0; j < 8; j++)
-                        if (((REC_297C *)g_69f4)[g_94a2].f_1c0[j] == -1) {
-                            ((REC_297C *)g_69f4)[g_94a2].f_1c0[j] = smarts[i].pilot;
+                        if (((REC_297C *)dir_records)[cur_dir_record].f_1c0[j] == -1) {
+                            ((REC_297C *)dir_records)[cur_dir_record].f_1c0[j] = smarts[i].pilot;
                             break;
                         }
             }
         }
         player_pilot = smarts[main_ship].pilot;
-        ((REC_297C *)g_69f4)[g_94a2].f_0a3 = 0;
-        ((REC_297C *)g_69f4)[g_94a2].f_0a0 = 0;
-        ((REC_297C *)g_69f4)[g_94a2].f_0a1 = 0;
+        ((REC_297C *)dir_records)[cur_dir_record].f_0a3 = 0;
+        ((REC_297C *)dir_records)[cur_dir_record].f_0a0 = 0;
+        ((REC_297C *)dir_records)[cur_dir_record].f_0a1 = 0;
         for (i = 0; i < object_live_counts[9]; i++)
             if (!object_records[9][i].f_18)
-                ((REC_297C *)g_69f4)[g_94a2].f_0a3++;
+                ((REC_297C *)dir_records)[cur_dir_record].f_0a3++;
         for (i = 0; i < object_live_counts[3]; i++) {
             if (object_records[3][i].mass == 350 && !object_records[3][i].f_18)
-                ((REC_297C *)g_69f4)[g_94a2].f_0a0++;
+                ((REC_297C *)dir_records)[cur_dir_record].f_0a0++;
             if (object_records[3][i].mass == 1400 && !object_records[3][i].f_18)
-                ((REC_297C *)g_69f4)[g_94a2].f_0a1++;
+                ((REC_297C *)dir_records)[cur_dir_record].f_0a1++;
         }
         for (i = 0; i < object_live_counts[8]; i++) {
-            ((REC_297C *)g_69f4)[g_94a2].f_0ae[i] = object_records[8][i].damage;
+            ((REC_297C *)dir_records)[cur_dir_record].f_0ae[i] = object_records[8][i].damage;
             if (g_3d50[i].f_0a == -3)
-                ((REC_297C *)g_69f4)[g_94a2].f_0ae[i] = -((REC_297C *)g_69f4)[g_94a2].f_0ae[i];
-            ((REC_297C *)g_69f4)[g_94a2].f_0fe[i] = g_3d50[i].f_2e;
+                ((REC_297C *)dir_records)[cur_dir_record].f_0ae[i] = -((REC_297C *)dir_records)[cur_dir_record].f_0ae[i];
+            ((REC_297C *)dir_records)[cur_dir_record].f_0fe[i] = g_3d50[i].f_2e;
         }
     }
     save_game(1, 0);
@@ -1416,7 +1416,7 @@ int16_t load_game(void)
     int16_t hi;
     int16_t lo;
 
-    if (!g_920c && flow_interactive) {
+    if (!registration_state && flow_interactive) {
         message_box_ids(main_window, 0x915, -1);
         return 0;
     }
@@ -1447,9 +1447,9 @@ int16_t load_game(void)
         GlobalUnlock(g_95a4);
         GlobalFree(g_95a4);
     }
-    if (g_94ae) {
-        GlobalUnlock(g_94ae);
-        GlobalFree(g_94ae);
+    if (dir_records_handle) {
+        GlobalUnlock(dir_records_handle);
+        GlobalFree(dir_records_handle);
     }
     if (!(g_95a4 = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, size = (int32_t)(int16_t)(p->f_034 + 1) * 0x7c)))
         return 0;
@@ -1463,15 +1463,15 @@ int16_t load_game(void)
         fn_06_9932(h, hf, 0);
         return 0;
     }
-    if (!(g_94ae = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, size = 0x297L * p->f_032)))
+    if (!(dir_records_handle = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, size = 0x297L * p->dir_count)))
         return 0;
-    if (!(g_69f4 = GlobalLock(g_94ae))) {
+    if (!(dir_records = GlobalLock(dir_records_handle))) {
         fn_06_9932(h, hf, 0);
         return 0;
     }
-    size2 = GlobalSize(g_94ae);
-    GlobalUnlock(g_94ae);
-    if (!lread_all(hf, (char *)(g_69f4 = GlobalLock(g_94ae = GlobalReAlloc(g_94ae, size2, GMEM_MOVEABLE | GMEM_ZEROINIT))), size2)) {
+    size2 = GlobalSize(dir_records_handle);
+    GlobalUnlock(dir_records_handle);
+    if (!lread_all(hf, (char *)(dir_records = GlobalLock(dir_records_handle = GlobalReAlloc(dir_records_handle, size2, GMEM_MOVEABLE | GMEM_ZEROINIT))), size2)) {
         fn_06_9932(h, hf, 0);
         return 0;
     }
@@ -1487,13 +1487,13 @@ int16_t load_game(void)
     smarts[0].friend_attitude = p->friend_attitude;
     smarts[0].enemy_attitude = p->enemy_attitude;
     wave_number = p->wave;
-    g_94a2 = p->f_02a;
-    if (!((REC_297C *)g_69f4)[g_94a2].f_0ad)
-        ((REC_297C *)g_69f4)[g_94a2].f_0ad = 1;
+    cur_dir_record = p->f_02a;
+    if (!((REC_297C *)dir_records)[cur_dir_record].f_0ad)
+        ((REC_297C *)dir_records)[cur_dir_record].f_0ad = 1;
     player_pilot = p->f_02c;
     g_9432 = p->f_02e;
     g_964a = p->f_030;
-    g_94a4 = p->f_032;
+    dir_record_count = p->dir_count;
     g_931a = p->f_034;
     game_score = p->score;
     g_5078 = p->f_16a;
@@ -1538,7 +1538,7 @@ int16_t load_game(void)
     for (i = 0; i < g_931a; i++) {
         if (((REC_7C *)pilots)[i].team == 7)
             ((REC_7C *)pilots)[i].team = 0;
-        if (((REC_7C *)pilots)[i].ship >= shp_count || (!i && !fn_14_455c(((REC_7C *)pilots)[i].ship)))
+        if (((REC_7C *)pilots)[i].ship >= shp_count || (!i && !shp_offered(((REC_7C *)pilots)[i].ship)))
             ((REC_7C *)pilots)[i].ship = 1;
     }
     free_master_files();

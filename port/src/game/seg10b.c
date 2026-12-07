@@ -12,13 +12,13 @@
 /* 10:3864 */
 void fn_10_3864(void)
 {
-    if (g_94ae) {
-        if (g_69f4) {
-            GlobalUnlock(g_94ae);
-            g_69f4 = 0;
+    if (dir_records_handle) {
+        if (dir_records) {
+            GlobalUnlock(dir_records_handle);
+            dir_records = 0;
         }
-        GlobalFree(g_94ae);
-        g_94ae = 0;
+        GlobalFree(dir_records_handle);
+        dir_records_handle = 0;
     }
     if (g_95a4) {
         if (pilots) {
@@ -28,7 +28,7 @@ void fn_10_3864(void)
         GlobalFree(g_95a4);
         g_95a4 = 0;
     }
-    g_931a = g_94a2 = g_94a4 = 0;
+    g_931a = cur_dir_record = dir_record_count = 0;
 }
 
 /* 10:01fe */
@@ -271,7 +271,7 @@ void fn_10_0136(void)
     fn_15_1328(1);
     free_mem_dcs(0);
     fn_06_626c();
-    fn_18_0ba0();
+    delete_color_brushes();
     if (g_929a) {
         SelectObject(g_929a, g_9296);
         if (g_92a0)
@@ -399,7 +399,7 @@ void fn_10_1fb2(void)
     weapon_types[0].f_34 = 0;
     weapon_types[0].fuel_cost = 0;
     weapon_types[0].f_4e = 0;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[0].f_3e = -1;
     else
         weapon_types[0].f_3e = -1;
@@ -416,7 +416,7 @@ void fn_10_1fb2(void)
     weapon_types[5].f_34 = 0;
     weapon_types[5].f_4e = 0;
     weapon_types[5].price = 0x2bc;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[5].f_3e = -1;
     else
         weapon_types[5].f_3e = -1;
@@ -433,7 +433,7 @@ void fn_10_1fb2(void)
     weapon_types[4].f_34 = 0;
     weapon_types[4].f_4e = 0;
     weapon_types[4].price = 0x28a;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[4].f_3e = 5;
     else
         weapon_types[4].f_3e = -1;
@@ -450,7 +450,7 @@ void fn_10_1fb2(void)
     weapon_types[3].f_12 = 0;
     weapon_types[3].f_4e = 0;
     weapon_types[3].price = 0x3b6;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[3].f_3e = 5;
     else
         weapon_types[3].f_3e = 0xe;
@@ -467,7 +467,7 @@ void fn_10_1fb2(void)
     weapon_types[1].fuel_cost = 0x14;
     weapon_types[1].f_4e = 2;
     weapon_types[1].price = 0x258;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[1].f_3e = 5;
     else
         weapon_types[1].f_3e = 0x11;
@@ -484,7 +484,7 @@ void fn_10_1fb2(void)
     weapon_types[2].fuel_cost = 0x19;
     weapon_types[2].f_4e = 1;
     weapon_types[2].price = 0x3e8;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[2].f_3e = 5;
     else
         weapon_types[2].f_3e = 0xf;
@@ -501,7 +501,7 @@ void fn_10_1fb2(void)
     weapon_types[15].f_32 = 0;
     weapon_types[15].f_4e = 0;
     weapon_types[15].price = 0x2ee;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[15].f_3e = 5;
     else
         weapon_types[15].f_3e = -1;
@@ -543,7 +543,7 @@ void fn_10_1fb2(void)
     weapon_types[6].fuel_cost = 0;
     weapon_types[6].f_4e = 0;
     weapon_types[6].price = 0x44c;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[6].f_3e = 7;
     else
         weapon_types[6].f_3e = 8;
@@ -585,7 +585,7 @@ void fn_10_1fb2(void)
     weapon_types[8].fuel_cost = 0;
     weapon_types[8].f_4e = 0;
     weapon_types[8].price = 0x2ee;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[8].f_3e = 7;
     else
         weapon_types[8].f_3e = -1;
@@ -627,7 +627,7 @@ void fn_10_1fb2(void)
     weapon_types[7].fuel_cost = 0;
     weapon_types[7].f_4e = 0;
     weapon_types[7].price = 0x320;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[7].f_3e = -1;
     else
         weapon_types[7].f_3e = -1;
@@ -669,7 +669,7 @@ void fn_10_1fb2(void)
     weapon_types[12].fuel_cost = 0;
     weapon_types[12].f_4e = 0;
     weapon_types[12].price = 0x1f4;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[12].f_3e = 0xa;
     else
         weapon_types[12].f_3e = 5;
@@ -711,7 +711,7 @@ void fn_10_1fb2(void)
     weapon_types[18].fuel_cost = 0;
     weapon_types[18].f_4e = 0;
     weapon_types[18].price = 0x28a;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[18].f_3e = 7;
     else
         weapon_types[18].f_3e = 4;
@@ -753,7 +753,7 @@ void fn_10_1fb2(void)
     weapon_types[19].fuel_cost = 0;
     weapon_types[19].f_4e = 0;
     weapon_types[19].price = 0x2bc;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[19].f_3e = 7;
     else
         weapon_types[19].f_3e = 0x15;
@@ -795,7 +795,7 @@ void fn_10_1fb2(void)
     weapon_types[20].fuel_cost = 0;
     weapon_types[20].f_4e = 0;
     weapon_types[20].price = 0x226;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[20].f_3e = 7;
     else
         weapon_types[20].f_3e = 0xb;
@@ -837,7 +837,7 @@ void fn_10_1fb2(void)
     weapon_types[10].fuel_cost = 0;
     weapon_types[10].f_4e = 0;
     weapon_types[10].price = 0x1c2;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[10].f_3e = -1;
     else
         weapon_types[10].f_3e = -1;
@@ -879,7 +879,7 @@ void fn_10_1fb2(void)
     weapon_types[11].fuel_cost = 0;
     weapon_types[11].f_4e = 0;
     weapon_types[11].price = 0x1c2;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[11].f_3e = 7;
     else
         weapon_types[11].f_3e = -1;
@@ -921,7 +921,7 @@ void fn_10_1fb2(void)
     weapon_types[9].fuel_cost = 0;
     weapon_types[9].f_4e = 0;
     weapon_types[9].price = 0x226;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[9].f_3e = 0xa;
     else
         weapon_types[9].f_3e = 0xa;
@@ -938,7 +938,7 @@ void fn_10_1fb2(void)
     weapon_types[23].f_34 = 0;
     weapon_types[23].f_4e = 0;
     weapon_types[23].price = 0;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[23].f_3e = 5;
     else
         weapon_types[23].f_3e = -1;
@@ -955,7 +955,7 @@ void fn_10_1fb2(void)
     weapon_types[13].fuel_cost = 0;
     weapon_types[13].f_4e = 1;
     weapon_types[13].price = 0x2ee;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[13].f_3e = 0xa;
     else
         weapon_types[13].f_3e = 0x10;
@@ -996,7 +996,7 @@ void fn_10_1fb2(void)
     weapon_types[27].f_34 = 0;
     weapon_types[27].fuel_cost = 0;
     weapon_types[27].f_4e = 0;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[27].f_3e = 5;
     else
         weapon_types[27].f_3e = -1;
@@ -1038,7 +1038,7 @@ void fn_10_1fb2(void)
     weapon_types[14].fuel_cost = 0;
     weapon_types[14].f_4e = 0;
     weapon_types[14].price = 0x384;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[14].f_3e = 7;
     else
         weapon_types[14].f_3e = -1;
@@ -1080,7 +1080,7 @@ void fn_10_1fb2(void)
     weapon_types[17].f_34 = 1;
     weapon_types[17].f_4e = 1;
     weapon_types[17].price = 0x258;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[17].f_3e = 0xa;
     else
         weapon_types[17].f_3e = -1;
@@ -1122,7 +1122,7 @@ void fn_10_1fb2(void)
     weapon_types[21].f_34 = 1;
     weapon_types[21].f_4e = 1;
     weapon_types[21].price = 0x28a;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[21].f_3e = 7;
     else
         weapon_types[21].f_3e = -1;
@@ -1164,7 +1164,7 @@ void fn_10_1fb2(void)
     weapon_types[16].fuel_cost = 0;
     weapon_types[16].f_4e = 0;
     weapon_types[16].price = 0x1f4;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[16].f_3e = 0xa;
     else
         weapon_types[16].f_3e = -1;
@@ -1206,7 +1206,7 @@ void fn_10_1fb2(void)
     weapon_types[22].f_4a = 0;
     weapon_types[22].f_4e = 0;
     weapon_types[22].price = 0;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[22].f_3e = 7;
     else
         weapon_types[22].f_3e = -1;
@@ -1224,7 +1224,7 @@ void fn_10_1fb2(void)
     weapon_types[24].f_34 = 0;
     weapon_types[24].fuel_cost = 0;
     weapon_types[24].price = 0;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[24].f_3e = 5;
     else
         weapon_types[24].f_3e = -1;
@@ -1242,7 +1242,7 @@ void fn_10_1fb2(void)
     weapon_types[25].fuel_cost = 0;
     weapon_types[25].f_4e = 0;
     weapon_types[25].price = 0;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[25].f_3e = 7;
     else
         weapon_types[25].f_3e = -1;
@@ -1260,7 +1260,7 @@ void fn_10_1fb2(void)
     weapon_types[26].f_34 = 0;
     weapon_types[26].fuel_cost = 0;
     weapon_types[26].price = 0;
-    if (g_920c == 3)
+    if (registration_state == 3)
         weapon_types[26].f_3e = 5;
     else
         weapon_types[26].f_3e = -1;

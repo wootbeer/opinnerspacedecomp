@@ -126,21 +126,21 @@ void fn_10_4672(int16_t a, int16_t b)
             BitBlt(surface_dcs[a], (cell + b) * j + b, yd + b, cell, cell, dc,
                    cell * j, ys, SRCCOPY);
             if (j == 0) {
-                fn_10_9962(0, surface_dcs[a], n / 2 * (cell + b) + b,
+                stretch_blt(0, surface_dcs[a], n / 2 * (cell + b) + b,
                            yd + cell + b - 1, cell, -cell, dc, cell * j, ys,
                            cell, cell, SRCCOPY);
             } else if (n / 4 == j) {
-                fn_10_9962(0, surface_dcs[a], (int16_t)(n * 3) / 4 * (cell + b) + cell + b - 1,
+                stretch_blt(0, surface_dcs[a], (int16_t)(n * 3) / 4 * (cell + b) + cell + b - 1,
                            yd + b, -cell, cell, dc, cell * j, ys, cell, cell,
                            SRCCOPY);
             } else {
-                fn_10_9962(0, surface_dcs[a], (n / 2 - j) * (cell + b) + b,
+                stretch_blt(0, surface_dcs[a], (n / 2 - j) * (cell + b) + b,
                            yd + cell + b - 1, cell, -cell, dc, cell * j, ys,
                            cell, cell, SRCCOPY);
-                fn_10_9962(0, surface_dcs[a], (n / 2 + j) * (cell + b) + cell + b - 1,
+                stretch_blt(0, surface_dcs[a], (n / 2 + j) * (cell + b) + cell + b - 1,
                            yd + cell + b - 1, -cell, -cell, dc, cell * j, ys,
                            cell, cell, SRCCOPY);
-                fn_10_9962(0, surface_dcs[a], (n - j) * (cell + b) + cell + b - 1,
+                stretch_blt(0, surface_dcs[a], (n - j) * (cell + b) + cell + b - 1,
                            yd + b, -cell, cell, dc, cell * j, ys, cell, cell,
                            SRCCOPY);
             }
@@ -177,7 +177,7 @@ void draw_bevel(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f
 }
 
 /* 10:993a */
-void fn_10_993a(int16_t a, int16_t b)
+void scale_palette_colors(int16_t a, int16_t b)
 {
     dll_pal_scale(game_palette, a, b, main_window, main_dc);
 }
@@ -303,7 +303,7 @@ void play_sound_at(int16_t a, int16_t b, int16_t c, int16_t d)
 
     if (a == 0x6e)
         d = 0;
-    if (g_920c == 3)
+    if (registration_state == 3)
         return;
     if (d != 5) {
         if (a >= 0x6a) {
@@ -366,15 +366,15 @@ void play_sound_at(int16_t a, int16_t b, int16_t c, int16_t d)
         q.p.b = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << view_shift)) >> 3;
+    }, object_records[ship_type][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << view_shift)) >> 3;
         q.p.a = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << view_shift)) >> 3;
+    }, object_records[ship_type][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << view_shift)) >> 3;
     }
     switch (d) {
     case 1:
-        if (b > g_9324)
+        if (b > ship_type)
             return;
         p = VIEW(union {
         int32_t l;
@@ -420,10 +420,10 @@ void play_sound_at(int16_t a, int16_t b, int16_t c, int16_t d)
     if (d != 0 && d != 4 && d != 5) {
         p = world_to_screen(p);
         if (display_size != 1 && !subgame_active) {
-            dd.x = p.x - object_records[g_9324][main_ship].screen_pos.x;
-            dd.y = p.y - object_records[g_9324][main_ship].screen_pos.y;
-            p.x = ((int16_t)(dd.x * 2) >> display_size) + object_records[g_9324][main_ship].screen_pos.x;
-            p.y = ((int16_t)(dd.y * 2) >> display_size) + object_records[g_9324][main_ship].screen_pos.y;
+            dd.x = p.x - object_records[ship_type][main_ship].screen_pos.x;
+            dd.y = p.y - object_records[ship_type][main_ship].screen_pos.y;
+            p.x = ((int16_t)(dd.x * 2) >> display_size) + object_records[ship_type][main_ship].screen_pos.x;
+            p.y = ((int16_t)(dd.y * 2) >> display_size) + object_records[ship_type][main_ship].screen_pos.y;
         }
     }
     q.l = 0x10001L;
@@ -453,7 +453,7 @@ void fn_10_7944(int16_t a, int16_t b, int16_t c, int16_t d, LPCSTR e)
     POINT dd;
     int16_t k;
 
-    if (g_920c == 3)
+    if (registration_state == 3)
         return;
     if (subgame_active) {
         q.l = 0;
@@ -461,15 +461,15 @@ void fn_10_7944(int16_t a, int16_t b, int16_t c, int16_t d, LPCSTR e)
         q.p.a = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << view_shift)) >> 3;
+    }, object_records[ship_type][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << view_shift)) >> 3;
         q.p.b = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << view_shift)) >> 3;
+    }, object_records[ship_type][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << view_shift)) >> 3;
     }
     switch (d) {
     case 1:
-        if (b > g_9324)
+        if (b > ship_type)
             return;
         p = VIEW(union {
         int32_t l;
@@ -501,13 +501,13 @@ void fn_10_7944(int16_t a, int16_t b, int16_t c, int16_t d, LPCSTR e)
     if (d != 0) {
         p = world_to_screen(p);
         if (display_size != 1) {
-            dd.x = p.x - object_records[g_9324][main_ship].screen_pos.x;
-            dd.y = p.y - object_records[g_9324][main_ship].screen_pos.y;
-            p.x = ((int16_t)(dd.x * 2) >> display_size) + object_records[g_9324][main_ship].screen_pos.x;
-            p.y = ((int16_t)(dd.y * 2) >> display_size) + object_records[g_9324][main_ship].screen_pos.y;
+            dd.x = p.x - object_records[ship_type][main_ship].screen_pos.x;
+            dd.y = p.y - object_records[ship_type][main_ship].screen_pos.y;
+            p.x = ((int16_t)(dd.x * 2) >> display_size) + object_records[ship_type][main_ship].screen_pos.x;
+            p.y = ((int16_t)(dd.y * 2) >> display_size) + object_records[ship_type][main_ship].screen_pos.y;
         }
     }
-    if (b == g_9324 && c == main_ship && smarts[main_ship].flag)
+    if (b == ship_type && c == main_ship && smarts[main_ship].flag)
         dll_sound_play(0x69, p, 1, MAKELONG(q.p.b, q.p.a), view_size, now_ms, "");
     if (dll_sound_play(a, p, r, MAKELONG(q.p.b, q.p.a), view_size, now_ms, e)) {
         g_921c = a;
@@ -532,11 +532,11 @@ void fn_10_7b48(void)
     q.a = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << view_shift)) >> 3;
+    }, object_records[ship_type][main_ship].pos, 0).pt.x - ((int16_t)view_size / 2 << view_shift)) >> 3;
     q.b = (int16_t)(VIEW(union {
         int32_t l;
         POINT pt;
-    }, object_records[g_9324][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << view_shift)) >> 3;
+    }, object_records[ship_type][main_ship].pos, 0).pt.y - (HI16(view_size) / 2 << view_shift)) >> 3;
     if (g_3c88 && GetCurrentTime() > g_3c88) {
         if (ini_mix_channels > 1 || (g_9218 == 14 && g_921a == main_ship)
             || (g_921c == g_9216 && g_9218 == g_928c && g_921a == g_928e)
@@ -550,7 +550,7 @@ void fn_10_7b48(void)
     }
     switch (g_9290) {
     case 1:
-        if (g_928c > g_9324)
+        if (g_928c > ship_type)
             return;
         p = VIEW(union {
         int32_t l;
@@ -582,10 +582,10 @@ void fn_10_7b48(void)
     if (g_9290 != 0) {
         p = world_to_screen(p);
         if (display_size != 1) {
-            dd.x = p.x - object_records[g_9324][main_ship].screen_pos.x;
-            dd.y = p.y - object_records[g_9324][main_ship].screen_pos.y;
-            p.x = ((int16_t)(dd.x * 2) >> display_size) + object_records[g_9324][main_ship].screen_pos.x;
-            p.y = ((int16_t)(dd.y * 2) >> display_size) + object_records[g_9324][main_ship].screen_pos.y;
+            dd.x = p.x - object_records[ship_type][main_ship].screen_pos.x;
+            dd.y = p.y - object_records[ship_type][main_ship].screen_pos.y;
+            p.x = ((int16_t)(dd.x * 2) >> display_size) + object_records[ship_type][main_ship].screen_pos.x;
+            p.y = ((int16_t)(dd.y * 2) >> display_size) + object_records[ship_type][main_ship].screen_pos.y;
         }
     }
     if (dll_sound_follow(p, q.a, q.b, view_size))
@@ -670,7 +670,7 @@ int16_t run_ispace_dialog(int16_t a)
             fn_10_80dc();
             dll_dialog(0, 0, 0, day, 0x9d, 0, 9);
             fn_10_81b6();
-            fn_10_885e(0);
+            check_registration(0);
             return 1;
         }
     }
@@ -694,9 +694,9 @@ int16_t run_ispace_dialog(int16_t a)
         v1 = 0;
     }
     if (a == 6 || a == 1 || a == 4) {
-        if (g_920c == 0)
+        if (registration_state == 0)
             v0 = 1;
-        else if (g_920c == 3)
+        else if (registration_state == 3)
             v0 = 3;
         else
             v0 = 0;
@@ -997,7 +997,7 @@ void fn_10_87de(void)
     int16_t n;
     char buf[10];
 
-    if (!g_11aa && (g_920c == -1 || g_920c == 3)) {
+    if (!g_11aa && (registration_state == -1 || registration_state == 3)) {
         n = GetPrivateProfileInt(app_name, "PlusCount", 13, ini_name);
         n++;
         if (n > 12) {
@@ -1104,7 +1104,7 @@ int16_t rescale_surface(int16_t a, int16_t b, int16_t c, int16_t d)
         SetStretchBltMode(dc1, 3);
     else
         SetStretchBltMode(dc1, 2);
-    fn_10_9962(1, dc1, 0, 0, (int16_t)(w << display_size) >> 1, (int16_t)(h << display_size) >> 1, dc2,
+    stretch_blt(1, dc1, 0, 0, (int16_t)(w << display_size) >> 1, (int16_t)(h << display_size) >> 1, dc2,
                0, 0, w, h, SRCCOPY);
     SelectObject(dc2, ob2);
     if (game_palette)
@@ -1274,7 +1274,7 @@ int16_t fn_10_7896(int16_t a, POINT pt)
         return 1;
     if (a == 4)
         return 1;
-    d = map_distance(&i, &j, pt, object_records[g_9324][main_ship].pos);
+    d = map_distance(&i, &j, pt, object_records[ship_type][main_ship].pos);
     if (d > 800)
         return -1;
     if (d > 340)
@@ -1352,21 +1352,21 @@ int16_t fn_10_7032(int16_t a, int16_t b, int16_t c)
         pal2 = SelectPalette(dc2, game_palette, 0);
     ob2 = SelectObject(dc2, nbm);
     PatBlt(dc2, 0, 0, s << 4, s * 2, BLACKNESS);
-    fn_10_9962(0, dc2, 0, 0, s * 5, s * 2, dc1, 0, 0, t * 5, t * 2, SRCCOPY);
+    stretch_blt(0, dc2, 0, 0, s * 5, s * 2, dc1, 0, 0, t * 5, t * 2, SRCCOPY);
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 2; j++) {
             if (i == 0) {
-                fn_10_9962(1, dc2, s << 3, (j + 1) * s - 1, s, -s, dc1,
+                stretch_blt(1, dc2, s << 3, (j + 1) * s - 1, s, -s, dc1,
                            t * i, t * j, t, t, SRCCOPY);
             } else if (i == 4) {
-                fn_10_9962(1, dc2, s * 13 - 1, s * j, -s, s, dc1,
+                stretch_blt(1, dc2, s * 13 - 1, s * j, -s, s, dc1,
                            t * i, t * j, t, t, SRCCOPY);
             } else {
-                fn_10_9962(1, dc2, (8 - i) * s, (j + 1) * s - 1, s, -s, dc1,
+                stretch_blt(1, dc2, (8 - i) * s, (j + 1) * s - 1, s, -s, dc1,
                            t * i, t * j, t, t, SRCCOPY);
-                fn_10_9962(1, dc2, (i + 9) * s - 1, (j + 1) * s - 1, -s, -s,
+                stretch_blt(1, dc2, (i + 9) * s - 1, (j + 1) * s - 1, -s, -s,
                            dc1, t * i, t * j, t, t, SRCCOPY);
-                fn_10_9962(1, dc2, (17 - i) * s - 1, s * j, -s, s, dc1,
+                stretch_blt(1, dc2, (17 - i) * s - 1, s * j, -s, s, dc1,
                            t * i, t * j, t, t, SRCCOPY);
             }
         }
@@ -1455,9 +1455,9 @@ void fn_10_9a2a(int16_t d)
     view_shift = 4 - nz;
     free_mem_dc(0x22, 1);
     fn_10_5c42();
-    for (i = g_9326; i <= g_9324; i++) {
+    for (i = g_9326; i <= ship_type; i++) {
         for (j = 0; j < (&object_counts[0])[i]; j++) {
-            if (display_size == 0 && i == g_9324 && (object_records[i][j].size & 1)) {
+            if (display_size == 0 && i == ship_type && (object_records[i][j].size & 1)) {
                 object_records[i][j].size++;
                 object_records[i][j].frame_gap--;
             }
@@ -1488,14 +1488,14 @@ void fn_10_9a2a(int16_t d)
                 ship_classes[smarts[i].cls].f_2a = v;
                 w = pilots[smarts[i].pilot].f_7b;
             } else {
-                v = object_records[g_9324][i].size;
+                v = object_records[ship_type][i].size;
                 ship_classes[smarts[i].cls].f_2a = v;
-                w = object_records[g_9324][i].frame_gap;
+                w = object_records[ship_type][i].frame_gap;
             }
             g_92e4 = 1;
-            object_records[g_9324][i].size = (int16_t)(v << display_size) >> 1;
-            object_records[g_9324][i].frame_gap = (int16_t)(w << display_size) >> 1;
-            object_records[g_9324][i].src_y = object_records[g_9324][i].frame_gap;
+            object_records[ship_type][i].size = (int16_t)(v << display_size) >> 1;
+            object_records[ship_type][i].frame_gap = (int16_t)(w << display_size) >> 1;
+            object_records[ship_type][i].src_y = object_records[ship_type][i].frame_gap;
             if (!a)
                 fn_08_2cd8(i, 0);
             if (!b)
@@ -1572,7 +1572,7 @@ void fn_10_9a2a(int16_t d)
  * mirrored one when g_0742 is set and the source DC is not mono or more
  * than 8 bits deep. The first argument is unused. */
 /* 10:9962 */
-void fn_10_9962(int16_t unused, HDC dst, int16_t x, int16_t y, int16_t w, int16_t h, HDC src,
+void stretch_blt(int16_t unused, HDC dst, int16_t x, int16_t y, int16_t w, int16_t h, HDC src,
                     int16_t xs, int16_t ys, int16_t ws, int16_t hs, DWORD rop)
 {
     HBITMAP bm;
@@ -1658,7 +1658,7 @@ void fn_10_7e1c(int16_t d)
     int16_t r;
 
     if (info_window_210) {
-        g_870c = now_ms + 5000;
+        message_end_ms = now_ms + 5000;
         info_mode = 4;
         PostMessage(info_window_210, WM_PAINT, 0, 0L);
     }
@@ -1690,7 +1690,7 @@ void fn_10_86e2(int16_t i)
     int16_t s;
 
     w = ship_classes[smarts[i].cls].f_2a;
-    n = object_records[g_9324]->frame_gap;
+    n = object_records[ship_type]->frame_gap;
     d = i + 40;
     s = smarts[i].f_050 + 40;
     if (surface_dcs[d])
@@ -1731,7 +1731,7 @@ void fn_10_5102(void)
                 x = 0;
                 y = -1;
                 if (!frame_count)
-                    fn_09_27da(50);
+                    draw_loading_gauge(50);
             }
             if (!surface_dcs[n]) {
                 surface_bitmaps[n] = load_dll_image(id, x, y);
@@ -1824,9 +1824,9 @@ void fn_10_3ea2(void)
     }
     for (i = 0; i < 2; i++) {
         SetStretchBltMode(surface_dcs[i + 1], 3);
-        fn_10_9962(0, surface_dcs[i + 1], (m + w) * 2 - 1, m, -w, w, surface_dcs[i + 1],
+        stretch_blt(0, surface_dcs[i + 1], (m + w) * 2 - 1, m, -w, w, surface_dcs[i + 1],
                    m, m, w, w, SRCCOPY);
-        fn_10_9962(0, surface_dcs[i + 1], (m + w) * 2 - 1, m, 5 - w, w,
+        stretch_blt(0, surface_dcs[i + 1], (m + w) * 2 - 1, m, 5 - w, w,
                    surface_dcs[i + 1], (m + 2) * 2 + w, m, w - 5, w, SRCCOPY);
     }
     bm1 = load_dll_bitmap("OUT_SIGN");
@@ -1896,7 +1896,7 @@ void fn_10_58ce(int16_t a)
         PatBlt(g_9656, 0, 0, 0xfc / (int16_t)(4 - display_size * 3), 0x1c / (int16_t)(4 - display_size * 3),
                BLACKNESS);
         SetStretchBltMode(g_9656, 3);
-        fn_10_9962(0, g_9656, 0, 0, 0xfc / (int16_t)(4 - display_size * 3),
+        stretch_blt(0, g_9656, 0, 0, 0xfc / (int16_t)(4 - display_size * 3),
                    0x1c / (int16_t)(4 - display_size * 3), dc, 0, 0, w * 9, w, SRCCOPY);
     }
     SelectObject(dc, ob);
@@ -2083,7 +2083,7 @@ void fn_10_3a2e(void)
     for (i = 0; i < 18; i++) {
         BitBlt(surface_dcs[6], (m + a) * i + m, m, a, a, dc2, a * i, 0, SRCCOPY);
         SetStretchBltMode(surface_dcs[8], 2);
-        fn_10_9962(0, surface_dcs[8], (b + m) * i + m, m, b, b, dc2, a * i, 0, a, a,
+        stretch_blt(0, surface_dcs[8], (b + m) * i + m, m, b, b, dc2, a * i, 0, a, a,
                    SRCCOPY);
     }
     pump_sound();
@@ -2091,7 +2091,7 @@ void fn_10_3a2e(void)
         for (i = 0; i < 18; i++) {
             BitBlt(surface_dcs[7], (m + a) * i + m, m, a, a, dc1, a * i, 0, SRCCOPY);
             SetStretchBltMode(surface_dcs[9], 3);
-            fn_10_9962(0, surface_dcs[9], (b + m) * i + m, m, b, b, dc1, a * i, 0,
+            stretch_blt(0, surface_dcs[9], (b + m) * i + m, m, b, b, dc1, a * i, 0,
                        a, a, SRCCOPY);
         }
     } else {
@@ -2499,7 +2499,7 @@ void format_string(LPSTR out, int16_t id, int32_t n, ...)
     out[outpos] = 0;
     va_end(ap);
     if (n == 2)
-        split_in_two_lines(g_8db0, g_8768, g_87b8);
+        split_in_two_lines(message_text, message_line1, message_line2);
 }
 
 /* "StratAsk": while the INI value is 0 or 1, asks (strings 0xb22..0xb25)
@@ -2660,7 +2660,7 @@ void fn_10_4412(int16_t a, int16_t b, int16_t c, int16_t d)
         x = object_records[b]->frame_gap;
         for (i = 0; i < d; i++) {
             u = (i - d) * 2 + h;
-            fn_10_9962(0, surface_dcs[a], x, object_records[b]->frame_gap, u, u, dc, 0, 0, h, h, SRCCOPY);
+            stretch_blt(0, surface_dcs[a], x, object_records[b]->frame_gap, u, u, dc, 0, 0, h, h, SRCCOPY);
             x += object_records[b]->frame_gap + h;
         }
     }
@@ -2900,7 +2900,7 @@ void fn_10_4dfe(void)
  * through g_fp_3c68 and derives a day count from SYSTEM.INI/WIN.INI
  * values (g_9224 = days left [inferred]). Sets g_920c (-1, 0..3). */
 /* 10:885e */
-int16_t fn_10_885e(int16_t a)
+int16_t check_registration(int16_t a)
 {
     char msg[150];
     char buf[100];
@@ -2922,20 +2922,20 @@ int16_t fn_10_885e(int16_t a)
     char path[120];
     int16_t u;
 
-    if (g_920c == -1)
+    if (registration_state == -1)
         return 1;
     time(&t);
     tm = localtime(&t);
     yr = tm->tm_year - 93;
     day = yr * 365 + tm->tm_yday;
     g_922c = 1;
-    g_922a = g_11aa = g_920c = flag = 0;
+    g_922a = g_11aa = registration_state = flag = 0;
     if (a != 0) {
         GetProfileString(app_name, "CDDrive", "", drv, 40);
         if (drv[0]) {
             r = dll_check(drv, buf, 21);
             if (r == 0) {
-                g_920c = -1;
+                registration_state = -1;
                 g_11aa = 1;
                 return 0;
             }
@@ -2955,12 +2955,12 @@ int16_t fn_10_885e(int16_t a)
     if (g_05d0 == 1 && (int16_t)(g_1122 + 1) / 2 == g_1120) {
         flag = 1;
     } else if (g_05d0 == 2 && g_1122 == 8 && g_1120 == 0x16a0) {
-        g_920c = 3;
+        registration_state = 3;
         return 0;
     }
     r2 = dll_check(msg, buf, 2);
     if (r2 == 0 && flag == 0) {
-        g_920c = -1;
+        registration_state = -1;
         if (copy_check(msg))
             g_11aa = 1;
         return 0;
@@ -2986,19 +2986,19 @@ int16_t fn_10_885e(int16_t a)
         if (chk == v2) {
             g_9224 = -1 - day;
             if (day >= 0 && day < 35) {
-                g_920c = 2;
+                registration_state = 2;
                 flag = 0;
                 return 0;
             }
         }
         if (!flag && day >= 0 && day < 14) {
-            g_920c = 1;
+            registration_state = 1;
             return 0;
         }
     }
     if (r2 == 1000)
         g_922a = 1;
-    g_920c = 0;
+    registration_state = 0;
     return 1;
 }
 
@@ -3127,7 +3127,7 @@ void fn_10_5d3c(int16_t n)
         lst = 20;
     } else {
         sz = (int16_t)(sz << display_size) >> 1;
-        lst = g_9324;
+        lst = ship_type;
     }
     i = 0;
     w = object_records[lst][n].size;
@@ -3146,8 +3146,8 @@ void fn_10_5d3c(int16_t n)
             if (i < 5)
                 pt = ship_classes[smarts[n].cls].f_50[i];
             BitBlt(surface_dcs[34], sz * i, sz * n * 2, sz, sz, surface_dcs[40 + n],
-                   object_records[g_9324][n].frame_gap + (object_records[g_9324][n].frame_gap + w) * i + pt.x,
-                   object_records[g_9324][n].frame_gap + pt.y, SRCCOPY);
+                   object_records[ship_type][n].frame_gap + (object_records[ship_type][n].frame_gap + w) * i + pt.x,
+                   object_records[ship_type][n].frame_gap + pt.y, SRCCOPY);
         }
         if (ship_classes[smarts[n].cls].f_48) {
             BitBlt(surface_dcs[34], 0, (n * 2 + 1) * sz, sz * 5, sz, dc2[0], 0, v * sz, SRCCOPY);
@@ -3180,17 +3180,17 @@ void fn_10_5d3c(int16_t n)
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 2; j++) {
             if (i == 0)
-                fn_10_9962(1, surface_dcs[34], sz * 8, (n * 2 + j + 1) * sz - 1, sz, -sz,
+                stretch_blt(1, surface_dcs[34], sz * 8, (n * 2 + j + 1) * sz - 1, sz, -sz,
                            surface_dcs[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
             else if (i == 4)
-                fn_10_9962(1, surface_dcs[34], sz * 13 - 1, (n * 2 + j) * sz, -sz, sz,
+                stretch_blt(1, surface_dcs[34], sz * 13 - 1, (n * 2 + j) * sz, -sz, sz,
                            surface_dcs[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
             else {
-                fn_10_9962(1, surface_dcs[34], (8 - i) * sz, (n * 2 + j + 1) * sz - 1, sz, -sz,
+                stretch_blt(1, surface_dcs[34], (8 - i) * sz, (n * 2 + j + 1) * sz - 1, sz, -sz,
                            surface_dcs[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
-                fn_10_9962(1, surface_dcs[34], (i + 9) * sz - 1, (n * 2 + j + 1) * sz - 1, -sz, -sz,
+                stretch_blt(1, surface_dcs[34], (i + 9) * sz - 1, (n * 2 + j + 1) * sz - 1, -sz, -sz,
                            surface_dcs[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
-                fn_10_9962(1, surface_dcs[34], (17 - i) * sz - 1, (n * 2 + j) * sz, -sz, sz,
+                stretch_blt(1, surface_dcs[34], (17 - i) * sz - 1, (n * 2 + j) * sz, -sz, sz,
                            surface_dcs[34], sz * i, (n * 2 + j) * sz, sz, sz, SRCCOPY);
             }
         }

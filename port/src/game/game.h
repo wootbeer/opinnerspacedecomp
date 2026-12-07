@@ -636,7 +636,7 @@ typedef struct {
     int16_t f_0fe[0x28];
     int16_t icons_destroyed;
     int16_t icons_captured;
-    char f_152[0x6e];
+    char dir_path[0x6e];
     char f_1c0[0x10];
     char f_1d0;
     char f_1d1;
@@ -675,9 +675,9 @@ typedef struct {
 /* 0x42 bytes; reached through the far pointer(s) at DS:6afc. */
 #pragma pack(push, 2)
 typedef struct {
-    char f_00[0x14];
-    char f_14[3][10];
-    uint16_t f_32[4][2];
+    char class_name[0x14];
+    char holder_names[3][10];
+    uint16_t best_times[4][2];
 } REC_42;
 #pragma pack(pop)
 
@@ -1007,7 +1007,7 @@ typedef struct {
     int16_t f_02c;
     int16_t f_02e;
     int16_t f_030;
-    int16_t f_032;
+    int16_t dir_count;
     int16_t f_034;
     int16_t f_036[8][8];
     int16_t f_0b6[8][3];
@@ -1653,7 +1653,7 @@ typedef REC_10D __attribute__((aligned(1))) REC_10D_u;
 #define g_6988 DGROUP_AT(int32_t_u (*), 0x6988) /* DS:6988 */
 #define g_698c DGROUP_AT(uint32_t_u (*), 0x698c) /* DS:698c */
 #define g_6990 DGROUP_AT(char (*)[], 0x6990) /* DS:6990 */
-extern REC_297 *g_69f4; /* DS:69f4 */
+extern REC_297 *dir_records; /* DS:69f4 */
 #define g_69f8 DGROUP_AT(struct find_t (*), 0x69f8) /* DS:69f8 */
 #define g_6a24 DGROUP_AT(char (*)[], 0x6a24) /* DS:6a24 */
 #define g_6aec DGROUP_AT(HGDIOBJ_u (*)[], 0x6aec) /* DS:6aec */
@@ -1704,13 +1704,13 @@ typedef REC_34C __attribute__((aligned(1))) REC_34C_u;
 #define g_8690 DGROUP_AT(DWORD_u (*), 0x8690) /* DS:8690 */
 #define g_8694 DGROUP_AT(char (*)[], 0x8694) /* DS:8694 */
 #define g_86d0 DGROUP_AT(char (*)[], 0x86d0) /* DS:86d0 */
-#define g_870c DGROUP_AT(DWORD_u (*), 0x870c) /* DS:870c */
+#define message_end_ms DGROUP_AT(DWORD_u (*), 0x870c) /* DS:870c */
 #define g_8710 DGROUP_AT(uint32_t_u (*), 0x8710) /* DS:8710 */
 #define g_8714 DGROUP_AT(DWORD_u (*), 0x8714) /* DS:8714 */
 #define g_8718 DGROUP_AT(char (*)[], 0x8718) /* DS:8718 */
-#define g_8740 DGROUP_AT(char (*)[], 0x8740) /* DS:8740 */
-#define g_8768 DGROUP_AT(char (*)[], 0x8768) /* DS:8768 */
-#define g_87b8 DGROUP_AT(char (*)[], 0x87b8) /* DS:87b8 */
+#define message_sender DGROUP_AT(char (*)[], 0x8740) /* DS:8740 */
+#define message_line1 DGROUP_AT(char (*)[], 0x8768) /* DS:8768 */
+#define message_line2 DGROUP_AT(char (*)[], 0x87b8) /* DS:87b8 */
 #define g_87e0 DGROUP_AT(char (*)[], 0x87e0) /* DS:87e0 */
 #define g_881c DGROUP_AT(char (*)[], 0x881c) /* DS:881c */
 #define g_8858 DGROUP_AT(uint32_t_u (*), 0x8858) /* DS:8858 */
@@ -1725,7 +1725,7 @@ typedef REC_18 __attribute__((aligned(1))) REC_18_u;
 #define g_88d0 DGROUP_AT(int32_t_u (*), 0x88d0) /* DS:88d0 */
 #define g_88d4 DGROUP_AT(int32_t_u (*), 0x88d4) /* DS:88d4 */
 typedef HANDLE __attribute__((aligned(1))) HANDLE_u;
-#define g_88d8 DGROUP_AT(HANDLE_u (*)[], 0x88d8) /* DS:88d8 */
+#define color_brushes DGROUP_AT(HANDLE_u (*)[], 0x88d8) /* DS:88d8 */
 #define g_88e8 DGROUP_AT(int16_t_u (*), 0x88e8) /* DS:88e8 */
 #define g_88ea DGROUP_AT(int16_t_u (*), 0x88ea) /* DS:88ea */
 #define g_88ec DGROUP_AT(int16_t_u (*), 0x88ec) /* DS:88ec */
@@ -1745,7 +1745,7 @@ typedef HANDLE __attribute__((aligned(1))) HANDLE_u;
 #define g_8d1c DGROUP_AT(int16_t_u (*)[], 0x8d1c) /* DS:8d1c */
 #define g_8d34 DGROUP_AT(int32_t_u (*), 0x8d34) /* DS:8d34 */
 #define g_8d38 DGROUP_AT(char (*)[], 0x8d38) /* DS:8d38 */
-#define g_8db0 DGROUP_AT(char (*)[], 0x8db0) /* DS:8db0 */
+#define message_text DGROUP_AT(char (*)[], 0x8db0) /* DS:8db0 */
 #define g_8e00 DGROUP_AT(int32_t_u (*), 0x8e00) /* DS:8e00 */
 #define g_8e04 DGROUP_AT(int32_t_u (*), 0x8e04) /* DS:8e04 */
 #define g_8e08 DGROUP_AT(int32_t_u (*)[], 0x8e08) /* DS:8e08 */
@@ -1853,7 +1853,7 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_9206 DGROUP_AT(int16_t_u (*), 0x9206) /* DS:9206 */
 #define detail_level DGROUP_AT(int16_t_u (*), 0x9208) /* DS:9208 */
 #define ini_mix_channels DGROUP_AT(int16_t_u (*), 0x920a) /* DS:920a */
-#define g_920c DGROUP_AT(int16_t_u (*), 0x920c) /* DS:920c */
+#define registration_state DGROUP_AT(int16_t_u (*), 0x920c) /* DS:920c */
 #define game_palette DGROUP_AT(int16_t_u (*), 0x920e) /* DS:920e */
 #define ispace_dll DGROUP_AT(HINSTANCE_u (*), 0x9210) /* DS:9210 */
 #define lang_module DGROUP_AT(HINSTANCE_u (*), 0x9212) /* DS:9212 */
@@ -1928,7 +1928,7 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define ini_quick DGROUP_AT(int16_t_u (*), 0x931e) /* DS:931e */
 #define g_9320 DGROUP_AT(int16_t_u (*), 0x9320) /* DS:9320 wave_type [inferred] */
 #define g_9322 DGROUP_AT(int16_t_u (*), 0x9322) /* DS:9322 */
-#define g_9324 DGROUP_AT(int16_t_u (*), 0x9324) /* DS:9324 */
+#define ship_type DGROUP_AT(int16_t_u (*), 0x9324) /* DS:9324 */
 #define g_9326 DGROUP_AT(int16_t_u (*), 0x9326) /* DS:9326 */
 #define g_9328 DGROUP_AT(int16_t_u (*), 0x9328) /* DS:9328 */
 #define g_932a DGROUP_AT(int16_t_u (*), 0x932a) /* DS:932a */
@@ -2050,13 +2050,13 @@ typedef SURF_22 __attribute__((aligned(1))) SURF_22_u;
 #define g_949c DGROUP_AT(int16_t_u (*), 0x949c) /* DS:949c */
 #define g_949e DGROUP_AT(int16_t_u (*), 0x949e) /* DS:949e */
 #define g_94a0 DGROUP_AT(int16_t_u (*), 0x94a0) /* DS:94a0 */
-#define g_94a2 DGROUP_AT(int16_t_u (*), 0x94a2) /* DS:94a2 */
-#define g_94a4 DGROUP_AT(int16_t_u (*), 0x94a4) /* DS:94a4 */
+#define cur_dir_record DGROUP_AT(int16_t_u (*), 0x94a2) /* DS:94a2 */
+#define dir_record_count DGROUP_AT(int16_t_u (*), 0x94a4) /* DS:94a4 */
 #define g_94a6 DGROUP_AT(int16_t_u (*), 0x94a6) /* DS:94a6 */
 #define g_94a8 DGROUP_AT(int16_t_u (*), 0x94a8) /* DS:94a8 */
 #define g_94aa DGROUP_AT(int16_t_u (*), 0x94aa) /* DS:94aa */
 #define g_94ac DGROUP_AT(int16_t_u (*), 0x94ac) /* DS:94ac */
-#define g_94ae DGROUP_AT(HGLOBAL_u (*), 0x94ae) /* DS:94ae */
+#define dir_records_handle DGROUP_AT(HGLOBAL_u (*), 0x94ae) /* DS:94ae */
 #define g_94b0 DGROUP_AT(int16_t_u (*), 0x94b0) /* DS:94b0 */
 #define g_94b2 DGROUP_AT(int16_t_u (*), 0x94b2) /* DS:94b2 */
 #define g_94b4 DGROUP_AT(int16_t_u (*), 0x94b4) /* DS:94b4 */
@@ -2327,7 +2327,7 @@ void set_target(int16_t n, int16_t type, int16_t k);
 void fn_03_045a(int16_t mode);
 void fn_03_062e(int16_t a, int16_t b, int16_t c, int16_t d);
 int16_t fn_03_065e(int16_t a, int16_t b, int16_t c);
-void fn_03_06ec(int16_t n, int16_t type, int16_t k, int16_t kind);
+void show_ship_message(int16_t n, int16_t type, int16_t k, int16_t kind);
 void object_name(int16_t a, int16_t type, int16_t n, LPSTR buf, int16_t mode);
 int16_t fn_03_1ae6(LPSTR s);
 void fn_03_1b8a(int16_t a, int16_t n);
@@ -2352,7 +2352,7 @@ void fn_04_5514(int16_t n);
 int16_t fn_04_5654(int16_t n);
 void fn_04_584c(int16_t s, int16_t n, int16_t t);
 int16_t fn_04_59bc(void);
-int16_t fn_04_5d9c(int16_t a, int16_t b);
+int16_t strength_ratio(int16_t a, int16_t b);
 void fn_04_5e8e(int16_t n, int16_t m, int16_t dmg, int16_t kind);
 void fn_04_6700(int16_t n);
 int16_t fn_04_6a78(int16_t n, int16_t s);
@@ -2404,7 +2404,7 @@ void fn_06_2dba(int16_t mode);
 void fn_06_2ebc(void);
 void fn_06_37ca(void);
 int16_t fn_06_3f4c(char *path);
-void fn_06_4118(char *s, int16_t a, int16_t b, int16_t c);
+void append_three_digits(char *s, int16_t a, int16_t b, int16_t c);
 int16_t dir_has_exe(char *dir);
 int16_t fn_06_420a(char *dir, char *mask);
 void fn_06_4368(char *dir, char *name);
@@ -2442,7 +2442,7 @@ void fn_06_8684(int16_t i, int16_t j);
 int16_t fn_06_8776(LPSTR path);
 int16_t save_game(int16_t ask, int16_t mode);
 int16_t load_race_records(int16_t i);
-int16_t fn_06_8cb2(int16_t unused, int16_t n, uint16_t v, int16_t j, int16_t k);
+int16_t update_race_record(int16_t unused, int16_t n, uint16_t v, int16_t j, int16_t k);
 int16_t save_race_records(int16_t i);
 void free_race_records(void);
 void fill_save_header(REC_SAVE_seg06b *p);
@@ -2566,7 +2566,7 @@ void fn_09_10d4(void);
 void fn_09_2012(void);
 PAIR fn_09_225a(int16_t a);
 void fn_09_22b4(int16_t a);
-void fn_09_27da(int16_t a);
+void draw_loading_gauge(int16_t a);
 void fn_09_2828(void);
 void fn_09_3202(void);
 void fn_09_484c(void);
@@ -2695,7 +2695,7 @@ void sound_focus_back(void);
 int16_t image_height(void);
 void fn_10_86e2(int16_t i);
 void fn_10_87de(void);
-int16_t fn_10_885e(int16_t a);
+int16_t check_registration(int16_t a);
 HBITMAP world_map(int16_t w, int16_t h, int16_t a, int16_t map, int16_t c, int16_t d, int16_t e);
 int16_t copy_check(char *p);
 void draw_bevel(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f);
@@ -2705,8 +2705,8 @@ void fn_10_9568(void);
 int16_t check_meal_time(void);
 int16_t fn_10_9764(int16_t a);
 void fn_10_97ce(char *s);
-void fn_10_993a(int16_t a, int16_t b);
-void fn_10_9962(int16_t unused, HDC dst, int16_t x, int16_t y, int16_t w, int16_t h, HDC src, int16_t xs, int16_t ys, int16_t ws, int16_t hs, DWORD rop);
+void scale_palette_colors(int16_t a, int16_t b);
+void stretch_blt(int16_t unused, HDC dst, int16_t x, int16_t y, int16_t w, int16_t h, HDC src, int16_t xs, int16_t ys, int16_t ws, int16_t hs, DWORD rop);
 void fn_10_9a2a(int16_t d);
 void fn_10_a118(REC_PILOT *src, LPSTR dst);
 void format_string(LPSTR out, int16_t id, int32_t n, ...);
@@ -2785,7 +2785,7 @@ void fn_11_947a(int16_t type, int16_t n, int16_t k);
 void fn_11_9daa(int16_t type, int16_t n);
 void fn_11_9fdc(int16_t type, int16_t n);
 void fn_11_a234(int16_t type, int16_t n, int16_t tt, int16_t tn);
-void fn_11_a4a6(POINT a, POINT b, int16_t type);
+void draw_lightning(POINT a, POINT b, int16_t type);
 void fn_11_a9ea(int16_t a);
 void fn_11_ac86(void);
 void fn_11_adf0(void);
@@ -2841,7 +2841,7 @@ void get_team_name(int16_t n, LPSTR out);
 int16_t fn_13_2206(void);
 void fn_13_24aa(int16_t w);
 int16_t attitude_to(int16_t i, int16_t j);
-void fn_13_2714(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f);
+void change_relations(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e, int16_t f);
 void fn_13_2da4(int16_t a, int16_t b, int16_t v);
 void fn_13_2db8(int16_t a, int16_t b, int16_t v, int16_t t);
 void fn_13_2dcc(void);
@@ -2927,8 +2927,8 @@ int16_t lread_all(HFILE f, char *buf, uint32_t len);
 void free_master_files(void);
 int16_t fn_14_40d8(int16_t n);
 void fn_14_421c(int16_t n);
-int16_t fn_14_4520(int16_t key, int16_t last);
-int16_t fn_14_455c(int16_t k);
+int16_t smart_of_pilot(int16_t key, int16_t last);
+int16_t shp_offered(int16_t k);
 int16_t fn_15_0000(int16_t a);
 void fn_15_0760(void);
 void fn_15_09e6(void);
@@ -3052,7 +3052,7 @@ void fn_17_33ee(void);
 void ship_status_lines(int16_t flag);
 void fn_17_4068(int16_t i, LPSTR buf);
 void fn_17_4204(void);
-void fn_17_42ea(int16_t flag);
+void append_text_newline(int16_t flag);
 void pilot_panel_header(int16_t i);
 void fn_17_458e(void);
 void fn_17_4988(void);
@@ -3097,8 +3097,8 @@ void fn_18_0378(int16_t demon);
 void fn_18_03d6(void);
 void fn_18_07b2(void);
 void fn_18_08bc(int16_t big);
-void fn_18_0b1e(void);
-void fn_18_0ba0(void);
+void create_color_brushes(void);
+void delete_color_brushes(void);
 void fn_18_0be2(void);
 void fn_18_0c5c(void);
 void fn_18_0d4e(int16_t msg, int16_t key, LPARAM lp);
