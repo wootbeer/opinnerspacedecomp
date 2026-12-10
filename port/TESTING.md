@@ -76,6 +76,9 @@ Checks that need a person, real hardware or the original game. Items move to
       of a held Return (attractive-force weapons; Z does the same) doesn't see
       Return; Z still works.
 
+- [ ] Small rocks flashing after a hit: solid glow, no longer a few
+      scattered dots. Shrinking now merges the dropped pixels as 1994's
+      StretchBlt did (the game asks for OR on these images).
 - [ ] Shot rocks glow red/yellow/orange (dithered) with little black;
       other tints drawn with plain RGB brushes (green, cyan) now dither
       too. A screenshot from the original at 256 colours would let us match

@@ -299,7 +299,7 @@ static HDC new_dc(HWND hwnd, HBITMAP bmp)
     d->text = RGB(0, 0, 0);
     d->bk = RGB(255, 255, 255);
     d->bkmode = OPAQUE;
-    d->stretch_mode = 1;
+    d->stretch_mode = BLACKONWHITE;
     SetRect(&d->clip, 0, 0, (int16_t)b->w, (int16_t)b->h);
     h = handle_new(H_DC, d);
     if (!h)

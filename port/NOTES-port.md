@@ -783,6 +783,14 @@ in ispace_room.h.
 
 ## GDI (port/src/win/draw.c)
 
+- **Stretch modes.** Shrinking merges the source pixels that fall on one
+  destination pixel as `SetStretchBltMode` says: BLACKONWHITE (the
+  default) ANDs them, WHITEONBLACK ORs them, COLORONCOLOR keeps the
+  first. Before, every shrink kept the first. The game sets WHITEONBLACK
+  for the half-size monochrome rock images (10:2086, 18:1069/1089) that
+  a hit rock's flash draws with MERGECOPY; their art is a fine dither,
+  so keeping the first pixel left several small rocks' flash as a few
+  dots. In a wave those 18 blits are the only shrinks in a merging mode.
 - **Blits within one bitmap** read the source as it was before the blit,
   however source and destination overlap, as Windows' BitBlt does. A
   burning icon in a wave (7:477e, then 7:4d86 each frame) melts by

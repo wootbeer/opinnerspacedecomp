@@ -76,6 +76,28 @@ static const uint8_t *conversion(const Dc *d, const Bmp *db, const Dc *s, const 
     return map;
 }
 
+/* Shrinking merges the source pixels that fall on one destination pixel
+ * as the stretch mode says: BLACKONWHITE ANDs them, WHITEONBLACK ORs them
+ * and COLORONCOLOR keeps the first. */
+static uint8_t merge(int mode, uint8_t a, uint8_t b)
+{
+    switch (mode) {
+    case BLACKONWHITE: return (uint8_t)(a & b);
+    case WHITEONBLACK: return (uint8_t)(a | b);
+    default: return a;
+    }
+}
+
+/* The source span [*a, *b) for destination step k of n over m source
+ * pixels; one pixel unless shrinking with a merging mode. */
+static void span(int k, int n, int m, int merging, int *a, int *b)
+{
+    *a = (int)((long)k * m / n);
+    *b = merging ? (int)((long)(k + 1) * m / n) : *a + 1;
+    if (*b <= *a)
+        *b = *a + 1;
+}
+
 void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw, int sh, DWORD rop)
 {
     Bmp *db = dc_target(d), *sb = s ? dc_bmp(s) : NULL;
@@ -89,6 +111,7 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
     uint8_t *copy = NULL;
     uint8_t pattern[64], map[256];
     const uint8_t *conv;
+    int merging = d->stretch_mode == BLACKONWHITE || d->stretch_mode == WHITEONBLACK;
     int i, j;
     uint8_t mask;
 
@@ -107,15 +130,13 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
     brush_pixels(d, br, pattern);
     conv = sb ? conversion(d, db, s, sb, map) : NULL;
     for (j = 0; j < ah; j++) {
-        int ty = y0 + j, syy = 0;
+        int ty = y0 + j, ya = 0, yb = 0;
         const uint8_t *prow = pattern + 8 * ((ty - d->oy) & 7);
         uint8_t *row;
         if (ty < d->clip.top || ty >= d->clip.bottom)
             continue;
-        if (sb) {
-            int k = (int)((long)j * ash / ah);
-            syy = sy0 + (my ? ash - 1 - k : k);
-        }
+        if (sb)
+            span(j, ah, ash, merging && ash > ah, &ya, &yb);
         row = db->px + (size_t)ty * db->w;
         for (i = 0; i < aw; i++) {
             int tx = x0 + i;
@@ -123,12 +144,19 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
             if (!gdi_drawable(d, tx, ty))
                 continue;
             if (sb) {
-                int k = (int)((long)i * asw / aw);
-                int sxx = sx0 + (mx ? asw - 1 - k : k);
-                if (sxx >= 0 && sxx < sb->w && syy >= 0 && syy < sb->h) {
-                    sv = spx[(size_t)syy * sb->w + sxx];
-                    sv = conv ? conv[sv] : sv;
-                }
+                int xa, xb, u, v, first = 1;
+                span(i, aw, asw, merging && asw > aw, &xa, &xb);
+                for (v = ya; v < yb; v++)
+                    for (u = xa; u < xb; u++) {
+                        int sxx = sx0 + (mx ? asw - 1 - u : u), syy = sy0 + (my ? ash - 1 - v : v);
+                        uint8_t q;
+                        if (sxx < 0 || sxx >= sb->w || syy < 0 || syy >= sb->h)
+                            continue;
+                        q = spx[(size_t)syy * sb->w + sxx];
+                        q = conv ? conv[q] : q;
+                        sv = first ? q : merge(d->stretch_mode, sv, q);
+                        first = 0;
+                    }
             }
             pv = prow[(tx - d->ox) & 7];
             row[tx] = rop3(code, pv, sv, row[tx]) & mask;
