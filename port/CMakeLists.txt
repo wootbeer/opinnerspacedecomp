@@ -85,6 +85,16 @@ target_sources(inspace PRIVATE
 )
 target_include_directories(inspace PRIVATE src src/game src/win third_party)
 
+# The commit the build was configured at, for the settings screen's About page.
+find_package(Git QUIET)
+if(GIT_FOUND)
+    execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+                    OUTPUT_VARIABLE INSPACE_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+endif()
+if(INSPACE_COMMIT)
+    set_source_files_properties(src/win/settings.c PROPERTIES COMPILE_DEFINITIONS "INSPACE_COMMIT=\"${INSPACE_COMMIT}\"")
+endif()
+
 # GPU effects (src/effects.c, README.md "Effects"): the shaders in
 # src/shaders compiled to SPIR-V words by glslc, for SDL 3.4's GPU renderer.
 # Without glslc or SDL 3.4, and on Android (OpenGL ES), effects_none.c: the
@@ -143,11 +153,30 @@ elseif(MSVC)
     target_compile_options(inspace PRIVATE /W4 /J-)
 endif()
 
-# The fonts that stand in for Windows' (port/README.md), next to the
-# executable (on Android in the app's assets, port/android/app/build.gradle).
-file(GLOB FONT_FILES third_party/liberation/*.ttf)
+# The fonts that stand in for Windows' (port/README.md), with their
+# licence, next to the executable (on Android in the app's assets,
+# port/android/app/build.gradle), and the licences of what the program is
+# built with in licenses/ (SDL's from its install, when it has one).
+file(GLOB FONT_FILES third_party/liberation/*.ttf third_party/liberation/LICENSE)
+set(LICENSES
+    third_party/freetype/FTL.TXT FreeType-FTL.TXT
+    third_party/liberation/LICENSE Liberation-OFL.txt
+    third_party/tsf/LICENSE TinySoundFont-LICENSE.txt)
+set(SDL3_LICENSE ${SDL3_DIR}/../../../share/licenses/SDL3/LICENSE.txt)
+if(EXISTS ${SDL3_LICENSE})
+    list(APPEND LICENSES ${SDL3_LICENSE} SDL3-LICENSE.txt)
+else()
+    message(STATUS "SDL3 licence: not in the SDL3 install; licenses/ goes without it")
+endif()
 if(NOT ANDROID)
     add_custom_command(TARGET inspace POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:inspace>/fonts
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${FONT_FILES} $<TARGET_FILE_DIR:inspace>/fonts)
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${FONT_FILES} $<TARGET_FILE_DIR:inspace>/fonts
+        COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:inspace>/licenses)
+    while(LICENSES)
+        list(POP_FRONT LICENSES from to)
+        get_filename_component(from ${from} ABSOLUTE)
+        add_custom_command(TARGET inspace POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${from} $<TARGET_FILE_DIR:inspace>/licenses/${to})
+    endwhile()
 endif()

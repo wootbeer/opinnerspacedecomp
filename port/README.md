@@ -141,6 +141,12 @@ user's folders: see "Drives and file names".
 Windows: `cmake -S port -B build-win -DCMAKE_TOOLCHAIN_FILE=<mingw.cmake>
 -DCMAKE_PREFIX_PATH=<SDL3 Windows install>`.
 
+The build puts next to the program `fonts/` (with the fonts' `LICENSE`)
+and `licenses/`: FreeType-FTL.TXT, Liberation-OFL.txt,
+TinySoundFont-LICENSE.txt and SDL3-LICENSE.txt (from the SDL3 install's
+`share/licenses/SDL3/`; CMake says so when it is not there). A package,
+Windows or Linux, carries both folders.
+
 ## Linux and Steam Deck
 
 Experimental. The Linux x86_64 package (`innerspace-linux-<commit>.tar.gz`)
@@ -164,10 +170,9 @@ older SteamOS 3 releases may lack it):
   HIDAPI and libudev.
 - `cmake -S port -B build -DCMAKE_BUILD_TYPE=Release
   -DCMAKE_PREFIX_PATH=<SDL3 install>`, `cmake --build build`.
-- Package: `innerspace`, `fonts/` (both from `build/`), the SDL
+- Package: `innerspace`, `fonts/` and `licenses/` (all from `build/`), the SDL
   install's `lib/libSDL3.so.0.*` renamed `libSDL3.so.0`, `strip
-  --strip-unneeded` on both, `third_party/liberation/LICENSE` as
-  `fonts/LICENSE`, `third_party/freetype/FTL.TXT` and SDL's LICENSE.txt.
+  --strip-unneeded` on both.
 - `objdump -T innerspace libSDL3.so.0 | grep -o 'GLIBC_[0-9.]*' | sort -uV
   | tail -1` is the oldest glibc it runs on.
 
@@ -362,7 +367,11 @@ time counts in the game. On it:
   (`Pad<button>`), chosen from the keys of the table in "Gamepad" and
   None (a value set in INSPACE.INI that is not in the list is kept and
   shown), and Defaults, which puts every list back.
-- Those two pages' OK writes their lists at once, whatever the first
+- About... opens "About the Port": the build's commit, the author with
+  a link to github.com/wootbeer (Return or A opens it in the browser),
+  the game's copyright, and the code and fonts the port is built with
+  and their licences.
+- The Keyboard and Gamepad pages' OK writes their lists at once, whatever the first
   dialog's OK or Cancel then does.
 
 OK writes what was changed to INSPACE.INI `[Port]`; Cancel (or Escape)
