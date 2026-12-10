@@ -162,9 +162,13 @@ static HWND create_from(const uint8_t *res, uint32_t size, HWND owner, DLGPROC p
     r.bottom = (int16_t)(r.top + units(cy, by, 8) + 100 - (client.bottom - client.top));
     h = CreateWindow(DIALOG_CLASS, caption, style & ~WS_VISIBLE, r.left, r.top, (int16_t)(r.right - r.left),
                      (int16_t)(r.bottom - r.top), owner, 0, 0, NULL);
-    if (!h)
+    if (!h || !(d = calloc(1, sizeof *d))) {
+        if (h)
+            DestroyWindow(h);
+        if (font)
+            DeleteObject(font);
         return 0;
-    d = calloc(1, sizeof *d);
+    }
     wnd_get(h)->data = d;
     d->proc = proc;
     d->font = font;

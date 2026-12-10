@@ -17,12 +17,6 @@ void platform_sleep_until(uint64_t t);
 /* Processor time the program has used, in nanoseconds. */
 uint64_t platform_cpu_ns(void);
 
-/* Local date and time. */
-typedef struct {
-    int year, month, day, hour, minute, second;
-} PlatformDate;
-void platform_date(PlatformDate *out);
-
 /* Folder roots the game may explore: on Windows its drives ("C:/"), on
  * Linux the user's home, on Android the game folder (platform_data_dir;
  * later the folders the user grants).
@@ -57,11 +51,6 @@ int platform_full_screen(void);
  * executable; NULL if missing.  The data stays loaded. */
 const void *platform_asset(const char *name, size_t *size);
 
-
-/* Finds path on disk ignoring the case of each name in it ('/' separated).
- * Names that do not exist are kept as given (for new files).  Returns 1
- * when the whole path exists. */
-int platform_find_path(const char *path, char *out, int size);
 
 /* Sound output: 16-bit stereo frames at rate, asked of fn on the
  * platform's audio thread and mixed with the music.  platform_audio_lock

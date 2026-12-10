@@ -432,6 +432,7 @@ static void save_pixels(const uint8_t *px, const char *kind)
 static void upload(void)
 {
     const uint8_t *pic = tween_picture(&fb, platform_time_ns());
+    Uint32 rgb[256];
     void *dst;
     int pitch, x, y;
 
@@ -445,13 +446,13 @@ static void upload(void)
     }
     if (!SDL_LockTexture(texture, NULL, &dst, &pitch))
         return;
+    for (x = 0; x < 256; x++)
+        rgb[x] = (Uint32)fb.palette[x].r << 16 | (Uint32)fb.palette[x].g << 8 | fb.palette[x].b;
     for (y = 0; y < fb.height; y++) {
         Uint32 *row = (Uint32 *)((Uint8 *)dst + (size_t)y * pitch);
         const uint8_t *src = pic + (size_t)y * fb.width;
-        for (x = 0; x < fb.width; x++) {
-            Rgb c = fb.palette[src[x]];
-            row[x] = (Uint32)c.r << 16 | (Uint32)c.g << 8 | c.b;
-        }
+        for (x = 0; x < fb.width; x++)
+            row[x] = rgb[src[x]];
     }
     SDL_UnlockTexture(texture);
 }

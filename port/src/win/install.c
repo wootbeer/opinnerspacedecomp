@@ -40,13 +40,30 @@ static const struct {
 /* The game's file types, by extension: a '_' file's full name. */
 static const char *const extensions[] = {"EXE", "DLL", "HLP", "MID", "SHP", "BOD"};
 
-static void copy_stream(FILE *in, FILE *out)
+/* Copies from to to; a copy that fails part way is removed, so that the
+ * next start tries again. */
+static int copy_file(const char *from, const char *to)
 {
     char buf[65536];
     size_t n;
+    int ok;
+    FILE *in = fopen(from, "rb"), *out = in ? fopen(to, "wb") : NULL;
 
-    while ((n = fread(buf, 1, sizeof buf, in)) > 0)
-        fwrite(buf, 1, n, out);
+    if (!out) {
+        if (in)
+            fclose(in);
+        return 0;
+    }
+    while ((n = fread(buf, 1, sizeof buf, in)) > 0 && fwrite(buf, 1, n, out) == n)
+        ;
+    ok = !ferror(in) && !ferror(out);
+    fclose(in);
+    if (fclose(out) || !ok) {
+        SDL_Log("install: %s: not copied", to);
+        SDL_RemovePath(to);
+        return 0;
+    }
+    return 1;
 }
 
 /* The last letter of name (ending in '_') from its extension's usual
@@ -70,7 +87,6 @@ static void full_name(const char *path, const char *name)
 {
     char target[1024];
     size_t len = strlen(path);
-    FILE *in, *out;
     int last = last_char(name);
 
     if (!last) {
@@ -81,14 +97,8 @@ static void full_name(const char *path, const char *name)
         return;
     memcpy(target, path, len + 1);
     target[len - 1] = (char)(len > 1 && islower((unsigned char)path[len - 2]) ? tolower(last) : toupper(last));
-    if (SDL_GetPathInfo(target, NULL) || !(in = fopen(path, "rb")))
-        return;
-    if ((out = fopen(target, "wb"))) {
-        copy_stream(in, out);
-        fclose(out);
+    if (!SDL_GetPathInfo(target, NULL) && copy_file(path, target))
         SDL_Log("install: %s as %s", name, target + len - strlen(name));
-    }
-    fclose(in);
 }
 
 static int ends_with(const char *s, const char *suffix)
@@ -102,7 +112,6 @@ static int ends_with(const char *s, const char *suffix)
 static SDL_EnumerationResult SDLCALL place(void *userdata, const char *dir, const char *name)
 {
     char from[1024], to[1024];
-    FILE *in, *out;
     size_t i;
 
     (void)userdata;
@@ -111,14 +120,10 @@ static SDL_EnumerationResult SDLCALL place(void *userdata, const char *dir, cons
     if (i == SDL_arraysize(places) ||
         (size_t)SDL_snprintf(from, sizeof from, "%s%s", dir, name) >= sizeof from ||
         (size_t)SDL_snprintf(to, sizeof to, "%s%s/%s", dir, places[i].folder, name) >= sizeof to ||
-        SDL_GetPathInfo(to, NULL) || !(in = fopen(from, "rb")))
+        SDL_GetPathInfo(to, NULL))
         return SDL_ENUM_CONTINUE;
-    if ((out = fopen(to, "wb"))) {
-        copy_stream(in, out);
-        fclose(out);
+    if (copy_file(from, to))
         SDL_Log("install: %s to %s", name, places[i].folder);
-    }
-    fclose(in);
     return SDL_ENUM_CONTINUE;
 }
 

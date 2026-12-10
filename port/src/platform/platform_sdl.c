@@ -44,19 +44,6 @@ uint64_t platform_cpu_ns(void)
 #endif
 }
 
-void platform_date(PlatformDate *out)
-{
-    time_t now = time(NULL);
-    struct tm *t = localtime(&now);
-
-    out->year = t->tm_year + 1900;
-    out->month = t->tm_mon + 1;
-    out->day = t->tm_mday;
-    out->hour = t->tm_hour;
-    out->minute = t->tm_min;
-    out->second = t->tm_sec;
-}
-
 /* Windows: its drives from C: on, as "C:/"; Android: the game folder;
  * elsewhere the user's home folder (it becomes drive C:, see
  * port/README.md). */
@@ -205,45 +192,6 @@ static SDL_EnumerationResult SDLCALL find_one(void *userdata, const char *dirnam
         return SDL_ENUM_SUCCESS;
     }
     return SDL_ENUM_CONTINUE;
-}
-
-int platform_find_path(const char *path, char *out, int size)
-{
-    char name[256];
-    int n = 0, exists = 1;
-
-    out[0] = 0;
-    if (*path == '/') {
-        SDL_strlcpy(out, "/", size);
-        path++;
-    }
-    while (*path) {
-        const char *end = strchr(path, '/');
-        size_t len = end ? (size_t)(end - path) : strlen(path);
-        FindCtx c;
-
-        if (len >= sizeof name)
-            len = sizeof name - 1;
-        memcpy(name, path, len);
-        name[len] = 0;
-        c.want = name;
-        c.found[0] = 0;
-        if (exists && len && strcmp(name, ".") && strcmp(name, "..")) {
-            SDL_EnumerateDirectory(out[0] ? out : ".", find_one, &c);
-            if (c.found[0])
-                SDL_strlcpy(name, c.found, sizeof name);
-            else
-                exists = 0;
-        }
-        n = (int)strlen(out);
-        if (n && out[n - 1] != '/')
-            SDL_strlcat(out, "/", size);
-        SDL_strlcat(out, name, size);
-        path += len;
-        while (*path == '/')
-            path++;
-    }
-    return exists;
 }
 
 /* Whether dir holds the game's program, by either of its names. */

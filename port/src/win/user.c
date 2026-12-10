@@ -619,13 +619,6 @@ BOOL IsIconic(HWND h)
     return w && w->style & WS_MINIMIZE;
 }
 
-BOOL IsZoomed(HWND h)
-{
-    Wnd *w = wnd_get(h);
-
-    return w && w->style & WS_MAXIMIZE;
-}
-
 BOOL IsWindowEnabled(HWND h)
 {
     Wnd *w = wnd_get(h);
@@ -813,16 +806,6 @@ void ClientToScreen(HWND h, POINT *p)
     if (w) {
         p->x += w->client.left;
         p->y += w->client.top;
-    }
-}
-
-void ScreenToClient(HWND h, POINT *p)
-{
-    Wnd *w = wnd_get(h);
-
-    if (w) {
-        p->x -= w->client.left;
-        p->y -= w->client.top;
     }
 }
 

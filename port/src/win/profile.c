@@ -1,5 +1,6 @@
 /* Private profile (INI) files.  A bare file name (INSPACE.INI) lives in
  * the Windows folder, which is the platform's writable settings folder. */
+#include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_stdinc.h>
 #include <ctype.h>
@@ -11,7 +12,7 @@
 #include "platform/platform.h"
 
 #define MAX_LINES 1024
-#define LINE_LEN 256
+#define LINE_LEN 1024
 
 typedef struct {
     int n;
@@ -53,19 +54,25 @@ static Ini *ini_load(LPCSTR file)
     return ini;
 }
 
+/* Written whole beside the file, then put in its place: a failed write
+ * leaves the old file. */
 static void ini_save(const Ini *ini, LPCSTR file)
 {
-    char path[1024];
+    char path[1024], part[1040];
     FILE *fp;
-    int i;
+    int i, ok = 1;
 
     ini_path(file, path, sizeof path);
-    fp = fopen(path, "w");
+    SDL_snprintf(part, sizeof part, "%s.part", path);
+    fp = fopen(part, "wb");
     if (!fp)
         return;
     for (i = 0; i < ini->n; i++)
-        fprintf(fp, "%s\r\n", ini->line[i]);
-    fclose(fp);
+        ok &= fprintf(fp, "%s\r\n", ini->line[i]) >= 0;
+    if (fclose(fp) || !ok || !SDL_RenamePath(part, path)) {
+        SDL_Log("%s: not saved", path);
+        SDL_RemovePath(part);
+    }
 }
 
 static int same(const char *a, size_t n, const char *b)

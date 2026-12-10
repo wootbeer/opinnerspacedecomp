@@ -29,28 +29,51 @@ static uint8_t rop3(unsigned code, uint8_t p, uint8_t s, uint8_t d)
     return r;
 }
 
-static uint8_t brush_pixel(const Dc *d, const Brush *b, int x, int y)
+/* The brush's pixel at each place of its 8x8 pattern, (x & 7) + 8 * (y & 7). */
+static void brush_pixels(const Dc *d, const Brush *b, uint8_t out[64])
 {
-    uint8_t v;
+    uint8_t on, off;
+    int i;
 
-    if (!b || b->null)
-        return 0;
-    if (!b->has_pattern || (b->dithered && dc_bmp(d)->mono))
-        return gdi_pixel_of(d, b->color);
-    v = b->pattern[(y & 7) * 8 + (x & 7)];
-    if (b->pattern_mono)
-        return gdi_pixel_of(d, v ? d->bk : d->text);
-    return v;
+    if (!b || b->null) {
+        memset(out, 0, 64);
+        return;
+    }
+    if (!b->has_pattern || (b->dithered && dc_bmp(d)->mono)) {
+        memset(out, gdi_pixel_of(d, b->color), 64);
+        return;
+    }
+    if (!b->pattern_mono) {
+        memcpy(out, b->pattern, 64);
+        return;
+    }
+    on = gdi_pixel_of(d, d->bk);
+    off = gdi_pixel_of(d, d->text);
+    for (i = 0; i < 64; i++)
+        out[i] = b->pattern[i] ? on : off;
 }
 
-/* A source pixel converted to the destination's format. */
-static uint8_t convert(const Dc *d, const Bmp *db, const Dc *s, const Bmp *sb, uint8_t v)
+/* Source pixel values converted to the destination's format, or NULL when
+ * both are the same: monochrome 1 is the background colour and 0 the text
+ * colour; a colour is 1 in monochrome if it is the source's background. */
+static const uint8_t *conversion(const Dc *d, const Bmp *db, const Dc *s, const Bmp *sb, uint8_t map[256])
 {
+    uint8_t bk, text;
+    int v;
+
     if (sb->mono == db->mono)
-        return v;
-    if (sb->mono)
-        return gdi_pixel_of(d, v ? d->bk : d->text);
-    return v == gdi_pixel_of(s, s->bk);
+        return NULL;
+    if (sb->mono) {
+        bk = gdi_pixel_of(d, d->bk);
+        text = gdi_pixel_of(d, d->text);
+        for (v = 0; v < 256; v++)
+            map[v] = v ? bk : text;
+    } else {
+        bk = gdi_pixel_of(s, s->bk);
+        for (v = 0; v < 256; v++)
+            map[v] = v == bk;
+    }
+    return map;
 }
 
 void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw, int sh, DWORD rop)
@@ -64,6 +87,8 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
     int mx = (w < 0) != (sw < 0), my = (h < 0) != (sh < 0);
     const uint8_t *spx = sb ? sb->px : NULL;
     uint8_t *copy = NULL;
+    uint8_t pattern[64], map[256];
+    const uint8_t *conv;
     int i, j;
     uint8_t mask;
 
@@ -79,8 +104,11 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
         spx = copy;
     }
     mask = db->mono ? 1 : 0xff;
+    brush_pixels(d, br, pattern);
+    conv = sb ? conversion(d, db, s, sb, map) : NULL;
     for (j = 0; j < ah; j++) {
         int ty = y0 + j, syy = 0;
+        const uint8_t *prow = pattern + 8 * ((ty - d->oy) & 7);
         uint8_t *row;
         if (ty < d->clip.top || ty >= d->clip.bottom)
             continue;
@@ -97,10 +125,12 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
             if (sb) {
                 int k = (int)((long)i * asw / aw);
                 int sxx = sx0 + (mx ? asw - 1 - k : k);
-                if (sxx >= 0 && sxx < sb->w && syy >= 0 && syy < sb->h)
-                    sv = convert(d, db, s, sb, spx[(size_t)syy * sb->w + sxx]);
+                if (sxx >= 0 && sxx < sb->w && syy >= 0 && syy < sb->h) {
+                    sv = spx[(size_t)syy * sb->w + sxx];
+                    sv = conv ? conv[sv] : sv;
+                }
             }
-            pv = brush_pixel(d, br, tx - d->ox, ty - d->oy);
+            pv = prow[(tx - d->ox) & 7];
             row[tx] = rop3(code, pv, sv, row[tx]) & mask;
         }
     }

@@ -121,7 +121,6 @@ int16_t GetClassName(HWND h, LPSTR name, int16_t n);
 HWND SetCapture(HWND h);
 void ReleaseCapture(void);
 BOOL UnregisterClass(LPCSTR name, HINSTANCE inst);
-void ScreenToClient(HWND h, POINT *p);
 void OffsetRect(RECT *r, int16_t dx, int16_t dy);
 void UnionRect(RECT *d, const RECT *a, const RECT *b);
 HDC GetWindowDC(HWND h);
@@ -166,7 +165,6 @@ typedef struct {
 } Wnd;
 
 Wnd *wnd_get(HWND h);
-BOOL IsZoomed(HWND h);
 /* The host window was minimized (on) or shown again: SC_MINIMIZE or SC_RESTORE. */
 void win_host_minimized(int on);
 void win_pump(void);        /* SDL events, ended sounds and the test clock (app_tick) */
