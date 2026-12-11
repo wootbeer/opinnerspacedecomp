@@ -113,8 +113,8 @@ Checks that need a person, real hardware or the original game. Items move to
       the game's windows (watches, Icon Watch, Navigation, Online Help)
       are flat panels without system-menu boxes and can't be dragged;
       dialogs keep a title but don't move. Lost in Modern: the Icon Watch's
-      "1/2x Scale" (INI VScale/SScale still work). Should Modern be the
-      default?
+      "1/2x Scale" (INI VScale/SScale still work). Classic stays the
+      default (decided).
 
 - [ ] Linux / Steam Deck package (innerspace-linux-*.tar.gz): runs on the
       Deck in Desktop and Game Mode (Add a Non-Steam Game), controls as a
@@ -213,12 +213,12 @@ Checks that need a person, real hardware or the original game. Items move to
       (they were all 1 px); check they look right.
 
 ## Decisions
-- [ ] CTL3D: with CTL3D.DLL in its Windows folder (the disks carry it), the
-      1994 game gave its dialogs Microsoft's 3D look. The port answers
-      CTL3D's calls with nothing and keeps the plain Windows 3.1 look. A
-      native 3D look could be an option later.
-- [ ] Optional: turn on and calibrate the joystick automatically when a
-      modern pad is found (off by default).
+- CTL3D: the 1994 game gave its dialogs Microsoft's 3D look when CTL3D.DLL
+  was present; the port keeps the plain Windows 3.1 look (decided: no 3D
+  look).
+- Joystick: turned on and calibrated automatically when a modern pad is
+  found (decided: yes; in progress).
+- Linux / Steam Deck package: rebuilt at release (decided).
 - [ ] Scope the ideas from smashport (per-user save folder, file check at
       setup, settings menu, remapping, display filters, replays).
 
