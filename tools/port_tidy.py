@@ -208,9 +208,9 @@ _zi('seg06b.c', 'fn_06_62b6', 'y', _REAL, 'client height below 47')
 _zi('seg06b.c', 'fn_06_99b6', 'rank', _REAL, 'value 114 or more has no rank band')
 _zi('seg07.c', 'fn_07_2768', 'found', _REAL, 'g_92ec[1] == 0')
 _zi('seg08b.c', 'fn_08_5df2', 'oidx', _REAL, 'damage from a type above g_9324: fn_04_7636 stores it')
-_zi('seg08b.c', 'fn_08_6f3c', 'wrap', _REAL, 'never set')
+_zi('seg08b.c', 'fn_08_6f3c', 'wrap', _REAL, 'never set; 1994 read 29ea\'s abs32 argument left in the slot by the world_to_screen loop before each call from 8:3688, nonzero unless the last point is on the view\'s centre row: 1')
 _zi('seg09b.c', 'fn_09_2828', 'rank', _REAL, 'value 114 or more has no rank band')
-_zi('seg10.c', 'fn_10_80a8', 'r', _REAL, 'after 20 calls (g_921e never goes down)')
+_zi('seg10.c', 'fn_10_80a8', 'r', _REAL, 'after 20 calls (g_921e never goes down); 1994 read the DS play_sound (10:7453) saved in the slot just before at 11:79e3: nonzero, 1')
 _zi('seg11.c', 'fn_11_63b4', 'p s', _REAL, 'a == 1 sets the ship\'s f_2f from them')
 _zi('seg13.c', 'fn_13_498e', 'bi', _REAL, 'no candidate found')
 _zi('seg13b.c', 'fn_13_a6bc', 'k', _REAL, 'no candidate found')
@@ -228,7 +228,8 @@ _zi('seg17.c', 'fn_17_76e4', 'j', _REAL, 'race text: g_4ed4[j] for g_4ed4[0]')
 _zi('seg17.c', 'fn_17_7c2a', 'oldtext', _REAL, 'restored text colour was never saved')
 _zi('seg17.c', 'help_search_dlg_proc', 'idx', _REAL, 'never set')
 _zi('seg18.c', 'fn_18_5350', 'sx sy', _REAL, 'y == -1 encoding')
-ZERO_VALUE = {('seg02.c', 'WinMain', 's'): '{0}', ('seg07.c', 'fn_07_5090', 'd'): '{0}'}
+ZERO_VALUE = {('seg02.c', 'WinMain', 's'): '{0}', ('seg07.c', 'fn_07_5090', 'd'): '{0}',
+              ('seg08b.c', 'fn_08_6f3c', 'wrap'): '1', ('seg10.c', 'fn_10_80a8', 'r'): '1'}
 
 
 def _named(table):

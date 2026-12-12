@@ -1483,7 +1483,7 @@ int16_t fn_08_6f3c(int16_t t, int16_t i, int16_t n, int16_t k)
     POINT pos;
     POINT d;
     int16_t ret;
-    int16_t wrap = 0;
+    int16_t wrap = 1;
     int16_t v;
     int16_t ok;
     int16_t hit;

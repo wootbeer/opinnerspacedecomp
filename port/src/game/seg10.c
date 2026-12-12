@@ -243,7 +243,7 @@ void play_sound(int16_t a)
 /* 10:80a8 */
 int16_t fn_10_80a8(void)
 {
-    int16_t r = 0;
+    int16_t r = 1;
 
     if (g_921e < 20) {
         g_921e++;

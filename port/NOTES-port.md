@@ -109,6 +109,18 @@
    - Views a few bytes below a global of the same shape are rewritten onto it with a shifted index (`g_a191[i]` = `g_a193[i - 2]`, `g_9f39` above).
    - seg10.c:1668 passes the record's position, read through a long/POINT union in the decomp, as the POINT (`call` override, written in port terms).
 14. **1994 reads of uninitialised locals** (reachable; the port uses 0 for now, `REAL` in port_tidy's ZERO_INIT): `fn_04_5654 r` (compared with `f_05f`), `fn_04_8d3a found`, `fn_06_62b6 y` (client height below 47), `fn_06_99b6 rank` and `fn_09_2828 rank` (a value of 114 or more has no rank band; stored into the save record), `fn_07_2768 found`, `fn_08_5df2 oidx` (damage from a type above g_9324: fn_04_7636 stores it as the ship's attacker), `fn_08_6f3c wrap` (never set: the map wrap correction), `fn_10_80a8 r` (the R key's retire decision after 20 calls), `fn_11_63b4 p s` (a == 1 sets f_2f from them), `fn_13_498e bi`, `fn_13_a6bc k`, `fn_13_ae68 lvl` (b 0x13 with the player in class 7), `report_crime msg` (types 0 and 7), `fn_14_0000 t2` (arg >= 0 not the player's class: passed to fn_14_0dd6), `fn_14_2300 u10` (never set: `g_95b6 == 4 && u10 < 2` adds 300), `fn_15_5d14 result` (demogame.sav read fails), `fn_15_5e22 n` (BitBlt source in mode 2), `fn_15_2a08 off` (cached bitmap with `be`: PatBlt width), `fn_16_0cfe s` ("WELL DONE" ends in "." or "!"), `fn_16_6afe r` (money 0), `fn_17_0600 x y` (sound pan), `fn_17_76e4 j` (race text uses `g_4ed4[j]`, meant `[0]`), `fn_17_7c2a oldtext` (the text colour restored was never saved: SetTextColor's result is dropped), `help_search_dlg_proc idx`, `fn_18_5350 sx sy`. Each value needs a decision (the stack word 1994 had there is not known).
+    Worked out from the machine code so far (the rest not yet looked at):
+    `fn_08_6f3c wrap` is 1 (1994 read the abs32 argument 8:29ea left in
+    that slot in the world_to_screen loop before each call from 8:3688,
+    nonzero unless the last point is on the view's centre row) and
+    `fn_10_80a8 r` is 1 (the DS play_sound saved there at 10:7453, just
+    before 11:79e3), both now reproduced; `fn_17_7c2a oldtext` has no
+    effect (every text drawn on main_dc sets its colour first);
+    `help_search_dlg_proc idx` and `fn_17_76e4 j` are unknowable (what
+    USER or KRNL386's GlobalLock left there); `fn_04_8d3a found` gave
+    k*0x70 (an out-of-range ship index) on its loop calls and needs a
+    decision; `fn_13_498e bi`, `fn_17_0600 x y` and `fn_04_5654 r` look
+    path-dependent.
 
 ## Game speed (Calibrate, frame pacing)
 
