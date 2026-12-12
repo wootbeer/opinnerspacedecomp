@@ -112,9 +112,10 @@
     Worked out from the machine code so far (the rest not yet looked at):
     `fn_08_6f3c wrap` is 1 (1994 read the abs32 argument 8:29ea left in
     that slot in the world_to_screen loop before each call from 8:3688,
-    nonzero unless the last point is on the view's centre row) and
-    `fn_10_80a8 r` is 1 (the DS play_sound saved there at 10:7453, just
-    before 11:79e3), both now reproduced; `fn_17_7c2a oldtext` has no
+    nonzero unless the last point is on the view's centre row), now
+    reproduced; `fn_10_80a8 r` was nonzero too (the DS play_sound saved
+    there at 10:7453, just before 11:79e3), so after 20 uses the R key
+    ran the copy check; the port keeps 0 so it doesn't (decided); `fn_17_7c2a oldtext` has no
     effect (every text drawn on main_dc sets its colour first);
     `help_search_dlg_proc idx` and `fn_17_76e4 j` are unknowable (what
     USER or KRNL386's GlobalLock left there); `fn_04_8d3a found` gave
