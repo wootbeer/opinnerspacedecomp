@@ -6,13 +6,15 @@
  * there).  Every button also sends the keys of a table (INSPACE.INI
  * [Port] Pad<name>= overrides them), except the joystick's buttons while
  * the game reads the joystick: then they are only the joystick's.
- * Back + Start opens the port's settings screen (settings.c). */
+ * Back + Start opens the port's settings screen (settings.c).  A
+ * gamepad found turns the joystick on and calibrates it, unless the
+ * player chose otherwise (ispace_joy_automatic). */
 #include <SDL3/SDL_stdinc.h>
 
 #include "user.h"
+#include "ispace.h"
 #include "platform/platform.h"
 
-#define COUNT_SHIFT 6           /* a stick's travel as loop counts 0-1023 [port's choice] */
 #define JOYSTICK_MS 500         /* after a read the game counts as reading the joystick */
 
 static const int port_buttons[4] = {PAD_A, PAD_B, PAD_X, PAD_Y};
@@ -59,6 +61,7 @@ static struct {
     uint32_t combined;          /* held buttons that made a combination */
     uint32_t port_read;         /* when the game port was read last */
     int port_count;             /* how many buttons it was read with */
+    int gamepad;                /* a gamepad was there at the last poll */
 } pad;
 
 static int is_combo(int b)
@@ -91,10 +94,12 @@ const PadBinding *pad_binding(int i)
 }
 
 /* The keys are read again from the INI once no button is held, so that
- * a held button lets go of the keys it pressed. */
+ * a held button lets go of the keys it pressed; a gamepad there counts
+ * as found again (PadAutoJoystick may have been turned on). */
 void pad_reload(void)
 {
     pad.stale = 1;
+    pad.gamepad = 0;
 }
 
 static void send_keys(int b, int down)
@@ -140,8 +145,8 @@ int pad_game_port(uint16_t count[2], uint16_t *buttons, int n)
     pad.port_count = n;
     if (!platform_pad_read(&p))
         return 0;
-    count[0] = (uint16_t)(p.x >> COUNT_SHIFT);
-    count[1] = (uint16_t)(p.y >> COUNT_SHIFT);
+    count[0] = (uint16_t)(p.x >> PAD_COUNT_SHIFT);
+    count[1] = (uint16_t)(p.y >> PAD_COUNT_SHIFT);
     *buttons = 0;
     for (i = 0; i < n; i++)
         if (p.buttons & 1u << port_buttons[i])
@@ -156,6 +161,11 @@ void pad_poll(void)
     int i;
 
     platform_pad_read(&p);
+    if (p.gamepad != pad.gamepad && !ispace_joy_dialog()) {
+        pad.gamepad = p.gamepad;
+        if (p.gamepad)
+            ispace_joy_automatic();
+    }
     held = p.buttons;
     if (platform_time_ms() - pad.port_read < JOYSTICK_MS)
         for (i = 0; i < pad.port_count; i++)

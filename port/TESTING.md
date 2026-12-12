@@ -7,9 +7,15 @@ Checks that need a person, real hardware or the original game. Items move to
 - [ ] Windows build: starts, plays a wave, saves and restores.
 - [ ] Windows music: plays through the MIDI Mapper (midiOut).
 - [ ] Linux music: plays with `[Port] SoundFont=` set to a .sf2 file.
-- [ ] Real gamepad: steering feel after calibrating in the Joystick dialog
-      (the stick-to-joystick scale is a guess), fire buttons, plugging in
+- [ ] Real gamepad: steering feel with the automatic calibration (the
+      stick's full travel; the stick-to-joystick scale is a guess) and
+      after calibrating in the Joystick dialog, fire buttons, plugging in
       and out while playing.
+- [ ] Automatic joystick: on a fresh INSPACE.INI, start with a pad: INI
+      gets `JoyStick=1`, `JMinX=14`, `JRangeX=788` and the stick steers in
+      the first wave; unticked in the Joystick dialog it stays off after a
+      restart; Gamepad page "Pad as joystick: Manual (1994)" writes
+      nothing; a pad plugged in mid-session steers after Game Settings.
 - [ ] Gamepad button mapping: the defaults make sense in waves, menus and
       dialogs (table in README.md).
 - [ ] Steam Deck: built-in controls work as a gamepad.
@@ -217,7 +223,7 @@ Checks that need a person, real hardware or the original game. Items move to
   was present; the port keeps the plain Windows 3.1 look (decided: no 3D
   look).
 - Joystick: turned on and calibrated automatically when a modern pad is
-  found (decided: yes; in progress).
+  found (decided: yes; done, `[Port] PadAutoJoystick`).
 - Linux / Steam Deck package: rebuilt at release (decided).
 - [ ] Scope the ideas from smashport (per-user save folder, file check at
       setup, settings menu, remapping, display filters, replays).

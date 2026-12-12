@@ -153,6 +153,7 @@ int platform_pad_read(PlatformPad *out)
         out->x = axis(SDL_GetGamepadAxis(pad.gamepad, SDL_GAMEPAD_AXIS_LEFTX));
         out->y = axis(SDL_GetGamepadAxis(pad.gamepad, SDL_GAMEPAD_AXIS_LEFTY));
         out->buttons = gamepad_held();
+        out->gamepad = 1;
     } else {
         if (SDL_GetNumJoystickAxes(pad.joystick) >= 2) {
             out->x = axis(SDL_GetJoystickAxis(pad.joystick, 0));

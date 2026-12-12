@@ -274,6 +274,8 @@ game, on the settings screen ("Settings screen").
   that drive, an absolute path in the host's form. It replaces the
   platform's choice for that letter ("Drives and file names").
 - `Pad<button>=<keys>`: the keys a gamepad button sends (see "Gamepad").
+- `PadAutoJoystick=0`: a gamepad found does not turn on and calibrate
+  the 1994 joystick (default 1; see "Gamepad").
 - `Key<control>=<key>`: the key of one of the game's controls (see
   "Keyboard").
 - `SoundFont=<file>`: a SoundFont (.sf2, General MIDI, e.g. FluidR3_GM or
@@ -363,8 +365,9 @@ time counts in the game. On it:
 - Keyboard... opens "Port Settings: Keyboard": a list of keys for each
   of the game's controls (`Key<control>`, see "Keyboard"), and 1994 keys,
   which puts every list back on 1994's key.
-- Gamepad... opens "Port Settings: Gamepad": each button's keys
-  (`Pad<button>`), chosen from the keys of the table in "Gamepad" and
+- Gamepad... opens "Port Settings: Gamepad": Pad as joystick
+  (`PadAutoJoystick`: Automatic, or Manual (1994) in the Joystick dialog
+  only; see "Gamepad"), each button's keys (`Pad<button>`), chosen from the keys of the table in "Gamepad" and
   None (a value set in INSPACE.INI that is not in the list is kept and
   shown), and Defaults, which puts every list back.
 - About... opens "About the Port": the build's commit, the author with
@@ -468,14 +471,25 @@ needed. It does two things:
 - **The 1994 joystick.** The left stick and the face buttons are the
   joystick the game read on the PC's game port: buttons A and B are its
   buttons 1 and 2, X and Y buttons 3 and 4 when "4 Buttons" is ticked.
-  As in 1994 it is turned on and calibrated in Game Settings, Joystick..
-  (tick Joystick Enabled, Calibrate, push the stick up and left and press
-  A, down and right and press A; then OK). In a wave the ship turns
+  When a gamepad is found the port turns it on and calibrates it, as
+  OK in Game Settings, Joystick.. would after calibrating (INI
+  `JoyStick=1`, the corners `JMinX`/`JMinY=14`, `JRangeX`/`JRangeY=788`:
+  the stick's full travel), unless the INI already has `JoyStick` (set in
+  that dialog, on or off: the player's own calibration and choice stay)
+  or `[Port] PadAutoJoystick=0` (Gamepad page: "Pad as joystick:
+  Automatic / Manual (1994)"; raw joysticks without a gamepad mapping are
+  always manual). The game reads `JoyStick` at start and when Game
+  Settings closes, so a pad plugged in later steers after Game Settings
+  (right stick button) is opened and closed, or at the next start. As in
+  1994 it can be set by hand in that dialog (tick Joystick Enabled,
+  Calibrate, push the stick up and left and press A, down and right and
+  press A; then OK). In a wave the ship turns
   towards where the stick points and thrusts once it faces that way;
   each button does what the dialog sets (Fire Gun, Fire Weapon, Change
   Weapon, Turbo Thrust, Call Ambulance, New Ship Target, Cloak/Shield).
   Unplugged during a wave the joystick is off until the settings are read
-  again, as a pulled cable was in 1994.
+  again, as a pulled cable was in 1994; started without the pad, the
+  first wave beeps once and turns it off.
 - **Keys.** Every button sends keys the game already uses, so menus,
   lists, dialogs and the intro work too. While the game reads the
   joystick, the buttons that are the joystick's (A, B; X, Y with four

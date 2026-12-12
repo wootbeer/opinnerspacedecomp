@@ -261,7 +261,9 @@ void input_reload(void);
 /* The game controller (pad.c).  pad_game_port: what the 1994 game port
  * loop (ISPACE.DLL 9:3ffe) reads, the loop counts of joystick A's x and
  * y and n (2 or 4) buttons (bit k: button k + 1 held); 0 when no
- * joystick answers.  pad_poll: the keys of the buttons (win_pump). */
+ * joystick answers.  pad_poll: the keys of the buttons, and the
+ * joystick set up for a gamepad found (win_pump). */
+#define PAD_COUNT_SHIFT 6       /* the stick's 0-65535 as loop counts 0-1023 [port's choice] */
 int pad_game_port(uint16_t count[2], uint16_t *buttons, int n);
 void pad_poll(void);
 /* A binding of the table: pad_binding(0, 1, ...) until NULL. */
@@ -272,7 +274,7 @@ typedef struct {
     const char *keys;           /* by default */
 } PadBinding;
 const PadBinding *pad_binding(int i);
-void pad_reload(void);          /* after the INI's Pad<name> changed */
+void pad_reload(void);          /* after the INI's [Port] Pad... changed */
 
 /* The port's settings screen (settings.c): Alt+P where no menu or
  * dialog mnemonic takes it (DefWindowProc's and IsDialogMessage's

@@ -1533,6 +1533,20 @@ in ispace_room.h.
   only the joystick's (the dialog needs them for calibrating; X and Y,
   Tab and Space, stay usable for its controls unless "4 Buttons" takes
   them).
+- **Port: the joystick set up for a gamepad** (ispace_joy_automatic,
+  from pad_poll): when an SDL gamepad is first seen (at start, plugged in,
+  or after the settings screen's OK; not while the Joystick dialog is
+  open), the INI has no `JoyStick` and `[Port] PadAutoJoystick` is not 0,
+  the port writes what the dialog's OK would after a full-travel
+  calibration: `JoyStick=1`, `JMinX`/`JMinY` the reading of count 0 (14),
+  `JRangeX`/`JRangeY` that of count 1023 less it (788; centred reads
+  32702, the 5 x 5 cell 2), `4Btns` and `JBtn0-3` as they were, and
+  takes them into the DLL as 9:22ca does. The game's `JoyStick` (g_8ff4)
+  is read by 6:0b3e only at start (after the speed count, 6:0a6c) and
+  when Game Settings closes (10:7f18): a gamepad there at start steers in
+  the first wave; one plugged in later after Game Settings or a restart.
+  Any `JoyStick` in the INI (the dialog's OK writes it, on or off) is the
+  player's and is never changed.
 
 ## Inner Space Navigation (seg06d; dosfs.c, listbox.c, icon.c)
 

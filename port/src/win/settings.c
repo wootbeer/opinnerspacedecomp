@@ -22,6 +22,7 @@
 
 #define INI "INSPACE.INI"
 #define CB_GETCOUNT (WM_USER + 6)
+#define CB_RESETCONTENT (WM_USER + 11)
 #define CBS_DROPDOWN 2
 #define CBS_DROPDOWNLIST 3
 #define BS_DEFPUSHBUTTON 1
@@ -98,7 +99,7 @@ static int list_choice(int which, int i, const char **value, const char **label)
 static int pad_choice(int which, int i, const char **value, const char **label);
 static int keyboard_choice(int which, int i, const char **value, const char **label);
 
-enum { LIST_THEMES, LIST_INTERFACES, LIST_SCREENS };
+enum { LIST_THEMES, LIST_INTERFACES, LIST_SCREENS, LIST_PAD_JOYSTICK };
 
 #define LIST (CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP)
 static const Kind KEYS = {1, LABEL_W, CLASS_COMBO, LIST, DROP_H, keys_show, list_read};
@@ -123,6 +124,7 @@ static const Chooser FILTER = {video_choice, VIDEO_FILTER, video_set};
 static const Chooser BLOOM = {video_choice, VIDEO_BLOOM, video_set};
 static const Chooser SMOOTH = {tween_choice, 0, tween_set};
 static const Chooser PAD_KEYS = {pad_choice, 0, NULL};
+static const Chooser PAD_JOYSTICK = {list_choice, LIST_PAD_JOYSTICK, NULL};
 static const Chooser KEYBOARD_KEYS = {keyboard_choice, 0, NULL};
 static const Chooser MIX = {ispace_sound_mix_choice, 0, ispace_sound_mix_set};
 static const Chooser REVERB = {reverb_choice, 0, reverb_set};
@@ -253,13 +255,17 @@ static void build_port(Page *p)
     }
 }
 
+/* The joystick's row (ispace_joy_automatic), then the buttons'. */
 static void build_gamepad(Page *p)
 {
+    static const Row joystick = {"PadAutoJoystick", "Pad as joystick:", &CHOICE, &PAD_JOYSTICK, "1",
+                                 "The 1994 joystick (Game Settings, Joystick..)"};
     const PadBinding *b;
     Row *r;
     int i;
 
-    p->n = 0;
+    p->rows[0] = joystick;
+    p->n = 1;
     for (i = 0; (b = pad_binding(i)) && p->n < MAX_ROWS; i++) {
         r = &p->rows[p->n++];
         SDL_snprintf(r->key, sizeof r->key, "Pad%s", b->name);
@@ -413,6 +419,7 @@ static const char *const screens[][2] = {
     {"640x480", "640x480 (1994)"}, {"800x600", "800x600"},       {"854x480", "854x480 wide"},
     {"1024x576", "1024x576 wide"}, {"1280x720", "1280x720 wide"},
 };
+static const char *const pad_joystick[][2] = {{"1", "Automatic"}, {"0", "Manual (1994)"}};
 
 static const struct {
     const char *const (*items)[2];
@@ -421,6 +428,7 @@ static const struct {
     [LIST_THEMES] = {themes, (int)SDL_arraysize(themes)},
     [LIST_INTERFACES] = {interfaces, (int)SDL_arraysize(interfaces)},
     [LIST_SCREENS] = {screens, (int)SDL_arraysize(screens)},
+    [LIST_PAD_JOYSTICK] = {pad_joystick, (int)SDL_arraysize(pad_joystick)},
 };
 
 static int list_choice(int which, int i, const char **value, const char **label)
@@ -669,7 +677,8 @@ static void defaults(HWND h, const Page *p)
 
     for (i = 0; i < p->n; i++) {
         HWND c = GetDlgItem(h, (int16_t)(FIRST_ID + i));
-        SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, p->rows[i].def), 0);
+        SendMessage(c, CB_RESETCONTENT, 0, 0);
+        p->rows[i].kind->show(&p->rows[i], c, p->rows[i].def);
     }
 }
 

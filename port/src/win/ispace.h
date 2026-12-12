@@ -236,6 +236,7 @@ int16_t ispace_joystick(int16_t n, char *out);
 BOOL ispace_joy_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp);
 void ispace_joy_timer(void);
 void ispace_joy_read_settings(void);
+void ispace_joy_automatic(void);        /* the port's: a gamepad found */
 HWND ispace_joy_dialog(void);           /* DS:2296: the dialog while it runs */
 void ispace_joy_paint(void);            /* 9:48f8 for the test area's WM_PAINT */
 

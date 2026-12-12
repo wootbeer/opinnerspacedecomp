@@ -70,6 +70,12 @@ static uint16_t calibrated(uint16_t v, int axis)
     return p > 0xffff ? 0xffff : (uint16_t)p;
 }
 
+/* 9:3e8a's scaling of a loop count. */
+static uint16_t scaled(uint16_t count)
+{
+    return (uint16_t)((uint32_t)count * 771 / 1000 + 14);
+}
+
 /* Ordinal 41 (9:3e8a).  n is not used further: joystick A is read,
  * with buttons 3 and 4 when "4 Buttons" is set (pad.c). */
 int16_t ispace_joystick(int16_t n, char *out)
@@ -86,7 +92,7 @@ int16_t ispace_joystick(int16_t n, char *out)
     for (i = 0; i < 4; i++)
         out[4 + i] = (char)(buttons >> i & 1);
     for (i = 0; i < 2; i++) {
-        v = (uint16_t)((uint32_t)count[i] * 771 / 1000 + 14);
+        v = scaled(count[i]);
         put_word(out + 2 * i, joy.state == CALIBRATED ? calibrated(v, i) : v);
     }
     return 0;
@@ -112,12 +118,62 @@ HWND ispace_joy_dialog(void)
     return joy.dlg;
 }
 
+static int16_t ini_action(int i)
+{
+    char key[8];
+
+    SDL_snprintf(key, sizeof key, "JBtn%d", i);
+    return GetPrivateProfileInt(APP, key, (int16_t)i, INI);
+}
+
 static void write_int(LPCSTR key, int16_t v)
 {
     char num[10];
 
     SDL_snprintf(num, sizeof num, "%d", v);
     WritePrivateProfileString(APP, key, num, INI);
+}
+
+/* 9:4712's writing: the settings as they are. */
+static void write_settings(void)
+{
+    char key[8];
+    int i;
+
+    write_int("JoyStick", joy.enabled);
+    write_int("4Btns", joy.four);
+    write_int("JMinX", joy.min[0]);
+    write_int("JMinY", joy.min[1]);
+    write_int("JRangeX", joy.range[0]);
+    write_int("JRangeY", joy.range[1]);
+    for (i = 0; i < 4; i++) {
+        SDL_snprintf(key, sizeof key, "JBtn%d", i);
+        write_int(key, joy.action[i]);
+    }
+}
+
+/* The port's: a gamepad found turns the joystick on, calibrated to the
+ * corners the stick's full travel reads (pad.c), as the dialog's OK
+ * would write them; not when the player has set JoyStick in the dialog
+ * (on or off) or [Port] PadAutoJoystick is 0.  The game takes JoyStick
+ * when it next reads its settings (6:0b3e: at start, after Game
+ * Settings). */
+void ispace_joy_automatic(void)
+{
+    int i;
+
+    if (!GetPrivateProfileInt("Port", "PadAutoJoystick", 1, INI) ||
+        (int16_t)GetPrivateProfileInt(APP, "JoyStick", -1, INI) != -1)
+        return;
+    ispace_joy_read_settings();
+    joy.enabled = 1;
+    for (i = 0; i < 2; i++) {
+        joy.min[i] = (int16_t)scaled(0);
+        joy.range[i] = (int16_t)(scaled(0xffff >> PAD_COUNT_SHIFT) - scaled(0));
+    }
+    for (i = 0; i < 4; i++)
+        joy.action[i] = ini_action(i);
+    write_settings();
 }
 
 static void enable(int16_t id, int on)
@@ -329,7 +385,6 @@ static void joy_init(HWND dlg)
     SendDlgItemMessage(dlg, ID_FOUR, WM_SETFONT, ispace_dialog_font(0), 1);
     for (i = 0; i < 4; i++) {
         HWND combo = GetDlgItem(dlg, (int16_t)(ID_ACTION + i));
-        char key[8];
         GetWindowRect(combo, &r);
         MoveWindow(combo, (int16_t)(r.left - org.x), (int16_t)(r.top - org.y), (int16_t)(r.right - r.left),
                    (int16_t)(item_h * 7 + 30), 1);
@@ -338,8 +393,7 @@ static void joy_init(HWND dlg)
             LoadString(ispace_lang_module(), (UINT)(0x974 + j), text, sizeof text);
             combo_add_string(combo, text);
         }
-        SDL_snprintf(key, sizeof key, "JBtn%d", i);
-        joy.action[i] = GetPrivateProfileInt(APP, key, (int16_t)i, INI);
+        joy.action[i] = ini_action(i);
         SendMessage(combo, CB_SETCURSEL, (WPARAM)joy.action[i], 0);
     }
     joy.four = GetPrivateProfileInt(APP, "4Btns", 0, INI);
@@ -364,21 +418,14 @@ static void joy_init(HWND dlg)
  * the INI is read again). */
 static void joy_end(HWND dlg, int ok)
 {
-    char key[8];
     int i;
 
     if (ok) {
-        write_int("JoyStick", joy.enabled = (int16_t)IsDlgButtonChecked(dlg, ID_ENABLED));
-        write_int("4Btns", joy.four = (int16_t)IsDlgButtonChecked(dlg, ID_FOUR));
-        write_int("JMinX", joy.min[0]);
-        write_int("JMinY", joy.min[1]);
-        write_int("JRangeX", joy.range[0]);
-        write_int("JRangeY", joy.range[1]);
-        for (i = 0; i < 4; i++) {
+        joy.enabled = (int16_t)IsDlgButtonChecked(dlg, ID_ENABLED);
+        joy.four = (int16_t)IsDlgButtonChecked(dlg, ID_FOUR);
+        for (i = 0; i < 4; i++)
             joy.action[i] = (int16_t)SendDlgItemMessage(dlg, (int16_t)(ID_ACTION + i), CB_GETCURSEL, 0, 0);
-            SDL_snprintf(key, sizeof key, "JBtn%d", i);
-            write_int(key, joy.action[i]);
-        }
+        write_settings();
     }
     ispace_preview_close();
     KillTimer(ispace_sound_window(), 1);

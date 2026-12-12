@@ -98,6 +98,7 @@ enum {
 typedef struct {
     uint16_t x, y;              /* left stick: 0 (left, up) to 65535, 32768 centred */
     uint32_t buttons;           /* 1 << PAD_x: held */
+    int gamepad;                /* 1: a gamepad SDL knows the layout of */
 } PlatformPad;
 int platform_pad_read(PlatformPad *out);
 
