@@ -15,7 +15,10 @@ SDL_Renderer *effects_open(SDL_Window *window);
 /* Before the renderer of effects_open is destroyed. */
 void effects_close(void);
 /* Adds a glow of pic's bright pixels over dst on the current target,
- * strength times the blurred bright pass. */
-void effects_bloom(SDL_Texture *pic, const SDL_FRect *dst, float strength);
+ * strength times the blurred bright pass, but none from or over the n
+ * rectangles of pic in ui (its windows and dialogs, pic's pixels; at
+ * most EFFECTS_UI, ui.glsl's UI_RECTS). */
+#define EFFECTS_UI 16
+void effects_bloom(SDL_Texture *pic, const SDL_FRect *dst, float strength, const SDL_Rect *ui, int n);
 
 #endif

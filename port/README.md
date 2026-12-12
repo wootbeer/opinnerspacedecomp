@@ -337,7 +337,11 @@ game, on the settings screen ("Settings screen").
   system menu (Alt+Space beeps, as on a window without one), so the
   Icon Watch's "1/2x Scale" is not offered (the INI `VScale` and
   `SScale` still set it). Every window keeps its 1994 place and size,
-  and the game moves and sizes them as before. Applied on OK.
+  and the game moves and sizes them as before. Modern also always
+  fills the screen, as the game's own full-screen setting (INI `Full=1`)
+  does, whatever that setting is; the player's `Full` is kept for
+  Classic (from the next start; the game's click on the panel that
+  leaves full screen still works until then). Applied on OK.
 
 ## Settings screen
 
@@ -444,7 +448,9 @@ without effects; Android builds have none.
 
 - `Bloom=Off` (the default), `Light` or `Strong`: a soft glow around the
   picture's bright pixels (shots, explosions, lit text), after the filter.
-  On the game's white dialogs it softens dark text. Read at start; while
+  Only the game's picture glows: dialogs, menus, message boxes, the
+  game's panels (watches, Icon Watch, Navigation), help, the settings
+  screen and the main window's frame neither glow nor take glow. Read at start; while
   the GPU renderer is in use (Bloom on at start) it changes at once.
 
 ## Help

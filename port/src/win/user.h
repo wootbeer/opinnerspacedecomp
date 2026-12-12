@@ -4,6 +4,7 @@
 #define USER_H
 
 #include "winrt.h"
+#include "video.h"
 
 /* Windows 3.1 constants and calls the game itself does not use. */
 #define WM_ENABLE 0x000A
@@ -174,6 +175,9 @@ int wnd_visible(const Wnd *w);   /* shown, and its parents too */
  * max of their rectangles; window DCs do not draw there. */
 int wnd_occluders(const Wnd *w, RECT *out, int max);
 uint32_t wnd_zgen(void);    /* changes whenever the stacking or a rectangle does */
+/* video_ui_source's: the shown windows that are not the game's play
+ * (past max, the last holds the rest). */
+int wnd_ui_rects(VideoRect *out, int max);
 /* The deepest visible, enabled window under screen point (x, y). */
 HWND wnd_at(int x, int y);
 /* The client area of a window at rect: inside its border and caption
@@ -195,6 +199,9 @@ void wnd_menu_rect(const Wnd *w, RECT *r);
 /* [Port] Interface (settings.c): Classic (1994's movable windows) or
  * Modern (on); the frames are repainted when it changes. */
 void wnd_set_interface(int modern);
+/* The interface's [Inner Space] Full (Modern: 1, the game fills the
+ * screen), or NULL for the INI's. */
+const char *wnd_full_setting(void);
 /* Whether w shows its system menu (box, Alt+Space) in this interface. */
 int wnd_sysmenu_shown(const Wnd *w);
 /* The System font (Liberation Sans Bold standing in), made once. */

@@ -19,6 +19,7 @@ int win_init(void)
     profile_first_start();
     if (!settings_screen())
         return 0;
+    video_ui_source(wnd_ui_rects);
     gdi_init();
     controls_register();
     dialog_register();

@@ -113,14 +113,18 @@ Checks that need a person, real hardware or the original game. Items move to
 - [ ] Bloom (Alt+P, needs Vulkan; from the next start): Light/Strong glow
       on bright pixels; check it runs on your GPU (the row is hidden where
       Vulkan isn't available), the cost, and that dialog text stays sharp
-      enough. The Windows build now ships SDL 3.4's SDL3.dll.
+      enough. The Windows build now ships SDL 3.4's SDL3.dll. Dialogs,
+      menus and the game's panels (Navigation, watches) never glow: their
+      text and thin borders stay as with Bloom Off.
 
 - [ ] Interface (Alt+P: Classic or Modern; Classic by default): in Modern
       the game's windows (watches, Icon Watch, Navigation, Online Help)
       are flat panels without system-menu boxes and can't be dragged;
       dialogs keep a title but don't move. Lost in Modern: the Icon Watch's
-      "1/2x Scale" (INI VScale/SScale still work). Classic stays the
-      default (decided).
+      "1/2x Scale" (INI VScale/SScale still work). Modern always fills
+      the screen even with the game's own INI Full=0 (from the next
+      start), Classic keeps 1994's windowed main window for Full=0.
+      Classic stays the default (decided).
 
 - [ ] Linux / Steam Deck package (innerspace-linux-*.tar.gz): runs on the
       Deck in Desktop and Game Mode (Add a Non-Steam Game), controls as a

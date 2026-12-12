@@ -68,6 +68,11 @@ void video_place_window(VideoRect r);
 /* The windowed place and size if they changed since the first picture. */
 int  video_window_moved(VideoRect *r);
 
+/* The picture's UI (the window layer's dialogs, menus and panels): up
+ * to max rectangles in framebuffer coordinates into out, their count.
+ * Bloom leaves them as they are. */
+void video_ui_source(int (*rects)(VideoRect *out, int max));
+
 /* Window pixel position to framebuffer position. */
 void video_map_point(float wx, float wy, int *x, int *y);
 /* Framebuffer position to window pixel position (test input). */

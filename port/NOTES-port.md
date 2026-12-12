@@ -2331,6 +2331,14 @@ records and no ticks.
   IS_SMART "1/2x Scale", the windowed main window's "Main Menus"); the
   INI keys still set them, and the menu bar is also Game Settings,
   Display, App Menu.
+- **Full screen (Modern):** `game_settings[interface].full` answers the
+  game's [Inner Space] `Full` ("1" in Modern, the INI's in Classic):
+  profile.c's `answered` table reads it as that value and drops the
+  game's write of it (6:033e at exit), so Classic keeps the player's
+  own. The game reads it once at start (6:0000), so it then makes its
+  main window full screen itself (6:17e0, as with Full=1); switching
+  interface takes effect at the next start. Its own toggle (a click on
+  the bottom panel outside its buttons, 2:1046) still works.
 - **Switching** on OK repaints every frame (`wnd_repaint_all`). The
   oracle pins `Interface=Classic`.
 
@@ -2478,6 +2486,16 @@ screen's OK (input_reload).
   fetches) across and then down between two such targets, and the result
   drawn over the picture's place with SDL_BLENDMODE_ADD and colour mod
   0.35 (Light) or 0.5 (Strong). Glow reaches about 8 framebuffer pixels.
+  The UI keeps no glow: video_ui_source (set to user.c `wnd_ui_rects`)
+  gives each frame the shown top-level windows' rectangles in
+  framebuffer pixels (every window but the game's main window, whose
+  frame, caption and menu bar are counted as four strips; past
+  EFFECTS_UI = 16 the last holds the union of the rest). effects.c sets
+  them as uniforms (src/shaders/ui.glsl, texture coordinates of the
+  picture, so scale and letterbox do not matter): the bright pass is
+  black inside them grown by 2 pixels (its half-size texels sample none
+  of the UI), and the glow is drawn by glow.frag, which adds nothing
+  inside them, so a dialog is exactly the picture without bloom.
   Vsync stays off and pacing is unchanged. Cost (present time per picture,
   `--frame-stats`, title screen, 1280x960 window, Xvfb; the only Vulkan
   here is Mesa's lavapipe, a CPU rasteriser, so relative only): OpenGL

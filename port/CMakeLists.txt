@@ -102,12 +102,12 @@ endif()
 find_program(GLSLC glslc)
 if(NOT ANDROID AND GLSLC AND SDL3_VERSION VERSION_GREATER_EQUAL 3.4)
     file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/shaders)
-    foreach(shader bright blur)
+    foreach(shader bright blur glow)
         set(out ${CMAKE_CURRENT_BINARY_DIR}/shaders/${shader}.frag.h)
         add_custom_command(OUTPUT ${out}
             COMMAND ${GLSLC} -fshader-stage=frag --target-env=vulkan1.0 -mfmt=num -o ${out}
                     ${CMAKE_CURRENT_SOURCE_DIR}/src/shaders/${shader}.frag
-            DEPENDS src/shaders/${shader}.frag)
+            DEPENDS src/shaders/${shader}.frag src/shaders/ui.glsl)
         target_sources(inspace PRIVATE ${out})
     endforeach()
     target_sources(inspace PRIVATE src/effects.c)

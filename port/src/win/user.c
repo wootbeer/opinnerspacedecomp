@@ -109,6 +109,49 @@ int wnd_occluders(const Wnd *w, RECT *out, int max)
     return n;
 }
 
+/* The game's own screen (its main window: the game task's top-level
+ * window without an owner) is play but for its frame, caption and menu
+ * bar; the other shown top-level windows (dialogs, message boxes, menus,
+ * the game's panels, help, the settings screen) are UI whole.  Into
+ * out: up to 4 rectangles, some maybe empty. */
+#define UI_PARTS 4
+
+static int ui_parts(const Wnd *w, RECT *out)
+{
+    const RECT *r = &w->rect, *c = &w->client;
+
+    if (!w->visible || wnd_is_child(w))
+        return 0;
+    if (w->parent || GetWindowTask(w->hwnd) == WINHELP_TASK) {
+        out[0] = *r;
+        return 1;
+    }
+    SetRect(&out[0], r->left, r->top, r->right, c->top);
+    SetRect(&out[1], r->left, c->bottom, r->right, r->bottom);
+    SetRect(&out[2], r->left, c->top, c->left, c->bottom);
+    SetRect(&out[3], c->right, c->top, r->right, c->bottom);
+    return UI_PARTS;
+}
+
+int wnd_ui_rects(VideoRect *out, int max)
+{
+    RECT ui[MAX_WINDOWS * UI_PARTS], part[UI_PARTS];
+    int i, k, parts, n = 0;
+
+    for (i = 0; i < MAX_WINDOWS; i++) {
+        const Wnd *w = wnd_get(windows[i]);
+        for (k = 0, parts = w ? ui_parts(w, part) : 0; k < parts; k++)
+            if (part[k].right > part[k].left && part[k].bottom > part[k].top)
+                ui[n++] = part[k];
+    }
+    for (i = max; i < n; i++)
+        UnionRect(&ui[max - 1], &ui[max - 1], &ui[i]);
+    n = SDL_min(n, max);
+    for (i = 0; i < n; i++)
+        out[i] = (VideoRect){ui[i].left, ui[i].top, ui[i].right - ui[i].left, ui[i].bottom - ui[i].top};
+    return n;
+}
+
 uint32_t wnd_zgen(void)
 {
     return zgen;
@@ -206,7 +249,21 @@ static const Chrome chromes[INTERFACES][ROLES] = {
     [MODERN] = {[ROLE_PLAIN] = {0, 0, 0, 0}, [ROLE_PANEL] = {1, 0, 0, 0}, [ROLE_DIALOG] = {0, 0, 0, 0}},
 };
 
+/* What an interface answers for the game's own INSPACE.INI settings
+ * (profile.c): Modern fills the screen as 1994's Full=1 does. */
+static const struct {
+    const char *full;   /* [Inner Space] Full, NULL for the INI's */
+} game_settings[INTERFACES] = {
+    [CLASSIC] = {NULL},
+    [MODERN] = {"1"},
+};
+
 static int interface;
+
+const char *wnd_full_setting(void)
+{
+    return game_settings[interface].full;
+}
 
 static const Chrome *chrome(const Wnd *w)
 {

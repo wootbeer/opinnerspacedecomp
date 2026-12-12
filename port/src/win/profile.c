@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "user.h"
 #include "winrt.h"
 #include "platform/platform.h"
 
@@ -140,11 +141,34 @@ static int find_key(const Ini *ini, int sec, LPCSTR key, int *end)
     return -1;
 }
 
+/* INSPACE.INI settings of the game's that the port answers itself (the
+ * interface's, user.c): read as its value when it has one, and a write
+ * then keeps the player's own. */
+static const struct {
+    const char *section, *key;
+    const char *(*value)(void);
+} answered[] = {
+    {"Inner Space", "Full", wnd_full_setting},
+};
+
+static const char *answer(LPCSTR file, LPCSTR section, LPCSTR key)
+{
+    const char *name = strrchr(file, '\\');
+    size_t i;
+
+    if (!section || !key || SDL_strcasecmp(name ? name + 1 : file, "INSPACE.INI"))
+        return NULL;
+    for (i = 0; i < SDL_arraysize(answered); i++)
+        if (!SDL_strcasecmp(section, answered[i].section) && !SDL_strcasecmp(key, answered[i].key))
+            return answered[i].value();
+    return NULL;
+}
+
 int16_t GetPrivateProfileString(LPCSTR section, LPCSTR key, LPCSTR def, LPSTR buf, int16_t size,
                                 LPCSTR file)
 {
     Ini *ini = ini_load(file);
-    const char *value = def ? def : "";
+    const char *value = def ? def : "", *fixed = answer(file, section, key);
     int sec, k, end;
     size_t n;
 
@@ -170,6 +194,8 @@ int16_t GetPrivateProfileString(LPCSTR section, LPCSTR key, LPCSTR def, LPSTR bu
     }
     if (sec >= 0 && (k = find_key(ini, sec, key, &end)) >= 0)
         value = skip_space(strchr(ini->line[k], '=') + 1);
+    if (fixed)
+        value = fixed;
     n = strlen(value);
     while (n && (value[n - 1] == ' ' || value[n - 1] == '\t'))
         n--;
@@ -192,9 +218,12 @@ UINT GetPrivateProfileInt(LPCSTR section, LPCSTR key, int16_t def, LPCSTR file)
 
 BOOL WritePrivateProfileString(LPCSTR section, LPCSTR key, LPCSTR value, LPCSTR file)
 {
-    Ini *ini = ini_load(file);
+    Ini *ini;
     int sec, k, end;
 
+    if (answer(file, section, key))
+        return 1;
+    ini = ini_load(file);
     if (!ini)
         return 0;
     sec = find_section(ini, section);

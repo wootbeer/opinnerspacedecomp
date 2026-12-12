@@ -550,6 +550,24 @@ static void overlay(SDL_Texture *t, const SDL_FRect *dst)
         SDL_RenderTexture(renderer, t, NULL, dst);
 }
 
+static int (*ui_source)(VideoRect *out, int max);
+
+void video_ui_source(int (*rects)(VideoRect *out, int max))
+{
+    ui_source = rects;
+}
+
+static void bloom(const SDL_FRect *dst)
+{
+    VideoRect r[EFFECTS_UI];
+    SDL_Rect ui[EFFECTS_UI];
+    int i, n = ui_source ? ui_source(r, EFFECTS_UI) : 0;
+
+    for (i = 0; i < n; i++)
+        ui[i] = (SDL_Rect){r[i].x, r[i].y, r[i].w, r[i].h};
+    effects_bloom(texture, dst, blooms[chosen[VIDEO_BLOOM]].strength, ui, n);
+}
+
 static void draw(void)
 {
     const struct Filter *f = &filters[chosen[VIDEO_FILTER]];
@@ -578,7 +596,7 @@ static void draw(void)
         SDL_SetTextureBlendMode(pic, SDL_BLENDMODE_NONE);
         SDL_SetTextureColorModFloat(pic, 1, 1, 1);
     }
-    effects_bloom(texture, &dst, blooms[chosen[VIDEO_BLOOM]].strength);
+    bloom(&dst);
 }
 
 static void present(void)

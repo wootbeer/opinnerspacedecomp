@@ -16,9 +16,11 @@ void effects_close(void)
 {
 }
 
-void effects_bloom(SDL_Texture *pic, const SDL_FRect *dst, float strength)
+void effects_bloom(SDL_Texture *pic, const SDL_FRect *dst, float strength, const SDL_Rect *ui, int n)
 {
     (void)pic;
     (void)dst;
     (void)strength;
+    (void)ui;
+    (void)n;
 }
