@@ -13,6 +13,7 @@ Python 3. Run from the repo root; game files live in `data/` (git-ignored).
 | `fat12_extract.py IMG DIR` | Extracts a FAT12 floppy image (install disks). |
 | `msexpand.c` | Expands Microsoft COMPRESS files (KWAJ or SZDD) with libmspack: `cc -std=c99 -Wall -Wextra -pedantic -O2 -o msexpand tools/msexpand.c -lmspack` (`apt-get install libmspack-dev`). |
 | `dll_oracle/` | Test oracle: ISPACE.DLL ordinals run on the original DLL (Unicorn) and on the port, compared; see below. |
+| `android_icon.py [PREVIEW.png]` | Writes the Android app's launcher icon (adaptive vector layers and the PNGs for Android 5-7.1) from one drawing; Pillow. |
 | `szdd_expand.py SRC DST` | Pure-Python SZDD expander (SZDD only; the C7 disks are KWAJ, use `msexpand`). |
 
 Unpack everything into the git-ignored `unpacked/`:

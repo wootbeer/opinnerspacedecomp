@@ -67,6 +67,25 @@ Checks that need a person, real hardware or the original game. Items move to
       and the pad flies; disconnect: they come back. Android TV: none
       shown, a pad works as before. A Chromebook mouse is still the
       mouse over the controls' area.
+- [ ] Android title (the "logo animates over and over" report: the title's
+      attract cycle, title, logo, demo and back, runs until Escape): the
+      ESC button (top corner) starts the game from the title and cancels
+      dialogs; Back as a button and as an edge-swipe gesture (Android 10+,
+      and 13+ with predictive back on in developer options) is Escape too.
+      The game never starts over: rotate between the two landscapes,
+      fold/unfold, change display size, plug a pad or keyboard in and out,
+      split screen, go home and come back; PORT.LOG shows one start.
+- [ ] Android full screen (the "window shrinks on a tap" report: two quick
+      taps in the play area are the 1994 double click that switches the
+      game's window out of full screen; now within the system's double-tap
+      time instead of 500 ms): single taps, quick repeated taps on the
+      title and in a wave, a deliberate double tap (switches as in 1994).
+      The bars stay hidden after taps, after a dialog, after coming back
+      from Home; an edge swipe shows them over the game for a moment
+      without resizing it; a punch hole or notch on either side.
+- [ ] Android icon: launcher (round, squircle, square masks), themed icons
+      on Android 13+ (monochrome layer), Android 5-7.1 (PNG), share sheet
+      and recents; legible at 48 dp.
 - [ ] Android apps drive: the launcher lists "D: APPS"; New Game lists
       "D: APPS"; Navigation shows a folder per kind with apps (GAMES,
       SOCIAL, OTHER ...; ALL below Android 8) and the apps' names and

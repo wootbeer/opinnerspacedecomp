@@ -212,7 +212,8 @@ command-line tools (unpacked as `<SDK>/cmdline-tools/latest`):
 
 The APK is `app/build/outputs/apk/debug/app-debug.apk`
 (`adb install` it). `inspace.sdl3` can also be set in
-`android/gradle.properties` or `~/.gradle/gradle.properties`.
+`android/gradle.properties` or `~/.gradle/gradle.properties`. The app's icon
+is original art, written by `tools/android_icon.py`.
 
 **Game files.** As on the desktop everything (the original files,
 INSPACE.INI, saved games) is in one folder, the app's own folder on the
@@ -277,8 +278,14 @@ PORT.LOG, the drives and the app's recent system log (native crashes
 included) through Android's share sheet.
 
 **Playing.** Full screen in landscape, the 640x480 picture scaled to fit
-with black bars (scaling and filter as in "Display"); the screen stays on. A touch is the mouse (a tap is a
-left click where it lands); Back is Escape. Game controllers work as on
+with black bars (scaling and filter as in "Display"); the screen stays on.
+The status and navigation bars stay hidden (a swipe from the edge shows
+them for a moment, over the game, which never changes size;
+`Immersive.java`), and the picture's bars reach into a display cutout. A
+touch is the mouse (a tap is a left click where it lands; two taps
+within the system's double-tap time are a double click, which in the
+play area switches the game's window between full screen and a window
+as in 1994); Back (button or gesture) is Escape. Game controllers work as on
 the desktop ("Gamepad"). Music plays on Android's own MIDI synthesizer
 (MediaPlayer; `src/platform/music_android.c`), or on a SoundFont named by
 `[Port] SoundFont=` (a path on the device, e.g. a .sf2 in the game
@@ -286,8 +293,9 @@ folder); it pauses while the app is in the background.
 
 **Touch controls.** On a device with a touchscreen, a stick and buttons
 show over the game while you fly a wave (the game's window active: no
-dialog, help or settings over it), and not while another controller is
-in use. They are a gamepad: SDL's virtual gamepad "Touch controls"
+dialog, help or settings over it); at other times only ESC, top
+corner (the title's "ESC to play", dialogs); none while another
+controller is in use. They are a gamepad: SDL's virtual gamepad "Touch controls"
 (`src/platform/platform_pad.c`, attached when `INSPACE_TOUCH` is set),
 which `TouchControls.java` drives, so
 everything in "Gamepad" holds for it, `[Port] Pad...=` included. The
@@ -309,7 +317,7 @@ are pad buttons, labelled with their default keys in a wave (with
 | TARGET | right shoulder | new ship target |
 | AMBUL | left shoulder | call the ambulance |
 | PERSP | Start | Perspective Shifting |
-| ESC | Back | Escape |
+| ESC | Back | Escape (also outside waves) |
 
 HIDE (top, stick side) hides all but itself (SHOW brings them back; kept
 across runs). Touches that land on no control are the mouse, also while

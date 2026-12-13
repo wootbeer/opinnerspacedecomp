@@ -24,8 +24,8 @@ import java.util.Collections;
  * port's virtual gamepad (platform_pad.c, nativeSet), so they are a gamepad like any other
  * (README.md "Gamepad"): the stick is the 1994 joystick, each button sends its pad button's keys.
  * Touches that land on no control go on to the game as the mouse, as SDL's surface would send them.
- * Shown while the port says the player flies and no other controller is in use (nativeState); a
- * small button hides all but itself.  Sizes follow the screen's height (dp bounds), inside the
+ * The flight controls show while the port says the player flies (nativeState), a small button
+ * hiding all but itself; ESC alone shows at other times; nothing while another controller is in use.  Sizes follow the screen's height (dp bounds), inside the
  * display cutout; left-handed mirrors the layout.  After Descent-GX's TouchControls.
  */
 final class TouchControls extends View {
@@ -127,7 +127,6 @@ final class TouchControls extends View {
         stroke.setStrokeWidth(2 * density);
         text.setTextAlign(Paint.Align.CENTER);
         text.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-        setVisibility(INVISIBLE);
     }
 
     // --- When shown ---------------------------------------------------------------------------------
@@ -136,13 +135,12 @@ final class TouchControls extends View {
         @Override
         public void run() {
             int s = nativeState();
-            boolean f = (s & FLYING) != 0 && (s & OTHER_PAD) == 0;
-            if (f != flying) {
+            boolean f = (s & FLYING) != 0;
+            int v = (s & OTHER_PAD) != 0 ? INVISIBLE : VISIBLE;
+            if (f != flying || v != getVisibility()) {
+                releaseAll();
                 flying = f;
-                if (!f) {
-                    releaseAll();
-                }
-                setVisibility(f ? VISIBLE : INVISIBLE);
+                setVisibility(v);
                 excludeGestures();
             }
             postDelayed(this, POLL_MS);
@@ -195,8 +193,9 @@ final class TouchControls extends View {
         return c.top ? safe.top + margin + c.dy * unit : getHeight() - safe.bottom - margin - c.dy * unit;
     }
 
+    /** Flying: all, or HIDE's SHOW alone; else ESC alone (the title's "ESC to play", dialogs) */
     private boolean drawn(Control c) {
-        return !hidden || c.pad == TOGGLE;
+        return flying ? !hidden || c.pad == TOGGLE : c.pad == PAD_BACK;
     }
 
     /** The control under a point: buttons a little beyond their circle, the stick half again */

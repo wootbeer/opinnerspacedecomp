@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tools/android_icon.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round"
+        android:pathData="M27.00,54.00 a27.00,27.00 0 1,0 54.00,0 a27.00,27.00 0 1,0 -54.00,0" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.0" android:strokeLineCap="round"
+        android:pathData="M54.00,32.00 L54.00,21.00" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.0" android:strokeLineCap="round"
+        android:pathData="M76.00,54.00 L87.00,54.00" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.0" android:strokeLineCap="round"
+        android:pathData="M54.00,76.00 L54.00,87.00" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.0" android:strokeLineCap="round"
+        android:pathData="M32.00,54.00 L21.00,54.00" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M46.95,58.83 L43.68,68.74 L51.87,62.27 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M64.32,39.26 L60.14,52.20 L60.31,69.40 L53.84,61.21 L47.69,63.01 L47.28,56.62 L37.37,53.34 L53.59,47.61 Z" />
+</vector>
