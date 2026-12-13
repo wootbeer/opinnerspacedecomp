@@ -177,6 +177,7 @@ const void *platform_asset(const char *name, size_t *size)
     return SDL_LoadFile(path, size);
 }
 
+#ifndef SDL_PLATFORM_ANDROID
 typedef struct {
     const char *want;
     char found[256];
@@ -208,6 +209,7 @@ static int holds_game(const char *dir)
     }
     return 0;
 }
+#endif
 
 /* The game folder: INSPACE_DATA; on Android the app's storage; else the
  * first of data/ (the working folder's), data/ beside the program and the
@@ -215,7 +217,6 @@ static int holds_game(const char *dir)
  * the game's folder. */
 const char *platform_data_dir(void)
 {
-    static char found[1024];
     const char *env = SDL_getenv("INSPACE_DATA");
 
     if (env)
@@ -224,6 +225,8 @@ const char *platform_data_dir(void)
     env = SDL_GetAndroidExternalStoragePath();
     return env ? env : ".";
 #else
+    static char found[1024];
+
     if (!found[0]) {
         const char *base = SDL_GetBasePath();
         char beside[1024];

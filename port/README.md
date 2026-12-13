@@ -189,17 +189,21 @@ Vulkan); Wayland, gamescope and the Deck itself are untested.
 ## Android
 
 `android/` is a Gradle project (SDL3's android-project layout): the app
-`org.inspace.port`, labelled "Operation: Inner Space", for arm64-v8a and
-x86_64 (emulators), Android 5.0 (API 21) and later. `GameActivity` is
+`org.inspace.port`, labelled "Operation: Inner Space", for arm64-v8a,
+armeabi-v7a (32-bit phones, TV boxes) and x86_64 (emulators), Android 5.0
+(API 21, SDL 3.4's minimum) and later. `GameActivity` is
 SDL's `SDLActivity` loading `libinspace.so`, which `CMakeLists.txt`
 builds as a shared library with SDL3 from its source; SDL's Java
 classes come from that source tree too. No game files are in the APK,
 only the fonts (as assets, `fonts/`).
 
 Needs JDK 17 or later, Gradle 8.9 or later, the Android SDK (platform 35,
-build-tools 35), NDK 28.2.13676358, the SDK's CMake 3.31.6 and an SDL3
-source tree (3.2 or later):
+build-tools 35), NDK 28.2.13676358, the SDK's CMake 3.31.6 and an SDL 3.4
+source tree (the release source, e.g. SDL3-3.4.20). The SDK from Google's
+command-line tools (unpacked as `<SDK>/cmdline-tools/latest`):
 
+    sdkmanager --sdk_root=<SDK> "platforms;android-35" "build-tools;35.0.0" \
+        "ndk;28.2.13676358" "cmake;3.31.6"
     cd port/android
     ANDROID_HOME=<SDK> gradle -Pinspace.sdl3=<SDL3 source> assembleDebug
 
