@@ -236,21 +236,37 @@ folder goes when the app is uninstalled, saved games with it.
 
 **Drives.** The game builds its Navigation map and its waves from the
 folders and programs of a drive ("Drives and file names"). On Android
-C: is the game folder; **Add drive** on the launcher makes any folder
-picked with the folder picker drive D:, the next E: and so on, in the
-order added (Remove takes one off, and the ones after it move up a
-letter). A whole SD card or USB stick works: pick its root. The game
+C: is the game folder and D: (`APPS`) the device's apps; **Add drive**
+on the launcher makes any folder picked with the folder picker drive E:,
+the next F: and so on, in the order added (Remove takes one off, and the
+ones after it move up a letter). A whole SD card or USB stick works: pick its root. The game
 reads such a folder where it is, through the Storage Access Framework
 (the permission the picker gives, kept across restarts; no access to all
 files), and cannot change it: writing there fails as on a read-only
 disk. The New Game dialog lists it by the folder's name as its volume
-label (`D: SANDISK SD`, upper case, 11 characters). **Add drive by typed
+label (`E: SANDISK SD`, upper case, 11 characters). **Add drive by typed
 path** adds a folder the app may read directly. The list is in the
 app's preferences; the game gets it in `INSPACE_DRIVES` (one
 `folder<TAB>label` per line; `src/platform/hostfs.c`, which on the
 desktop adds these drives too). Folder listings are read once a run
 (the picker's provider answers slowly): files added to a drive while the
 game runs show after a restart.
+
+**The apps drive.** Phones have no Windows programs, so D: holds the
+launchable apps instead: a folder per kind (`GAMES`, `AUDIO`, `VIDEO`,
+`IMAGES`, `SOCIAL`, `NEWS`, `MAPS`, `OFFICE`, `ACCESS`, `OTHER` for the
+uncategorised; Android 8 and later, from the app's category; before, all
+in `ALL`), only those with apps, and in each one program per app,
+`NAME.EXE` from its label (8 letters and digits; `NAME~2` for a second
+of the same name). Each is an icon file of the app's launcher icon
+(32x32, 32 bits with alpha; adaptive icons with the device's shape),
+which ExtractIcon reads as Windows 3.1 read `.ICO` files, so the game
+captures app icons by its own rules. `AppsDrive.java` makes the drive in
+the app's private files folder (`files/Apps`) in the background when the
+launcher opens, again only when an app was installed, updated or
+removed or the language changed (Play waits for it). The manifest's
+`<queries>` for launcher activities lets it see the apps on Android 11
+and later (no QUERY_ALL_PACKAGES).
 
 Long-press the app icon (or use the launcher's button) for **Share
 log**: it sends the device details, the game folder's file list,
@@ -638,8 +654,8 @@ game's DOS paths onto host folders:
 
 - **Drives.** On Windows the drives are the real ones (C: is C:\, D: is
   D:\ ...). On Linux C: is the user's home folder and there are no
-  other drives. On Android C: is the game folder and the launcher's
-  drives follow from D: ("Android"). INSPACE.INI `[Port] DriveC=` (any
+  other drives. On Android C: is the game folder, D: the apps drive and
+  the launcher's drives follow from E: ("Android"). INSPACE.INI `[Port] DriveC=` (any
   letter) points a drive at any folder. The game asks for the drive in
   its New Game dialog, which lists the drives that exist with their
   volume labels (`Unknown_HD` for a drive without one: all of them on

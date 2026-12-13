@@ -50,6 +50,7 @@ public class SetupActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        AppsDrive.refresh(this);
         showLauncher();
     }
 
@@ -122,8 +123,11 @@ public class SetupActivity extends Activity {
             error = null;
         }
         Button play = button(page, R.string.setup_play, v -> {
-            startActivity(new Intent(this, GameActivity.class));
-            finish();
+            v.setEnabled(false);
+            AppsDrive.then(() -> runOnUiThread(() -> {
+                startActivity(new Intent(this, GameActivity.class));
+                finish();
+            }));
         });
         play.setEnabled(ready);
         button(page, R.string.setup_import, v -> pickFolder(PICK_IMPORT));
@@ -131,13 +135,16 @@ public class SetupActivity extends Activity {
 
         text(page, getString(R.string.drives_title), 20, Color.WHITE);
         text(page, getString(R.string.drives_about), 14, Color.LTGRAY);
+        TextView apps = text(page, getString(R.string.drive_row, 'D', AppsDrive.LABEL,
+                getString(R.string.drive_apps)), 16, Color.WHITE);
+        apps.setPadding(0, 0, 0, 0);
         List<Drives.Drive> drives = Drives.load(this);
         for (int i = 0; i < drives.size(); i++) {
             int index = i;
             LinearLayout row = new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
             TextView name = new TextView(this);
-            name.setText(getString(R.string.drive_row, (char) ('D' + i), drives.get(i).label, where(drives.get(i))));
+            name.setText(getString(R.string.drive_row, (char) (Drives.FIRST + i), drives.get(i).label, where(drives.get(i))));
             name.setTextColor(Color.WHITE);
             name.setTextSize(16);
             row.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));

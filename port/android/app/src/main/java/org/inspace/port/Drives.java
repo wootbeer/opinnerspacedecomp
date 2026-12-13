@@ -14,16 +14,17 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The drives: folders the player adds on the launcher (SetupActivity), D: onward in the order
- * added, which the game reads in place.  A folder is a document tree from the system's folder
+ * The drives: D: the apps drive (AppsDrive), then folders the player adds on the launcher
+ * (SetupActivity), E: onward in the order added, which the game reads in place.  A folder is a document tree from the system's folder
  * picker (kept with a persisted read permission) or a typed path.  The list is kept in the app's
- * preferences as INSPACE_DRIVES lines, "folder TAB label" (port/src/platform/hostfs.h), which
- * GameActivity sets for the port.  The static methods at the end are the Storage Access Framework
+ * preferences as INSPACE_DRIVES lines, "folder TAB label" (port/src/platform/hostfs.h); GameActivity
+ * sets them for the port after the apps drive's.  The static methods at the end are the Storage Access Framework
  * for the port's native code (src/platform/tree_android.c).
  */
 final class Drives {
     static final String ENV = "INSPACE_DRIVES";
-    static final int MAX = 23;  // D: to Z:
+    static final char FIRST = 'E';
+    static final int MAX = 'Z' - FIRST + 1;
     private static final String PREFS = "drives";
     private static final String TAG = "InnerSpace";
 
@@ -44,14 +45,19 @@ final class Drives {
     private Drives() {
     }
 
-    /** The list as INSPACE_DRIVES has it. */
+    /** All the drives as INSPACE_DRIVES has them. */
     static String lines(Context c) {
+        return AppsDrive.line(c) + saved(c);
+    }
+
+    private static String saved(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(ENV, "");
     }
 
+    /** The player's drives. */
     static List<Drive> load(Context c) {
         List<Drive> list = new ArrayList<>();
-        for (String line : lines(c).split("\n")) {
+        for (String line : saved(c).split("\n")) {
             int tab = line.indexOf('\t');
             if (tab > 0) {
                 list.add(new Drive(line.substring(0, tab), line.substring(tab + 1)));

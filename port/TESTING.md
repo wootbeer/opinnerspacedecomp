@@ -50,10 +50,19 @@ Checks that need a person, real hardware or the original game. Items move to
       a TV or with the app's own folder. Taps land on the right buttons with black
       bars; Back acts as Esc in dialogs; music plays, loops, pauses in the
       background and resumes; fonts load; startup time; a gamepad.
+- [ ] Android apps drive: the launcher lists "D: APPS"; New Game lists
+      "D: APPS"; Navigation shows a folder per kind with apps (GAMES,
+      SOCIAL, OTHER ...; ALL below Android 8) and the apps' names and
+      launcher icons (adaptive icons with their shape, transparent
+      corners); a wave on such a folder builds from the app icons. On
+      Android 11+ the apps are there (not an empty drive). The first
+      launch's wait on Play with many apps; later launches don't redo it
+      until an app is installed, updated or removed (check files/Apps in
+      Share log or with run-as).
 - [ ] Android drives: "Add drive..." on a folder with old Windows
       programs, and on an SD card's root, then restart the app: the
-      drives stay (D:, E: in order, Remove works). New Game lists
-      "D: LABEL" with the folder's name; Navigation shows its folders
+      drives stay (E:, F: in order, Remove works). New Game lists
+      "E: LABEL" with the folder's name; Navigation shows its folders
       and programs' icons and a wave on it builds from them; how long
       listing a big folder takes (each folder is read once a run); saving
       or copying onto such a drive fails without a crash; Share log

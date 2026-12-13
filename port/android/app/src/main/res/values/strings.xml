@@ -12,7 +12,8 @@
     <string name="import_failed">The import stopped: %1$s</string>
     <string name="import_path_title">Folder to import</string>
     <string name="drives_title">Drives</string>
-    <string name="drives_about">Folders the game explores as drives D:, E: … (Navigation, and the programs whose icons make the waves): an SD card, a USB stick or any folder with old PC programs. Read where they are, never changed. C: is the game folder.</string>
+    <string name="drives_about">The drives the game explores (Navigation, and the programs whose icons make the waves). C: is the game folder, D: your apps. Add folders as E:, F: …: an SD card, a USB stick or any folder with old PC programs. Read where they are, never changed.</string>
+    <string name="drive_apps">Your installed apps, a folder for each kind</string>
     <string name="drive_row">%1$c:  %2$s\n%3$s</string>
     <string name="drive_remove">Remove</string>
     <string name="drive_add">Add drive…</string>

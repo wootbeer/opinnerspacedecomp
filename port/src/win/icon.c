@@ -1,5 +1,6 @@
 /* Icons: ExtractIcon reads them from the resources of Windows programs
- * (NE, 16-bit; PE, 32- and 64-bit), LoadIcon from the game's modules,
+ * (NE, 16-bit; PE, 32- and 64-bit) and from icon files (.ICO), known by
+ * their content whatever their name, as Windows 3.1's; LoadIcon from the game's modules,
  * DrawIcon puts them on a DC as Windows does: the screen ANDed with the
  * mask, then XORed with the colours.  An icon is made 32x32 (SM_CXICON)
  * from the group's image nearest that size; its colours are matched to
@@ -94,16 +95,22 @@ static HICON decode(const uint8_t *dib, uint32_t len)
     return handle_new(H_ICON, ic);
 }
 
-/* The image of a group (GRPICONDIR) Windows 3.1 would take [inferred]:
- * 32x32 if there is one, else the nearest size, larger first; then the
- * most colours up to 256, else the fewest above.  Returns the entry. */
-static int choose(const uint8_t *grp, uint32_t len)
+/* Icon directories: a group resource (GRPICONDIR) or an .ICO file's
+ * header, 6 bytes then the entries, which differ only after byte 12: the
+ * image's resource id, or its file offset. */
+#define GRP_ENTRY 14
+#define ICO_ENTRY 16
+
+/* The image Windows 3.1 would take [inferred]: 32x32 if there is one,
+ * else the nearest size, larger first; then the most colours up to 256,
+ * else the fewest above.  Returns the entry. */
+static int choose(const uint8_t *grp, uint32_t len, unsigned stride)
 {
     unsigned n = len >= 6 ? u16(grp + 4) : 0, i;
     int best = -1, bscore = 0;
 
-    for (i = 0; i < n && 6 + 14 * (i + 1) <= len; i++) {
-        const uint8_t *e = grp + 6 + 14 * i;
+    for (i = 0; i < n && 6 + stride * (i + 1) <= len; i++) {
+        const uint8_t *e = grp + 6 + stride * i;
         int w = e[0] ? e[0] : 256, bits = u16(e + 6), size, depth, score;
         if (!bits)
             bits = e[2] == 2 ? 1 : e[2] == 16 ? 4 : 8;
@@ -119,11 +126,13 @@ static int choose(const uint8_t *grp, uint32_t len)
 }
 
 /* Resources of a file on disk. */
+typedef enum { FILE_NE, FILE_PE, FILE_ICO } FileKind;
+
 typedef struct {
     FILE *fp;
     uint32_t size;
-    int pe;
-    uint8_t *table;             /* NE resource table */
+    FileKind kind;
+    uint8_t *table;             /* NE resource table; ICO: the header */
     uint32_t table_len;
     uint32_t rsrc;              /* PE: file offset of the resource section */
     uint32_t rsrc_rva, rsrc_len;
@@ -183,14 +192,22 @@ static int open_pe(ResFile *f, uint32_t pe)
         raw = u32(sec + 20);
         if (f->rsrc_rva >= va && f->rsrc_rva < va + u32(sec + 16)) {
             f->rsrc = raw + (f->rsrc_rva - va);
-            f->pe = 1;
+            f->kind = FILE_PE;
             return 1;
         }
     }
     return 0;
 }
 
-/* 1 for a Windows program (NE or PE), 0 otherwise. */
+static int open_ico(ResFile *f, const uint8_t *h)
+{
+    f->kind = FILE_ICO;
+    f->table_len = 6 + ICO_ENTRY * u16(h + 4);
+    f->table = rd_alloc(f, 0, f->table_len);
+    return f->table != NULL;
+}
+
+/* 1 for a Windows program (NE or PE) or an icon file, 0 otherwise. */
 static int res_open(ResFile *f, const char *path)
 {
     uint8_t mz[0x40], sig[4];
@@ -205,7 +222,9 @@ static int res_open(ResFile *f, const char *path)
         long n = ftell(f->fp);
         f->size = n > 0 && n < 0x7fffffffL ? (uint32_t)n : 0;
     }
-    if (rd(f, 0, mz, sizeof mz) && mz[0] == 'M' && mz[1] == 'Z' && rd(f, hdr = u32(mz + 0x3c), sig, 4)) {
+    if (rd(f, 0, mz, 6) && u16(mz) == 0 && u16(mz + 2) == 1 && u16(mz + 4))
+        ok = open_ico(f, mz);
+    else if (rd(f, 0, mz, sizeof mz) && mz[0] == 'M' && mz[1] == 'Z' && rd(f, hdr = u32(mz + 0x3c), sig, 4)) {
         if (sig[0] == 'N' && sig[1] == 'E')
             ok = open_ne(f, hdr);
         else if (!memcmp(sig, "PE\0\0", 4))
@@ -294,25 +313,48 @@ static int pe_find(const ResFile *f, unsigned type, int index, unsigned id, uint
     return count;
 }
 
+/* ICO: one group, the header. */
+static int ico_find(const ResFile *f, unsigned type, int index, unsigned id, uint32_t *off, uint32_t *len)
+{
+    (void)id;
+    (void)off;             /* the header is at 0 */
+    if (type != RES_GROUP_ICON)
+        return 0;
+    if (index == 0)
+        *len = f->table_len;
+    return 1;
+}
+
 static int res_find(const ResFile *f, unsigned type, int index, unsigned id, uint32_t *off, uint32_t *len)
 {
+    static int (*const find[])(const ResFile *, unsigned, int, unsigned, uint32_t *, uint32_t *) = {
+        [FILE_NE] = ne_find, [FILE_PE] = pe_find, [FILE_ICO] = ico_find,
+    };
+
     *off = *len = 0;
-    return f->pe ? pe_find(f, type, index, id, off, len) : ne_find(f, type, index, id, off, len);
+    return find[f->kind](f, type, index, id, off, len);
 }
 
 static HICON file_icon(const ResFile *f, int index)
 {
     uint32_t off, len;
     uint8_t *grp, *img = NULL;
+    unsigned stride = f->kind == FILE_ICO ? ICO_ENTRY : GRP_ENTRY;
     HICON icon = 0;
     int e;
 
     res_find(f, RES_GROUP_ICON, index, 0, &off, &len);
     if (!(grp = rd_alloc(f, off, len)))
         return 0;
-    e = choose(grp, len);
+    e = choose(grp, len, stride);
     if (e >= 0) {
-        res_find(f, RES_ICON, -1, u16(grp + 6 + 14 * e + 12), &off, &len);
+        const uint8_t *entry = grp + 6 + stride * (unsigned)e;
+        if (f->kind == FILE_ICO) {
+            off = u32(entry + 12);
+            len = u32(entry + 8);
+        } else {
+            res_find(f, RES_ICON, -1, u16(entry + 12), &off, &len);
+        }
         img = rd_alloc(f, off, len);
     }
     if (img)
@@ -322,9 +364,9 @@ static HICON file_icon(const ResFile *f, int index)
     return icon;
 }
 
-/* -1: the number of icons in the file.  Else the icon of that index; 0
- * when the program has no such icon, 1 when the file is not a Windows
- * program. */
+/* -1: the number of icons in the file (an icon file has one).  Else the
+ * icon of that index; 0 when the file has no such icon, 1 when it is
+ * neither a Windows program nor an icon file. */
 HICON ExtractIcon(HINSTANCE h, LPCSTR file, UINT index)
 {
     char host[1024];
@@ -348,11 +390,11 @@ HICON LoadIcon(HINSTANCE h, LPCSTR name)
     uint32_t len, ilen;
     const uint8_t *grp = h ? module_resource(h, MAKEINTRESOURCE(RES_GROUP_ICON), name, &len) : NULL;
     const uint8_t *img;
-    int e = grp ? choose(grp, len) : -1;
+    int e = grp ? choose(grp, len, GRP_ENTRY) : -1;
 
     if (e < 0)
         return 0;
-    img = module_resource(h, MAKEINTRESOURCE(RES_ICON), MAKEINTRESOURCE(u16(grp + 6 + 14 * e + 12)), &ilen);
+    img = module_resource(h, MAKEINTRESOURCE(RES_ICON), MAKEINTRESOURCE(u16(grp + 6 + GRP_ENTRY * e + 12)), &ilen);
     return img ? decode(img, ilen) : 0;
 }
 
