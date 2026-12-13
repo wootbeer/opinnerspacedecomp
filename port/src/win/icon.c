@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "gdi.h"
+#include "platform/hostfs.h"
 
 #define ICON_W 32
 #define RES_ICON 3
@@ -197,7 +198,7 @@ static int res_open(ResFile *f, const char *path)
     int ok = 0;
 
     memset(f, 0, sizeof *f);
-    f->fp = fopen(path, "rb");
+    f->fp = platform_open(path, "rb");
     if (!f->fp)
         return 0;
     if (fseek(f->fp, 0, SEEK_END) == 0) {

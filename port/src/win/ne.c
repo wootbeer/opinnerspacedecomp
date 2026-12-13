@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "platform/hostfs.h"
+
 static unsigned rd16(const uint8_t *p)
 {
     return p[0] | p[1] << 8;
@@ -14,7 +16,7 @@ static unsigned rd16(const uint8_t *p)
 
 int ne_open(NeFile *f, const char *path)
 {
-    FILE *fp = fopen(path, "rb");
+    FILE *fp = platform_open(path, "rb");
     long n;
 
     memset(f, 0, sizeof *f);

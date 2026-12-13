@@ -215,21 +215,47 @@ The APK is `app/build/outputs/apk/debug/app-debug.apk`
 INSPACE.INI, saved games) is in one folder, the app's own folder on the
 shared storage: `Android/data/org.inspace.port/files/` (full path
 normally `/storage/emulated/0/Android/data/org.inspace.port/files/`).
-It is the game's `C:\SPACE\` and `C:\WINDOWS\`, and drive C:. On the
-first start the app shows that folder and offers **Import game folder**:
-pick the folder of your copy that holds INSPACE.EXE (the system's folder
-picker) and the app copies it, with its subfolders, into its own. Or copy
-the files yourself:
-
-Long-press the app icon for **Share log**: it sends the device details,
-the game folder's file list, PORT.LOG and the app's recent system log
-(native crashes included) through Android's share sheet.
+It is the game's `C:\SPACE\` and `C:\WINDOWS\`, and drive C:. The app
+opens on its launcher (`SetupActivity`): Play once the files are there,
+the drives, Share log. **Import game folder** copies your copy in: pick a
+folder with the system's folder picker (an SD card or USB stick too);
+the app finds the folder holding INSPACE.EXE (or the master disks'
+INSPACE.EX_) in it or up to three folders down and copies it, with its
+subfolders, showing its progress (files already there with the same size
+are kept). Devices without a folder picker (Android TV) get **Import from
+a typed path** instead, which also works anywhere: the path must be one
+the app may read (its own folder; others on Android 10 and before with
+the storage permission it asks for). Or copy the files yourself:
 
     adb push <your game folder>/. /sdcard/Android/data/org.inspace.port/files/
 
 (a computer over USB sees the same folder; Android 11 and later file
-managers on the phone may not be allowed into Android/data). The folder
-goes when the app is uninstalled, saved games with it.
+managers on the phone may not be allowed into Android/data). A game
+folder pushed one level too deep is moved up on the next start. The
+folder goes when the app is uninstalled, saved games with it.
+
+**Drives.** The game builds its Navigation map and its waves from the
+folders and programs of a drive ("Drives and file names"). On Android
+C: is the game folder; **Add drive** on the launcher makes any folder
+picked with the folder picker drive D:, the next E: and so on, in the
+order added (Remove takes one off, and the ones after it move up a
+letter). A whole SD card or USB stick works: pick its root. The game
+reads such a folder where it is, through the Storage Access Framework
+(the permission the picker gives, kept across restarts; no access to all
+files), and cannot change it: writing there fails as on a read-only
+disk. The New Game dialog lists it by the folder's name as its volume
+label (`D: SANDISK SD`, upper case, 11 characters). **Add drive by typed
+path** adds a folder the app may read directly. The list is in the
+app's preferences; the game gets it in `INSPACE_DRIVES` (one
+`folder<TAB>label` per line; `src/platform/hostfs.c`, which on the
+desktop adds these drives too). Folder listings are read once a run
+(the picker's provider answers slowly): files added to a drive while the
+game runs show after a restart.
+
+Long-press the app icon (or use the launcher's button) for **Share
+log**: it sends the device details, the game folder's file list,
+PORT.LOG, the drives and the app's recent system log (native crashes
+included) through Android's share sheet.
 
 **Playing.** Full screen in landscape, the 640x480 picture scaled to fit
 with black bars (scaling and filter as in "Display"); the screen stays on. A touch is the mouse (a tap is a
@@ -612,10 +638,14 @@ game's DOS paths onto host folders:
 
 - **Drives.** On Windows the drives are the real ones (C: is C:\, D: is
   D:\ ...). On Linux C: is the user's home folder and there are no
-  other drives. On Android C: is the game folder (folders the user
-  grants are not done yet; `platform_folder_roots`). INSPACE.INI `[Port] DriveC=` (any
+  other drives. On Android C: is the game folder and the launcher's
+  drives follow from D: ("Android"). INSPACE.INI `[Port] DriveC=` (any
   letter) points a drive at any folder. The game asks for the drive in
-  its New Game dialog, which lists the drives that exist.
+  its New Game dialog, which lists the drives that exist with their
+  volume labels (`Unknown_HD` for a drive without one: all of them on
+  the desktop). Host folders are read through `src/platform/hostfs.c`: plain
+  paths, and on Android document trees (`hostfs_tree.c` over
+  `tree_android.c`).
 - **Mounts.** `C:\SPACE` (the game's own folder, a race track in the
   game) and `C:\WINDOWS` are always the data folder,
   whatever C: is. They are listed in C:\ and hide a host folder of the

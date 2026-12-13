@@ -25,6 +25,7 @@ target_sources(inspace PRIVATE
     src/main.c
     src/video.c
     src/platform/platform_sdl.c
+    src/platform/hostfs.c
     src/platform/platform_music.c
     src/platform/music_seq.c
     src/platform/music_tsf.c
@@ -126,8 +127,10 @@ if(WIN32)
     target_sources(inspace PRIVATE src/platform/music_win.c)
     target_link_libraries(inspace PRIVATE winmm)
 elseif(ANDROID)
-    # Android's synthesizer through MediaPlayer (music_android.c).
-    target_sources(inspace PRIVATE src/platform/music_android.c)
+    # Android's synthesizer through MediaPlayer (music_android.c); folders
+    # the player grants as drives (hostfs_tree.c over tree_android.c).
+    target_sources(inspace PRIVATE src/platform/music_android.c
+        src/platform/hostfs_tree.c src/platform/tree_android.c)
     target_link_libraries(inspace PRIVATE m)
 elseif(NOT MSVC)
     target_link_libraries(inspace PRIVATE m)

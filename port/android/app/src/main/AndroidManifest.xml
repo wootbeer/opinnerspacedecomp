@@ -10,12 +10,15 @@
 
     <!-- Game controllers (SDL's HIDAPI drivers). -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Typed folder paths on Android 10 and before (SetupActivity). -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <application
         android:label="@string/app_name"
         android:allowBackup="false"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
-        android:hardwareAccelerated="true">
+        android:hardwareAccelerated="true"
+        android:requestLegacyExternalStorage="true">
 
         <!-- Back is the game's Escape (port/src/win/input.c); landscape only. -->
         <meta-data android:name="SDL_ENV.SDL_ANDROID_TRAP_BACK_BUTTON" android:value="1" />

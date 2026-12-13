@@ -1,12 +1,12 @@
 /* The parts of the 1994 C runtime (Microsoft C 8) and of the KERNEL/USER
  * string calls whose behaviour the game depends on exactly. */
-#include <SDL3/SDL_filesystem.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "winrt.h"
+#include "platform/hostfs.h"
 
 static uint32_t rand_seed = 1;
 
@@ -175,8 +175,24 @@ static uint16_t find_step(struct _find_t *ft)
     return 0;
 }
 
+/* Drives: C: and the others dosfs.c maps to host folders. */
+static int16_t current_drive = 3;
+
+/* The volume label of path's drive (_A_VOLID). */
+static uint16_t find_label(const char *path, struct _find_t *ft)
+{
+    int letter = path[0] && path[1] == ':' ? path[0] : 'A' + current_drive - 1;
+
+    if (!dos_volume_label(letter, ft->name, sizeof ft->name))
+        return 18;
+    ft->attrib = _A_VOLID;
+    ft->wr_time = ft->wr_date = 0;
+    ft->size = 0;
+    return 0;
+}
+
 /* Normal files always match; hidden, system files and directories only
- * when attr asks for them. */
+ * when attr asks for them; the volume label alone with _A_VOLID. */
 uint16_t _dos_findfirst(const char *path, uint16_t attr, struct _find_t *ft)
 {
     char dir[260];
@@ -185,7 +201,9 @@ uint16_t _dos_findfirst(const char *path, uint16_t attr, struct _find_t *ft)
     Search *s;
     int n, i, k, oldest = 0;
 
-    if (attr & _A_VOLID || !slash)
+    if (attr & _A_VOLID)
+        return find_label(path, ft);
+    if (!slash)
         return 2;
     snprintf(dir, sizeof dir, "%.*s", (int)(slash - path + 1), path);
     n = dos_list(dir, &e);
@@ -212,9 +230,6 @@ uint16_t _dos_findnext(struct _find_t *ft)
     return find_step(ft);
 }
 
-/* Drives: C: and the others dosfs.c maps to host folders. */
-static int16_t current_drive = 3;
-
 int16_t _getdrive(void)
 {
     return current_drive;
@@ -231,16 +246,16 @@ int16_t _chdrive(int16_t drive)
 int16_t stat(const char *path, struct stat *st)
 {
     char host[1024];
-    SDL_PathInfo info;
+    PlatformPathInfo info;
 
-    if (!dos_to_host(path, host, sizeof host) || !SDL_GetPathInfo(host, &info))
+    if (!dos_to_host(path, host, sizeof host) || !platform_path_info(host, &info))
         return -1;
     memset(st, 0, sizeof *st);
-    st->st_mode = info.type == SDL_PATHTYPE_DIRECTORY ? 0x4000 : 0x8000;
+    st->st_mode = info.is_dir ? 0x4000 : 0x8000;
     st->st_size = (_off_t)info.size;
-    st->st_mtime = (dos_time_t)(info.modify_time / 1000000000);
-    st->st_atime = (dos_time_t)(info.access_time / 1000000000);
-    st->st_ctime = (dos_time_t)(info.create_time / 1000000000);
+    st->st_mtime = (dos_time_t)info.modified;
+    st->st_atime = (dos_time_t)info.accessed;
+    st->st_ctime = (dos_time_t)info.created;
     return 0;
 }
 

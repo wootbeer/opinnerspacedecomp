@@ -1,5 +1,5 @@
 /* Platform implementation on SDL3, shared by Windows, Linux and Android.
- * Folder roots are filled in when the game code needs them. */
+ * Host files and folder roots are in hostfs.c. */
 #include "platform/platform.h"
 #include "platform/sdl_audio.h"
 
@@ -43,112 +43,6 @@ uint64_t platform_cpu_ns(void)
     return (uint64_t)clock() * (SDL_NS_PER_SECOND / CLOCKS_PER_SEC);
 #endif
 }
-
-/* Windows: its drives from C: on, as "C:/"; Android: the game folder;
- * elsewhere the user's home folder (it becomes drive C:, see
- * port/README.md). */
-int platform_folder_roots(char roots[][260], int max)
-{
-#ifdef _WIN32
-    DWORD drives = GetLogicalDrives();
-    int n = 0, i;
-
-    for (i = 2; i < 26 && n < max; i++)
-        if (drives & (1u << i))
-            SDL_snprintf(roots[n++], 260, "%c:/", 'A' + i);
-    return n;
-#else
-#ifdef SDL_PLATFORM_ANDROID
-    const char *home = SDL_GetAndroidExternalStoragePath();
-#else
-    const char *home = SDL_GetUserFolder(SDL_FOLDER_HOME);
-#endif
-
-    if (!home || max < 1)
-        return 0;
-    SDL_strlcpy(roots[0], home, 260);
-    return 1;
-#endif
-}
-
-/* DOS-style wildcard match ('*' and '?'), ignoring case. */
-static int wild_match(const char *pat, const char *s)
-{
-    for (; *pat; pat++, s++) {
-        if (*pat == '*') {
-            for (;; s++) {
-                if (wild_match(pat + 1, s))
-                    return 1;
-                if (!*s)
-                    return 0;
-            }
-        }
-        if (!*s || (*pat != '?' && SDL_toupper((unsigned char)*pat) != SDL_toupper((unsigned char)*s)))
-            return 0;
-    }
-    return *s == 0;
-}
-
-static int is_hidden(const char *path, const char *name)
-{
-#ifdef _WIN32
-    wchar_t w[1024];
-    DWORD a;
-
-    (void)name;
-    if (!MultiByteToWideChar(CP_UTF8, 0, path, -1, w, 1024))
-        return 0;
-    a = GetFileAttributesW(w);
-    return a != INVALID_FILE_ATTRIBUTES && (a & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM));
-#else
-    (void)path;
-    return name[0] == '.';
-#endif
-}
-
-typedef struct {
-    const char *dir, *pattern;
-    PlatformDirFn fn;
-    void *user;
-    int count;
-} ListCtx;
-
-static SDL_EnumerationResult SDLCALL list_one(void *userdata, const char *dirname, const char *fname)
-{
-    ListCtx *c = userdata;
-    char full[1024];
-    SDL_PathInfo info;
-    PlatformDirEntry e;
-
-    (void)dirname;
-    if (!wild_match(c->pattern, fname))
-        return SDL_ENUM_CONTINUE;
-    SDL_snprintf(full, sizeof full, "%s/%s", c->dir, fname);
-    if (!SDL_GetPathInfo(full, &info))
-        return SDL_ENUM_CONTINUE;
-    e.name = fname;
-    e.size = (uint32_t)info.size;
-    e.is_dir = info.type == SDL_PATHTYPE_DIRECTORY;
-    e.hidden = is_hidden(full, fname);
-    c->fn(&e, c->user);
-    c->count++;
-    return SDL_ENUM_CONTINUE;
-}
-
-int platform_list_dir(const char *path, const char *pattern,
-                      PlatformDirFn fn, void *user)
-{
-    ListCtx c;
-
-    c.dir = path;
-    c.pattern = pattern;
-    c.fn = fn;
-    c.user = user;
-    c.count = 0;
-    SDL_EnumerateDirectory(path, list_one, &c);
-    return c.count;
-}
-
 
 int platform_keeps_log(void)
 {

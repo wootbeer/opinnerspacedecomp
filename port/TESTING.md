@@ -42,12 +42,22 @@ Checks that need a person, real hardware or the original game. Items move to
       but the SDI logo animates over and over and the title never comes.
       Not reproduced on desktop with the same layout. Next step: build
       fa64c16's Share log (INSPACE.INI and frame stats) after 30 s of it.
-- [ ] Android (debug APK built, never run): the first-start screen names
-      the game folder and "Import game folder..." copies a chosen folder in
-      (try an SD card or USB stick; on Android 11+ check that folder is
-      reachable over USB/adb). Taps land on the right buttons with black
+- [ ] Android (debug APK built, never run): the launcher names the game
+      folder; "Import game folder..." finds INSPACE.EXE in a picked folder
+      (or up to three below) and copies it in with a progress bar, then
+      Play is on (try an SD card or USB stick; on Android 11+ check that
+      folder is reachable over USB/adb); "Import from a typed path..." on
+      a TV or with the app's own folder. Taps land on the right buttons with black
       bars; Back acts as Esc in dialogs; music plays, loops, pauses in the
       background and resumes; fonts load; startup time; a gamepad.
+- [ ] Android drives: "Add drive..." on a folder with old Windows
+      programs, and on an SD card's root, then restart the app: the
+      drives stay (D:, E: in order, Remove works). New Game lists
+      "D: LABEL" with the folder's name; Navigation shows its folders
+      and programs' icons and a wave on it builds from them; how long
+      listing a big folder takes (each folder is read once a run); saving
+      or copying onto such a drive fails without a crash; Share log
+      shows the drives.
 
 - [ ] Running from the master disks' files (INSPACE.EX_ ...): the port
       expands them on start; check every `_` file got its expanded twin and

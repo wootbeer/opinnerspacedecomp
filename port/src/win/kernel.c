@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "winrt.h"
+#include "platform/hostfs.h"
 
 /* Some records are larger natively than in 1994 (REC_70 holds far
  * function pointers, see NOTES-port.md), so every block gets slack.  A
@@ -144,7 +145,7 @@ HFILE OpenFile(LPCSTR path, OFSTRUCT *of, UINT mode)
         how = "r+b";
     else
         how = "rb";
-    fp = fopen(host, how);
+    fp = platform_open(host, how);
     if (!fp) {
         of->nErrCode = 2;
         return HFILE_ERROR;

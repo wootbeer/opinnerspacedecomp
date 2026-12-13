@@ -16,6 +16,7 @@
 
 #include "user.h"
 #include "platform/platform.h"
+#include "platform/hostfs.h"
 #include "reverb.h"
 
 #define RATE 11025
@@ -198,7 +199,7 @@ static uint8_t *read_file(LPCSTR dos_path, uint32_t *size)
     long n;
     uint8_t *p = NULL;
 
-    if (!dos_to_host(dos_path, host, sizeof host) || !(f = fopen(host, "rb")))
+    if (!dos_to_host(dos_path, host, sizeof host) || !(f = platform_open(host, "rb")))
         return NULL;
     if (fseek(f, 0, SEEK_END) == 0 && (n = ftell(f)) > 0 && fseek(f, 0, SEEK_SET) == 0 &&
         (p = malloc((size_t)n)) != NULL && fread(p, 1, (size_t)n, f) != (size_t)n) {

@@ -2,7 +2,9 @@
  * "Drives and file names").
  *
  * Drives: each of C: to Z: may be a host folder: the platform's folder
- * roots (Windows: its drives, by letter; elsewhere the user's home as C:),
+ * roots (Windows: its drives, by letter; elsewhere the user's home or
+ * the game folder as C:; then the folders the player added, Android's
+ * document trees among them, with their names as volume labels),
  * replaced by INSPACE.INI [Port] DriveC=<folder> (any letter).  C:\SPACE
  * and C:\WINDOWS (both the data folder: nothing goes to the user's
  * settings folders) are mounted on C: whatever C: is.
@@ -19,6 +21,7 @@
 
 #include "winrt.h"
 #include "platform/platform.h"
+#include "platform/hostfs.h"
 
 #define PATH_MAX_ 1024
 
@@ -42,12 +45,18 @@ static const struct {
 #define N_MOUNTS ((int)(sizeof mounts / sizeof mounts[0]))
 
 /* Drives. */
-static char roots[26][260];
+static struct {
+    char path[512];
+    char label[13];         /* as _dos_findfirst gives it; empty: none */
+} roots[26];
+
+static void make_label(const char *name, char *out, size_t size);
 
 static void load_roots(void)
 {
     static int loaded;
-    char found[24][260], key[8], buf[260];
+    PlatformRoot found[24];
+    char key[8], buf[260];
     int n, i, next = 'C';
 
     if (loaded)
@@ -55,19 +64,23 @@ static void load_roots(void)
     loaded = 1;
     n = platform_folder_roots(found, 24);
     for (i = 0; i < n; i++) {
-        int letter = found[i][1] == ':' ? toupper((unsigned char)found[i][0]) : 0;
+        int letter = found[i].path[1] == ':' ? toupper((unsigned char)found[i].path[0]) : 0;
         if (letter < 'C' || letter > 'Z') {
-            while (next <= 'Z' && roots[next - 'A'][0])
+            while (next <= 'Z' && roots[next - 'A'].path[0])
                 next++;
             letter = next;
         }
-        if (letter <= 'Z')
-            SDL_strlcpy(roots[letter - 'A'], found[i], sizeof roots[0]);
+        if (letter <= 'Z') {
+            SDL_strlcpy(roots[letter - 'A'].path, found[i].path, sizeof roots[0].path);
+            make_label(found[i].label, roots[letter - 'A'].label, sizeof roots[0].label);
+        }
     }
     for (i = 'C'; i <= 'Z'; i++) {
         snprintf(key, sizeof key, "Drive%c", i);
-        if (GetPrivateProfileString("Port", key, "", buf, sizeof buf, "INSPACE.INI") > 0)
-            SDL_strlcpy(roots[i - 'A'], buf, sizeof roots[0]);
+        if (GetPrivateProfileString("Port", key, "", buf, sizeof buf, "INSPACE.INI") > 0) {
+            SDL_strlcpy(roots[i - 'A'].path, buf, sizeof roots[0].path);
+            roots[i - 'A'].label[0] = 0;
+        }
     }
 }
 
@@ -77,7 +90,17 @@ int dos_drive_exists(int letter)
     if (letter == 'C')
         return 1;               /* the mounts are on C: */
     load_roots();
-    return letter > 'C' && letter <= 'Z' && roots[letter - 'A'][0];
+    return letter > 'C' && letter <= 'Z' && roots[letter - 'A'].path[0];
+}
+
+int dos_volume_label(int letter, char *out, size_t size)
+{
+    letter = toupper(letter);
+    load_roots();
+    if (letter < 'C' || letter > 'Z' || !roots[letter - 'A'].label[0])
+        return 0;
+    SDL_strlcpy(out, roots[letter - 'A'].label, size);
+    return 1;
 }
 
 /* 8.3 names. */
@@ -113,6 +136,26 @@ static size_t squeeze(const char *s, size_t n, char *out, size_t max)
     }
     out[k] = 0;
     return k;
+}
+
+/* A volume label from a folder's name: its first 11 characters, upper
+ * case, others not allowed in 8.3 names as '_', the ones after the 8th
+ * behind a dot as DOS gives labels. */
+static void make_label(const char *name, char *out, size_t size)
+{
+    char l[12];
+    size_t k = 0;
+
+    for (; *name == ' '; name++)
+        ;
+    for (; *name && k < 11; name++) {
+        unsigned char c = (unsigned char)*name;
+        l[k++] = c == ' ' ? ' ' : char_83(c) ? (char)toupper(c) : '_';
+    }
+    while (k > 0 && l[k - 1] == ' ')
+        k--;
+    l[k] = 0;
+    snprintf(out, size, "%.8s%s%s", l, k > 8 ? "." : "", k > 8 ? l + 8 : "");
 }
 
 static int name_taken(const HostDir *d, int upto, const char *name)
@@ -182,7 +225,7 @@ static int read_host_dir(const char *path, HostDir *d)
     int i;
 
     memset(d, 0, sizeof *d);
-    if (!platform_list_dir(path, "*", add_host, d) && !d->n) {
+    if (!platform_list_dir(path, add_host, d) && !d->n) {
         free(d->v);
         return 0;
     }
@@ -274,7 +317,7 @@ static const char *base_of(int drive, char comp[][256], int n, int *used)
     if (drive < 'C' || drive > 'Z')
         return NULL;
     load_roots();
-    return roots[drive - 'A'][0] ? roots[drive - 'A'] : NULL;
+    return roots[drive - 'A'].path[0] ? roots[drive - 'A'].path : NULL;
 }
 
 int dos_to_host(const char *dos, char *out, size_t size)

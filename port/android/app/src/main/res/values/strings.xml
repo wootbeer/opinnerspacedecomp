@@ -1,12 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Operation: Inner Space</string>
-    <string name="setup_missing">The game files are not here yet. Put the files of your own copy of Operation: Inner Space (the folder with INSPACE.EXE, ISPACE.DLL, SOUNDS, SHIPS …) into this folder:\n\n%1$s\n\nwith a file manager or adb, or import the folder here.</string>
+    <string name="setup_ready">The game folder:\n%1$s</string>
+    <string name="setup_missing">The game files are not here yet. Import the folder of your own copy of Operation: Inner Space (the one with INSPACE.EXE, ISPACE.DLL, SOUNDS, SHIPS …), or put its files into this folder with a file manager or adb:\n\n%1$s</string>
+    <string name="setup_play">Play</string>
     <string name="setup_import">Import game folder…</string>
-    <string name="setup_retry">Start</string>
-    <string name="setup_copying">Copying %1$s</string>
-    <string name="setup_not_found">Neither INSPACE.EXE nor INSPACE.EX_ is in the game folder or the folders below it.\n\n%1$s holds: %2$s\n\nImport the folder that holds it itself.</string>
-    <string name="setup_failed">The import stopped: %1$s</string>
+    <string name="setup_import_path">Import from a typed path…</string>
+    <string name="import_looking">Looking for INSPACE.EXE…</string>
+    <string name="import_copying">Copying %1$s (%2$d of %3$d)</string>
+    <string name="import_not_found">Neither INSPACE.EXE nor INSPACE.EX_ is in that folder or the folders below it.</string>
+    <string name="import_failed">The import stopped: %1$s</string>
+    <string name="import_path_title">Folder to import</string>
+    <string name="drives_title">Drives</string>
+    <string name="drives_about">Folders the game explores as drives D:, E: … (Navigation, and the programs whose icons make the waves): an SD card, a USB stick or any folder with old PC programs. Read where they are, never changed. C: is the game folder.</string>
+    <string name="drive_row">%1$c:  %2$s\n%3$s</string>
+    <string name="drive_remove">Remove</string>
+    <string name="drive_add">Add drive…</string>
+    <string name="drive_add_path">Add drive by typed path…</string>
+    <string name="drive_failed">Couldn\'t add the drive: %1$s</string>
+    <string name="drive_path_title">Folder for the drive</string>
+    <string name="path_about">The app can read the folders under its own (the game folder); most others only through the folder picker on Android 11 and later, and with the storage permission before.</string>
+    <string name="path_unreadable">The app can\'t read that folder.</string>
+    <string name="path_missing">That folder doesn\'t exist.</string>
     <string name="share_log">Share log</string>
     <string name="share_log_subject">Inner Space port log</string>
     <string name="share_log_failed">Couldn\'t make the log: %1$s</string>

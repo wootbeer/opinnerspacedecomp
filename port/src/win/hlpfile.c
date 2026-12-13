@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "winhelp.h"
+#include "platform/hostfs.h"
 
 #define MAX_FILE (16u << 20)
 #define HFS_MAGIC 0x00035F3Fu
@@ -414,7 +415,7 @@ static int read_topics(Hlp *h, Rd r)
 
 int hlp_open(const char *host_path, Hlp **out)
 {
-    FILE *f = fopen(host_path, "rb");
+    FILE *f = platform_open(host_path, "rb");
     Hlp *h;
     long size;
     Rd hdr;

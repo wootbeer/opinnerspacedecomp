@@ -52,6 +52,8 @@ typedef struct {
 } DosEntry;
 int dos_to_host(const char *dos, char *out, size_t size);
 int dos_drive_exists(int letter);
+/* A drive's volume label ("LABELNAM.EXT"); 0 if it has none. */
+int dos_volume_label(int letter, char *out, size_t size);
 /* The entries of a directory (malloc'd, to free), or -1. */
 int dos_list(const char *dos_dir, DosEntry **out);
 /* DOS wildcard match of an 8.3 name ("*.EXE", "*.*"). */

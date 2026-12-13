@@ -17,23 +17,7 @@ void platform_sleep_until(uint64_t t);
 /* Processor time the program has used, in nanoseconds. */
 uint64_t platform_cpu_ns(void);
 
-/* Folder roots the game may explore: on Windows its drives ("C:/"), on
- * Linux the user's home, on Android the game folder (platform_data_dir;
- * later the folders the user grants).
- * Returns the number written to roots, at most max. */
-int platform_folder_roots(char roots[][260], int max);
-
-/* Directory listing: calls fn for every entry of path matching pattern
- * (DOS-style wildcard, e.g. "*.EXE"). */
-typedef struct {
-    const char *name;
-    uint32_t size;
-    int is_dir;
-    int hidden;             /* Windows: hidden or system; elsewhere: a dot name */
-} PlatformDirEntry;
-typedef void (*PlatformDirFn)(const PlatformDirEntry *entry, void *user);
-int platform_list_dir(const char *path, const char *pattern,
-                      PlatformDirFn fn, void *user);
+/* Host files and the folder roots the drives are made of: hostfs.h. */
 
 /* Path of the folder holding the game's data files (INSPACE.EXE etc.):
  * INSPACE_DATA if set, else "data", on Android the app's external files
