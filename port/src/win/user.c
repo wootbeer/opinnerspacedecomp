@@ -260,9 +260,23 @@ static const struct {
 
 static int interface;
 
+/* Android has no desktop to show the game's window on: the game keeps
+ * the whole screen whatever the interface, and 1994's double click in the
+ * play area does not make it a window (seg02 fn_02_1046). */
+#ifdef SDL_PLATFORM_ANDROID
+#define SCREEN_FIXED 1
+#else
+#define SCREEN_FIXED 0
+#endif
+
 const char *wnd_full_setting(void)
 {
-    return game_settings[interface].full;
+    return SCREEN_FIXED ? "1" : game_settings[interface].full;
+}
+
+int wnd_screen_fixed(void)
+{
+    return SCREEN_FIXED;
 }
 
 static const Chrome *chrome(const Wnd *w)

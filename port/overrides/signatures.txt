@@ -382,3 +382,9 @@ fn fn_10_a332: void far fn_10_a332(LPSTR out, int id, long n, ...)
 # the tables.  The port returns -1, reports the crime as 1994 did, and
 # skips the out-of-range relation change.
 fix seg13.c fn_13_16ac: fn_13_2714(fn_04_8d3a(), n, -50, -80, 1, 2); => if (fn_04_8d3a() >= 0) fn_13_2714(fn_04_8d3a(), n, -50, -80, 1, 2);
+
+# The double click in the play area (2:1046) switches the main window
+# between full screen and a window; where the screen is the game's alone
+# (Android: user.c wnd_screen_fixed) it stays full screen.
+decl seg02.c: int wnd_screen_fixed(void);
+fix seg02.c fn_02_1046: if (g_001e) { => if (g_001e && !wnd_screen_fixed()) {

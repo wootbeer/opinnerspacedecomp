@@ -577,13 +577,14 @@ signedness view: 665
   DS+9e90: DWORD[], ulong[] -> DWORD[]
   DS+9f40: POINT[0x28][0x3], struct PAIR[0x28][0x3] -> struct PAIR[0x28][0x3]
   DS+a198: char, schar -> char
-== api calls not found in the headers (6)
+== api calls not found in the headers (7)
   msc_lshr
   port_defenders_per_icon
   tween_sprite
   tween_sprite_begin
   tween_stars
   tween_step
+  wnd_screen_fixed
 == identifiers not found in the headers (0)
 == dropped call arguments (46)
   seg02.c:144 check_command_line: dropped 1 extra argument(s): 1
@@ -653,10 +654,10 @@ signedness view: 665
     118  widen to long: (int16_t), overflow
    1475  total
 == 16-bit arithmetic casts (1514)
-  seg02.c:60: compare: (uint16_t), unsigned: main_window
-  seg02.c:451: compare: (uint16_t), unsigned: main_window
-  seg02.c:528: compare: (uint16_t), unsigned: GetSystemMetrics(SM_CXSCREEN)
-  seg02.c:529: compare: (uint16_t), unsigned: GetSystemMetrics(SM_CYSCREEN)
+  seg02.c:62: compare: (uint16_t), unsigned: main_window
+  seg02.c:453: compare: (uint16_t), unsigned: main_window
+  seg02.c:530: compare: (uint16_t), unsigned: GetSystemMetrics(SM_CXSCREEN)
+  seg02.c:531: compare: (uint16_t), unsigned: GetSystemMetrics(SM_CYSCREEN)
   seg03.c:1227: compare: (int16_t), overflow: smarts[o].system_pct[0] + smarts[o].system_pct[1] + smarts[o].system_pct[2]
   seg03.c:1294: compare: (int16_t), overflow: last_smart - i + 1
   seg03.c:1367: divide: (int16_t), overflow: smarts[me].system_pct[0] * 3

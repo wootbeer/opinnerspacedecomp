@@ -283,9 +283,10 @@ The status and navigation bars stay hidden (a swipe from the edge shows
 them for a moment, over the game, which never changes size;
 `Immersive.java`), and the picture's bars reach into a display cutout. A
 touch is the mouse (a tap is a left click where it lands; two taps
-within the system's double-tap time are a double click, which in the
-play area switches the game's window between full screen and a window
-as in 1994); Back (button or gesture) is Escape. Game controllers work as on
+within the system's double-tap time are a double click). The game
+always fills the screen: INSPACE.INI's Full is taken as 1, and the double
+click in the play area that switched 1994's window between full screen
+and a window does nothing. Back (button or gesture) is Escape. Game controllers work as on
 the desktop ("Gamepad"). Music plays on Android's own MIDI synthesizer
 (MediaPlayer; `src/platform/music_android.c`), or on a SoundFont named by
 `[Port] SoundFont=` (a path on the device, e.g. a .sf2 in the game

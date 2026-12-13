@@ -202,6 +202,7 @@ void wnd_set_interface(int modern);
 /* The interface's [Inner Space] Full (Modern: 1, the game fills the
  * screen), or NULL for the INI's. */
 const char *wnd_full_setting(void);
+int wnd_screen_fixed(void);
 /* Whether w shows its system menu (box, Alt+Space) in this interface. */
 int wnd_sysmenu_shown(const Wnd *w);
 /* The System font (Liberation Sans Bold standing in), made once. */
