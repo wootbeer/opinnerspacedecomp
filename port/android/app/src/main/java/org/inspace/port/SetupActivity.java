@@ -132,6 +132,13 @@ public class SetupActivity extends Activity {
         play.setEnabled(ready);
         button(page, R.string.setup_import, v -> pickFolder(PICK_IMPORT));
         button(page, R.string.setup_import_path, v -> typeFolder(R.string.import_path_title, this::importFrom));
+        if (TouchControls.available(this)) {
+            button(page, TouchControls.leftHanded(this) ? R.string.touch_left : R.string.touch_right, v -> {
+                boolean left = !TouchControls.leftHanded(this);
+                TouchControls.setLeftHanded(this, left);
+                ((Button) v).setText(left ? R.string.touch_left : R.string.touch_right);
+            });
+        }
 
         text(page, getString(R.string.drives_title), 20, Color.WHITE);
         text(page, getString(R.string.drives_about), 14, Color.LTGRAY);

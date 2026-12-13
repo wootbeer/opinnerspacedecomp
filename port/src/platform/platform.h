@@ -86,4 +86,13 @@ typedef struct {
 } PlatformPad;
 int platform_pad_read(PlatformPad *out);
 
+/* Touch controls (platform_pad.c): a virtual gamepad for on-screen
+ * controls, attached at the first read when INSPACE_TOUCH is set.
+ * platform_touch_set gives its left stick (-32768 to 32767) and buttons
+ * (1 << PAD_x), from any thread; platform_touch_flying tells the
+ * controls whether the player is flying a wave (pad.c). */
+void platform_touch_attach(void);
+void platform_touch_set(int x, int y, uint32_t buttons);
+void platform_touch_flying(int on);
+
 #endif

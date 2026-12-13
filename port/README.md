@@ -125,6 +125,9 @@ Command line:
   `Right`, `LeftTrigger`, `RightTrigger`), or `LX=V` / `LY=V`, the left
   stick (-32768 to 32767; with `/HOLD` back to the middle after HOLD
   frames). Example: `--pad "10:attach,1600:B,3600:LX=32767/100"`.
+  `touch` attaches the touch controls' gamepad ("Android", Playing)
+  instead; the buttons and stick after it drive that one, as the
+  on-screen controls do.
 - `--keys`, `--mouse` and `--pad` take `@FILE` for their list read from
   FILE (any length; line breaks separate items as well), and each may be
   given more than once (the lists add up).
@@ -280,6 +283,42 @@ the desktop ("Gamepad"). Music plays on Android's own MIDI synthesizer
 (MediaPlayer; `src/platform/music_android.c`), or on a SoundFont named by
 `[Port] SoundFont=` (a path on the device, e.g. a .sf2 in the game
 folder); it pauses while the app is in the background.
+
+**Touch controls.** On a device with a touchscreen, a stick and buttons
+show over the game while you fly a wave (the game's window active: no
+dialog, help or settings over it), and not while another controller is
+in use. They are a gamepad: SDL's virtual gamepad "Touch controls"
+(`src/platform/platform_pad.c`, attached when `INSPACE_TOUCH` is set),
+which `TouchControls.java` drives, so
+everything in "Gamepad" holds for it, `[Port] Pad...=` included. The
+stick is the left stick, the 1994 joystick (on and calibrated
+automatically at the first start; if it was turned off in Game
+Settings, Joystick.., the stick does nothing). Where the thumb lands is
+its middle; the faint inner ring is the game's dead zone. The buttons
+are pad buttons, labelled with their default keys in a wave (with
+"4 Buttons" ticked, X and Y are the joystick's buttons 3 and 4):
+
+| Button | Pad | In a wave |
+|---|---|---|
+| GUN | X | fire gun |
+| FIRE | left stick button | fire weapon |
+| WPN › | Y | change weapon |
+| BRAKE | d-pad down | brake |
+| TURBO | left trigger | turbo thrust |
+| CLOAK | right trigger | cloak or shield |
+| TARGET | right shoulder | new ship target |
+| AMBUL | left shoulder | call the ambulance |
+| PERSP | Start | Perspective Shifting |
+| ESC | Back | Escape |
+
+HIDE (top, stick side) hides all but itself (SHOW brings them back; kept
+across runs). Touches that land on no control are the mouse, also while
+a finger is on the stick. Sizes follow the screen's height (22 to 40 dp
+a unit), inside the display cutout; on Android 10 and later edge swipes
+over the stick don't go Back. The launcher's **Touch controls:
+right-handed / left-handed** puts the stick on the right. A light
+vibration on each button press (the system's touch feedback setting).
+No touchscreen (Android TV): no touch controls and no virtual gamepad.
 
 ## Settings
 
@@ -566,6 +605,9 @@ needed. It does two things:
 
 Back and Start send their own keys when let go, unless they were pressed
 together (then they send Alt+P while both are held).
+
+On Android the touch controls are a gamepad too ("Android", Playing);
+a real controller, once connected, is used instead of them.
 
 A, B, X and Y are named by place (on a Switch controller A is the right
 button, on a PlayStation one Cross is A). Any button's keys can be set in

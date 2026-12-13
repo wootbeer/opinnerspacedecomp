@@ -8,11 +8,13 @@
  * the game reads the joystick: then they are only the joystick's.
  * Back + Start opens the port's settings screen (settings.c).  A
  * gamepad found turns the joystick on and calibrates it, unless the
- * player chose otherwise (ispace_joy_automatic). */
+ * player chose otherwise (ispace_joy_automatic).  Touch controls show
+ * while the player flies a wave (platform_touch_flying). */
 #include <SDL3/SDL_stdinc.h>
 
 #include "user.h"
 #include "ispace.h"
+#include "game.h"
 #include "platform/platform.h"
 
 #define JOYSTICK_MS 500         /* after a read the game counts as reading the joystick */
@@ -154,6 +156,13 @@ int pad_game_port(uint16_t count[2], uint16_t *buttons, int n)
     return 1;
 }
 
+/* In a wave (state 1, 7:0000), the player steering (flow_interactive),
+ * with the game's window active: no dialog, help or settings over it. */
+static int flying(void)
+{
+    return game_state == 1 && flow_interactive && GetActiveWindow() == main_window;
+}
+
 void pad_poll(void)
 {
     PlatformPad p;
@@ -161,6 +170,7 @@ void pad_poll(void)
     int i;
 
     platform_pad_read(&p);
+    platform_touch_flying(flying());
     if (p.gamepad != pad.gamepad && !ispace_joy_dialog()) {
         pad.gamepad = p.gamepad;
         if (p.gamepad)

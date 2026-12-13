@@ -6,6 +6,8 @@
     <string name="setup_play">Play</string>
     <string name="setup_import">Import game folder…</string>
     <string name="setup_import_path">Import from a typed path…</string>
+    <string name="touch_right">Touch controls: right-handed</string>
+    <string name="touch_left">Touch controls: left-handed</string>
     <string name="import_looking">Looking for INSPACE.EXE…</string>
     <string name="import_copying">Copying %1$s (%2$d of %3$d)</string>
     <string name="import_not_found">Neither INSPACE.EXE nor INSPACE.EX_ is in that folder or the folders below it.</string>

@@ -50,6 +50,23 @@ Checks that need a person, real hardware or the original game. Items move to
       a TV or with the app's own folder. Taps land on the right buttons with black
       bars; Back acts as Esc in dialogs; music plays, loops, pauses in the
       background and resumes; fonts load; startup time; a gamepad.
+- [ ] Android touch controls (stick and buttons drive a virtual gamepad;
+      tested on Linux with `--pad "5:touch,..."` only): appear when a wave
+      starts, go in Navigation, dialogs, Game Settings, help, the settings
+      screen and between waves; the stick steers (joystick turned on at
+      the first start: INI `JoyStick=1`), feel of the dead-zone ring;
+      GUN, FIRE, WPN, BRAKE, TURBO, CLOAK, TARGET, AMBUL, PERSP, ESC do
+      what they say; holding the stick and tapping a ship with another
+      finger clicks it; a tap in a dialog is still a click; HIDE / SHOW
+      and that it is kept after a restart; light vibration on presses.
+      Devices: a 16:9 and a 20:9 phone (cutout or punch hole on either
+      side, gesture navigation: a swipe from the left edge over the stick
+      moves the stick, Back elsewhere), a small phone (no overlaps), a
+      4:3 and a 16:10 tablet (sizes capped), left-handed from the
+      launcher. Connect a Bluetooth or USB pad mid-wave: the controls go
+      and the pad flies; disconnect: they come back. Android TV: none
+      shown, a pad works as before. A Chromebook mouse is still the
+      mouse over the controls' area.
 - [ ] Android apps drive: the launcher lists "D: APPS"; New Game lists
       "D: APPS"; Navigation shows a folder per kind with apps (GAMES,
       SOCIAL, OTHER ...; ALL below Android 8) and the apps' names and

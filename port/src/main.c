@@ -247,13 +247,14 @@ static void inject_mouse(void)
 
 /* --pad "FRAME:WHAT[/HOLD],...": a virtual game controller for headless
  * runs.  WHAT is attach (a gamepad), attachraw (a joystick SDL has no
- * mapping for), detach, a button held HOLD frames (2 by default: A, B,
- * X, Y, Back, Start, LeftStick, RightStick, LeftShoulder, RightShoulder,
+ * mapping for), detach, touch (the touch controls' gamepad, which the
+ * buttons and stick after it drive), a button held HOLD frames (2 by
+ * default: A, B, X, Y, Back, Start, LeftStick, RightStick, LeftShoulder, RightShoulder,
  * Up, Down, Left, Right, LeftTrigger, RightTrigger), or LX=V or LY=V,
  * the left stick's position (-32768 to 32767; with /HOLD back to 0
  * after HOLD frames).  "100:attach,4100:LX=32767/200,4200:A".  "@FILE"
  * reads them from FILE. */
-enum { PAD_ATTACH, PAD_ATTACH_RAW, PAD_DETACH, PAD_BUTTON, PAD_AXIS };
+enum { PAD_ATTACH, PAD_ATTACH_RAW, PAD_DETACH, PAD_TOUCH, PAD_BUTTON, PAD_AXIS };
 static struct pad_item {
     int frame, hold, what, index, value;
 } *pad_items;
@@ -262,34 +263,38 @@ static struct {
     SDL_JoystickID id;
     SDL_Joystick *joystick;
     int raw;
+    int touch;                  /* items go to the touch controls */
+    int stick[2];
+    uint32_t held;
 } vpad;
 
 /* A gamepad's buttons by name; a raw joystick's are the first four,
  * the shoulders, Back and Start, the sticks' and its hat for the
- * d-pad (platform_pad.c's order). */
+ * d-pad (platform_pad.c's order); the touch controls' by PAD_x. */
 static const struct {
     const char *name;
     int button, raw, trigger;   /* trigger: an axis held at its top */
     Uint8 hat;
+    int touch;
 } pad_names[] = {
-    {"A", SDL_GAMEPAD_BUTTON_SOUTH, 0, -1, 0}, {"B", SDL_GAMEPAD_BUTTON_EAST, 1, -1, 0},
-    {"X", SDL_GAMEPAD_BUTTON_WEST, 2, -1, 0}, {"Y", SDL_GAMEPAD_BUTTON_NORTH, 3, -1, 0},
-    {"LeftShoulder", SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, 4, -1, 0},
-    {"RightShoulder", SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, 5, -1, 0},
-    {"Back", SDL_GAMEPAD_BUTTON_BACK, 6, -1, 0}, {"Start", SDL_GAMEPAD_BUTTON_START, 7, -1, 0},
-    {"LeftStick", SDL_GAMEPAD_BUTTON_LEFT_STICK, 8, -1, 0},
-    {"RightStick", SDL_GAMEPAD_BUTTON_RIGHT_STICK, 9, -1, 0},
-    {"Up", SDL_GAMEPAD_BUTTON_DPAD_UP, -1, -1, SDL_HAT_UP},
-    {"Down", SDL_GAMEPAD_BUTTON_DPAD_DOWN, -1, -1, SDL_HAT_DOWN},
-    {"Left", SDL_GAMEPAD_BUTTON_DPAD_LEFT, -1, -1, SDL_HAT_LEFT},
-    {"Right", SDL_GAMEPAD_BUTTON_DPAD_RIGHT, -1, -1, SDL_HAT_RIGHT},
-    {"LeftTrigger", -1, -1, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, 0},
-    {"RightTrigger", -1, -1, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, 0},
+    {"A", SDL_GAMEPAD_BUTTON_SOUTH, 0, -1, 0, PAD_A}, {"B", SDL_GAMEPAD_BUTTON_EAST, 1, -1, 0, PAD_B},
+    {"X", SDL_GAMEPAD_BUTTON_WEST, 2, -1, 0, PAD_X}, {"Y", SDL_GAMEPAD_BUTTON_NORTH, 3, -1, 0, PAD_Y},
+    {"LeftShoulder", SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, 4, -1, 0, PAD_LEFT_SHOULDER},
+    {"RightShoulder", SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, 5, -1, 0, PAD_RIGHT_SHOULDER},
+    {"Back", SDL_GAMEPAD_BUTTON_BACK, 6, -1, 0, PAD_BACK}, {"Start", SDL_GAMEPAD_BUTTON_START, 7, -1, 0, PAD_START},
+    {"LeftStick", SDL_GAMEPAD_BUTTON_LEFT_STICK, 8, -1, 0, PAD_LEFT_STICK},
+    {"RightStick", SDL_GAMEPAD_BUTTON_RIGHT_STICK, 9, -1, 0, PAD_RIGHT_STICK},
+    {"Up", SDL_GAMEPAD_BUTTON_DPAD_UP, -1, -1, SDL_HAT_UP, PAD_UP},
+    {"Down", SDL_GAMEPAD_BUTTON_DPAD_DOWN, -1, -1, SDL_HAT_DOWN, PAD_DOWN},
+    {"Left", SDL_GAMEPAD_BUTTON_DPAD_LEFT, -1, -1, SDL_HAT_LEFT, PAD_LEFT},
+    {"Right", SDL_GAMEPAD_BUTTON_DPAD_RIGHT, -1, -1, SDL_HAT_RIGHT, PAD_RIGHT},
+    {"LeftTrigger", -1, -1, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, 0, PAD_LEFT_TRIGGER},
+    {"RightTrigger", -1, -1, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, 0, PAD_RIGHT_TRIGGER},
 };
 
 static int parse_pad(const char *spec)
 {
-    static const char *const words[] = {"attach", "attachraw", "detach"};
+    static const char *const words[] = {"attach", "attachraw", "detach", "touch"};
     char *buf, *item, *save, *slash, *what;
     size_t i;
     int ok = 1;
@@ -367,6 +372,11 @@ static void pad_button(int i, int down)
 {
     static Uint8 hat;
 
+    if (vpad.touch) {
+        vpad.held = down ? vpad.held | 1u << pad_names[i].touch : vpad.held & ~(1u << pad_names[i].touch);
+        platform_touch_set(vpad.stick[0], vpad.stick[1], vpad.held);
+        return;
+    }
     if (!vpad.joystick)
         return;
     if (pad_names[i].trigger >= 0 && !vpad.raw)
@@ -396,12 +406,21 @@ static void inject_pad(void)
             if (start)
                 pad_detach();
             break;
+        case PAD_TOUCH:
+            if (start) {
+                platform_touch_attach();
+                vpad.touch = 1;
+            }
+            break;
         case PAD_BUTTON:
             if (start || end)
                 pad_button(pad_items[i].index, start);
             break;
         case PAD_AXIS:
-            if ((start || end) && vpad.joystick)
+            if ((start || end) && vpad.touch) {
+                vpad.stick[pad_items[i].index == SDL_GAMEPAD_AXIS_LEFTY] = start ? pad_items[i].value : 0;
+                platform_touch_set(vpad.stick[0], vpad.stick[1], vpad.held);
+            } else if ((start || end) && vpad.joystick)
                 SDL_SetJoystickVirtualAxis(vpad.joystick, pad_items[i].index,
                                            (Sint16)(start ? pad_items[i].value : 0));
             break;
@@ -477,7 +496,7 @@ int main(int argc, char **argv)
         }
         else if (!strcmp(argv[i], "--pad") && i + 1 < argc) {
             if (!parse_pad(argv[++i])) {
-                fprintf(stderr, "--pad: FRAME:attach|attachraw|detach|BUTTON|LX=V|LY=V[/HOLD],...\n");
+                fprintf(stderr, "--pad: FRAME:attach|attachraw|detach|touch|BUTTON|LX=V|LY=V[/HOLD],...\n");
                 return 1;
             }
         }
