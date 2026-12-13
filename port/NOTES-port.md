@@ -119,8 +119,9 @@
     effect (every text drawn on main_dc sets its colour first);
     `help_search_dlg_proc idx` and `fn_17_76e4 j` are unknowable (what
     USER or KRNL386's GlobalLock left there); `fn_04_8d3a found` gave
-    k*0x70 (an out-of-range ship index) on its loop calls and needs a
-    decision; `fn_13_498e bi`, `fn_17_0600 x y` and `fn_04_5654 r` look
+    k*0x70 (an out-of-range ship index) when no racer qualifies: the
+    port returns -1, so the crime is still reported as in 1994 and the
+    relation change that wrote outside the tables is skipped (decided); `fn_13_498e bi`, `fn_17_0600 x y` and `fn_04_5654 r` look
     path-dependent.
 
 ## Game speed (Calibrate, frame pacing)

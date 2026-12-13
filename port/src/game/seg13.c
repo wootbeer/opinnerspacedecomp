@@ -2533,7 +2533,7 @@ void fn_13_16ac(int16_t n, WORD r)
             if (g_9320 == 6 && fn_04_8d3a() != n) {
                 report_crime(n, 8);
                 for (i = 0; i < 2; i++)
-                    change_relations(fn_04_8d3a(), n, -50, -80, 1, 2);
+                    if (fn_04_8d3a() >= 0) change_relations(fn_04_8d3a(), n, -50, -80, 1, 2);
             }
             count_icon(k, 1);
             fn_07_3a42(k);

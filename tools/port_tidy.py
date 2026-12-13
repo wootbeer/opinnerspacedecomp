@@ -229,7 +229,8 @@ _zi('seg17.c', 'fn_17_7c2a', 'oldtext', _REAL, 'restored text colour was never s
 _zi('seg17.c', 'help_search_dlg_proc', 'idx', _REAL, 'never set')
 _zi('seg18.c', 'fn_18_5350', 'sx sy', _REAL, 'y == -1 encoding')
 ZERO_VALUE = {('seg02.c', 'WinMain', 's'): '{0}', ('seg07.c', 'fn_07_5090', 'd'): '{0}',
-              ('seg08b.c', 'fn_08_6f3c', 'wrap'): '1'}
+              ('seg08b.c', 'fn_08_6f3c', 'wrap'): '1',
+              ('seg04.c', 'fn_04_8d3a', 'found'): '-1'}
 
 
 def _named(table):

@@ -2287,7 +2287,7 @@ int16_t fn_04_8d3a(void)
 {
     uint32_t best;
     int16_t i;
-    int16_t found = 0;
+    int16_t found = -1;
 
     best = 1000000;
     for (i = 0; i <= last_smart; i++) {

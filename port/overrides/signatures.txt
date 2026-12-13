@@ -375,3 +375,10 @@ same seg04.c fn_04_5e8e: g_7090[n].f5e > 1 && (d < 15 || d > 700) => (&g_7090[0]
 # default promotion widens (va_start); n is a 0/1/2 mode flag, so the
 # wider type holds every value the callers pass.
 fn fn_10_a332: void far fn_10_a332(LPSTR out, int id, long n, ...)
+
+# Race pickups (13:16ac): when no racer qualifies, 4:8d3a returns its
+# never-set local, which in 1994 was an out-of-range ship index
+# (k*0x70): the crime was reported and the relation change wrote outside
+# the tables.  The port returns -1, reports the crime as 1994 did, and
+# skips the out-of-range relation change.
+fix seg13.c fn_13_16ac: fn_13_2714(fn_04_8d3a(), n, -50, -80, 1, 2); => if (fn_04_8d3a() >= 0) fn_13_2714(fn_04_8d3a(), n, -50, -80, 1, 2);

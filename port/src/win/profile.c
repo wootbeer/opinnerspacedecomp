@@ -32,15 +32,64 @@ static void ini_path(LPCSTR file, char *out, size_t size)
         snprintf(out, size, "%s%s", platform_data_dir(), file);
 }
 
+/* Files read once and kept while their size and time stay the same.  The
+ * game reads INSPACE.INI one setting at a time. */
+static struct {
+    char path[1024];
+    SDL_PathInfo info;
+    Ini *ini;
+} cache[4];
+static int cache_next;
+
+static int cache_find(const char *path)
+{
+    int i;
+
+    for (i = 0; i < (int)SDL_arraysize(cache); i++)
+        if (cache[i].ini && !strcmp(cache[i].path, path))
+            return i;
+    return -1;
+}
+
+/* What the file is on disk now: type NONE when it is missing. */
+static SDL_PathInfo path_info(const char *path)
+{
+    SDL_PathInfo info;
+
+    if (!SDL_GetPathInfo(path, &info))
+        SDL_zero(info);
+    return info;
+}
+
+static int same_info(const SDL_PathInfo *a, const SDL_PathInfo *b)
+{
+    return a->type == b->type && a->size == b->size && a->modify_time == b->modify_time;
+}
+
+/* The file's lines, owned by the cache. */
 static Ini *ini_load(LPCSTR file)
 {
     char path[1024];
-    Ini *ini = calloc(1, sizeof *ini);
+    SDL_PathInfo info;
+    Ini *ini;
     FILE *fp;
+    int c;
 
-    if (!ini)
-        return NULL;
     ini_path(file, path, sizeof path);
+    info = path_info(path);
+    c = cache_find(path);
+    if (c >= 0 && same_info(&cache[c].info, &info))
+        return cache[c].ini;
+    if (c < 0) {
+        c = cache_next;
+        cache_next = (cache_next + 1) % (int)SDL_arraysize(cache);
+        if (!cache[c].ini && !(cache[c].ini = malloc(sizeof *cache[c].ini)))
+            return NULL;
+        SDL_strlcpy(cache[c].path, path, sizeof cache[c].path);
+    }
+    cache[c].info = info;
+    ini = cache[c].ini;
+    ini->n = 0;
     fp = fopen(path, "r");
     if (!fp)
         return ini;
@@ -61,18 +110,26 @@ static void ini_save(const Ini *ini, LPCSTR file)
 {
     char path[1024], part[1040];
     FILE *fp;
-    int i, ok = 1;
+    int i, c, ok = 1;
 
     ini_path(file, path, sizeof path);
     SDL_snprintf(part, sizeof part, "%s.part", path);
     fp = fopen(part, "wb");
-    if (!fp)
+    if (!fp) {
+        if ((c = cache_find(path)) >= 0)
+            cache[c].info.type = SDL_PATHTYPE_OTHER;
         return;
+    }
     for (i = 0; i < ini->n; i++)
         ok &= fprintf(fp, "%s\r\n", ini->line[i]) >= 0;
+    c = cache_find(path);
     if (fclose(fp) || !ok || !SDL_RenamePath(part, path)) {
         SDL_Log("%s: not saved", path);
         SDL_RemovePath(part);
+        if (c >= 0)
+            cache[c].info.type = SDL_PATHTYPE_OTHER;
+    } else if (c >= 0) {
+        cache[c].info = path_info(path);
     }
 }
 
@@ -172,10 +229,8 @@ int16_t GetPrivateProfileString(LPCSTR section, LPCSTR key, LPCSTR def, LPSTR bu
     int sec, k, end;
     size_t n;
 
-    if (size <= 0) {
-        free(ini);
+    if (size <= 0)
         return 0;
-    }
     sec = ini ? find_section(ini, section) : -1;
     if (sec >= 0 && !key) {
         int pos = 0;
@@ -189,7 +244,6 @@ int16_t GetPrivateProfileString(LPCSTR section, LPCSTR key, LPCSTR def, LPSTR bu
             }
         }
         buf[pos] = 0;
-        free(ini);
         return (int16_t)pos;
     }
     if (sec >= 0 && (k = find_key(ini, sec, key, &end)) >= 0)
@@ -203,7 +257,6 @@ int16_t GetPrivateProfileString(LPCSTR section, LPCSTR key, LPCSTR def, LPSTR bu
         n = (size_t)size - 1;
     memmove(buf, value, n);
     buf[n] = 0;
-    free(ini);
     return (int16_t)n;
 }
 
@@ -228,10 +281,8 @@ BOOL WritePrivateProfileString(LPCSTR section, LPCSTR key, LPCSTR value, LPCSTR 
         return 0;
     sec = find_section(ini, section);
     if (sec < 0) {
-        if (!key || !value || ini->n + 2 >= MAX_LINES) {
-            free(ini);
+        if (!key || !value || ini->n + 2 >= MAX_LINES)
             return 1;
-        }
         sec = ini->n;
         snprintf(ini->line[ini->n++], LINE_LEN, "[%s]", section);
     }
@@ -255,7 +306,6 @@ BOOL WritePrivateProfileString(LPCSTR section, LPCSTR key, LPCSTR value, LPCSTR 
         ini->n++;
     }
     ini_save(ini, file);
-    free(ini);
     return 1;
 }
 
