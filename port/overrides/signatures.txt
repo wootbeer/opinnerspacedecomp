@@ -228,6 +228,12 @@ fix seg06c.c fn_06_12b6: LoadCursor(NULL, IDC_ARROW) => LoadCursor(0, IDC_ARROW)
 decl seg09.c: int port_defenders_per_icon(int count, int wave);
 fix seg09.c fn_09_5cca: g_0992 += n * g_932e * 4; => g_932e = port_defenders_per_icon(g_932e, g_91f8 + 1);
     g_0992 += n * g_932e * 4;
+# [Port] MaxLaps: the laps of a wave's race (9:3202, after 1994's random
+# 5 or 10 and its 1-in-5 cut of 10 to 1, so the random draws stay the
+# same); a race the player sets in the Navigation dialog is not changed.
+decl seg09b.c: int port_race_laps(int laps);
+fix seg09b.c fn_09_3202: g_094e = kind * 4 + sub + 1; => g_9ea0 = port_race_laps(g_9ea0);
+            g_094e = kind * 4 + sub + 1;
 
 # --- Smooth motion ([Port] Interpolate, port/src/win/tween.c): a wave's
 # step, the object sprites and the stars as drawn are recorded for the

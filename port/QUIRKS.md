@@ -27,6 +27,11 @@ rules from it on; `Never` or 0 gives none at all. It applies from the
 next wave set up; a wave in progress or restored keeps its defenders.
 (NOTES-port.md "Icons' defenders")
 
+`MaxLaps` (5 or 1) also changes 1994 play: a race a wave sets up has at
+most that many laps; 1994 draws 5 or 10 (and cuts one 10 in five to 1),
+and those draws still happen, so the rest of the wave is the same. A
+race chosen in the Navigation dialog is not changed.
+
 `MixChannels` (16 or 32) and `Reverb` change the 1994 sound: with more
 channels than the game's Mix Channels (at most 8 in 1994) a new sound
 cuts off a playing one less often; the reverb adds a tail to the effects

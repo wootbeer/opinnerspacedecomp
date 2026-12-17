@@ -400,3 +400,17 @@ int port_defenders_per_icon(int count, int wave)
         from = SDL_strcasecmp(value, "Never") ? 1 : 0;
     return from > 0 && wave >= from ? count : 0;
 }
+
+/* [Port] MaxLaps, read as a wave's race is set up (9:3202): the longest
+ * race, 5 or 1 (the lap counts the race records keep); not set or any
+ * other value, 1994's laps. */
+int port_race_laps(int laps)
+{
+    char value[16];
+    long most;
+
+    if (!port_setting("MaxLaps", value, sizeof value))
+        return laps;
+    most = SDL_strtol(value, NULL, 10);
+    return (most == 1 || most == 5) && laps > most ? (int)most : laps;
+}

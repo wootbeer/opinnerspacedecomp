@@ -99,7 +99,7 @@ static int list_choice(int which, int i, const char **value, const char **label)
 static int pad_choice(int which, int i, const char **value, const char **label);
 static int keyboard_choice(int which, int i, const char **value, const char **label);
 
-enum { LIST_THEMES, LIST_INTERFACES, LIST_SCREENS, LIST_PAD_JOYSTICK };
+enum { LIST_THEMES, LIST_INTERFACES, LIST_SCREENS, LIST_PAD_JOYSTICK, LIST_LAPS };
 
 #define LIST (CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP)
 static const Kind KEYS = {1, LABEL_W, CLASS_COMBO, LIST, DROP_H, keys_show, list_read};
@@ -125,6 +125,7 @@ static const Chooser BLOOM = {video_choice, VIDEO_BLOOM, video_set};
 static const Chooser SMOOTH = {tween_choice, 0, tween_set};
 static const Chooser PAD_KEYS = {pad_choice, 0, NULL};
 static const Chooser PAD_JOYSTICK = {list_choice, LIST_PAD_JOYSTICK, NULL};
+static const Chooser LAPS = {list_choice, LIST_LAPS, NULL};
 static const Chooser KEYBOARD_KEYS = {keyboard_choice, 0, NULL};
 static const Chooser MIX = {ispace_sound_mix_choice, 0, ispace_sound_mix_set};
 static const Chooser REVERB = {reverb_choice, 0, reverb_set};
@@ -164,6 +165,7 @@ static const struct {
     {"Reverb", "Reverb:", &CHOICE, &REVERB, "", 0, PORT_OPTIONS},
     {"Stereo", "Stereo:", &CHOICE, &STEREO, "0", 0, PORT_OPTIONS},
     {"DefendersFrom", "Defenders:", &WAVES, NULL, "", 0, GAMEPLAY},
+    {"MaxLaps", "Race laps:", &CHOICE, &LAPS, "", 0, GAMEPLAY},
 };
 
 /* What a pad button can send: the keys of port/README.md's Gamepad table. */
@@ -420,6 +422,7 @@ static const char *const screens[][2] = {
     {"1024x576", "1024x576 wide"}, {"1280x720", "1280x720 wide"},
 };
 static const char *const pad_joystick[][2] = {{"1", "Automatic"}, {"0", "Manual (1994)"}};
+static const char *const laps[][2] = {{"", "1994"}, {"5", "At most 5"}, {"1", "1"}};
 
 static const struct {
     const char *const (*items)[2];
@@ -429,6 +432,7 @@ static const struct {
     [LIST_INTERFACES] = {interfaces, (int)SDL_arraysize(interfaces)},
     [LIST_SCREENS] = {screens, (int)SDL_arraysize(screens)},
     [LIST_PAD_JOYSTICK] = {pad_joystick, (int)SDL_arraysize(pad_joystick)},
+    [LIST_LAPS] = {laps, (int)SDL_arraysize(laps)},
 };
 
 static int list_choice(int which, int i, const char **value, const char **label)

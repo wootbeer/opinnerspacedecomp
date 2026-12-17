@@ -24,6 +24,8 @@ Entry forms (a line starting with whitespace continues the entry):
   fix FILE FUNC: OLD => NEW
       In FUNC's body, replace the first OLD by NEW: a silent fix of a
       memory-safety bug in the 1994 code (listed in NOTES-port.md).
+      NEW's continuation lines take the indentation of the line OLD
+      ends on.
   same FILE FUNC: OLD => NEW
       In FUNC's body, replace the first OLD by NEW: the same semantics
       spelled without a compiler warning (a test that is never true, a
@@ -110,6 +112,10 @@ class Overrides:
             body = text[r[1]:e]
             if old not in body:
                 raise ValueError('local/fix override: %r not in %s' % (old, func))
+            at = body.index(old) + len(old)
+            line = body[body.rfind('\n', 0, at) + 1:at]
+            indent = line[:len(line) - len(line.lstrip())]
+            new = new.replace('\n    ', '\n' + (indent or '    '))
             text = text[:r[1]] + body.replace(old, new, 1) + text[e:]
         ends = []
         for f, func, stmt in self.ends:

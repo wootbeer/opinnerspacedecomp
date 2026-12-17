@@ -1,6 +1,8 @@
 
 #include "game.h"
 
+int port_race_laps(int laps);
+
 /* g_05a0 is declared long in inspace.h; read here as two ints (world
  * width and height [inferred]). */
                                        
@@ -1441,6 +1443,7 @@ void fn_09_3202(void)
             if (race_laps == 10 && rand() % 5 == 3)
                 race_laps = 1;
             g_9eb4 = 0;
+            race_laps = port_race_laps(race_laps);
             race_mode = kind * 4 + sub + 1;
             if (g_967c == 0) {
                 if (g_9334 < 5 && g_9000 < 2)

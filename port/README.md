@@ -407,6 +407,11 @@ game, on the settings screen ("Settings screen").
   all. Empty or absent: 1994 (defenders from wave 3 on Normal). Read as
   each wave is set up, so a change counts from the next wave; a wave in
   progress or restored from a saved game keeps the defenders it has.
+- `MaxLaps=5` or `MaxLaps=1`: changes 1994 play. A race a wave sets up
+  is cut to that many laps at most (1994 picks 5 or 10 laps, now and
+  then 1). Only 5 and 1 are offered because the race records are kept
+  for 1, 5 and 10 laps. Empty, absent or any other value: 1994. A race
+  chosen in the Navigation dialog keeps the laps chosen there.
 - `Theme=Modern` (the default) or `Theme=Win31`: the look of every
   window and dialog the port draws, the game's own (Game Settings and its
   Audio, Display and Joystick dialogs, Save, Restore and New Game,
@@ -460,7 +465,8 @@ time counts in the game. On it:
   settings are in Game Settings, Audio.
 - Gameplay (changes 1994 play; from the next wave): Defenders
   (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never; a wave
-  set in INSPACE.INI that is not in the list is kept and shown.
+  set in INSPACE.INI that is not in the list is kept and shown. Race
+  laps (`MaxLaps`): 1994, At most 5, or 1.
 - Keyboard... opens "Port Settings: Keyboard": a list of keys for each
   of the game's controls (`Key<control>`, see "Keyboard"), and 1994 keys,
   which puts every list back on 1994's key.

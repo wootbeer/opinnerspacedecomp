@@ -68,6 +68,8 @@ int port_setting(const char *name, char *buf, int size);
 long msc_lshr(long x, int n);
 /* The defenders per icon of wave (DefendersFrom; 1994: count). */
 int port_defenders_per_icon(int count, int wave);
+/* The laps of a wave's race (MaxLaps; 1994: laps). */
+int port_race_laps(int laps);
 /* Writes the installer's INSPACE.INI when there is none. */
 void profile_first_start(void);
 void install_from_disks(void);
