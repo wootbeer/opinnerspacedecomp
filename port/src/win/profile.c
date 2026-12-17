@@ -4,6 +4,7 @@
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_stdinc.h>
 #include <ctype.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -116,6 +117,7 @@ static void ini_save(const Ini *ini, LPCSTR file)
     SDL_snprintf(part, sizeof part, "%s.part", path);
     fp = fopen(part, "wb");
     if (!fp) {
+        SDL_Log("%s: not saved (%s)", path, strerror(errno));
         if ((c = cache_find(path)) >= 0)
             cache[c].info.type = SDL_PATHTYPE_OTHER;
         return;
@@ -128,8 +130,12 @@ static void ini_save(const Ini *ini, LPCSTR file)
         SDL_RemovePath(part);
         if (c >= 0)
             cache[c].info.type = SDL_PATHTYPE_OTHER;
-    } else if (c >= 0) {
-        cache[c].info = path_info(path);
+    } else {
+        static int told;
+        if (!told++)
+            SDL_Log("settings saved to %s", path);
+        if (c >= 0)
+            cache[c].info = path_info(path);
     }
 }
 

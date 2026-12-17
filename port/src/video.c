@@ -351,6 +351,11 @@ void video_frame_stats(void)
     stats.on = 1;
 }
 
+int video_frame_stats_on(void)
+{
+    return stats.on;
+}
+
 void video_minimize(void)
 {
     SDL_MinimizeWindow(window);

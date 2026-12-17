@@ -36,6 +36,7 @@ void video_restore(void);
 /* --frame-stats: every 5 seconds, the pictures the game finished and
  * the time between them, on the log. */
 void video_frame_stats(void);
+int video_frame_stats_on(void);
 /* The framebuffer as it is (the screen's size, 640x480 by default: the
  * tests' pictures). */
 int  video_save_ppm(const char *path);

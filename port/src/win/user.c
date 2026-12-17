@@ -1786,6 +1786,42 @@ DWORD timeGetTime(void)
     return clock_read();
 }
 
+/* With --frame-stats, every 5 seconds: how often PeekMessage found the
+ * queue empty (the game's idle work, which start-up's speed count
+ * counts) and found a message, and the message found most. */
+#define LOOP_STATS_MS 5000
+
+static struct {
+    uint32_t start;
+    int idle, messages;
+    int count[0x400];           /* by message, the WM_USER range folded */
+} loop;
+
+static void loop_stats(int found, UINT msg)
+{
+    uint32_t now = platform_time_ms();
+    int i, top = 0;
+
+    if (!video_frame_stats_on())
+        return;
+    if (found) {
+        loop.messages++;
+        loop.count[msg & 0x3ff]++;
+    } else {
+        loop.idle++;
+    }
+    if (now - loop.start < LOOP_STATS_MS)
+        return;
+    for (i = 1; i < 0x400; i++)
+        if (loop.count[i] > loop.count[top])
+            top = i;
+    if (loop.start)
+        SDL_Log("message-loop: %d idle, %d messages (most 0x%x, %d times) over %u ms", loop.idle,
+                loop.messages, top, loop.count[top], now - loop.start);
+    SDL_zero(loop);
+    loop.start = now;
+}
+
 BOOL PeekMessage(MSG *m, HWND h, UINT lo, UINT hi, UINT flags)
 {
     (void)h;
@@ -1793,8 +1829,11 @@ BOOL PeekMessage(MSG *m, HWND h, UINT lo, UINT hi, UINT flags)
     (void)hi;
     clock_reads = 0;
     win_pump();
-    if (next_message(m, flags & PM_REMOVE))
+    if (next_message(m, flags & PM_REMOVE)) {
+        loop_stats(1, m->message);
         return 1;
+    }
+    loop_stats(0, 0);
     pace_idle();
     return 0;
 }
