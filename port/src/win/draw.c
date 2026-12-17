@@ -5,9 +5,13 @@
 #include <string.h>
 
 #include "gdi.h"
+#include "seethrough.h"
+
+#define PATAND_CODE 0xa0        /* dest AND pattern: the fireball trail's fade */
 
 /* The ternary raster operation (the high word's low byte of a ROP code)
  * applied bit by bit to pattern, source and destination pixel values. */
+
 static uint8_t rop3(unsigned code, uint8_t p, uint8_t s, uint8_t d)
 {
     uint8_t r = 0;
@@ -112,6 +116,7 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
     uint8_t pattern[64], map[256];
     const uint8_t *conv;
     int merging = d->stretch_mode == BLACKONWHITE || d->stretch_mode == WHITEONBLACK;
+    int seen;
     int i, j;
     uint8_t mask;
 
@@ -127,6 +132,7 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
         spx = copy;
     }
     mask = db->mono ? 1 : 0xff;
+    seen = seethrough_on(db->px);
     brush_pixels(d, br, pattern);
     conv = sb ? conversion(d, db, s, sb, map) : NULL;
     for (j = 0; j < ah; j++) {
@@ -140,7 +146,7 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
         row = db->px + (size_t)ty * db->w;
         for (i = 0; i < aw; i++) {
             int tx = x0 + i;
-            uint8_t sv = 0, pv;
+            uint8_t sv = 0, pv, v;
             if (!gdi_drawable(d, tx, ty))
                 continue;
             if (sb) {
@@ -159,7 +165,10 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
                     }
             }
             pv = prow[(tx - d->ox) & 7];
-            row[tx] = rop3(code, pv, sv, row[tx]) & mask;
+            v = rop3(code, pv, sv, row[tx]) & mask;
+            if (seen && seethrough_keeps((size_t)ty * db->w + tx, row[tx], v, code == PATAND_CODE, sb != NULL))
+                continue;
+            row[tx] = v;
         }
     }
     free(copy);

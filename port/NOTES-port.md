@@ -2585,7 +2585,32 @@ belong.
   g_8e5a = height - 85; drawn over a view that reaches the bottom, with
   the view not cleared under it).
 
-## Smooth motion (`[Port] Interpolate=1`, experimental; port/src/win/tween.c)
+## See-through black (`[Port] SeeThrough=1`; port/src/win/seethrough.c)
+
+The game draws on the screen with no back buffer: each object is its
+sprite cell copied whole (8:0b76, SRCCOPY, black around the shape), its
+old place erased with black strips or the cell's margin; a fireball or
+snowball (7:40c4) is ORed in each step at the head of a 6-place trail
+(g_5eac), the places 4 and 3 steps old are ANDed with the 8x8 patterns
+g_5ea8 (mostly black), the place 5 steps old is cleared black, and at
+its end the six places and a 54 x 54 box are. So one object's black cuts
+into the objects beside it and a growing trail into its own newer
+frames; 1994 looked so (explosions in a recording of the original).
+
+With the setting on, draw.c asks seethrough.c about each pixel a blit
+puts on the screen. Each screen pixel keeps the object that drew it
+(type << 8 | idx) and the step (7:0000) it did. The hooks
+(port/overrides/signatures.txt) name the object drawing: 8:0b76 for its
+whole run, 7:40c4 around the trail's clear (5 steps), its two fades (4
+and 3) and the end's clear (0). While an object draws, a black result or
+a PATAND is not written on a pixel another object drew in the last 6
+steps, nor on one of its own drawn after the step named; its copies take
+the pixels they write. Drawing outside the hooks (explosions, shots,
+stars, the view's clearing, messages) writes as in 1994 and frees the
+pixels. Off, draw.c writes every pixel as before. Nothing in the game's
+play reads the screen (the GetPixel of 13:54da places a sparkle).
+
+, experimental; port/src/win/tween.c)
 
 The game draws each step (7:0000, about 28 ms apart at 36 fps) straight
 on the screen: no back buffer, objects erased by black strips of their

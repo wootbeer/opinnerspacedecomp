@@ -74,6 +74,7 @@ target_sources(inspace PRIVATE
     src/win/profile.c
     src/win/reverb.c
     src/win/scrollbar.c
+    src/win/seethrough.c
     src/win/settings.c
     src/win/startup.c
     src/win/text.c

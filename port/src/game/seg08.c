@@ -3,6 +3,10 @@
  * another source file: see seg08c.c. */
 #include "game.h"
 
+void seethrough_begin(int ref, int age);
+
+void seethrough_end(void);
+
 void tween_sprite_begin(void);
 
 void tween_sprite(int ref, int mode);
@@ -77,6 +81,7 @@ int16_t draw_object(WORD ref, int16_t mode, HDC dc, int16_t c)
 
     draw = 1;
     tween_sprite_begin();
+    seethrough_begin(ref, 0);
     type = HIBYTE(ref);
     idx = LOBYTE(ref);
     if (object_records[type][idx].on_screen == 0 && type != 7 && mode != 4 && mode != 5
@@ -219,8 +224,10 @@ int16_t draw_object(WORD ref, int16_t mode, HDC dc, int16_t c)
     }
 done:
     tween_sprite(ref, mode);
+    seethrough_end();
     return 1;
 hidden:
+    seethrough_end();
     return 0;
 }
 

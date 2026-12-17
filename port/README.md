@@ -387,6 +387,11 @@ game, on the settings screen ("Settings screen").
   sprites and the stars at places between their last two; shots,
   explosions and the rest stay as the game drew them. Everything is
   shown one step later than without it (NOTES-port.md "Smooth motion").
+- `SeeThrough=1` (See-through on the settings screen, default off,
+  a change to the 1994 look): the black square around an object, and
+  the black a fireball or snowball erases and dims its trail with, no
+  longer cut into other objects or the trail's newer frames. Explosions
+  and the rest keep 1994's black (NOTES-port.md "See-through black").
 - `MixChannels=16` or `32` (Mix channels on the settings screen; empty, the
   default, is the game's own Mix Channels, 1-8 in Game Settings, Audio):
   with the game's sound on WaveMix (Mix Channels 2 or more), that many
@@ -458,7 +463,8 @@ time counts in the game. On it:
   or Modern, applied on OK), the window (`Window`), the scaling
   (`Scale`) and the filter (`Filter`) of "Display", applied on OK, the
   screen size (`Screen`, from the next start) and Smooth motion
-  (`Interpolate`, experimental: Off or On), the sound's Mix channels
+  (`Interpolate`, experimental: Off or On), See-through
+  (`SeeThrough`: Off or On), the sound's Mix channels
   (`MixChannels`: 1994, the game's own count, 16 or 32), Reverb
   (`Reverb`: Off, Light or Medium) and Stereo (`Stereo`: Off or On),
   applied on OK. The game's own sound

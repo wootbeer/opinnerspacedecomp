@@ -32,6 +32,10 @@ most that many laps; 1994 draws 5 or 10 (and cuts one 10 in five to 1),
 and those draws still happen, so the rest of the wave is the same. A
 race chosen in the Navigation dialog is not changed.
 
+`SeeThrough` changes the 1994 look: the black around objects and of a
+fireball's trail no longer cuts into other objects (NOTES-port.md
+"See-through black").
+
 `MixChannels` (16 or 32) and `Reverb` change the 1994 sound: with more
 channels than the game's Mix Channels (at most 8 in 1994) a new sound
 cuts off a playing one less often; the reverb adds a tail to the effects

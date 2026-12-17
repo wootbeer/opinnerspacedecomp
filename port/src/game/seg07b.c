@@ -4,6 +4,8 @@
 
 static unsigned char dissolve_map[4][0x800];
 
+void seethrough_step(void);
+
 void tween_step(void);
 
 /* Main per-tick dispatcher on the game state g_90f4 [inferred].
@@ -399,6 +401,7 @@ void do_frame(void)
         fn_10_7f88();
         g_103c = 0;
     }
+    seethrough_step();
     tween_step();
     fn_08_158a(0);
     fn_08_0000();

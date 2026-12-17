@@ -1,6 +1,10 @@
 /* INSPACE.EXE segment 7 (selector 1030). */
 #include "game.h"
 
+void seethrough_begin(int ref, int age);
+
+void seethrough_end(void);
+
 /* Adds cracks to a window pane and redraws it [inferred]. */
 /* 7:233c */
 int16_t fn_07_233c(int16_t unused, int16_t n, int16_t amount)
@@ -1531,8 +1535,10 @@ void fn_07_40c4(void)
             draw_object((char)n | g_9328 << 8, 6, surface_dcs[dci], 0);
             object_records[g_9328][n].pos.x += t * 8;
             object_records[g_9328][n].pos.y += t * 8;
+            seethrough_begin((char)n | g_9328 << 8, 5);
             PatBlt(main_dc, g_5eac[n][5] - 1, g_5eac[n][11] - 1,
                    g_5eac[n][17] + 2, g_5eac[n][17] + 2, BLACKNESS);
+            seethrough_end();
             if ((int16_t)(LO16(view_size) / 2 - g_5eac[n][17]) < g_5eac[n][5]
                 && (int16_t)(HI16(view_size) / 2 - g_5eac[n][17]) < g_5eac[n][11]
                 && LO16(view_size) / 2 + SC(40) > g_5eac[n][5]
@@ -1540,9 +1546,11 @@ void fn_07_40c4(void)
                 smarts[main_ship].f_156 = now_ms - 1;
             for (j = 0; j < 2; j++) {
                 HGDIOBJ old = SelectObject(main_dc, g_5ea8[j]);
+                seethrough_begin((char)n | g_9328 << 8, 4 - j);
 
                 PatBlt(main_dc, g_5eac[n][4 - j] - 1, g_5eac[n][10 - j] - 1,
                        g_5eac[n][16 - j] + 2, g_5eac[n][16 - j] + 2, 0xa000c9L);
+                seethrough_end();
                 SelectObject(main_dc, old);
             }
             VIEW(POINT_u, g_5a4c[n].f_0c, 0) = VIEW(POINT_u, object_records[g_9328][n].vx, 0);
@@ -1593,12 +1601,14 @@ void fn_07_40c4(void)
             }
             g_5a4c[n].f_00++;
             if ((int16_t)(g_5a4c[n].f_02 + 4) < g_5a4c[n].f_00) {
+                seethrough_begin((char)n | g_9328 << 8, 0);
                 if (near_view(object_records[g_9328][n].screen_pos))
                     PatBlt(main_dc, object_records[g_9328][n].screen_pos.x - 1, object_records[g_9328][n].screen_pos.y - 1,
                            54, 54, BLACKNESS);
                 for (k = 0; k < 6; k++)
                     PatBlt(main_dc, g_5eac[n][k] - 1, g_5eac[n][k + 6] - 1,
                            object_records[g_9328][n].size + 2, object_records[g_9328][n].size + 2, BLACKNESS);
+                seethrough_end();
                 g_5a4c[n].f_00 = -1;
                 object_records[g_9328][n].f_18 = 1;
                 if (subgame_active)

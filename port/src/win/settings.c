@@ -15,6 +15,7 @@
 
 #include "video.h"
 #include "theme.h"
+#include "seethrough.h"
 #include "tween.h"
 #include "user.h"
 #include "ispace.h"
@@ -123,6 +124,7 @@ static const Chooser SCALE = {video_choice, VIDEO_SCALE, video_set};
 static const Chooser FILTER = {video_choice, VIDEO_FILTER, video_set};
 static const Chooser BLOOM = {video_choice, VIDEO_BLOOM, video_set};
 static const Chooser SMOOTH = {tween_choice, 0, tween_set};
+static const Chooser SEE_THROUGH = {seethrough_choice, 0, seethrough_set};
 static const Chooser PAD_KEYS = {pad_choice, 0, NULL};
 static const Chooser PAD_JOYSTICK = {list_choice, LIST_PAD_JOYSTICK, NULL};
 static const Chooser LAPS = {list_choice, LIST_LAPS, NULL};
@@ -161,6 +163,7 @@ static const struct {
     {"Bloom", "Bloom:", &CHOICE, &BLOOM, "Off", 1, PORT_OPTIONS},
     {"Screen", "Screen:", &CHOICE, &SCREENS, "640x480", 1, PORT_OPTIONS},
     {"Interpolate", "Smooth motion:", &CHOICE, &SMOOTH, "0", 0, PORT_OPTIONS},
+    {"SeeThrough", "See-through:", &CHOICE, &SEE_THROUGH, "0", 0, PORT_OPTIONS},
     {"MixChannels", "Mix channels:", &CHOICE, &MIX, "", 0, PORT_OPTIONS},
     {"Reverb", "Reverb:", &CHOICE, &REVERB, "", 0, PORT_OPTIONS},
     {"Stereo", "Stereo:", &CHOICE, &STEREO, "0", 0, PORT_OPTIONS},

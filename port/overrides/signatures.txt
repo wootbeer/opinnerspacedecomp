@@ -235,6 +235,36 @@ decl seg09b.c: int port_race_laps(int laps);
 fix seg09b.c fn_09_3202: g_094e = kind * 4 + sub + 1; => g_9ea0 = port_race_laps(g_9ea0);
             g_094e = kind * 4 + sub + 1;
 
+# --- See-through black ([Port] SeeThrough, port/src/win/seethrough.c):
+# who drew each screen pixel, so that an object's black spares the others
+# and a fireball's trail erase and fade spare its newer frames.  Off,
+# nothing the game does changes.
+decl seg07b.c: void seethrough_step(void);
+decl seg08.c: void seethrough_begin(int ref, int age);
+decl seg08.c: void seethrough_end(void);
+decl seg07.c: void seethrough_begin(int ref, int age);
+decl seg07.c: void seethrough_end(void);
+fix seg07b.c fn_07_0000: fn_08_158a(0); => seethrough_step();
+    fn_08_158a(0);
+fix seg08.c fn_08_0b76: draw = 1; => draw = 1;
+    seethrough_begin(ref, 0);
+fix seg08.c fn_08_0b76: done: => done:
+    seethrough_end();
+fix seg08.c fn_08_0b76: hidden: => hidden:
+    seethrough_end();
+fix seg07.c fn_07_40c4: PatBlt(g_13dc, g_5eac[n][5] - 1, => seethrough_begin((char)n | g_9328 << 8, 5);
+    PatBlt(g_13dc, g_5eac[n][5] - 1,
+fix seg07.c fn_07_40c4: if (g_90ea / 2 - g_5eac[n][17] < g_5eac[n][5] => seethrough_end();
+    if (g_90ea / 2 - g_5eac[n][17] < g_5eac[n][5]
+fix seg07.c fn_07_40c4: HGDIOBJ old = SelectObject(g_13dc, g_5ea8[j]); => HGDIOBJ old = SelectObject(g_13dc, g_5ea8[j]);
+    seethrough_begin((char)n | g_9328 << 8, 4 - j);
+fix seg07.c fn_07_40c4: SelectObject(g_13dc, old); => seethrough_end();
+    SelectObject(g_13dc, old);
+fix seg07.c fn_07_40c4: if (fn_08_7ba8(*(POINT far *)&g_1df8[g_9328][n].f00)) => seethrough_begin((char)n | g_9328 << 8, 0);
+    if (fn_08_7ba8(*(POINT far *)&g_1df8[g_9328][n].f00))
+fix seg07.c fn_07_40c4: g_5a4c[n].f00 = -1; => seethrough_end();
+    g_5a4c[n].f00 = -1;
+
 # --- Smooth motion ([Port] Interpolate, port/src/win/tween.c): a wave's
 # step, the object sprites and the stars as drawn are recorded for the
 # pictures between steps.  Nothing the game does changes.
