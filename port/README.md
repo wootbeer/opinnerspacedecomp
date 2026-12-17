@@ -294,8 +294,9 @@ folder); it pauses while the app is in the background.
 
 **Touch controls.** On a device with a touchscreen, a stick and buttons
 show over the game while you fly a wave (the game's window active: no
-dialog, help or settings over it); at other times only ESC, top
-corner (the title's "ESC to play", dialogs); none while another
+dialog, help or settings over it), unless another controller is in
+use; at other times only ESC, top corner (the title's "ESC to play",
+dialogs), which is the Escape key itself and so works whatever
 controller is in use. They are a gamepad: SDL's virtual gamepad "Touch controls"
 (`src/platform/platform_pad.c`, attached when `INSPACE_TOUCH` is set),
 which `TouchControls.java` drives, so
@@ -566,7 +567,10 @@ the file" (NOTES-port.md "Help").
 A gamepad (Xbox, PlayStation, Switch, the Steam Deck's controls, anything
 SDL3 knows the layout of) or any other joystick can be plugged in and out
 while the game runs; the whole game can be played with it, no keyboard
-needed. It does two things:
+needed. With more than one, the one in use is the last one whose button
+was pressed or stick pushed (handhelds can list devices that never send
+anything before their own controls); PORT.LOG names it ("controller:").
+It does two things:
 
 - **The 1994 joystick.** The left stick and the face buttons are the
   joystick the game read on the PC's game port: buttons A and B are its

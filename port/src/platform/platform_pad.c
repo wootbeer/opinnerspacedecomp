@@ -1,13 +1,16 @@
-/* Game controller on SDL3: the first gamepad SDL knows the layout of
- * (its standard mapping: Xbox, PlayStation, Switch, Steam Deck ...),
- * else the first other joystick, whose buttons and hat are taken in the
- * usual order.  Controllers may come and go at any time: whenever SDL
- * tells of one added or removed, the choice is made again.
+/* Game controller on SDL3: of the gamepads SDL knows the layout of (its
+ * standard mapping: Xbox, PlayStation, Switch, Steam Deck ...), the one
+ * last used: every one is open, and a button pressed or a stick pushed
+ * on another makes it the one (a handheld may list devices that never
+ * send anything before its own controls).  At first it is the touch
+ * controls' where there are, else the first gamepad, else the first
+ * other joystick, whose buttons and hat are taken in the usual order.
+ * Controllers may come and go at any time: whenever SDL tells of one
+ * added or removed, they are opened again.
  *
  * Touch controls are a virtual gamepad of SDL's, attached when
- * INSPACE_TOUCH is set (Android with a touchscreen) and chosen only
- * while no other gamepad is there; the on-screen controls
- * (android/.../TouchControls.java) set its stick and buttons. */
+ * INSPACE_TOUCH is set (Android with a touchscreen); the on-screen
+ * controls (android/.../TouchControls.java) set its stick and buttons. */
 #include "platform/platform.h"
 
 #include <SDL3/SDL.h>
@@ -16,11 +19,15 @@
 #endif
 
 #define TRIGGER_DOWN 16384      /* a trigger counts as held from half way */
+#define STICK_USED 16384        /* a stick pushed half way picks its gamepad */
+#define GAMEPADS 8
 
 static struct {
     int started;                /* 1: watching, -1: no controllers here */
     SDL_AtomicInt changed;      /* a controller was added or removed */
-    SDL_Gamepad *gamepad;
+    SDL_Gamepad *open[GAMEPADS];
+    int count;
+    SDL_Gamepad *gamepad;       /* the one in use, of open[] */
     SDL_Joystick *joystick;     /* the gamepad's, or one without a mapping */
 } pad;
 
@@ -68,34 +75,43 @@ static const struct {
     {SDL_HAT_UP, PAD_UP}, {SDL_HAT_DOWN, PAD_DOWN}, {SDL_HAT_LEFT, PAD_LEFT}, {SDL_HAT_RIGHT, PAD_RIGHT},
 };
 
-static void close_pad(void)
+static void close_pads(void)
 {
-    if (pad.gamepad)
-        SDL_CloseGamepad(pad.gamepad);
-    else if (pad.joystick)
+    int i;
+
+    for (i = 0; i < pad.count; i++)
+        SDL_CloseGamepad(pad.open[i]);
+    if (!pad.gamepad && pad.joystick)
         SDL_CloseJoystick(pad.joystick);
+    pad.count = 0;
     pad.gamepad = NULL;
     pad.joystick = NULL;
 }
 
-/* The first gamepad, the touch controls' only when it is the one there. */
+static void use(SDL_Gamepad *g)
+{
+    pad.gamepad = g;
+    pad.joystick = SDL_GetGamepadJoystick(g);
+    SDL_Log("controller: %s", SDL_GetGamepadName(g));
+}
+
+/* Every gamepad opened again; the one in use stays so if it is still
+ * there, else the touch controls', else the first. */
 static void scan(void)
 {
-    SDL_JoystickID *ids, id = 0;
+    SDL_JoystickID *ids, using = pad.gamepad ? SDL_GetGamepadID(pad.gamepad) : touch.id;
     int i, n;
 
+    close_pads();
     if ((ids = SDL_GetGamepads(&n)) != NULL)
-        for (i = 0; i < n && (!id || id == touch.id); i++)
-            id = ids[i];
-    if (id && (!pad.gamepad || SDL_GetGamepadID(pad.gamepad) != id)) {
-        SDL_Gamepad *g = SDL_OpenGamepad(id);
-        if (g) {
-            close_pad();
-            pad.gamepad = g;
-            pad.joystick = SDL_GetGamepadJoystick(g);
-        }
-    }
+        for (i = 0; i < n && pad.count < GAMEPADS; i++)
+            if ((pad.open[pad.count] = SDL_OpenGamepad(ids[i])) != NULL)
+                pad.count++;
     SDL_free(ids);
+    for (i = 0; i < pad.count && SDL_GetGamepadID(pad.open[i]) != using; i++)
+        ;
+    if (pad.count)
+        use(pad.open[i < pad.count ? i : 0]);
     if (pad.joystick || (ids = SDL_GetJoysticks(&n)) == NULL)
         return;
     if (n > 0)
@@ -172,12 +188,8 @@ static int connected(void)
     }
     if (pad.started < 0)
         return 0;
-    if (SDL_SetAtomicInt(&pad.changed, 0)) {
-        if (pad.joystick && !SDL_JoystickConnected(pad.joystick))
-            close_pad();
-        if (!pad.gamepad || SDL_GetGamepadID(pad.gamepad) == touch.id)
-            scan();
-    }
+    if (SDL_SetAtomicInt(&pad.changed, 0))
+        scan();
     return pad.joystick != NULL;
 }
 
@@ -186,18 +198,36 @@ static uint16_t axis(Sint16 v)
     return (uint16_t)(v + 32768);
 }
 
-static uint32_t gamepad_held(void)
+static uint32_t gamepad_held(SDL_Gamepad *g)
 {
     uint32_t held = 0;
     size_t i;
 
     for (i = 0; i < SDL_arraysize(gamepad_buttons); i++)
-        if (SDL_GetGamepadButton(pad.gamepad, gamepad_buttons[i].sdl))
+        if (SDL_GetGamepadButton(g, gamepad_buttons[i].sdl))
             held |= 1u << gamepad_buttons[i].button;
     for (i = 0; i < SDL_arraysize(gamepad_triggers); i++)
-        if (SDL_GetGamepadAxis(pad.gamepad, gamepad_triggers[i].sdl) >= TRIGGER_DOWN)
+        if (SDL_GetGamepadAxis(g, gamepad_triggers[i].sdl) >= TRIGGER_DOWN)
             held |= 1u << gamepad_triggers[i].button;
     return held;
+}
+
+static int used(SDL_Gamepad *g)
+{
+    return gamepad_held(g) || SDL_abs(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTX)) >= STICK_USED
+           || SDL_abs(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTY)) >= STICK_USED;
+}
+
+/* Another gamepad being used becomes the one. */
+static void follow_use(void)
+{
+    int i;
+
+    for (i = 0; i < pad.count; i++)
+        if (pad.open[i] != pad.gamepad && used(pad.open[i])) {
+            use(pad.open[i]);
+            return;
+        }
 }
 
 static uint32_t joystick_held(void)
@@ -221,10 +251,11 @@ int platform_pad_read(PlatformPad *out)
     out->x = out->y = 32768;
     if (!connected())
         return 0;
+    follow_use();
     if (pad.gamepad) {
         out->x = axis(SDL_GetGamepadAxis(pad.gamepad, SDL_GAMEPAD_AXIS_LEFTX));
         out->y = axis(SDL_GetGamepadAxis(pad.gamepad, SDL_GAMEPAD_AXIS_LEFTY));
-        out->buttons = gamepad_held();
+        out->buttons = gamepad_held(pad.gamepad);
         out->gamepad = 1;
     } else {
         if (SDL_GetNumJoystickAxes(pad.joystick) >= 2) {

@@ -11,6 +11,7 @@ import android.os.Build;
 import android.util.SparseArray;
 import android.view.DisplayCutout;
 import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
@@ -25,7 +26,8 @@ import java.util.Collections;
  * (README.md "Gamepad"): the stick is the 1994 joystick, each button sends its pad button's keys.
  * Touches that land on no control go on to the game as the mouse, as SDL's surface would send them.
  * The flight controls show while the port says the player flies (nativeState), a small button
- * hiding all but itself; ESC alone shows at other times; nothing while another controller is in use.  Sizes follow the screen's height (dp bounds), inside the
+ * hiding all but itself; ESC alone shows at other times, and alone outside a wave while another controller
+ * is in use (a handheld's own).  ESC is the Escape key itself, so it works whichever controller the game uses.  Sizes follow the screen's height (dp bounds), inside the
  * display cutout; left-handed mirrors the layout.  After Descent-GX's TouchControls.
  */
 final class TouchControls extends View {
@@ -101,6 +103,7 @@ final class TouchControls extends View {
     private boolean flying, hidden, leftHanded;
     private float unit;         // a fourteenth of the height (a 24th of the width), 22 to 40 dp
     private int sentX, sentY, sentButtons;
+    private boolean otherPad, sentEscape;
 
     static boolean available(Context c) {
         return c.getPackageManager().hasSystemFeature("android.hardware.touchscreen");
@@ -136,11 +139,11 @@ final class TouchControls extends View {
         public void run() {
             int s = nativeState();
             boolean f = (s & FLYING) != 0;
-            int v = (s & OTHER_PAD) != 0 ? INVISIBLE : VISIBLE;
-            if (f != flying || v != getVisibility()) {
+            boolean o = (s & OTHER_PAD) != 0;
+            if (f != flying || o != otherPad) {
                 releaseAll();
                 flying = f;
-                setVisibility(v);
+                otherPad = o;
                 excludeGestures();
             }
             postDelayed(this, POLL_MS);
@@ -193,9 +196,13 @@ final class TouchControls extends View {
         return c.top ? safe.top + margin + c.dy * unit : getHeight() - safe.bottom - margin - c.dy * unit;
     }
 
-    /** Flying: all, or HIDE's SHOW alone; else ESC alone (the title's "ESC to play", dialogs) */
+    /** Flying: all, or HIDE's SHOW alone (nothing with another controller); else ESC alone (the
+     *  title's "ESC to play", dialogs) */
     private boolean drawn(Control c) {
-        return flying ? !hidden || c.pad == TOGGLE : c.pad == PAD_BACK;
+        if (!flying) {
+            return c.pad == PAD_BACK;
+        }
+        return !otherPad && (!hidden || c.pad == TOGGLE);
     }
 
     /** The control under a point: buttons a little beyond their circle, the stick half again */
@@ -341,17 +348,28 @@ final class TouchControls extends View {
     /** What the controls hold now, to the virtual gamepad */
     private void send() {
         int x = 0, y = 0, buttons = 0;
+        boolean escape = false;
         for (int i = 0; i < pointers.size(); i++) {
             Pointer p = pointers.valueAt(i);
             if (p.control == null || p.control.pad == TOGGLE) {
                 continue;
             }
-            if (p.control.pad == STICK) {
+            if (p.control.pad == PAD_BACK) {
+                escape = true;
+            } else if (p.control.pad == STICK) {
                 float[] s = stickOffset(p);
                 x = Math.round(s[0] * 32767);
                 y = Math.round(s[1] * 32767);
             } else {
                 buttons |= 1 << p.control.pad;
+            }
+        }
+        if (escape != sentEscape) {
+            sentEscape = escape;
+            if (escape) {
+                SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_ESCAPE);
+            } else {
+                SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_ESCAPE);
             }
         }
         if (x != sentX || y != sentY || buttons != sentButtons) {
