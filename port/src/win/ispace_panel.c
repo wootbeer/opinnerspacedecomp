@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "ispace.h"
+#include "theme.h"
 
 #define GLYPH_W 0x12            /* a letter in the ALPHABET bitmap */
 #define GLYPH_H 0x14
@@ -80,12 +81,12 @@ static void pen_lines(HDC dc, uint8_t grey, const POINT *p, int n)
     DeleteObject(SelectObject(dc, old));
 }
 
-/* Ordinal 34: a box filled black (kind 0) or light grey (1-3) with a
+/* The DLL's ordinal 34: a box filled black (kind 0) or light grey (1-3) with a
  * shadow on its right and bottom edges and a light on its left and top
  * ones: kind 0 a grey shadow, 1 and 2 raised (white light, black
  * shadow; 2 with a grey bottom edge), 3 sunken.  The DLL leaves other
  * kinds' brush and colours unset; they draw nothing here. */
-void ispace_bevel(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_t kind)
+void ispace_box(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_t kind)
 {
     static const struct {
         int brush;
@@ -106,6 +107,13 @@ void ispace_bevel(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_
         pen_lines(dc, (uint8_t)look[kind].light, light, 3);
     if (kind == 2)
         pen_lines(dc, 0x80, bottom, 2);
+}
+
+/* Ordinal 34 for the game: the HUD's boxes in the theme's look. */
+void ispace_bevel(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_t kind)
+{
+    if (kind < 0 || kind > 3 || !theme_box(dc, kind, x, y, x + w, y + h))
+        ispace_box(dc, x, y, w, h, kind);
 }
 
 static void fill(HDC dc, COLORREF c, const RECT *r, int n)

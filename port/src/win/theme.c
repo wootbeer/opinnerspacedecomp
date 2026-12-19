@@ -513,6 +513,30 @@ static void hud_bevel(HDC dc, int depth, int fill, int l, int t, int r, int b)
     }
 }
 
+/* The HUD's boxes black with a teal outline; kind 0 (a black box with a
+ * shadow) the shadow only. */
+static void hud_box(HDC dc, int kind, int l, int t, int r, int b)
+{
+    ctl_fill(dc, l, t, r + 1, b + 1, BLACK);
+    if (kind == 0) {
+        ctl_fill(dc, r, t, r + 1, b + 1, TEAL);
+        ctl_fill(dc, l, b, r, b + 1, TEAL);
+    } else
+        outline(dc, l, t, r + 1, b + 1, TEAL);
+}
+
+/* The riveted metal plates black with teal rivets; the systems' names
+ * (black, embossed white, on silver) cyan on black. */
+static const Recolor hud_art[] = {
+    {"METAL", GRAY, BLACK},
+    {"METAL", SILVER, TEAL},
+    {"METAL", BLACK, NAVY},
+    {"SYSTEMS", SILVER, BLACK},
+    {"SYSTEMS", BLACK, CYAN},
+    {"SYSTEMS", WHITE, TEAL},
+    {NULL, 0, 0},
+};
+
 /* Modern's signs on the game's colours: a red disc with a white cross, a
  * teal disc with a white "?" or "i", a yellow triangle with a black "!". */
 static void hud_icon(HDC dc, int kind, int x, int y)
@@ -534,7 +558,7 @@ static const Theme win31 = {
     },
     0, 1, 1, 0,
     w31_frame, w31_caption, w31_title, w31_sysbox, w31_button, w31_check, w31_bar_button, w31_thumb,
-    DrawFocusRect, w31_icon, NULL,
+    DrawFocusRect, w31_icon, NULL, NULL, NULL,
 };
 
 static const Theme modern = {
@@ -546,7 +570,7 @@ static const Theme modern = {
     },
     1, 0, -1, 0,
     modern_frame, modern_caption, modern_title, modern_sysbox, modern_button, modern_check, modern_bar_button,
-    modern_thumb, modern_focus, modern_icon, NULL,
+    modern_thumb, modern_focus, modern_icon, NULL, NULL, NULL,
 };
 
 static const Theme game = {
@@ -558,7 +582,7 @@ static const Theme game = {
     },
     1, 0, -1, 1,
     hud_frame, hud_caption, modern_title, hud_sysbox, hud_button, hud_check, hud_bar_button, hud_thumb,
-    modern_focus, hud_icon, hud_bevel,
+    modern_focus, hud_icon, hud_bevel, hud_box, hud_art,
 };
 
 static const Theme *const themes[] = {&modern, &win31, &game};
@@ -633,4 +657,32 @@ int theme_bevel(HDC dc, int c, int l, int t, int r, int b)
         return 0;
     theme()->bevel(dc, c == -1 ? 2 : c, c == -1, l, t, r, b);
     return 1;
+}
+
+int theme_box(HDC dc, int kind, int l, int t, int r, int b)
+{
+    if (!theme()->box)
+        return 0;
+    theme()->box(dc, kind, l, t, r, b);
+    return 1;
+}
+
+COLORREF theme_recolor(const char *bitmap, COLORREF c)
+{
+    const Recolor *r;
+
+    for (r = theme()->recolor; r && r->bitmap; r++)
+        if (!SDL_strcasecmp(r->bitmap, bitmap) && r->from == c)
+            return r->to;
+    return c;
+}
+
+int theme_recolors(const char *bitmap)
+{
+    const Recolor *r;
+
+    for (r = theme()->recolor; r && r->bitmap; r++)
+        if (!SDL_strcasecmp(r->bitmap, bitmap))
+            return 1;
+    return 0;
 }

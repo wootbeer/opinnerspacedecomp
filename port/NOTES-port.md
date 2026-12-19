@@ -2272,8 +2272,17 @@ records and no ticks.
   debriefing and help windows) and the dialogs' ship preview frame
   (10:309c) are drawn by `theme_bevel`: a teal line, black for the
   bevel's depth and a teal line inside; a filled band (11:1774's -1)
-  teal, under the game's own text (dark gray with a white shadow). Its
-  pictures (riveted plates, icons, the HUD's art) stay.
+  teal, under the game's own text (dark gray with a white shadow).
+  ISPACE.DLL's boxes (ordinal 34) for the game (the HUD's fuel and
+  systems panels, the ship status screen, 15:8ae6's panel) are
+  `theme_box`: black with a teal outline, kind 0 a teal shadow; the
+  rooms (ispace_shape.c) call `ispace_box`, the DLL's own, in every
+  theme. `Theme.recolor` changes colour table entries of named bitmaps
+  as ispace_load_bitmap loads them (once per wave): METAL (the riveted
+  plates' pattern brush) gray to black, silver to teal, black to navy;
+  SYSTEMS (the systems' names) silver to black, black to cyan, white to
+  teal. The icons and the other pictures (palette images such as the
+  HUD's round button) stay.
 - **Hover:** the window under the mouse is followed (input.c, on every
   mouse move) and a push button repaints when the mouse comes or goes,
   only in themes that show it (Modern), so Win31 sends no extra

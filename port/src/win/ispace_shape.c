@@ -212,8 +212,8 @@ static void danger_sign(int16_t left, int16_t top, int32_t wd, int32_t hd, int16
     int16_t ty = (int16_t)((int16_t)hd / 3 + top), up = (int16_t)((int16_t)(sz + sz) / -3);
     int16_t bw = (int16_t)((int16_t)(sz * 13) / 3), bh = (int16_t)((int16_t)(sz * 5) / 2);
 
-    ispace_bevel(room.dc, (int16_t)(cx - 2 * sz), (int16_t)(ty + up), bw, (int16_t)(bh + 5), 2);
-    ispace_bevel(room.dc, (int16_t)((3 - sz) * 2 + cx), (int16_t)(up + ty + 6), (int16_t)(bw - 12), (int16_t)(bh - 7), 3);
+    ispace_box(room.dc, (int16_t)(cx - 2 * sz), (int16_t)(ty + up), bw, (int16_t)(bh + 5), 2);
+    ispace_box(room.dc, (int16_t)((3 - sz) * 2 + cx), (int16_t)(up + ty + 6), (int16_t)(bw - 12), (int16_t)(bh - 7), 3);
     room_text(cx, ty, sz, "HIGH", 3, fy, 192, 0, 0);
     room_text(cx, (int16_t)(ty + sz), sz, "VOLTAGE", 3, fy, 192, 0, 0);
 }

@@ -28,6 +28,12 @@ enum {
 #define TS_HOT 8        /* under the mouse */
 #define TS_CHECKED 16
 
+/* In the game's picture bitmap, colour from becomes to. */
+typedef struct {
+    const char *bitmap;
+    COLORREF from, to;
+} Recolor;
+
 typedef struct {
     const char *name;               /* INI value */
     COLORREF color[TC_COUNT];
@@ -59,6 +65,10 @@ typedef struct {
     /* The game's bevelled frame (11:1774) from (l, t) to (r, b) inclusive,
      * depth pixels deep, its inside filled when fill; NULL: the game's own. */
     void (*bevel)(HDC dc, int depth, int fill, int l, int t, int r, int b);
+    /* ISPACE.DLL's box (ordinal 34) of kind 0-3 from (l, t) to (r, b)
+     * inclusive; NULL: the DLL's own. */
+    void (*box)(HDC dc, int kind, int l, int t, int r, int b);
+    const Recolor *recolor;         /* ends with a NULL bitmap; NULL: none */
 } Theme;
 
 const Theme *theme(void);
@@ -72,6 +82,12 @@ void theme_panel(HDC dc, int wd, int ht, const RECT *inside, const RECT *caption
 /* 11:1774's frame (c: its depth, -1 for a filled one of depth 2) drawn
  * by the theme; 0 when the theme leaves it to the game. */
 int theme_bevel(HDC dc, int c, int l, int t, int r, int b);
+/* Ordinal 34's box drawn by the theme; 0 when the theme leaves it to the DLL. */
+int theme_box(HDC dc, int kind, int l, int t, int r, int b);
+/* Colour c of the game's bitmap named bitmap in this theme; 1 when the
+ * theme changes any of that bitmap's colours. */
+COLORREF theme_recolor(const char *bitmap, COLORREF c);
+int theme_recolors(const char *bitmap);
 /* Reads INI [Port] Theme (Modern unless Win31); 1 when it changed. */
 int theme_load(void);
 

@@ -14,6 +14,7 @@
 #include "gdi.h"
 #include "ispace.h"
 #include "ne.h"
+#include "theme.h"
 
 /* GCC allows function pointer casts through void (*)(void). */
 #define PROC(f) ((FARPROC)(void (*)(void))(f))
@@ -38,13 +39,45 @@ HINSTANCE igraphic_module(void)
 
 /* Ordinal 3 (5:0612): LoadBitmap of name from IGRAPHIC.DLL; SD_LOGO comes
  * from ISPACE.DLL itself. */
+/* A copy of BITMAPINFOHEADER DIB dib with the theme's colours for
+ * bitmap name, or NULL. */
+static uint8_t *recolored(LPCSTR name, const uint8_t *dib, uint32_t size)
+{
+    uint32_t hsize, ncol, i;
+    uint8_t *copy, *q;
+
+    if (!theme_recolors(name) || size < 40 || (hsize = dib[0] | dib[1] << 8) < 40 || dib[14] > 8)
+        return NULL;
+    ncol = dib[32] | dib[33] << 8;
+    if (!ncol || ncol > 1u << dib[14])
+        ncol = 1u << dib[14];
+    if (hsize + ncol * 4 > size || !(copy = malloc(size)))
+        return NULL;
+    memcpy(copy, dib, size);
+    for (i = 0, q = copy + hsize; i < ncol; i++, q += 4) {
+        COLORREF c = theme_recolor(name, RGB(q[2], q[1], q[0]));
+
+        q[0] = GetBValue(c);
+        q[1] = GetGValue(c);
+        q[2] = GetRValue(c);
+    }
+    return copy;
+}
+
 int16_t ispace_load_bitmap(LPCSTR name)
 {
     HINSTANCE m = lstrcmp(name, "SD_LOGO") == 0 ? ispace_module() : igraphic_module();
     uint32_t size;
     const uint8_t *dib = module_resource(m, MAKEINTRESOURCE(RT_BITMAP_), name, &size);
+    uint8_t *copy;
+    HBITMAP bm;
 
-    return dib ? (int16_t)gdi_bitmap_from_dib(dib, size) : 0;
+    if (!dib)
+        return 0;
+    copy = recolored(name, dib, size);
+    bm = gdi_bitmap_from_dib(copy ? copy : dib, size);
+    free(copy);
+    return (int16_t)bm;
 }
 
 /* Ordinal 6 (5:0650): a monochrome mask of bitmap bm, 1 where it is black. */

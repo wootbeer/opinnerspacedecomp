@@ -174,6 +174,7 @@ HBITMAP ispace_room(int16_t dc, int16_t pal, RECT *rects, HGLOBAL hrects, int16_
 void ispace_letters(int16_t dc, int16_t pal, int32_t size, int16_t align, int32_t color, int16_t x,
                     int16_t y, char *text);
 void ispace_bevel(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_t kind);
+void ispace_box(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_t kind); /* without the theme */
 void ispace_gauge(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_t percent);
 HBITMAP ispace_alphabet(void);           /* DS:1ea2 */
 HDC ispace_shape_dc(void);               /* DS:0184: the masks of ordinal 15 (ispace_pal.c) */
