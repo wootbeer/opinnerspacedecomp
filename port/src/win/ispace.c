@@ -80,6 +80,48 @@ int16_t ispace_load_bitmap(LPCSTR name)
     return (int16_t)bm;
 }
 
+/* The pictures in their own colours whatever the theme, for the scenes
+ * that show them (the Ambulance): bitmap and pattern brush, made once. */
+static struct {
+    const char *name;
+    HBITMAP bm;
+    HBRUSH brush;
+} plain[] = {{"METAL", 0, 0}, {"SYSTEMS", 0, 0}};
+
+static int plain_index(LPCSTR name)
+{
+    int i;
+    uint32_t size;
+    const uint8_t *dib;
+
+    for (i = 0; i < (int)(sizeof plain / sizeof plain[0]); i++)
+        if (!lstrcmp(name, plain[i].name))
+            break;
+    if (i == (int)(sizeof plain / sizeof plain[0]))
+        return -1;
+    if (!plain[i].bm && (dib = module_resource(igraphic_module(), MAKEINTRESOURCE(RT_BITMAP_), name, &size)))
+        plain[i].bm = gdi_bitmap_from_dib(dib, size);
+    return i;
+}
+
+HBITMAP ispace_plain_bitmap(LPCSTR name)
+{
+    int i = plain_index(name);
+
+    return i < 0 ? 0 : plain[i].bm;
+}
+
+HBRUSH ispace_plain_brush(LPCSTR name)
+{
+    int i = plain_index(name);
+
+    if (i < 0 || !plain[i].bm)
+        return 0;
+    if (!plain[i].brush)
+        plain[i].brush = CreatePatternBrush(plain[i].bm);
+    return plain[i].brush;
+}
+
 /* Ordinal 6 (5:0650): a monochrome mask of bitmap bm, 1 where it is black. */
 HBITMAP ispace_make_mask(int16_t pal, int16_t bm, int16_t dc)
 {

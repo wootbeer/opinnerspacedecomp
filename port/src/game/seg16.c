@@ -1,6 +1,12 @@
 /* INSPACE.EXE segment 16 (selector 1078). */
 #include "game.h"
 
+HBITMAP ispace_plain_bitmap(LPCSTR name);
+
+HBRUSH ispace_plain_brush(LPCSTR name);
+
+void ispace_box(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_t kind);
+
 /* Parses a number from a short digit string [inferred]. */
 /* near-match 82%: 16:0000 (game: sub 0x30; mov cx,1000; imul cx for the
  * thousands digit and r kept in si until one store; here CL folds (d-48)*1000
@@ -2319,7 +2325,7 @@ void fn_16_2144(void)
     int16_t h;
 
     hdc = g_9580 ? g_9580 : main_dc;
-    oldbr = SelectObject(hdc, g_500a);
+    oldbr = SelectObject(hdc, ispace_plain_brush("METAL"));
     PatBlt(hdc, g_6db0, g_6db2, g_6dac, g_6dae, PATCOPY);
     SelectObject(hdc, oldbr);
     save_palette_entries(1, 0);
@@ -2336,7 +2342,7 @@ void fn_16_2144(void)
     LineTo(hdc, g_6db0, g_6db2 + g_6dae);
     LineTo(hdc, g_6db0 + g_6dac, g_6db2 + g_6dae);
     DeleteObject(SelectObject(hdc, pen));
-    oldbr = SelectObject(hdc, g_500a);
+    oldbr = SelectObject(hdc, ispace_plain_brush("METAL"));
     PatBlt(hdc, g_6db4, g_6db6, g_6dac, g_6dae, PATCOPY);
     SelectObject(hdc, oldbr);
     pen = SelectObject(hdc, CreatePen(PS_SOLID, 1, RGB(192, 192, 192)));
@@ -2360,8 +2366,8 @@ void fn_16_2144(void)
     PatBlt(hdc, g_6db4 + g_6e18.x + 7, g_6db6 + g_6e18.y + 7,
            g_6e14.x - 4, g_6e14.y - 4, BLACKNESS);
     dc2 = CreateCompatibleDC(main_dc);
-    oldbm2 = SelectObject(dc2, g_5030[0]);
-    draw_bevel(hdc, g_3d48 + 4, g_3d4a + g_3ca8.bottom + 15, g_3ca8.right - 20, 0x80, 1);
+    oldbm2 = SelectObject(dc2, ispace_plain_bitmap("SYSTEMS"));
+    ispace_box(hdc, g_3d48 + 4, g_3d4a + g_3ca8.bottom + 15, g_3ca8.right - 20, 0x80, 1);
     for (i = 0; i < 5; i++) {
         if (i == 3) {
             if (smarts[main_ship].has_shield)
@@ -2383,7 +2389,7 @@ void fn_16_2144(void)
         if (i != 3 || sy != 0) {
             BitBlt(hdc, g_3d48 + 8, i * 25 + g_3d4a + g_3ca8.bottom + 23, 32, 11,
                    dc2, 0, sy, SRCCOPY);
-            draw_bevel(hdc, g_3d48 + 57, i * 25 + g_3d4a + g_3ca8.bottom + 20,
+            ispace_box(hdc, g_3d48 + 57, i * 25 + g_3d4a + g_3ca8.bottom + 20,
                        g_3ca8.right - 76, 14, 0);
         }
         if (i != 4) {

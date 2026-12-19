@@ -2266,8 +2266,7 @@ records and no ticks.
   default and focused buttons, check marks and arrows; white text, cyan
   button labels, yellow (entry 251) titles. `TC_FACE`, the Navigation
   window's class brush (1994: LTGRAY_BRUSH, a signatures.txt fix), is
-  black, silver in the others; the class is registered once, so a change
-  shows from the next start. The game's bevelled frames (11:1774, a
+  black, silver in the others. The game's bevelled frames (11:1774, a
   signatures.txt fix: the wave's panels, the Navigation status bar, the
   debriefing and help windows) and the dialogs' ship preview frame
   (10:309c) are drawn by `theme_bevel`: a teal line, black for the
@@ -2278,10 +2277,12 @@ records and no ticks.
   along its top and the score's edge (11:0afe, a signatures.txt fix) is
   `TC_HUD_LINE`: teal.
   ISPACE.DLL's boxes (ordinal 34) for the game (the HUD's fuel and
-  systems panels, the ship status screen, 15:8ae6's panel) are
-  `theme_box`: black with a teal outline, kind 0 a teal shadow; the
-  rooms (ispace_shape.c) call `ispace_box`, the DLL's own, in every
-  theme. `Theme.recolor` changes colour table entries of named bitmaps
+  systems panels) are `theme_box`: black with a teal outline, kind 0 a
+  teal shadow. The scenes keep the DLL's own (`ispace_box`) in every
+  theme: the rooms (ispace_shape.c), the computer under the desk
+  (15:8ae6) and the Ambulance (16:2144), signatures.txt fixes; the
+  Ambulance also takes METAL and SYSTEMS in their own colours
+  (`ispace_plain_bitmap`, `ispace_plain_brush`, made once). `Theme.recolor` changes colour table entries of named bitmaps
   as ispace_load_bitmap loads them (once per wave): METAL (the riveted
   plates' pattern brush) gray to black, silver to teal, black to navy;
   SYSTEMS (the systems' names) silver to black, black to cyan, white to
@@ -2295,6 +2296,9 @@ records and no ticks.
   changed, every window frame is repainted (WM_NCPAINT) and dialogs,
   their controls, built-in controls elsewhere and the help viewer are
   invalidated. The game's own windows (desk, wave) keep their pictures.
+  A window's class brush that is a theme's (the Navigation window's
+  `TC_FACE`) is erased with the current theme's brush of that role
+  (`theme_current_brush`), so it follows a change at once.
 - **Fonts:** both themes keep the 1994 fonts (the template's Helv 8
   made bold, the System font), so every text fits its control as in 1994.
 - **Oracle:** tools/dll_oracle/oracle.py pins `Theme=Win31` for the

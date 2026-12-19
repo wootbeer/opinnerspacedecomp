@@ -1540,7 +1540,7 @@ LRESULT DefWindowProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         if (!w || !w->background)
             return 0;
         GetClientRect(h, &r);
-        FillRect(wp, &r, w->background);
+        FillRect(wp, &r, theme_current_brush(w->background));
         return 1;
     case WM_PAINT:
         BeginPaint(h, &ps);

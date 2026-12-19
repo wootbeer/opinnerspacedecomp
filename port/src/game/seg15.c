@@ -1,6 +1,8 @@
 /* INSPACE.EXE segment 15 (selector 1070). */
 #include "game.h"
 
+void ispace_box(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_t kind);
+
 /* Reads demogame.sav and returns its word at +0x22 [inferred]; the result
  * is uninitialised when the read fails (as in the original). */
 /* 15:5d14 */
@@ -1347,11 +1349,11 @@ void fn_15_8ae6(void)
 
     w = g_3cb8.right - g_3cb8.left;
     h = g_3cb8.bottom - g_3cb8.top;
-    draw_bevel(g_929a, g_3cb8.left, g_3cb8.top, w, h, 2);
-    draw_bevel(g_929a, w / 16 + g_3cb8.left, w / 16 + g_3cb8.top, (int16_t)(w * 7) / 8, h - w / 8, 3);
-    draw_bevel(g_929a, w / 8 + g_3cb8.left, (int16_t)(h * 5) / 8 + g_3cb8.top + 1, (int16_t)(w * 3) / 4,
+    ispace_box(g_929a, g_3cb8.left, g_3cb8.top, w, h, 2);
+    ispace_box(g_929a, w / 16 + g_3cb8.left, w / 16 + g_3cb8.top, (int16_t)(w * 7) / 8, h - w / 8, 3);
+    ispace_box(g_929a, w / 8 + g_3cb8.left, (int16_t)(h * 5) / 8 + g_3cb8.top + 1, (int16_t)(w * 3) / 4,
                (int16_t)(h * 3) / 8 - w / 8, 1);
-    draw_bevel(g_929a, w / 8 + g_3cb8.left, h / 2 + g_3cb8.top, (int16_t)(w * 3) / 4, h / 8, 1);
+    ispace_box(g_929a, w / 8 + g_3cb8.left, h / 2 + g_3cb8.top, (int16_t)(w * 3) / 4, h / 8, 1);
     bmp = load_dll_image(0x122, 0, -1);
     dc = CreateCompatibleDC(main_dc);
     if (game_palette)

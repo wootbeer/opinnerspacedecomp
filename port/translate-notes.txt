@@ -577,7 +577,10 @@ signedness view: 665
   DS+9e90: DWORD[], ulong[] -> DWORD[]
   DS+9f40: POINT[0x28][0x3], struct PAIR[0x28][0x3] -> struct PAIR[0x28][0x3]
   DS+a198: char, schar -> char
-== api calls not found in the headers (15)
+== api calls not found in the headers (18)
+  ispace_box
+  ispace_plain_bitmap
+  ispace_plain_brush
   msc_lshr
   port_defenders_per_icon
   port_race_laps
@@ -1813,25 +1816,25 @@ signedness view: 665
   seg14.c:1560: store to long: (int16_t), overflow: wave_number - pilots[k].last_wave - 1
   seg14.c:1584: (long) cast: (int16_t), overflow: (s24 + 85)
   seg14.c:1584: widen to long: (int16_t), overflow: (s24 + 1)
-  seg15.c:261: compare: (int16_t), overflow: g_95d6 * 11
-  seg15.c:477: divide: (int16_t), overflow: size * g_95d0
-  seg15.c:620: divide: (int16_t), overflow: g_1c70 * n
-  seg15.c:858: compare: (int16_t), overflow: g_95d0 - 18
-  seg15.c:1220: compare: (int16_t), overflow: g_95c8 - 190
-  seg15.c:1222: compare: (int16_t), overflow: (24 - g_95c8) * 10
-  seg15.c:1365: divide: (int16_t), overflow: w * 7
-  seg15.c:1366: divide: (int16_t), overflow: h * 5
-  seg15.c:1366: divide: (int16_t), overflow: w * 3
-  seg15.c:1367: divide: (int16_t), overflow: h * 3
+  seg15.c:263: compare: (int16_t), overflow: g_95d6 * 11
+  seg15.c:479: divide: (int16_t), overflow: size * g_95d0
+  seg15.c:622: divide: (int16_t), overflow: g_1c70 * n
+  seg15.c:860: compare: (int16_t), overflow: g_95d0 - 18
+  seg15.c:1222: compare: (int16_t), overflow: g_95c8 - 190
+  seg15.c:1224: compare: (int16_t), overflow: (24 - g_95c8) * 10
+  seg15.c:1367: divide: (int16_t), overflow: w * 7
+  seg15.c:1368: divide: (int16_t), overflow: h * 5
   seg15.c:1368: divide: (int16_t), overflow: w * 3
-  seg15.c:1374: divide: (int16_t), overflow: h * 5
-  seg15.c:1374: divide: (int16_t), overflow: w * 3
-  seg15.c:1382: divide: (int16_t), overflow: w * 3
-  seg15.c:1382: divide: (int16_t), overflow: h * 17
-  seg15.c:1385: divide: (int16_t), overflow: w * 4
-  seg15.c:1385: divide: (int16_t), overflow: h * 17
-  seg15.c:1388: divide: (int16_t), overflow: w * 5
-  seg15.c:1388: divide: (int16_t), overflow: h * 17
+  seg15.c:1369: divide: (int16_t), overflow: h * 3
+  seg15.c:1370: divide: (int16_t), overflow: w * 3
+  seg15.c:1376: divide: (int16_t), overflow: h * 5
+  seg15.c:1376: divide: (int16_t), overflow: w * 3
+  seg15.c:1384: divide: (int16_t), overflow: w * 3
+  seg15.c:1384: divide: (int16_t), overflow: h * 17
+  seg15.c:1387: divide: (int16_t), overflow: w * 4
+  seg15.c:1387: divide: (int16_t), overflow: h * 17
+  seg15.c:1390: divide: (int16_t), overflow: w * 5
+  seg15.c:1390: divide: (int16_t), overflow: h * 17
   seg15b.c:99: divide: (int16_t), overflow: unit2 * -27
   seg15b.c:99: divide: (int16_t), overflow: (unit2 * -27 / 100 + unit * 4)
   seg15b.c:106: divide: (int16_t), overflow: g_3d08[i].x * pct
@@ -1924,48 +1927,48 @@ signedness view: 665
   seg15b.c:2209: compare: (int16_t), overflow: g_1808 - 5
   seg15b.c:2242: divide: (int16_t), overflow: g_1808 * 2
   seg15b.c:2243: compare: (int16_t), overflow: (g_92d6 + 44) * 10
-  seg16.c:212: divide: (int16_t), overflow: (heading_vectors[idx].x * 500 - v.x * 40)
-  seg16.c:213: divide: (int16_t), overflow: (heading_vectors[idx].y * 500 - v.y * 40)
-  seg16.c:220: divide: (int16_t), overflow: heading_vectors[idx].x * 3
-  seg16.c:221: divide: (int16_t), overflow: heading_vectors[idx].y * 3
-  seg16.c:222: divide: (int16_t), overflow: a * 42
-  seg16.c:223: divide: (int16_t), overflow: b * 42
-  seg16.c:224: divide: (int16_t), overflow: b * -25
-  seg16.c:225: divide: (int16_t), overflow: a * 25
-  seg16.c:245: compare: constant -> 0xffff
-  seg16.c:296: divide: (int16_t), overflow: (ship_classes[smarts[i].cls].fuel_max - smarts[i].fuel)
-  seg16.c:309: compare: constant -> 0xffff
-  seg16.c:710: compare: constant -> 0xffff
-  seg16.c:889: compare: (uint16_t), unsigned: g_959c
-  seg16.c:1166: widen to long: (int16_t), overflow: (smarts[idx].system_pct[0] + 200)
-  seg16.c:1257: widen to long: (int16_t), overflow: 100 - smarts[idx].system_pct[i]
-  seg16.c:1263: divide: (int16_t), overflow: (ship_classes[smarts[idx].cls].fuel_max - smarts[idx].fuel)
-  seg16.c:1264: divide: (int16_t), overflow: (ship_classes[smarts[idx].cls].fuel_max - smarts[idx].fuel)
-  seg16.c:1422: compare: constant -> 0xffff
-  seg16.c:1513: compare: (int16_t), overflow: g_9318 * 2
-  seg16.c:1592: shift right: (int16_t), overflow: object_records[14][main_ship].size << 3
-  seg16.c:1890: compare: (int16_t), overflow: smarts[ambulance_ship].fuel + 16
-  seg16.c:2124: compare: (int16_t), overflow: (LO16(map_size) - 0x82) * 8
-  seg16.c:2125: compare: (int16_t), overflow: (HI16(map_size) - 0x5a) * 8
-  seg16.c:2136: compare: (int16_t), overflow: LO16(map_size) * 8
-  seg16.c:2138: compare: (int16_t), overflow: HI16(map_size) * 8
-  seg16.c:2176: divide: (int16_t), overflow: (LO16(view_size) - g_3ce6)
-  seg16.c:2180: divide: (int16_t), overflow: client_height * 2
-  seg16.c:2180: compare: (int16_t), overflow: client_height - 370
-  seg16.c:2186: compare: (int16_t), overflow: LO16(view_size) - g_6dac
-  seg16.c:2187: compare: (int16_t), overflow: LO16(view_size) / 2 - LO16(view_size) / 13 - g_6dac - 90
-  seg16.c:2192: shift right: (int16_t), overflow: (object_records[14][main_ship].size << 3)
-  seg16.c:2406: shift right: (int16_t), overflow: (object_records[14][main_ship].size << 3)
-  seg16.c:2472: shift right: (int16_t), overflow: (a << display_size)
-  seg16.c:2473: shift right: (int16_t), overflow: (b << display_size)
-  seg16.c:2477: divide: (int16_t), overflow: (bm.bmHeight - object_records[ship_type][i].frame_gap)
-  seg16.c:2478: divide: (int16_t), overflow: (object_records[ship_type][i].size + object_records[ship_type][i].frame_gap)
-  seg16.c:2649: widen to long: (int16_t), overflow: (d - 1) * (g_116a[i] / 5)
-  seg16.c:2801: divide: (int16_t), overflow: (ship_classes[smarts[main_ship].cls].fuel_max - smarts[main_ship].fuel)
-  seg16.c:2956: divide: (int16_t), overflow: price * q
-  seg16.c:3063: widen to long: (int16_t), overflow: k * 20
-  seg16.c:3180: compare: (int16_t), overflow: rc.right - margin
-  seg16.c:3190: compare: (int16_t), overflow: g_6e18.y + g_6e14.y + g_3d4a - 13
+  seg16.c:218: divide: (int16_t), overflow: (heading_vectors[idx].x * 500 - v.x * 40)
+  seg16.c:219: divide: (int16_t), overflow: (heading_vectors[idx].y * 500 - v.y * 40)
+  seg16.c:226: divide: (int16_t), overflow: heading_vectors[idx].x * 3
+  seg16.c:227: divide: (int16_t), overflow: heading_vectors[idx].y * 3
+  seg16.c:228: divide: (int16_t), overflow: a * 42
+  seg16.c:229: divide: (int16_t), overflow: b * 42
+  seg16.c:230: divide: (int16_t), overflow: b * -25
+  seg16.c:231: divide: (int16_t), overflow: a * 25
+  seg16.c:251: compare: constant -> 0xffff
+  seg16.c:302: divide: (int16_t), overflow: (ship_classes[smarts[i].cls].fuel_max - smarts[i].fuel)
+  seg16.c:315: compare: constant -> 0xffff
+  seg16.c:716: compare: constant -> 0xffff
+  seg16.c:895: compare: (uint16_t), unsigned: g_959c
+  seg16.c:1172: widen to long: (int16_t), overflow: (smarts[idx].system_pct[0] + 200)
+  seg16.c:1263: widen to long: (int16_t), overflow: 100 - smarts[idx].system_pct[i]
+  seg16.c:1269: divide: (int16_t), overflow: (ship_classes[smarts[idx].cls].fuel_max - smarts[idx].fuel)
+  seg16.c:1270: divide: (int16_t), overflow: (ship_classes[smarts[idx].cls].fuel_max - smarts[idx].fuel)
+  seg16.c:1428: compare: constant -> 0xffff
+  seg16.c:1519: compare: (int16_t), overflow: g_9318 * 2
+  seg16.c:1598: shift right: (int16_t), overflow: object_records[14][main_ship].size << 3
+  seg16.c:1896: compare: (int16_t), overflow: smarts[ambulance_ship].fuel + 16
+  seg16.c:2130: compare: (int16_t), overflow: (LO16(map_size) - 0x82) * 8
+  seg16.c:2131: compare: (int16_t), overflow: (HI16(map_size) - 0x5a) * 8
+  seg16.c:2142: compare: (int16_t), overflow: LO16(map_size) * 8
+  seg16.c:2144: compare: (int16_t), overflow: HI16(map_size) * 8
+  seg16.c:2182: divide: (int16_t), overflow: (LO16(view_size) - g_3ce6)
+  seg16.c:2186: divide: (int16_t), overflow: client_height * 2
+  seg16.c:2186: compare: (int16_t), overflow: client_height - 370
+  seg16.c:2192: compare: (int16_t), overflow: LO16(view_size) - g_6dac
+  seg16.c:2193: compare: (int16_t), overflow: LO16(view_size) / 2 - LO16(view_size) / 13 - g_6dac - 90
+  seg16.c:2198: shift right: (int16_t), overflow: (object_records[14][main_ship].size << 3)
+  seg16.c:2412: shift right: (int16_t), overflow: (object_records[14][main_ship].size << 3)
+  seg16.c:2478: shift right: (int16_t), overflow: (a << display_size)
+  seg16.c:2479: shift right: (int16_t), overflow: (b << display_size)
+  seg16.c:2483: divide: (int16_t), overflow: (bm.bmHeight - object_records[ship_type][i].frame_gap)
+  seg16.c:2484: divide: (int16_t), overflow: (object_records[ship_type][i].size + object_records[ship_type][i].frame_gap)
+  seg16.c:2655: widen to long: (int16_t), overflow: (d - 1) * (g_116a[i] / 5)
+  seg16.c:2807: divide: (int16_t), overflow: (ship_classes[smarts[main_ship].cls].fuel_max - smarts[main_ship].fuel)
+  seg16.c:2962: divide: (int16_t), overflow: price * q
+  seg16.c:3069: widen to long: (int16_t), overflow: k * 20
+  seg16.c:3186: compare: (int16_t), overflow: rc.right - margin
+  seg16.c:3196: compare: (int16_t), overflow: g_6e18.y + g_6e14.y + g_3d4a - 13
   seg16b.c:127: divide: (int16_t), overflow: days * 10
   seg17.c:60: divide: (int16_t), overflow: (i * 2 + 3) * (a + 2) * (i + 6) * (i + 7) * 2
   seg17.c:60: divide: (int16_t), overflow: (a + 3)

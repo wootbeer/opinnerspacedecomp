@@ -12,6 +12,10 @@ HINSTANCE ispace_lang_module(void);      /* DS:0690: <Language>_LANG.DLL (ispace
 
 /* Ordinal 3 (5:0612) and ordinal 6 (5:0650). */
 int16_t ispace_load_bitmap(LPCSTR name);
+/* Bitmap name (METAL, SYSTEMS) and its pattern brush without the theme's
+ * colours, made once, not to delete. */
+HBITMAP ispace_plain_bitmap(LPCSTR name);
+HBRUSH ispace_plain_brush(LPCSTR name);
 HBITMAP ispace_make_mask(int16_t pal, int16_t bm, int16_t dc);
 
 /* Palette manager, ordinal 4 (5:34c8): seven words, the mode last. */

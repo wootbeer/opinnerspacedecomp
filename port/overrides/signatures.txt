@@ -256,6 +256,23 @@ fix seg09.c fn_09_8bec: text = SetTextColor(hdc, 0x025a5a5aL); => text = SetText
 decl seg11.c: COLORREF theme_hud_line(void);
 fix seg11.c fn_11_0afe: CreatePen(PS_SOLID, 1, RGB(192, 192, 192)) => CreatePen(PS_SOLID, 1, theme_hud_line())
 fix seg11.c fn_11_0afe: CreatePen(PS_SOLID, 1, RGB(192, 192, 192)) => CreatePen(PS_SOLID, 1, theme_hud_line())
+# The computer under the desk (15:8ae6) is the scene's, not the HUD's:
+# ISPACE.DLL's own boxes in every theme.
+decl seg15.c: void ispace_box(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_t kind);
+fix seg15.c fn_15_8ae6: fn_10_949c(g_929a, => ispace_box(g_929a,
+fix seg15.c fn_15_8ae6: fn_10_949c(g_929a, => ispace_box(g_929a,
+fix seg15.c fn_15_8ae6: fn_10_949c(g_929a, => ispace_box(g_929a,
+fix seg15.c fn_15_8ae6: fn_10_949c(g_929a, => ispace_box(g_929a,
+# The Ambulance (16:2144) is a scene of grey computers: its plates, the
+# systems' names and its boxes in their 1994 colours in every theme.
+decl seg16.c: HBITMAP ispace_plain_bitmap(LPCSTR name);
+decl seg16.c: HBRUSH ispace_plain_brush(LPCSTR name);
+decl seg16.c: void ispace_box(int16_t dc, int16_t x, int16_t y, int16_t w, int16_t h, int16_t kind);
+fix seg16.c fn_16_2144: SelectObject(hdc, g_500a) => SelectObject(hdc, ispace_plain_brush("METAL"))
+fix seg16.c fn_16_2144: SelectObject(hdc, g_500a) => SelectObject(hdc, ispace_plain_brush("METAL"))
+fix seg16.c fn_16_2144: SelectObject(dc2, g_5030[0]) => SelectObject(dc2, ispace_plain_bitmap("SYSTEMS"))
+fix seg16.c fn_16_2144: fn_10_949c(hdc, => ispace_box(hdc,
+fix seg16.c fn_16_2144: fn_10_949c(hdc, => ispace_box(hdc,
 
 # --- See-through black ([Port] SeeThrough, port/src/win/seethrough.c):
 # who drew each screen pixel, so that an object's black spares the others

@@ -77,6 +77,9 @@ typedef struct {
 const Theme *theme(void);
 COLORREF theme_color(int role);
 HBRUSH theme_brush(int role);       /* made once per theme, not to delete */
+/* b, or when it is a theme's brush the same role's in this theme (a
+ * window's class brush made before the theme changed). */
+HBRUSH theme_current_brush(HBRUSH b);
 HBRUSH theme_face_brush(void);      /* theme_brush(TC_FACE), for the game's code */
 COLORREF theme_heading(int shadow); /* TC_HEADING or TC_HEADING_SHADOW, for the game's code */
 COLORREF theme_hud_line(void);      /* TC_HUD_LINE, for the game's code */

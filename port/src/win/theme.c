@@ -633,9 +633,10 @@ COLORREF theme_color(int role)
     return role >= 0 && role < TC_COUNT ? theme()->color[role] : BLACK;
 }
 
+static HBRUSH made[SDL_arraysize(themes)][TC_COUNT];
+
 HBRUSH theme_brush(int role)
 {
-    static HBRUSH made[SDL_arraysize(themes)][TC_COUNT];
     HBRUSH *b;
     size_t t = 0;
 
@@ -647,6 +648,18 @@ HBRUSH theme_brush(int role)
     if (!*b)
         *b = CreateSolidBrush(theme_color(role));
     return *b;
+}
+
+HBRUSH theme_current_brush(HBRUSH b)
+{
+    size_t t;
+    int role;
+
+    for (t = 0; b && t < SDL_arraysize(themes); t++)
+        for (role = 0; role < TC_COUNT; role++)
+            if (made[t][role] == b)
+                return theme_brush(role);
+    return b;
 }
 
 HBRUSH theme_face_brush(void)
