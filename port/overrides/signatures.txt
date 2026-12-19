@@ -43,36 +43,36 @@ fn fn_10_7370: HBITMAP far fn_10_7370(int a, int b, int c, int d, int e, int f, 
 # definitions passed on as a long; natively it is a pointer.
 fn fn_10_73a6: int far fn_10_73a6(int a, char far *b, int c, int d, int e, int f, int g, char h, char i) | return
 fn fn_10_6fec: HBITMAP far fn_10_6fec(int a, char far *b, int c, int d, int e, int f, int g, int h,
-        char i, char j, char k, int l) | return
+    char i, char j, char k, int l) | return
 fn fn_10_7328: void far fn_10_7328(int a, char far *b, int c, int d, char e, char f, int g, int h,
-        char i, char m)
+    char i, char m)
 extern g_fp_3c30: extern int (far pascal *g_fp_3c30)(int, int, char far *, int, int, int, int, int,
-        int, int, char, char, char, int);
+    int, int, char, char, char, int);
 extern g_fp_3c34: extern int (far pascal *g_fp_3c34)(int, int, char far *, int, int, int, int, int,
-        int, char, char);
+    int, char, char);
 extern g_fp_3c38: extern void (far pascal *g_fp_3c38)(int, int, char far *, int, int, int, int, char,
-        char, int, int, char, char);
+    char, int, int, char, char);
 
 # Collision test: eight far int pointers, four ints and two far int
 # pointers (the definition passed them on as twelve longs).
 fn fn_10_7dd4: int far pascal fn_10_7dd4(int far *a, int far *b, int far *c, int far *d,
-        int far *e, int far *f, int far *g, int far *h, int i, int j, int k, int l,
-        int far *m, int far *n) | return | forward
+    int far *e, int far *f, int far *g, int far *h, int i, int j, int k, int l,
+    int far *m, int far *n) | return | forward
 extern g_fp_3c6c: extern int (far pascal *g_fp_3c6c)(int far *, int far *, int far *,
-        int far *, int far *, int far *, int far *, int far *, int, int, int, int,
-        int far *, int far *);
+    int far *, int far *, int far *, int far *, int far *, int, int, int, int,
+    int far *, int far *);
 
 # Bitmap from a rectangle; the definition's "long j" is the two ints x, y.
 fn fn_10_9526: HBITMAP far fn_10_9526(RECT far *a, HGLOBAL b, int c, long d, int e, long f,
-        int g, int h, int i, int x, int y, int k) | return | forward
+    int g, int h, int i, int x, int y, int k) | return | forward
 extern g_fp_3c78: extern HBITMAP (far pascal *g_fp_3c78)(int, int, RECT far *, HGLOBAL, int,
-        long, int, long, int, int, int, int, int, int);
+    long, int, long, int, int, int, int, int, int);
 
 # Text in the ALPHABET font (ordinal 33): the last argument is the
 # string (the definition passed it on as a long).
 fn fn_10_94c4: void far fn_10_94c4(int a, int b, long c, int d, int e, char far *f)
 extern g_fp_3c74: extern void (far pascal *g_fp_3c74)(int, int, long, int, long, int, int,
-        char far *);
+    char far *);
 
 # --- Hook DLL (seg02): the message hook's result is used by both window
 # procedures.
@@ -233,13 +233,20 @@ fix seg09.c fn_09_5cca: g_0992 += n * g_932e * 4; => g_932e = port_defenders_per
 # same); a race the player sets in the Navigation dialog is not changed.
 decl seg09b.c: int port_race_laps(int laps);
 fix seg09b.c fn_09_3202: g_094e = kind * 4 + sub + 1; => g_9ea0 = port_race_laps(g_9ea0);
-            g_094e = kind * 4 + sub + 1;
+    g_094e = kind * 4 + sub + 1;
 
 # --- The look ([Port] Theme, port/src/win/theme.c): the Navigation
 # window's light gray background is the theme's face colour (1994's light
 # gray but in Game).
 decl seg06c.c: HBRUSH theme_face_brush(void);
 fix seg06c.c fn_06_12b6: wc.hbrBackground = GetStockObject(LTGRAY_BRUSH); => wc.hbrBackground = theme_face_brush();
+# The game's bevelled frames (11:1774: the Navigation status bar, the
+# wave's panels, the debriefing and help windows) drawn by the theme
+# where it has its own (Game); otherwise the game's.
+decl seg11.c: int theme_bevel(HDC dc, int c, int l, int t, int r, int b);
+fix seg11.c fn_11_1774: if (c == -1) { => if (theme_bevel(g_13dc, c, l, t, rt, b))
+        return;
+    if (c == -1) {
 
 # --- See-through black ([Port] SeeThrough, port/src/win/seethrough.c):
 # who drew each screen pixel, so that an object's black spares the others

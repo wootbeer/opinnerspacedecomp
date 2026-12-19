@@ -492,6 +492,27 @@ static void hud_thumb(HDC dc, int l, int t, int r, int b)
     ctl_fill(dc, l, t, r, b, TEAL);
 }
 
+/* The game's bevels as two teal lines with black between, depth apart;
+ * a filled one (a title or status band) teal inside. */
+static void hud_bevel(HDC dc, int depth, int fill, int l, int t, int r, int b)
+{
+    int in = depth + 2;
+
+    outline(dc, l, t, r + 1, b + 1, TEAL);
+    if (fill) {
+        ctl_fill(dc, l + 1, t + 1, r, b, TEAL);
+        return;
+    }
+    outline(dc, l + 1, t + 1, r, b, BLACK);
+    if (r - l > 2 * in && b - t > 2 * in) {
+        ctl_fill(dc, l + 2, t + 2, r - 1, t + in, BLACK);
+        ctl_fill(dc, l + 2, b - in + 1, r - 1, b - 1, BLACK);
+        ctl_fill(dc, l + 2, t + in, l + in, b - in + 1, BLACK);
+        ctl_fill(dc, r - in + 1, t + in, r - 1, b - in + 1, BLACK);
+        outline(dc, l + in, t + in, r - in + 1, b - in + 1, TEAL);
+    }
+}
+
 /* Modern's signs on the game's colours: a red disc with a white cross, a
  * teal disc with a white "?" or "i", a yellow triangle with a black "!". */
 static void hud_icon(HDC dc, int kind, int x, int y)
@@ -513,7 +534,7 @@ static const Theme win31 = {
     },
     0, 1, 1, 0,
     w31_frame, w31_caption, w31_title, w31_sysbox, w31_button, w31_check, w31_bar_button, w31_thumb,
-    DrawFocusRect, w31_icon,
+    DrawFocusRect, w31_icon, NULL,
 };
 
 static const Theme modern = {
@@ -525,7 +546,7 @@ static const Theme modern = {
     },
     1, 0, -1, 0,
     modern_frame, modern_caption, modern_title, modern_sysbox, modern_button, modern_check, modern_bar_button,
-    modern_thumb, modern_focus, modern_icon,
+    modern_thumb, modern_focus, modern_icon, NULL,
 };
 
 static const Theme game = {
@@ -537,7 +558,7 @@ static const Theme game = {
     },
     1, 0, -1, 1,
     hud_frame, hud_caption, modern_title, hud_sysbox, hud_button, hud_check, hud_bar_button, hud_thumb,
-    modern_focus, hud_icon,
+    modern_focus, hud_icon, hud_bevel,
 };
 
 static const Theme *const themes[] = {&modern, &win31, &game};
@@ -604,4 +625,12 @@ HBRUSH theme_brush(int role)
 HBRUSH theme_face_brush(void)
 {
     return theme_brush(TC_FACE);
+}
+
+int theme_bevel(HDC dc, int c, int l, int t, int r, int b)
+{
+    if (!theme()->bevel)
+        return 0;
+    theme()->bevel(dc, c == -1 ? 2 : c, c == -1, l, t, r, b);
+    return 1;
 }

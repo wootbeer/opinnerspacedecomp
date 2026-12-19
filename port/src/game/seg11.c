@@ -1,6 +1,8 @@
 /* INSPACE.EXE segment 11 (selector 1050). */
 #include "game.h"
 
+int theme_bevel(HDC dc, int c, int l, int t, int r, int b);
+
 /* inspace.h declares g_1e4c as long; here it is used as a far pointer. */
                                               
                                          
@@ -2362,6 +2364,8 @@ void draw_bevel_frame(int16_t c, int16_t l, int16_t t, int16_t rt, int16_t b)
     int16_t i;
     int16_t fill;
 
+    if (theme_bevel(main_dc, c, l, t, rt, b))
+        return;
     if (c == -1) {
         c = 2;
         fill = 1;

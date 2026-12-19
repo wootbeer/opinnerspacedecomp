@@ -56,6 +56,9 @@ typedef struct {
     /* A message box icon, 32x32 at (x, y): kind is MB_ICONHAND >> 4 (1),
      * QUESTION (2), EXCLAMATION (3) or ASTERISK (4). */
     void (*icon)(HDC dc, int kind, int x, int y);
+    /* The game's bevelled frame (11:1774) from (l, t) to (r, b) inclusive,
+     * depth pixels deep, its inside filled when fill; NULL: the game's own. */
+    void (*bevel)(HDC dc, int depth, int fill, int l, int t, int r, int b);
 } Theme;
 
 const Theme *theme(void);
@@ -66,6 +69,9 @@ HBRUSH theme_face_brush(void);      /* theme_brush(TC_FACE), for the game's code
  * inside, an outline, the line under caption and title in it (none when
  * caption is empty), in the selected font. */
 void theme_panel(HDC dc, int wd, int ht, const RECT *inside, const RECT *caption, const char *title);
+/* 11:1774's frame (c: its depth, -1 for a filled one of depth 2) drawn
+ * by the theme; 0 when the theme leaves it to the game. */
+int theme_bevel(HDC dc, int c, int l, int t, int r, int b);
 /* Reads INI [Port] Theme (Modern unless Win31); 1 when it changed. */
 int theme_load(void);
 

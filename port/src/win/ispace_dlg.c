@@ -11,6 +11,7 @@
 
 #include "user.h"
 #include "ispace.h"
+#include "theme.h"
 
 #define INI "INSPACE.INI"
 #define APP "Inner Space"
@@ -305,7 +306,7 @@ static LRESULT preview_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         InvalidateRect(h, NULL, 1);
         GetClientRect(h, &rc);
         dc = BeginPaint(h, &ps);
-        if (!st.ds_1f82) {
+        if (!st.ds_1f82 && !theme_bevel(dc, 0, rc.left, rc.top, rc.right - 1, rc.bottom - 1)) {
             SetRect(&r, rc.left, rc.top, (int16_t)(rc.left + 3), rc.bottom);
             FillRect(dc, &r, GetStockObject(LTGRAY_BRUSH));
             SetRect(&r, rc.left, rc.top, rc.right, (int16_t)(rc.top + 3));

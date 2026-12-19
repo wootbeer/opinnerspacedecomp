@@ -2267,8 +2267,13 @@ records and no ticks.
   button labels, yellow (entry 251) titles. `TC_FACE`, the Navigation
   window's class brush (1994: LTGRAY_BRUSH, a signatures.txt fix), is
   black, silver in the others; the class is registered once, so a change
-  shows from the next start. The game's own drawing (its bevels, the
-  status bar, the panels in a wave) stays as it is.
+  shows from the next start. The game's bevelled frames (11:1774, a
+  signatures.txt fix: the wave's panels, the Navigation status bar, the
+  debriefing and help windows) and the dialogs' ship preview frame
+  (10:309c) are drawn by `theme_bevel`: a teal line, black for the
+  bevel's depth and a teal line inside; a filled band (11:1774's -1)
+  teal, under the game's own text (dark gray with a white shadow). Its
+  pictures (riveted plates, icons, the HUD's art) stay.
 - **Hover:** the window under the mouse is followed (input.c, on every
   mouse move) and a push button repaints when the mouse comes or goes,
   only in themes that show it (Modern), so Win31 sends no extra

@@ -431,8 +431,11 @@ game, on the settings screen ("Settings screen").
   and fields, thin teal lines, cyan corner marks on window frames,
   yellow titles in capitals, buttons outlined in teal (navy under the
   mouse, teal while pressed, cyan for the default and the focused one),
-  and the Navigation window black instead of light gray (from the next
-  start). Only the drawing changes: every control keeps its 1994 place,
+  the Navigation window black instead of light gray (from the next
+  start), and the game's own bevelled frames (the wave's panels, the
+  Navigation status bar, the debriefing and help windows, the ship
+  previews) as teal lines, title and status bands teal. The game's
+  pictures (the riveted plates, icons) stay. Only the drawing changes: every control keeps its 1994 place,
   size, text and keys. Both looks use only the 20 colours Windows kept
   for itself, so the game's pictures are unchanged.
 - `Interface=Classic` (the default) or `Interface=Modern`: how the

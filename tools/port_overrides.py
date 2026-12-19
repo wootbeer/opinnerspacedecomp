@@ -25,7 +25,7 @@ Entry forms (a line starting with whitespace continues the entry):
       In FUNC's body, replace the first OLD by NEW: a silent fix of a
       memory-safety bug in the 1994 code (listed in NOTES-port.md).
       NEW's continuation lines take the indentation of the line OLD
-      ends on.
+      ends on, plus what they have beyond 4 spaces.
   same FILE FUNC: OLD => NEW
       In FUNC's body, replace the first OLD by NEW: the same semantics
       spelled without a compiler warning (a test that is never true, a
@@ -65,7 +65,8 @@ class Overrides:
                 if not line.strip() or line.lstrip().startswith('#'):
                     continue
                 if line[0] in ' \t' and entries:
-                    entries[-1] += '\n    ' + line.strip()
+                    lead = len(line) - len(line.lstrip(' '))
+                    entries[-1] += '\n    ' + ' ' * max(0, lead - 4) + line.strip()
                 else:
                     entries.append(line.strip())
         for e in entries:
