@@ -577,13 +577,14 @@ signedness view: 665
   DS+9e90: DWORD[], ulong[] -> DWORD[]
   DS+9f40: POINT[0x28][0x3], struct PAIR[0x28][0x3] -> struct PAIR[0x28][0x3]
   DS+a198: char, schar -> char
-== api calls not found in the headers (11)
+== api calls not found in the headers (12)
   msc_lshr
   port_defenders_per_icon
   port_race_laps
   seethrough_begin
   seethrough_end
   seethrough_step
+  theme_face_brush
   tween_sprite
   tween_sprite_begin
   tween_stars

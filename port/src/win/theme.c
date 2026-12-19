@@ -1,6 +1,7 @@
-/* The two looks (theme.h): Windows 3.1's, as the port drew it before
- * themes, and Modern, flat, in the 20 static colours that every game
- * palette keeps (port/NOTES-port.md "Themes"). */
+/* The looks (theme.h): Windows 3.1's, as the port drew it before
+ * themes; Modern, flat; and Game, dark like the game's own panels; all in
+ * the 20 static colours that every game palette keeps (port/NOTES-port.md
+ * "Themes"). */
 #include <SDL3/SDL_stdinc.h>
 #include <math.h>
 
@@ -20,6 +21,7 @@
 #define RED RGB(255, 0, 0)
 #define YELLOW RGB(255, 255, 0)
 #define BLUE RGB(0, 0, 255)
+#define CYAN RGB(0, 255, 255)
 #define ICON 32                 /* message box icons are 32x32 */
 
 static void fill(HDC dc, int l, int t, int r, int b, int role)
@@ -305,10 +307,25 @@ static void modern_caption(HDC dc, const RECT *r, int on)
     fill(dc, r->left - 1, r->top, r->right + 1, r->bottom + 1, on ? COLOR_ACTIVECAPTION : COLOR_INACTIVECAPTION);
 }
 
+/* A title at (x, y), in capitals where the theme says. */
+static void title_text(HDC dc, int x, int y, const char *s)
+{
+    char caps[128];
+    size_t i;
+
+    if (!theme()->caps) {
+        TextOut(dc, (int16_t)x, (int16_t)y, s, (int16_t)SDL_strlen(s));
+        return;
+    }
+    for (i = 0; s[i] && i < sizeof caps - 1; i++)
+        caps[i] = (char)SDL_toupper((unsigned char)s[i]);
+    TextOut(dc, (int16_t)x, (int16_t)y, caps, (int16_t)i);
+}
+
 static void modern_title(HDC dc, const RECT *r, int left, const char *s, int on)
 {
     SetTextColor(dc, GetSysColor(on ? COLOR_CAPTIONTEXT : COLOR_INACTIVECAPTIONTEXT));
-    TextOut(dc, (int16_t)(left + 4), (int16_t)(r->top + 2), s, (int16_t)SDL_strlen(s));
+    title_text(dc, left + 4, r->top + 2, s);
 }
 
 /* Three short lines on the caption (gray while its menu is open). */
@@ -392,14 +409,109 @@ static void modern_focus(HDC dc, const RECT *r)
     (void)r;
 }
 
+/* Game: black faces and teal lines like the game's panels, cyan corner
+ * marks on window frames, yellow capitals for titles, navy under the
+ * mouse and teal while pressed. */
+
+#define MARK 6                  /* a frame corner mark's arms */
+
+static void hud_frame(HDC dc, int wd, int ht, int b, int notch, int sizing, int on)
+{
+    static const int8_t corner[4][2] = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+    COLORREF c = on ? CYAN : TEAL;
+    size_t i;
+
+    (void)notch;
+    (void)sizing;
+    if (b > 1) {
+        ctl_fill(dc, 0, 0, wd, b, BLACK);
+        ctl_fill(dc, 0, ht - b, wd, ht, BLACK);
+        ctl_fill(dc, 0, b, b, ht - b, BLACK);
+        ctl_fill(dc, wd - b, b, wd, ht - b, BLACK);
+    }
+    if (b <= 0)
+        return;
+    outline(dc, 0, 0, wd, ht, TEAL);
+    if (b < 2)
+        return;
+    for (i = 0; i < SDL_arraysize(corner); i++) {
+        int x = corner[i][0] ? wd - MARK : 0, y = corner[i][1] ? ht - 2 : 0;
+        int vx = corner[i][0] ? wd - 2 : 0, vy = corner[i][1] ? ht - MARK : 0;
+        ctl_fill(dc, x, y, x + MARK, y + 2, c);
+        ctl_fill(dc, vx, vy, vx + 2, vy + MARK, c);
+    }
+}
+
+/* Black, a teal line under it (cyan while active). */
+static void hud_caption(HDC dc, const RECT *r, int on)
+{
+    ctl_fill(dc, r->left - 1, r->top, r->right + 1, r->bottom, BLACK);
+    ctl_fill(dc, r->left - 1, r->bottom, r->right + 1, r->bottom + 1, on ? CYAN : TEAL);
+}
+
+
+static void hud_sysbox(HDC dc, int l, int t, int w, int b, int on, int pressed)
+{
+    int y;
+
+    ctl_fill(dc, l, t, l + w + 1, b, pressed ? TEAL : BLACK);
+    for (y = t + 5; y < t + 14; y += 4)
+        ctl_fill(dc, l + 4, y, l + w - 3, y + 1, on ? CYAN : TEAL);
+}
+
+/* An outlined plate: teal, cyan for the default and focused buttons (two
+ * lines when focused); navy under the mouse, teal while pressed. */
+static void hud_button(HDC dc, int wd, int ht, int state)
+{
+    COLORREF line = state & (TS_DEFAULT | TS_FOCUS | TS_PRESSED) ? CYAN : TEAL;
+
+    ctl_fill(dc, 1, 1, wd - 1, ht - 1, state & TS_PRESSED ? TEAL : state & TS_HOT ? NAVY : BLACK);
+    rim(dc, wd, ht, line);
+    if (state & TS_FOCUS)
+        outline(dc, 1, 1, wd - 1, ht - 1, line);
+}
+
+/* A teal square (cyan when focused), black inside, navy while pressed;
+ * checked: a cyan square inside. */
+static void hud_check(HDC dc, int y, int size, int state)
+{
+    outline(dc, 0, y, size, y + size, state & TS_FOCUS ? CYAN : TEAL);
+    ctl_fill(dc, 1, y + 1, size - 1, y + size - 1, state & TS_PRESSED ? NAVY : BLACK);
+    if (state & TS_CHECKED)
+        ctl_fill(dc, 3, y + 3, size - 3, y + size - 3, CYAN);
+}
+
+static void hud_bar_button(HDC dc, int l, int t, int r, int b, int pressed)
+{
+    ctl_fill(dc, l, t, r, b, pressed ? TEAL : BLACK);
+    outline(dc, l, t, r, b, TEAL);
+}
+
+static void hud_thumb(HDC dc, int l, int t, int r, int b)
+{
+    ctl_fill(dc, l, t, r, b, TEAL);
+}
+
+/* Modern's signs on the game's colours: a red disc with a white cross, a
+ * teal disc with a white "?" or "i", a yellow triangle with a black "!". */
+static void hud_icon(HDC dc, int kind, int x, int y)
+{
+    if (kind == 1 || kind == 3) {
+        modern_icon(dc, kind, x, y);
+        return;
+    }
+    disc(dc, x, y, 0, TEAL);
+    sign(dc, kind, x, y, WHITE);
+}
+
 static const Theme win31 = {
     "Win31",
     {
         SILVER, TEAL, NAVY, WHITE, WHITE, WHITE, BLACK, BLACK, BLACK, WHITE, SILVER, SILVER, WHITE, NAVY, WHITE,
         SILVER, GRAY, GRAY, BLACK, BLACK, WHITE,
-        WHITE, BLACK, BLACK, BLACK, BLACK, GRAY, SILVER,
+        WHITE, BLACK, BLACK, BLACK, BLACK, GRAY, SILVER, SILVER,
     },
-    0, 1, 1,
+    0, 1, 1, 0,
     w31_frame, w31_caption, w31_title, w31_sysbox, w31_button, w31_check, w31_bar_button, w31_thumb,
     DrawFocusRect, w31_icon,
 };
@@ -409,12 +521,26 @@ static const Theme modern = {
     {
         WHITE, TEAL, SKY, CREAM, WHITE, WHITE, MID_GRAY, BLACK, BLACK, BLACK, SKY, CREAM, WHITE, SKY, BLACK,
         CREAM, MID_GRAY, GRAY, BLACK, GRAY, WHITE,
-        CREAM, MID_GRAY, MID_GRAY, GRAY, BLACK, MID_GRAY, CREAM,
+        CREAM, MID_GRAY, MID_GRAY, GRAY, BLACK, MID_GRAY, CREAM, SILVER,
     },
-    1, 0, -1,
+    1, 0, -1, 0,
     modern_frame, modern_caption, modern_title, modern_sysbox, modern_button, modern_check, modern_bar_button,
     modern_thumb, modern_focus, modern_icon,
 };
+
+static const Theme game = {
+    "Game",
+    {
+        BLACK, BLACK, BLACK, BLACK, BLACK, BLACK, TEAL, WHITE, WHITE, YELLOW, BLACK, BLACK, BLACK, TEAL, WHITE,
+        BLACK, TEAL, GRAY, CYAN, GRAY, CYAN,
+        BLACK, TEAL, TEAL, CYAN, BLACK, TEAL, YELLOW, BLACK,
+    },
+    1, 0, -1, 1,
+    hud_frame, hud_caption, modern_title, hud_sysbox, hud_button, hud_check, hud_bar_button, hud_thumb,
+    modern_focus, hud_icon,
+};
+
+static const Theme *const themes[] = {&modern, &win31, &game};
 
 void theme_panel(HDC dc, int wd, int ht, const RECT *inside, const RECT *caption, const char *title)
 {
@@ -427,7 +553,7 @@ void theme_panel(HDC dc, int wd, int ht, const RECT *inside, const RECT *caption
         return;
     fill(dc, 1, caption->bottom, wd - 1, caption->bottom + 1, TC_PANEL_LINE);
     SetTextColor(dc, theme_color(TC_PANEL_TEXT));
-    TextOut(dc, (int16_t)(caption->left + 4), (int16_t)(caption->top + 2), title, (int16_t)SDL_strlen(title));
+    title_text(dc, caption->left + 4, caption->top + 2, title);
 }
 
 static const Theme *current;
@@ -436,9 +562,14 @@ int theme_load(void)
 {
     char value[16] = "";
     const Theme *was = current;
+    size_t i;
+
 
     port_setting("Theme", value, sizeof value);
-    current = SDL_strcasecmp(value, win31.name) ? &modern : &win31;
+    current = themes[0];
+    for (i = 0; i < SDL_arraysize(themes); i++)
+        if (!SDL_strcasecmp(value, themes[i]->name))
+            current = themes[i];
     return was != current;
 }
 
@@ -456,13 +587,21 @@ COLORREF theme_color(int role)
 
 HBRUSH theme_brush(int role)
 {
-    static HBRUSH made[2][TC_COUNT];
+    static HBRUSH made[SDL_arraysize(themes)][TC_COUNT];
     HBRUSH *b;
+    size_t t = 0;
 
     if (role < 0 || role >= TC_COUNT)
         return GetStockObject(BLACK_BRUSH);
-    b = &made[theme() == &modern][role];
+    while (t < SDL_arraysize(themes) - 1 && themes[t] != theme())
+        t++;
+    b = &made[t][role];
     if (!*b)
         *b = CreateSolidBrush(theme_color(role));
     return *b;
+}
+
+HBRUSH theme_face_brush(void)
+{
+    return theme_brush(TC_FACE);
 }

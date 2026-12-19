@@ -17,6 +17,7 @@ enum {
     TC_PANEL,           /* a panel's border and caption band (Interface=Modern) */
     TC_PANEL_LINE,      /* its outline and the line under the caption */
     TC_PANEL_TEXT,      /* its title */
+    TC_FACE,            /* the game's light gray windows (the Navigation window's class brush) */
     TC_COUNT
 };
 
@@ -35,6 +36,7 @@ typedef struct {
     /* From a CBS_DROPDOWN combo box's field to its arrow button: pixels
      * of dialog between their frames, -1 for one shared line. */
     int combo_gap;
+    int caps;                       /* titles in capitals */
     /* A window's border b pixels wide (1: WS_BORDER), notch: the sizing
      * border's marks from each corner. */
     void (*frame)(HDC dc, int wd, int ht, int b, int notch, int sizing, int on);
@@ -59,6 +61,7 @@ typedef struct {
 const Theme *theme(void);
 COLORREF theme_color(int role);
 HBRUSH theme_brush(int role);       /* made once per theme, not to delete */
+HBRUSH theme_face_brush(void);      /* theme_brush(TC_FACE), for the game's code */
 /* A game window as a panel (Interface=Modern), wd x ht: the band around
  * inside, an outline, the line under caption and title in it (none when
  * caption is empty), in the selected font. */

@@ -235,6 +235,12 @@ decl seg09b.c: int port_race_laps(int laps);
 fix seg09b.c fn_09_3202: g_094e = kind * 4 + sub + 1; => g_9ea0 = port_race_laps(g_9ea0);
             g_094e = kind * 4 + sub + 1;
 
+# --- The look ([Port] Theme, port/src/win/theme.c): the Navigation
+# window's light gray background is the theme's face colour (1994's light
+# gray but in Game).
+decl seg06c.c: HBRUSH theme_face_brush(void);
+fix seg06c.c fn_06_12b6: wc.hbrBackground = GetStockObject(LTGRAY_BRUSH); => wc.hbrBackground = theme_face_brush();
+
 # --- See-through black ([Port] SeeThrough, port/src/win/seethrough.c):
 # who drew each screen pixel, so that an object's black spares the others
 # and a fireball's trail erase and fade spare its newer frames.  Off,

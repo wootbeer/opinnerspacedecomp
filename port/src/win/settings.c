@@ -418,7 +418,7 @@ static void waves_read(const Row *row, HWND c, char *out, int size)
 }
 
 /* Fixed lists: INI value and label. */
-static const char *const themes[][2] = {{"Modern", "Modern"}, {"Win31", "Windows 3.1"}};
+static const char *const themes[][2] = {{"Modern", "Modern"}, {"Win31", "Windows 3.1"}, {"Game", "Game"}};
 static const char *const interfaces[][2] = {{"Classic", "Classic (1994)"}, {"Modern", "Modern"}};
 static const char *const screens[][2] = {
     {"640x480", "640x480 (1994)"}, {"800x600", "800x600"},       {"854x480", "854x480 wide"},

@@ -2236,8 +2236,10 @@ records and no ticks.
   edit/list/combo borders, scroll bars, focus, message box icons, the
   help viewer. `Win31` is the look described in "Dialog look" (Windows
   3.1's default scheme), pixel for pixel as before themes; `Modern`
-  (the default) is flat. Layout, sizes, fonts and behaviour are 1994's
-  in both; only colours and shapes inside the same rectangles change.
+  (the default) is flat; `Game` is dark, like the game's own panels.
+  Layout, sizes, fonts and behaviour are 1994's in all; only colours and
+  shapes inside the same rectangles change (Game's titles are in
+  capitals).
 - **One table per theme:** GetSysColor's 21 colours plus roles
   (`TC_DIALOG` DefWindowProc's WM_CTLCOLOR background for dialogs,
   statics and buttons; `TC_LINE` control outlines; `TC_BAR_LINE` scroll
@@ -2258,6 +2260,15 @@ records and no ticks.
   dialog background, white the fields and button faces, gray (160, 160,
   164; entry 247) the lines and thumbs, navy (entry 4) focus, default
   button and check marks. No entry is reserved beyond Windows' own.
+- **Game:** black faces, fields, menus and captions; teal (entry 6)
+  lines, the selection and a pressed button; navy under the mouse; cyan
+  (entry 254) the active frame's corner marks, the caption's line, the
+  default and focused buttons, check marks and arrows; white text, cyan
+  button labels, yellow (entry 251) titles. `TC_FACE`, the Navigation
+  window's class brush (1994: LTGRAY_BRUSH, a signatures.txt fix), is
+  black, silver in the others; the class is registered once, so a change
+  shows from the next start. The game's own drawing (its bevels, the
+  status bar, the panels in a wave) stays as it is.
 - **Hover:** the window under the mouse is followed (input.c, on every
   mouse move) and a push button repaints when the mouse comes or goes,
   only in themes that show it (Modern), so Win31 sends no extra

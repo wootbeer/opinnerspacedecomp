@@ -417,7 +417,7 @@ game, on the settings screen ("Settings screen").
   then 1). Only 5 and 1 are offered because the race records are kept
   for 1, 5 and 10 laps. Empty, absent or any other value: 1994. A race
   chosen in the Navigation dialog keeps the laps chosen there.
-- `Theme=Modern` (the default) or `Theme=Win31`: the look of every
+- `Theme=Modern` (the default), `Theme=Win31` or `Theme=Game`: the look of every
   window and dialog the port draws, the game's own (Game Settings and its
   Audio, Display and Joystick dialogs, Save, Restore and New Game,
   Navigation, message boxes, menus) and the port's (this settings
@@ -427,7 +427,12 @@ game, on the settings screen ("Settings screen").
   the mouse and while pressed, a navy border for the default and the
   focused one), a sky blue caption and frame with the title on the left,
   gray scroll bar thumbs, navy check boxes with a check mark, sky blue
-  selection. Only the drawing changes: every control keeps its 1994 place,
+  selection. Game is dark, like the game's own panels: black windows
+  and fields, thin teal lines, cyan corner marks on window frames,
+  yellow titles in capitals, buttons outlined in teal (navy under the
+  mouse, teal while pressed, cyan for the default and the focused one),
+  and the Navigation window black instead of light gray (from the next
+  start). Only the drawing changes: every control keeps its 1994 place,
   size, text and keys. Both looks use only the 20 colours Windows kept
   for itself, so the game's pictures are unchanged.
 - `Interface=Classic` (the default) or `Interface=Modern`: how the
@@ -458,7 +463,7 @@ time counts in the game. On it:
 
 - Port options: the SoundFont (`SoundFont`: type a path,
   or pick one of the .sf2 files in the game folder from the list), the
-  look (`Theme`: Modern or Windows 3.1; on OK every window and dialog on
+  look (`Theme`: Modern, Windows 3.1 or Game; on OK every window and dialog on
   the screen is drawn again in it), the interface (`Interface`: Classic
   or Modern, applied on OK), the window (`Window`), the scaling
   (`Scale`) and the filter (`Filter`) of "Display", applied on OK, the

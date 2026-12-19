@@ -1,6 +1,8 @@
 /* INSPACE.EXE segment 6 (selector 1028): 6:12b6-6:1c72, one source file. */
 #include "game.h"
 
+HBRUSH theme_face_brush(void);
+
 /* Program initialisation: single-instance check, timers, window classes,
  * display capabilities. wc is a by-value parameter used as a local; WinMain
  * passes an uninitialised block [sic]. */
@@ -123,7 +125,7 @@ int16_t init_instance(HINSTANCE hInst, HINSTANCE hPrev, WNDCLASS wc)
     wc.hInstance = hInst;
     wc.hIcon = LoadIcon(hInst, "GAME");
     wc.hCursor = LoadCursor(0, IDC_ARROW);
-    wc.hbrBackground = GetStockObject(LTGRAY_BRUSH);
+    wc.hbrBackground = theme_face_brush();
     wc.lpszMenuName = NULL;
     wc.lpszClassName = "IS_NAV";
     if (!RegisterClass(&wc))
