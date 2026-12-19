@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
 project(inspace C)
 
+# Optimised unless a build type is asked for: the game draws pixel by pixel.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 # Android (port/android/) builds SDL3 from its source along with the game,
 # which is the shared library SDLActivity loads.
 if(ANDROID)

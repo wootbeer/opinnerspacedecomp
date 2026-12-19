@@ -908,7 +908,10 @@ in ispace_room.h.
 - **Windows.** Top-level windows stack in the order they are made (a
   dialog above the game window); a window DC does not draw where a
   visible popup above its window lies, so the game drawing on timers
-  while a dialog is up does not cover it. Children are clipped to their
+  while a dialog is up does not cover it. A window DC of a window not
+  shown (or with a parent not shown) draws nothing, as in Windows: the
+  Restore Game dialog draws its ship preview before it is shown and
+  centred, which left a copy of the ship on the game window. Children are clipped to their
   parents and repainted where their parent is (no WS_CLIPCHILDREN). What
   a window uncovers when it goes away or moves is repainted (erased with
   the class brush first), as in Windows. Showing the game window
@@ -2606,8 +2609,12 @@ and 3) and the end's clear (0). While an object draws, a black result or
 a PATAND is not written on a pixel another object drew in the last 6
 steps, nor on one of its own drawn after the step named; its copies take
 the pixels they write. Drawing outside the hooks (explosions, shots,
-stars, the view's clearing, messages) writes as in 1994 and frees the
-pixels. Off, draw.c writes every pixel as before. Nothing in the game's
+stars, the view's clearing, messages) writes as in 1994 and is not
+looked at, so a pixel it covers can stay an object's for up to 6 steps.
+Only while steps come (a running wave, steps under 250 ms apart): the
+title, pauses and dialogs draw as in 1994. Black is the palette's
+entries with 0, 0, 0, taken at each step. Off, draw.c writes every
+pixel as before. Nothing in the game's
 play reads the screen (the GetPixel of 13:54da places a sparkle).
 
 , experimental; port/src/win/tween.c)

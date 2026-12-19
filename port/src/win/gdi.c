@@ -338,8 +338,11 @@ int gdi_drawable(Dc *d, int x, int y)
         return 1;
     if (d->zgen != wnd_zgen()) {
         d->zgen = wnd_zgen();
+        d->hidden = !wnd_visible(wnd_get(d->hwnd));
         d->nexcl = wnd_occluders(wnd_get(d->hwnd), d->excl, (int)(sizeof d->excl / sizeof d->excl[0]));
     }
+    if (d->hidden)
+        return 0;
     p.x = (int16_t)x;
     p.y = (int16_t)y;
     for (i = 0; i < d->nexcl; i++)

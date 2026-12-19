@@ -55,7 +55,8 @@ typedef struct {
     RECT clip;              /* in bitmap pixels */
     POINT pos;              /* current position */
     int nonclient;          /* GetWindowDC: origin at the window, not its client area */
-    uint32_t zgen;          /* windows' stacking when excl was taken */
+    uint32_t zgen;          /* windows' stacking when excl and hidden were taken */
+    int hidden;             /* a window DC's window (or a parent) not shown: draws nothing */
     int nexcl;
     RECT excl[8];           /* popups above a window DC's window */
 } Dc;

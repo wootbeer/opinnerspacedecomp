@@ -23,7 +23,7 @@ android {
         }
         externalNativeBuild {
             cmake {
-                arguments "-DINSPACE_SDL3_SOURCE=${sdl3}", '-DANDROID_STL=c++_static'
+                arguments "-DINSPACE_SDL3_SOURCE=${sdl3}", '-DANDROID_STL=c++_static', '-DCMAKE_BUILD_TYPE=Release'
                 targets 'inspace', 'SDL3-shared'
             }
         }
