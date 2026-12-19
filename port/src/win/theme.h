@@ -18,6 +18,9 @@ enum {
     TC_PANEL_LINE,      /* its outline and the line under the caption */
     TC_PANEL_TEXT,      /* its title */
     TC_FACE,            /* the game's light gray windows (the Navigation window's class brush) */
+    TC_HEADING,         /* the game's headings on its bands (9:8bec) */
+    TC_HEADING_SHADOW,  /* and their shadow */
+    TC_HUD_LINE,        /* the HUD's top line and the score's edge (11:0afe) */
     TC_COUNT
 };
 
@@ -75,6 +78,8 @@ const Theme *theme(void);
 COLORREF theme_color(int role);
 HBRUSH theme_brush(int role);       /* made once per theme, not to delete */
 HBRUSH theme_face_brush(void);      /* theme_brush(TC_FACE), for the game's code */
+COLORREF theme_heading(int shadow); /* TC_HEADING or TC_HEADING_SHADOW, for the game's code */
+COLORREF theme_hud_line(void);      /* TC_HUD_LINE, for the game's code */
 /* A game window as a panel (Interface=Modern), wd x ht: the band around
  * inside, an outline, the line under caption and title in it (none when
  * caption is empty), in the selected font. */

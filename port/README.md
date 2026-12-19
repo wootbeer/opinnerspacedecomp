@@ -434,9 +434,9 @@ game, on the settings screen ("Settings screen").
   the Navigation window black instead of light gray (from the next
   start), and the game's own bevelled frames (the wave's panels, the
   Navigation status bar, the debriefing and help windows, the ship
-  previews) as teal lines, title and status bands teal. The HUD's
-  riveted plates turn black with teal rivets, its grey boxes black with
-  teal lines and the systems' names cyan (from the next wave); the icons
+  previews) as teal lines, their headings yellow on black. The HUD's
+  riveted plates turn black with teal rivets, its grey boxes black
+  with teal lines, its silver lines teal and the systems' names cyan (from the next wave); the icons
   and the other pictures stay. Only the drawing changes: every control
   keeps its 1994 place, size, text and keys. The looks use only the 20
   colours Windows kept for itself, so the game's palette is unchanged.

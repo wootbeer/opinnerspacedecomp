@@ -22,6 +22,9 @@
 #define YELLOW RGB(255, 255, 0)
 #define BLUE RGB(0, 0, 255)
 #define CYAN RGB(0, 255, 255)
+/* The game's headings (9:8bec): dark gray with a white shadow. */
+#define HEADING PALETTERGB(0x5a, 0x5a, 0x5a)
+#define HEADING_SHADOW PALETTERGB(0xff, 0xff, 0xff)
 #define ICON 32                 /* message box icons are 32x32 */
 
 static void fill(HDC dc, int l, int t, int r, int b, int role)
@@ -500,7 +503,7 @@ static void hud_bevel(HDC dc, int depth, int fill, int l, int t, int r, int b)
 
     outline(dc, l, t, r + 1, b + 1, TEAL);
     if (fill) {
-        ctl_fill(dc, l + 1, t + 1, r, b, TEAL);
+        ctl_fill(dc, l + 1, t + 1, r, b, BLACK);
         return;
     }
     outline(dc, l + 1, t + 1, r, b, BLACK);
@@ -554,7 +557,7 @@ static const Theme win31 = {
     {
         SILVER, TEAL, NAVY, WHITE, WHITE, WHITE, BLACK, BLACK, BLACK, WHITE, SILVER, SILVER, WHITE, NAVY, WHITE,
         SILVER, GRAY, GRAY, BLACK, BLACK, WHITE,
-        WHITE, BLACK, BLACK, BLACK, BLACK, GRAY, SILVER, SILVER,
+        WHITE, BLACK, BLACK, BLACK, BLACK, GRAY, SILVER, SILVER, HEADING, HEADING_SHADOW, SILVER,
     },
     0, 1, 1, 0,
     w31_frame, w31_caption, w31_title, w31_sysbox, w31_button, w31_check, w31_bar_button, w31_thumb,
@@ -566,7 +569,7 @@ static const Theme modern = {
     {
         WHITE, TEAL, SKY, CREAM, WHITE, WHITE, MID_GRAY, BLACK, BLACK, BLACK, SKY, CREAM, WHITE, SKY, BLACK,
         CREAM, MID_GRAY, GRAY, BLACK, GRAY, WHITE,
-        CREAM, MID_GRAY, MID_GRAY, GRAY, BLACK, MID_GRAY, CREAM, SILVER,
+        CREAM, MID_GRAY, MID_GRAY, GRAY, BLACK, MID_GRAY, CREAM, SILVER, HEADING, HEADING_SHADOW, SILVER,
     },
     1, 0, -1, 0,
     modern_frame, modern_caption, modern_title, modern_sysbox, modern_button, modern_check, modern_bar_button,
@@ -578,7 +581,7 @@ static const Theme game = {
     {
         BLACK, BLACK, BLACK, BLACK, BLACK, BLACK, TEAL, WHITE, WHITE, YELLOW, BLACK, BLACK, BLACK, TEAL, WHITE,
         BLACK, TEAL, GRAY, CYAN, GRAY, CYAN,
-        BLACK, TEAL, TEAL, CYAN, BLACK, TEAL, YELLOW, BLACK,
+        BLACK, TEAL, TEAL, CYAN, BLACK, TEAL, YELLOW, BLACK, YELLOW, BLACK, TEAL,
     },
     1, 0, -1, 1,
     hud_frame, hud_caption, modern_title, hud_sysbox, hud_button, hud_check, hud_bar_button, hud_thumb,
@@ -685,4 +688,14 @@ int theme_recolors(const char *bitmap)
         if (!SDL_strcasecmp(r->bitmap, bitmap))
             return 1;
     return 0;
+}
+
+COLORREF theme_heading(int shadow)
+{
+    return theme_color(shadow ? TC_HEADING_SHADOW : TC_HEADING);
+}
+
+COLORREF theme_hud_line(void)
+{
+    return theme_color(TC_HUD_LINE);
 }

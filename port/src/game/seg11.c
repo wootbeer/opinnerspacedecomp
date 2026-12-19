@@ -3,6 +3,8 @@
 
 int theme_bevel(HDC dc, int c, int l, int t, int r, int b);
 
+COLORREF theme_hud_line(void);
+
 /* inspace.h declares g_1e4c as long; here it is used as a far pointer. */
                                               
                                          
@@ -3892,7 +3894,7 @@ void fn_11_0afe(void)
                 DeleteObject(SelectObject(main_dc, oldbrush));
             }
         }
-        oldpen = SelectObject(main_dc, CreatePen(PS_SOLID, 1, RGB(192, 192, 192)));
+        oldpen = SelectObject(main_dc, CreatePen(PS_SOLID, 1, theme_hud_line()));
         MoveTo(main_dc, 0, g_8e5a);
         LineTo(main_dc, LO16(view_size), g_8e5a);
         DeleteObject(SelectObject(main_dc, oldpen));
@@ -3924,7 +3926,7 @@ void fn_11_0afe(void)
         }
         g_5018 = -1;
         fn_11_04ea();
-        oldpen = SelectObject(main_dc, CreatePen(PS_SOLID, 1, RGB(192, 192, 192)));
+        oldpen = SelectObject(main_dc, CreatePen(PS_SOLID, 1, theme_hud_line()));
         MoveTo(main_dc, g_93dc + g_93b8, g_8e5a + 12);
         LineTo(main_dc, g_93dc + g_93b8, h + g_8e5a + 12);
         LineTo(main_dc, g_93b8, h + g_8e5a + 12);

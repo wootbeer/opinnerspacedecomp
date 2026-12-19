@@ -3,6 +3,8 @@
 
 int port_defenders_per_icon(int count, int wave);
 
+COLORREF theme_heading(int shadow);
+
 /* g_05a0 is declared long in inspace.h; read here as two ints (world
  * width and height [inferred]). */
                                        
@@ -1092,10 +1094,10 @@ void draw_arial_text(HDC hdc, int16_t x, int16_t y, int16_t size, int16_t width,
     SetBkMode(hdc, TRANSPARENT);
     SetTextAlign(hdc, align);
     if (shadow) {
-        text = SetTextColor(hdc, 0x02ffffffL);
+        text = SetTextColor(hdc, theme_heading(1));
         TextOut(hdc, x + 2, y + 2, s, lstrlen(s));
     }
-    text = SetTextColor(hdc, 0x025a5a5aL);
+    text = SetTextColor(hdc, theme_heading(0));
     TextOut(hdc, x, y, s, lstrlen(s));
     SetBkColor(hdc, bk);
     SetTextColor(hdc, text);

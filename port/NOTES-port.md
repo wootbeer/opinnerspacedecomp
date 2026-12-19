@@ -2272,7 +2272,11 @@ records and no ticks.
   debriefing and help windows) and the dialogs' ship preview frame
   (10:309c) are drawn by `theme_bevel`: a teal line, black for the
   bevel's depth and a teal line inside; a filled band (11:1774's -1)
-  teal, under the game's own text (dark gray with a white shadow).
+  black. The headings on the bands (9:8bec, dark gray with a white
+  shadow in 1994, a signatures.txt fix) are `TC_HEADING` and
+  `TC_HEADING_SHADOW`: yellow, the shadow black. The HUD's silver line
+  along its top and the score's edge (11:0afe, a signatures.txt fix) is
+  `TC_HUD_LINE`: teal.
   ISPACE.DLL's boxes (ordinal 34) for the game (the HUD's fuel and
   systems panels, the ship status screen, 15:8ae6's panel) are
   `theme_box`: black with a teal outline, kind 0 a teal shadow; the

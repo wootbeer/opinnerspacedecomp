@@ -247,6 +247,15 @@ decl seg11.c: int theme_bevel(HDC dc, int c, int l, int t, int r, int b);
 fix seg11.c fn_11_1774: if (c == -1) { => if (theme_bevel(g_13dc, c, l, t, rt, b))
         return;
     if (c == -1) {
+# The headings on those frames' bands (9:8bec) in the theme's colours.
+decl seg09.c: COLORREF theme_heading(int shadow);
+fix seg09.c fn_09_8bec: text = SetTextColor(hdc, 0x02ffffffL); => text = SetTextColor(hdc, theme_heading(1));
+fix seg09.c fn_09_8bec: text = SetTextColor(hdc, 0x025a5a5aL); => text = SetTextColor(hdc, theme_heading(0));
+# The HUD's line along its top and the score's edge (11:0afe), silver in
+# 1994, in the theme's colour.
+decl seg11.c: COLORREF theme_hud_line(void);
+fix seg11.c fn_11_0afe: CreatePen(PS_SOLID, 1, RGB(192, 192, 192)) => CreatePen(PS_SOLID, 1, theme_hud_line())
+fix seg11.c fn_11_0afe: CreatePen(PS_SOLID, 1, RGB(192, 192, 192)) => CreatePen(PS_SOLID, 1, theme_hud_line())
 
 # --- See-through black ([Port] SeeThrough, port/src/win/seethrough.c):
 # who drew each screen pixel, so that an object's black spares the others
