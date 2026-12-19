@@ -234,13 +234,16 @@ static void box_front(int32_t y, int32_t w, int16_t front, int16_t inset, int16_
     }
     if (front >= 100) {
         char none[1] = "";
-        HBITMAP bm = front == 100 ? (HBITMAP)ispace_load_bitmap("METAL")
+        /* METAL in its own colours whatever the theme: the scene's. */
+        int plain = front == 100;
+        HBITMAP bm = plain ? ispace_plain_bitmap("METAL")
                    : front == 120 ? (HBITMAP)ispace_load_image(room.pal, 0x4c, none, room.dc, 0, -1) : 0;
         front = 0;
         old = SelectObject(room.dc, CreatePatternBrush(bm));
         band(left, top, (int16_t)wd, (int16_t)((int16_t)hd + 1));
         room_unbrush(old);
-        DeleteObject(bm);
+        if (!plain)
+            DeleteObject(bm);
     } else {
         old = room_brush(room_color(ramp, channel, light));
         band(left, top, (int16_t)wd, (int16_t)((int16_t)hd + 1));

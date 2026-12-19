@@ -2279,7 +2279,8 @@ records and no ticks.
   ISPACE.DLL's boxes (ordinal 34) for the game (the HUD's fuel and
   systems panels) are `theme_box`: black with a teal outline, kind 0 a
   teal shadow. The scenes keep the DLL's own (`ispace_box`) in every
-  theme: the rooms (ispace_shape.c), the computer under the desk
+  theme: the rooms (ispace_shape.c, whose METAL faces, such as the
+  Ambulance's power supply, are `ispace_plain_bitmap`'s), the computer under the desk
   (15:8ae6) and the Ambulance (16:2144), signatures.txt fixes; the
   Ambulance also takes METAL and SYSTEMS in their own colours
   (`ispace_plain_bitmap`, `ispace_plain_brush`, made once). `Theme.recolor` changes colour table entries of named bitmaps
