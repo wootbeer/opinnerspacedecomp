@@ -1,8 +1,9 @@
 """The Android app's launcher icon (port/android): one drawing written as
 the adaptive icon's vector layers (mipmap-anydpi-v26: background,
 foreground, monochrome) and drawn into the PNGs for Android 5-7.1
-(mipmap-*dpi).  Original art: a dart-shaped ship in a gold targeting
-ring on deep space.  Needs Pillow.
+(mipmap-*dpi); the same rounded square is the Windows program's icon
+(port/res/innerspace.ico).  Original art: a dart-shaped ship in a gold
+targeting ring on deep space.  Needs Pillow.
 
     python3 tools/android_icon.py [preview.png]
 """
@@ -25,6 +26,8 @@ TILT = 35.0                     # the ship flies up and to the right
 SHIP = [(0, -18), (4, -5), (14, 9), (4, 6), (0, 11), (-4, 6), (-14, 9), (-4, -5)]  # nose first
 COCKPIT = [(0, -10), (2, -4), (0, -2), (-2, -4)]
 EXHAUST = [(-3, 8), (0, 18), (3, 8)]
+ICO = os.path.join(os.path.dirname(__file__), '..', 'port', 'res', 'innerspace.ico')
+ICO_SIZES = [16, 24, 32, 48, 64, 128, 256]
 DENSITIES = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
 
 
@@ -137,6 +140,9 @@ def main():
         out = os.path.join(RES, 'mipmap-' + name, 'ic_launcher.png')
         os.makedirs(os.path.dirname(out), exist_ok=True)
         legacy(px).save(out, optimize=True)
+    os.makedirs(os.path.dirname(ICO), exist_ok=True)
+    big = legacy(ICO_SIZES[-1])
+    big.save(ICO, sizes=[(px, px) for px in ICO_SIZES], append_images=[legacy(px) for px in ICO_SIZES[:-1]])
     if len(sys.argv) > 1:
         draw(512).save(sys.argv[1])
 

@@ -21,6 +21,7 @@ can work on.
   on Windows' MIDI output, `music_android.c` on Android's MediaPlayer).
   Game code never calls the OS directly.
 - `android/` – the Android app (Gradle project; see "Android").
+- `res/` – the Windows program's icon.
 
 - `src/game/` – the game logic, generated from the decomp (see
   `NOTES-port.md`).
@@ -72,7 +73,9 @@ CMake's output says which). Windows builds take the same SPIR-V shaders
     cmake --build build
 
 The program is `innerspace` (`innerspace.exe`), so it can sit in the
-game's folder next to the game's own INSPACE.EXE.
+game's folder next to the game's own INSPACE.EXE. On Windows it
+carries an icon (`res/innerspace.ico`, the Android app's original art,
+written by `tools/android_icon.py`).
 
 Run headless (tests): `SDL_VIDEO_DRIVER=offscreen build/innerspace --frames 3 --dump out.ppm`.
 
@@ -454,9 +457,11 @@ game, on the settings screen ("Settings screen").
   `SScale` still set it). Every window keeps its 1994 place and size,
   and the game moves and sizes them as before. Modern also always
   fills the screen, as the game's own full-screen setting (INI `Full=1`)
-  does, whatever that setting is; the player's `Full` is kept for
-  Classic (from the next start; the game's click on the panel that
-  leaves full screen still works until then). Applied on OK.
+  does, whatever that setting is, and the game's double click in the
+  play area does not leave it; the player's `Full` and the double
+  click are kept for Classic (from the next start). Modern also keeps
+  the windows wholly on the screen (1994 put the icon window 2 pixels
+  past the right edge). Applied on OK.
 
 ## Settings screen
 

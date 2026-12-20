@@ -21,6 +21,7 @@ enum {
     TC_HEADING,         /* the game's headings on its bands (9:8bec) */
     TC_HEADING_SHADOW,  /* and their shadow */
     TC_HUD_LINE,        /* the HUD's top line and the score's edge (11:0afe) */
+    TC_HUD_FACE,        /* the HUD boxes' face where the HUD fills it (LTGRAY_BRUSH) */
     TC_COUNT
 };
 
@@ -83,6 +84,7 @@ HBRUSH theme_current_brush(HBRUSH b);
 HBRUSH theme_face_brush(void);      /* theme_brush(TC_FACE), for the game's code */
 COLORREF theme_heading(int shadow); /* TC_HEADING or TC_HEADING_SHADOW, for the game's code */
 COLORREF theme_hud_line(void);      /* TC_HUD_LINE, for the game's code */
+HBRUSH theme_hud_face_brush(void);  /* theme_brush(TC_HUD_FACE), for the game's code */
 /* A game window as a panel (Interface=Modern), wd x ht: the band around
  * inside, an outline, the line under caption and title in it (none when
  * caption is empty), in the selected font. */

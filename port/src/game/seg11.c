@@ -5,6 +5,8 @@ int theme_bevel(HDC dc, int c, int l, int t, int r, int b);
 
 COLORREF theme_hud_line(void);
 
+HBRUSH theme_hud_face_brush(void);
+
 /* inspace.h declares g_1e4c as long; here it is used as a far pointer. */
                                               
                                          
@@ -105,7 +107,7 @@ void fn_11_05fe(int16_t a)
                     st = 42;
             }
             if (st == 42) {
-                oldbrush = SelectObject(main_dc, GetStockObject(LTGRAY_BRUSH));
+                oldbrush = SelectObject(main_dc, theme_hud_face_brush());
                 PatBlt(main_dc, g_93c0 + 6, g_8e5a + i * 14 + 30, 27, 6, PATCOPY);
                 SelectObject(main_dc, oldbrush);
             } else {
@@ -1488,7 +1490,7 @@ void fn_11_0978(void)
     }
     g_1840[main_ship] = smarts[main_ship].fuel;
     if (g_93d4 < 60) {
-        oldbrush = SelectObject(main_dc, GetStockObject(LTGRAY_BRUSH));
+        oldbrush = SelectObject(main_dc, theme_hud_face_brush());
         PatBlt(main_dc, g_93bc + 8, g_8e5a + 0x13, 0xe, 60 - g_93d4, PATCOPY);
         SelectObject(main_dc, oldbrush);
     }
@@ -1647,7 +1649,7 @@ void fn_11_3cc2(int16_t n)
         } else
             k = VIEWP(int16_t_u *, ship_classes[smarts[n].cls].f_22, 0)[i];
         if (k == -1) {
-            oldbrush = SelectObject(dc2, GetStockObject(LTGRAY_BRUSH));
+            oldbrush = SelectObject(dc2, theme_hud_face_brush());
             PatBlt(dc2, 0x29, i * 14 + 5, 0x20, 0xb, PATCOPY);
             SelectObject(dc2, oldbrush);
         } else

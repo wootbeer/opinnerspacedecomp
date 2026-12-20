@@ -129,8 +129,9 @@ target_include_directories(inspace SYSTEM PRIVATE third_party/tsf)
 add_subdirectory(third_party/freetype)
 target_link_libraries(inspace PRIVATE SDL3::SDL3 inspace_freetype)
 if(WIN32)
-    # The system's MIDI synthesizer (music_win.c).
-    target_sources(inspace PRIVATE src/platform/music_win.c)
+    # The system's MIDI synthesizer (music_win.c); the program's icon.
+    enable_language(RC)
+    target_sources(inspace PRIVATE src/platform/music_win.c res/innerspace.rc)
     target_link_libraries(inspace PRIVATE winmm)
 elseif(ANDROID)
     # Android's synthesizer through MediaPlayer (music_android.c); folders

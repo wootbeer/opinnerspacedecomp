@@ -250,12 +250,17 @@ static const Chrome chromes[INTERFACES][ROLES] = {
 };
 
 /* What an interface answers for the game's own INSPACE.INI settings
- * (profile.c): Modern fills the screen as 1994's Full=1 does. */
+ * (profile.c): Modern fills the screen as 1994's Full=1 does, and keeps
+ * it (1994's double click in the play area does not make it a window). */
 static const struct {
     const char *full;   /* [Inner Space] Full, NULL for the INI's */
+    int fixed;          /* the game keeps the whole screen */
+    /* A top-level window that fits is kept wholly on the screen (1994
+     * put the icon window 2 pixels past the right edge). */
+    int on_screen;
 } game_settings[INTERFACES] = {
-    [CLASSIC] = {NULL},
-    [MODERN] = {"1"},
+    [CLASSIC] = {NULL, 0, 0},
+    [MODERN] = {"1", 1, 1},
 };
 
 static int interface;
@@ -276,7 +281,7 @@ const char *wnd_full_setting(void)
 
 int wnd_screen_fixed(void)
 {
-    return SCREEN_FIXED;
+    return SCREEN_FIXED || game_settings[interface].fixed;
 }
 
 static const Chrome *chrome(const Wnd *w)
@@ -417,6 +422,7 @@ static void save_under(Wnd *w)
 }
 
 static void repaint_themed(const Wnd *except, const RECT *area);
+static int has_frame(const Wnd *w);
 
 static int restore_under(Wnd *w)
 {
@@ -493,6 +499,11 @@ static int place(Wnd *w, int x, int y, int cx, int cy)
     if (p) {
         x += p->client.left;
         y += p->client.top;
+    } else if (game_settings[interface].on_screen) {
+        if (x + cx > SCREEN_W && cx <= SCREEN_W)
+            x = SCREEN_W - cx;
+        if (y + cy > SCREEN_H && cy <= SCREEN_H)
+            y = SCREEN_H - cy;
     }
     dx = x - w->rect.left;
     dy = y - w->rect.top;
@@ -668,6 +679,31 @@ static void invalidate_tree(Wnd *w, const RECT *r, int erase)
         if (c && wnd_is_child(c) && c->parent == w->hwnd)
             invalidate_tree(c, r, erase);
     }
+}
+
+/* A moved or sized window's frame and background are drawn before
+ * MoveWindow returns, as Windows does (SetWindowPos erases at once), so
+ * the WM_PAINT that follows does not erase what the application drew in
+ * it meanwhile. */
+static void erase_now(Wnd *w)
+{
+    HDC dc;
+    HRGN rgn;
+    RECT r;
+
+    if (!w->dirty || !w->erase || !wnd_visible(w))
+        return;
+    w->erase = 0;
+    if (has_frame(w))
+        SendMessage(w->hwnd, WM_NCPAINT, 0, 0);
+    dc = GetDC(w->hwnd);
+    r = w->update;
+    OffsetRect(&r, (int16_t)-w->client.left, (int16_t)-w->client.top);
+    rgn = CreateRectRgn(r.left, r.top, r.right, r.bottom);
+    SelectClipRgn(dc, rgn);
+    DeleteObject(rgn);
+    SendMessage(w->hwnd, WM_ERASEBKGND, (WPARAM)dc, 0);
+    ReleaseDC(w->hwnd, dc);
 }
 
 void InvalidateRect(HWND h, const RECT *r, BOOL erase)
@@ -890,8 +926,10 @@ BOOL MoveWindow(HWND h, int16_t x, int16_t y, int16_t cx, int16_t cy, BOOL repai
     moved = place(w, x, y, cx, cy);
     w->proc(h, WM_SIZE, 0, MAKELONG(w->client.right - w->client.left, w->client.bottom - w->client.top));
     w->proc(h, WM_MOVE, 0, MAKELONG(x, y));
-    if (repaint && moved)
+    if (repaint && moved) {
         invalidate(w, &w->rect, 1);
+        erase_now(w);
+    }
     return 1;
 }
 

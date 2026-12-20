@@ -557,7 +557,7 @@ static const Theme win31 = {
     {
         SILVER, TEAL, NAVY, WHITE, WHITE, WHITE, BLACK, BLACK, BLACK, WHITE, SILVER, SILVER, WHITE, NAVY, WHITE,
         SILVER, GRAY, GRAY, BLACK, BLACK, WHITE,
-        WHITE, BLACK, BLACK, BLACK, BLACK, GRAY, SILVER, SILVER, HEADING, HEADING_SHADOW, SILVER,
+        WHITE, BLACK, BLACK, BLACK, BLACK, GRAY, SILVER, SILVER, HEADING, HEADING_SHADOW, SILVER, SILVER,
     },
     0, 1, 1, 0,
     w31_frame, w31_caption, w31_title, w31_sysbox, w31_button, w31_check, w31_bar_button, w31_thumb,
@@ -569,7 +569,7 @@ static const Theme modern = {
     {
         WHITE, TEAL, SKY, CREAM, WHITE, WHITE, MID_GRAY, BLACK, BLACK, BLACK, SKY, CREAM, WHITE, SKY, BLACK,
         CREAM, MID_GRAY, GRAY, BLACK, GRAY, WHITE,
-        CREAM, MID_GRAY, MID_GRAY, GRAY, BLACK, MID_GRAY, CREAM, SILVER, HEADING, HEADING_SHADOW, SILVER,
+        CREAM, MID_GRAY, MID_GRAY, GRAY, BLACK, MID_GRAY, CREAM, SILVER, HEADING, HEADING_SHADOW, SILVER, SILVER,
     },
     1, 0, -1, 0,
     modern_frame, modern_caption, modern_title, modern_sysbox, modern_button, modern_check, modern_bar_button,
@@ -581,7 +581,7 @@ static const Theme game = {
     {
         BLACK, BLACK, BLACK, BLACK, BLACK, BLACK, TEAL, WHITE, WHITE, YELLOW, BLACK, BLACK, BLACK, TEAL, WHITE,
         BLACK, TEAL, GRAY, CYAN, GRAY, CYAN,
-        BLACK, TEAL, TEAL, CYAN, BLACK, TEAL, YELLOW, BLACK, YELLOW, BLACK, TEAL,
+        BLACK, TEAL, TEAL, CYAN, BLACK, TEAL, YELLOW, BLACK, YELLOW, BLACK, TEAL, BLACK,
     },
     1, 0, -1, 1,
     hud_frame, hud_caption, modern_title, hud_sysbox, hud_button, hud_check, hud_bar_button, hud_thumb,
@@ -711,4 +711,9 @@ COLORREF theme_heading(int shadow)
 COLORREF theme_hud_line(void)
 {
     return theme_color(TC_HUD_LINE);
+}
+
+HBRUSH theme_hud_face_brush(void)
+{
+    return theme_brush(TC_HUD_FACE);
 }

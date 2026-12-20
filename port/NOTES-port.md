@@ -2375,8 +2375,20 @@ records and no ticks.
   game's write of it (6:033e at exit), so Classic keeps the player's
   own. The game reads it once at start (6:0000), so it then makes its
   main window full screen itself (6:17e0, as with Full=1); switching
-  interface takes effect at the next start. Its own toggle (a click on
-  the bottom panel outside its buttons, 2:1046) still works.
+  interface takes effect at the next start. Its own toggle (a double
+  click in the play area, 2:1046) does nothing in Modern
+  (`game_settings[].fixed`, read by `wnd_screen_fixed`, as on Android);
+  Classic keeps it.
+- **On screen (Modern):** a top-level window that fits is moved to lie
+  wholly on the screen (`game_settings[].on_screen`, user.c `place`):
+  1994 put the icon window at the screen's width less 48 (6:0000), 50
+  wide, 2 pixels past the right edge. Classic keeps 1994's place.
+- **Moving and sizing:** MoveWindow with repaint draws the frame and
+  erases the background at once (`erase_now`), as Windows' SetWindowPos
+  does, so the WM_PAINT after it does not erase what the game drew
+  meanwhile: its main window's WM_PAINT draws the HUD (2:0970) before
+  DefWindowProc, which left the HUD black after the double click in the
+  play area until something else repainted it.
 - **Switching** on OK repaints every frame (`wnd_repaint_all`). The
   oracle pins `Interface=Classic`.
 
