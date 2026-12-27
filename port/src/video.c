@@ -1,5 +1,6 @@
 #include "video.h"
 #include "effects.h"
+#include "scale2x.h"
 #include "platform/platform.h"
 #include "win/tween.h"
 
@@ -60,21 +61,51 @@ static const struct Scale {
     {{"Stretch", "Stretch"}, stretch},
 };
 
-/* Filter: the scaling's last step, after an optional sharp upscale to
- * the largest whole multiple; then scanlines and an aperture grille
+/* Filter: the picture may first have its corners rounded (scale2x.h);
+ * then the scaling's last step, after an optional sharp upscale to the
+ * whole multiple that covers the place; then scanlines and an aperture grille
  * multiplied over the picture at the window's resolution, and the
  * picture added back faintly for the brightness they take. */
 static const struct Filter {
     Named name;
-    int prescale;
+    int round, prescale;
     SDL_ScaleMode last;
     float scan, mask, glow;     /* depths, 0 for none */
 } filters[] = {
-    {{"Sharp", "Sharp"}, 0, SDL_SCALEMODE_NEAREST, 0, 0, 0},
-    {{"Smooth", "Smooth"}, 0, SDL_SCALEMODE_LINEAR, 0, 0, 0},
-    {{"SharpSmooth", "Sharp smooth"}, 1, SDL_SCALEMODE_LINEAR, 0, 0, 0},
-    {{"Scanlines", "Scanlines"}, 1, SDL_SCALEMODE_LINEAR, 0.5f, 0, 0.2f},
-    {{"CRT", "CRT"}, 1, SDL_SCALEMODE_LINEAR, 0.45f, 0.3f, 0.35f},
+    {{"SharpSmooth", "Even pixels"}, 0, 1, SDL_SCALEMODE_LINEAR, 0, 0, 0},
+    {{"Sharp", "Sharp"}, 0, 0, SDL_SCALEMODE_NEAREST, 0, 0, 0},
+    {{"Smooth", "Smooth"}, 0, 0, SDL_SCALEMODE_LINEAR, 0, 0, 0},
+    {{"Round", "Round edges"}, 1, 1, SDL_SCALEMODE_LINEAR, 0, 0, 0},
+    {{"Scanlines", "Scanlines"}, 0, 1, SDL_SCALEMODE_LINEAR, 0.5f, 0, 0.2f},
+    {{"CRT", "CRT"}, 0, 1, SDL_SCALEMODE_LINEAR, 0.45f, 0.3f, 0.35f},
+};
+
+/* Colours: each palette colour's saturation about its grey, then the
+ * tint's red, green and blue. */
+static const struct Look {
+    Named name;
+    float saturation;
+    float tint[3];
+} looks[] = {
+    {{"1994", "1994"}, 1, {1, 1, 1}},
+    {{"Vivid", "Vivid"}, 1.35f, {1, 1, 1}},
+    {{"Soft", "Soft"}, 0.7f, {1, 1, 1}},
+    {{"Warm", "Warm"}, 1.05f, {1.06f, 1, 0.86f}},
+    {{"Cool", "Cool"}, 1.05f, {0.9f, 1, 1.08f}},
+    {{"Grey", "Grey monitor"}, 0, {1, 1, 1}},
+    {{"Amber", "Amber monitor"}, 0, {1, 0.72f, 0.2f}},
+    {{"Green", "Green monitor"}, 0, {0.3f, 1, 0.4f}},
+};
+
+/* Brightness: the exponent on each palette colour. */
+static const struct Brightness {
+    Named name;
+    float gamma;
+} brightnesses[] = {
+    {{"1994", "1994"}, 1},
+    {{"Darker", "Darker"}, 1.2f},
+    {{"Brighter", "Brighter"}, 0.85f},
+    {{"Brightest", "Brightest"}, 0.7f},
 };
 
 /* Bloom: a glow added around the picture's bright pixels, strength
@@ -104,17 +135,21 @@ static const struct {
     [VIDEO_WINDOW] = {windows, sizeof windows[0], SDL_arraysize(windows), always, apply_window},
     [VIDEO_SCALE] = {scales, sizeof scales[0], SDL_arraysize(scales), always, NULL},
     [VIDEO_FILTER] = {filters, sizeof filters[0], SDL_arraysize(filters), always, NULL},
+    [VIDEO_COLOURS] = {looks, sizeof looks[0], SDL_arraysize(looks), always, NULL},
+    [VIDEO_BRIGHTNESS] = {brightnesses, sizeof brightnesses[0], SDL_arraysize(brightnesses), always, NULL},
     [VIDEO_BLOOM] = {blooms, sizeof blooms[0], SDL_arraysize(blooms), effects_possible, apply_effects},
 };
 
-/* Textures made for the current place: the sharp upscale, the scanlines
+/* Textures made for the screen and the current place: the sharp upscale, the scanlines
  * (one column) and the grille (one row). */
 static struct {
+    SDL_Texture *round;         /* the picture with rounded corners, twice its size */
     SDL_Texture *big, *scan, *mask;
-    int big_n, scan_h, mask_w;
+    int big_w, big_h, scan_h, mask_w;
     float scan_depth, mask_depth;
 } made;
 
+#define WINDOW_SHARE 0.9f       /* of the desktop, for a screen larger than it: room for a title bar */
 static VideoRect windowed, first;
 static int settled;             /* first is known */
 static int effects;             /* the renderer is effects_open's */
@@ -174,6 +209,34 @@ static void apply_effects(void)
     apply_window();
 }
 
+int video_display_size(int *width, int *height)
+{
+    const SDL_DisplayMode *mode = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(window));
+    int w, h;
+
+    if (!mode)
+        return 0;
+    w = (int)SDL_lroundf(mode->w * mode->pixel_density);
+    h = (int)SDL_lroundf(mode->h * mode->pixel_density);
+    *width = SDL_max(w, h);
+    *height = SDL_min(w, h);
+    return 1;
+}
+
+/* The window at a screen's size, or in its shape where the desktop has
+ * less room. */
+static void size_window(int width, int height)
+{
+    SDL_Rect room;
+    float fit = 1;
+
+    if (SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(window), &room) && room.w > 0 && room.h > 0)
+        fit = SDL_min(1, WINDOW_SHARE * SDL_min((float)room.w / width, (float)room.h / height));
+    windowed.w = SDL_max((int)(width * fit), 1);
+    windowed.h = SDL_max((int)(height * fit), 1);
+    SDL_SetWindowSize(window, windowed.w, windowed.h);
+}
+
 int video_set_screen(int width, int height)
 {
     uint8_t *pixels = calloc((size_t)width * height, 1);
@@ -187,14 +250,12 @@ int video_set_screen(int width, int height)
     free(fb.pixels);
     SDL_DestroyTexture(texture);
     SDL_DestroyTexture(made.big);
-    made.big = NULL;
+    SDL_DestroyTexture(made.round);
+    made.big = made.round = NULL;
     fb.pixels = pixels;
     texture = t;
-    if (windowed.w == fb.width && windowed.h == fb.height) {
-        windowed.w = width;
-        windowed.h = height;
-        SDL_SetWindowSize(window, width, height);
-    }
+    if (windowed.w == fb.width && windowed.h == fb.height)
+        size_window(width, height);
     fb.width = width;
     fb.height = height;
     return 1;
@@ -372,6 +433,7 @@ void video_close(void)
         stats_report(platform_time_ns());
     free(fb.pixels);
     fb.pixels = NULL;
+    SDL_DestroyTexture(made.round);
     SDL_DestroyTexture(made.big);
     SDL_DestroyTexture(made.scan);
     SDL_DestroyTexture(made.mask);
@@ -434,6 +496,45 @@ static void save_pixels(const uint8_t *px, const char *kind)
     fclose(f);
 }
 
+/* The palette as shown, with Colours and Brightness. */
+static void shown_palette(Uint32 rgb[256])
+{
+    const struct Look *look = &looks[chosen[VIDEO_COLOURS]];
+    float gamma = brightnesses[chosen[VIDEO_BRIGHTNESS]].gamma;
+    int i, k, plain = !chosen[VIDEO_COLOURS] && !chosen[VIDEO_BRIGHTNESS];
+
+    for (i = 0; i < 256; i++) {
+        Rgb p = fb.palette[i];
+        float c[3] = {p.r / 255.0f, p.g / 255.0f, p.b / 255.0f};
+        float y = 0.299f * c[0] + 0.587f * c[1] + 0.114f * c[2];
+
+        rgb[i] = plain ? (Uint32)p.r << 16 | (Uint32)p.g << 8 | p.b : 0;
+        for (k = 0; k < 3 && !plain; k++) {
+            float v = SDL_clamp((y + (c[k] - y) * look->saturation) * look->tint[k], 0.0f, 1.0f);
+            rgb[i] = rgb[i] << 8 | (Uint32)SDL_lroundf(255 * SDL_powf(v, gamma));
+        }
+    }
+}
+
+/* pic as the texture filters[].round draws from: its corners rounded. */
+static void upload_round(const uint8_t *pic, const Uint32 rgb[256])
+{
+    void *dst;
+    int pitch, y;
+
+    if (!made.round)
+        made.round = screen_texture(2 * fb.width, 2 * fb.height);
+    if (!made.round || !SDL_LockTexture(made.round, NULL, &dst, &pitch))
+        return;
+    for (y = 0; y < fb.height; y++) {
+        const uint8_t *row = pic + (size_t)y * fb.width;
+        Uint32 *out = (Uint32 *)((Uint8 *)dst + (size_t)2 * y * pitch);
+        scale2x_row(y ? row - fb.width : row, row, y + 1 < fb.height ? row + fb.width : row, fb.width, rgb, out,
+                    (Uint32 *)((Uint8 *)out + pitch));
+    }
+    SDL_UnlockTexture(made.round);
+}
+
 static void upload(void)
 {
     const uint8_t *pic = tween_picture(&fb, platform_time_ns());
@@ -449,10 +550,11 @@ static void upload(void)
         save_pixels(pic, pic == fb.pixels ? "shown" : "tween");
         frames.n++;
     }
+    shown_palette(rgb);
+    if (filters[chosen[VIDEO_FILTER]].round)
+        upload_round(pic, rgb);
     if (!SDL_LockTexture(texture, NULL, &dst, &pitch))
         return;
-    for (x = 0; x < 256; x++)
-        rgb[x] = (Uint32)fb.palette[x].r << 16 | (Uint32)fb.palette[x].g << 8 | fb.palette[x].b;
     for (y = 0; y < fb.height; y++) {
         Uint32 *row = (Uint32 *)((Uint8 *)dst + (size_t)y * pitch);
         const uint8_t *src = pic + (size_t)y * fb.width;
@@ -529,22 +631,24 @@ static SDL_Texture *make_mask(int w, float depth)
     return pattern(w, 1, grille, depth);
 }
 
-/* The picture n times its size, pixels doubled (no blur), or the
- * framebuffer itself when that fails or n is 1. */
-static SDL_Texture *upscaled(int n)
+/* pic n times its size, pixels doubled (no blur), or pic itself when that
+ * fails or n is 1. */
+static SDL_Texture *upscaled(SDL_Texture *pic, int n)
 {
+    int w = pic->w * n, h = pic->h * n;
+
     if (n < 2)
-        return texture;
-    if (!made.big || made.big_n != n) {
+        return pic;
+    if (!made.big || made.big_w != w || made.big_h != h) {
         SDL_DestroyTexture(made.big);
-        made.big = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_TARGET, fb.width * n,
-                                     fb.height * n);
-        made.big_n = n;
+        made.big = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_TARGET, w, h);
+        made.big_w = w;
+        made.big_h = h;
     }
     if (!made.big || !SDL_SetRenderTarget(renderer, made.big))
-        return texture;
-    SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
-    SDL_RenderTexture(renderer, texture, NULL, NULL);
+        return pic;
+    SDL_SetTextureScaleMode(pic, SDL_SCALEMODE_NEAREST);
+    SDL_RenderTexture(renderer, pic, NULL, NULL);
     SDL_SetRenderTarget(renderer, NULL);
     return made.big;
 }
@@ -578,10 +682,12 @@ static void draw(void)
     const struct Filter *f = &filters[chosen[VIDEO_FILTER]];
     Place p = place();
     SDL_FRect dst = {(float)p.x, (float)p.y, (float)p.w, (float)p.h};
-    int n = SDL_min(p.w / fb.width, p.h / fb.height);
-    int exact = p.w == n * fb.width && p.h == n * fb.height;
-    SDL_Texture *pic = f->prescale && !exact ? upscaled(n) : texture;
+    SDL_Texture *pic = f->round && made.round ? made.round : texture;
+    int n = SDL_min(p.w / pic->w, p.h / pic->h);
+    int exact = p.w == n * pic->w && p.h == n * pic->h;
 
+    if (f->prescale && !exact)
+        pic = upscaled(pic, SDL_max((p.w + pic->w - 1) / pic->w, (p.h + pic->h - 1) / pic->h));
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
     SDL_RenderClear(renderer);
     SDL_SetTextureScaleMode(pic, exact ? SDL_SCALEMODE_NEAREST : f->last);

@@ -409,6 +409,15 @@ game, on the settings screen ("Settings screen").
   view's edges); sounds from no place in the view (dialogs, the
   player's own ship in the middle) stay centred. Applies at once to the
   sounds starting from then.
+- `Volume=`, `MusicVolume=`, `EffectsVolume=` (0 to 100, default 100): the
+  port's own volumes, on top of the game's (Game Settings). Apply at once.
+- `Bass=Light` or `Strong` (default off): lifts what is under about 130 Hz,
+  effects and SoundFont music alike. `Night=1` (default 0) brings loud and
+  quiet closer together. Neither reaches the music on Windows' or
+  Android's own synthesizer, which does not pass through the port.
+- `DoubleClick=1` (default 0): 1994's double click in the play area, which
+  switches the game between the whole screen and a window. Classic
+  interface only; Modern and Android always fill the screen.
 - `DefendersFrom=<wave>`: changes 1994 play. Icons create no defenders
   before that wave; from it on, 1994's rules (more defenders at higher
   waves, the Detail and Complex limits). `Never` (or 0): no defenders at
@@ -457,37 +466,31 @@ game, on the settings screen ("Settings screen").
   `SScale` still set it). Every window keeps its 1994 place and size,
   and the game moves and sizes them as before. Modern also always
   fills the screen, as the game's own full-screen setting (INI `Full=1`)
-  does, whatever that setting is, and the game's double click in the
-  play area does not leave it; the player's `Full` and the double
-  click are kept for Classic (from the next start). Modern also keeps
+  does, whatever that setting is; the player's `Full` is kept for
+  Classic (from the next start). Modern also keeps
   the windows wholly on the screen (1994 put the icon window 2 pixels
   past the right edge). Applied on OK.
 
 ## Settings screen
 
-Alt+P (in the game's windows and dialogs: the title, the Navigation
+F11 or Alt+P (in the game's windows and dialogs: the title, the Navigation
 window, a wave, Game Settings; not while a menu is open) or Back + Start on a gamepad opens "Port Settings", a
 dialog in the look of the game's own (in the chosen theme). The game stops while it is open, as
 it did while another program was active (music too), and none of that
 time counts in the game. On it:
 
-- Port options: the SoundFont (`SoundFont`: type a path,
-  or pick one of the .sf2 files in the game folder from the list), the
-  look (`Theme`: Modern, Windows 3.1 or Game; on OK every window and dialog on
-  the screen is drawn again in it), the interface (`Interface`: Classic
-  or Modern, applied on OK), the window (`Window`), the scaling
-  (`Scale`) and the filter (`Filter`) of "Display", applied on OK, the
-  screen size (`Screen`, from the next start) and Smooth motion
-  (`Interpolate`, experimental: Off or On), See-through
-  (`SeeThrough`: Off or On), the sound's Mix channels
-  (`MixChannels`: 1994, the game's own count, 16 or 32), Reverb
-  (`Reverb`: Off, Light or Medium) and Stereo (`Stereo`: Off or On),
-  applied on OK. The game's own sound
-  settings are in Game Settings, Audio.
+- Look and windows: the look (`Theme`), the interface (`Interface`) and the
+  double click (`DoubleClick`).
 - Gameplay (changes 1994 play; from the next wave): Defenders
-  (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never; a wave
-  set in INSPACE.INI that is not in the list is kept and shown. Race
+  (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never. Race
   laps (`MaxLaps`): 1994, At most 5, or 1.
+- Display... opens the window, size and scaling (`Window`, `Screen`,
+  `Scale`), the picture (`Filter`, `Colours`, `Brightness`, `Bloom`), Smooth
+  motion (`Interpolate`) and See-through (`SeeThrough`).
+- Sound... opens the volumes (`Volume`, `MusicVolume`, `EffectsVolume`), the
+  SoundFont (type a path, or pick one of the .sf2 files in the game
+  folder), Mix channels, Stereo, Reverb, Deep bass (`Bass`) and Night mode.
+  The game's own sound settings are in Game Settings, Audio (F9 or Alt+G).
 - Keyboard... opens "Port Settings: Keyboard": a list of keys for each
   of the game's controls (`Key<control>`, see "Keyboard"), and 1994 keys,
   which puts every list back on 1994's key.
@@ -500,8 +503,11 @@ time counts in the game. On it:
   a link to github.com/wootbeer (Return or A opens it in the browser),
   the game's copyright, and the code and fonts the port is built with
   and their licences.
-- The Keyboard and Gamepad pages' OK writes their lists at once, whatever the first
+- A value set in INSPACE.INI that is not in its list is kept and shown.
+- These pages' OK writes and applies their lists at once, whatever the first
   dialog's OK or Cancel then does.
+
+The text is as large as the screen (`Screen`) has room for.
 
 OK writes what was changed to INSPACE.INI `[Port]`; Cancel (or Escape)
 changes nothing. Settings marked * take effect the next time the game
@@ -516,7 +522,7 @@ its menu letters M, C, R, F, T, L), so 1994 only beeped there.
 ## Display
 
 The game draws a 640x480 picture (`Screen=` below), as on a 1994 VGA screen. How the port's
-window shows it is set on the settings screen (Alt+P) or in INSPACE.INI
+window shows it is set on the settings screen (F11) or in INSPACE.INI
 `[Port]`; changes apply at once. These are about this computer's window
 only: the game's own "full screen" (INI `Full`, Display Options) is
 1994's, its main window covering the 640x480 screen or a smaller window
@@ -531,18 +537,26 @@ inside it, and stays as it was.
 - `Scale=Whole` (the default, Fit on Android; the largest whole
   multiple that fits, black bars around), `Fit` (the largest 4:3 picture that fits) or
   `Stretch` (the whole window, not 4:3).
-- `Filter=Sharp` (the default; pixels as squares, uneven in size when the
-  scale is not whole), `Smooth` (bilinear), `SharpSmooth` (pixels
-  doubled to the largest whole multiple first, then smoothed to the
-  size: even pixels with soft edges only), `Scanlines` (SharpSmooth with
-  dark lines between the picture's rows) or `CRT` (scanlines and an
-  aperture grille: red, green and blue stripes of the screen's pixels).
-  Scanlines look best at a whole scale of 3 or more.
-- `Screen=WxH` (Screen on the settings screen; read at start; 640x480
+- `Filter=SharpSmooth` (Even pixels, the default; pixels doubled to the
+  whole multiple that covers the size, then smoothed to it: even pixels
+  at any scale, and untouched at a whole one), `Sharp` (pixels as
+  squares, uneven in size when the scale is not whole), `Smooth`
+  (bilinear), `Round` (Round edges: the corners of the pixels rounded off
+  by Scale2x), `Scanlines` (dark lines between the picture's rows) or
+  `CRT` (scanlines and an aperture grille: red, green and blue stripes of
+  the screen's pixels). Scanlines look best at a whole scale of 3 or more.
+- `Colours=1994` (the default), `Vivid`, `Soft`, `Warm`, `Cool`, or `Grey`,
+  `Amber` and `Green` as on monitors of those colours; `Brightness=1994`
+  (the default), `Darker`, `Brighter` or `Brightest`. Only what is shown
+  changes: the game's palette and `--dump` stay.
+- `Screen=WxH` (Size on the settings screen; read at start; 640x480
   when absent, at least 640x480): the size of the Windows screen the game
   sees, as a 1994 player's display setting. The settings screen offers
-  640x480, 800x600, 854x480, 1024x576 and 1280x720; any other size can be
-  set here. A wide size turns the game's own Game Border (Alt+G,
+  4:3, 16:10, 16:9, 21:9 and 32:9 sizes up to 3840x1080, this
+  display's own size (`Screen=Display`) and half of it (`DisplayHalf`: each
+  pixel then 2 x 2 of the display's); any size up to 4096x4096 can be set
+  here. Sizes above 1280x720 have not been tried in a whole game. A
+  window larger than the desktop opens smaller, in the same shape. A wide size turns the game's own Game Border (Alt+G,
   Display) off at start, as the frame looks wrong tiled across a wide
   screen; going back to a 4:3 size turns it on again if the port turned
   it off (`[Port] BorderOffForWide=1` remembers that). The game lays itself out on it: a larger play view (more
@@ -701,6 +715,8 @@ game's, see "Gamepad").
 | Attack, Capture, Defend my target | `KeyAttack`, `KeyCapture`, `KeyDefend` | A, C, D |
 | Refuel, Self-preserve, Exit the wave | `KeyRefuel`, `KeySelfPreserve`, `KeyExit` | G, S, E |
 | Challenge to a fight (Ctrl-F) | `KeyFight` | F |
+| Port Settings (also Alt+P) | `KeyPortSettings` | F11 |
+| Game Settings (also Alt+G) | `KeyGameSettings` | F9 |
 
 The other keys the game reads in a wave are not in the table and stay
 where they were: Escape (leave the wave), F1 (help), B, + and -, Delete,

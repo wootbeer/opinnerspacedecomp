@@ -34,6 +34,7 @@
 #define WS_GROUP 0x00020000L
 #define DS_MODALFRAME 0x80L
 #define DS_SETFONT 0x40L
+#define DS_PORTFONT 0x4000L     /* the port's own: DS_SETFONT's font as it is, not made bold */
 
 #define CS_VREDRAW 0x0001
 #define CS_HREDRAW 0x0002
@@ -43,6 +44,7 @@
 #define GW_CHILD 5
 #define VK_BACK 0x08
 #define VK_F10 0x79
+#define VK_F11 0x7a
 #define VK_HOME 0x24
 #define VK_END 0x23
 #define VK_PRIOR 0x21
@@ -202,7 +204,11 @@ void wnd_set_interface(int modern);
 /* The interface's [Inner Space] Full (Modern: 1, the game fills the
  * screen), or NULL for the INI's. */
 const char *wnd_full_setting(void);
-int wnd_screen_fixed(void);
+/* [Port] DoubleClick (settings.c), and whether a double click in the play
+ * area switches the game between the whole screen and a window. */
+int wnd_double_click_choice(int which, int i, const char **value, const char **label);
+void wnd_double_click_set(int which, const char *value);
+int wnd_double_click_sizes(void);
 /* Whether w shows its system menu (box, Alt+Space) in this interface. */
 int wnd_sysmenu_shown(const Wnd *w);
 /* The System font (Liberation Sans Bold standing in), made once. */
@@ -284,7 +290,7 @@ typedef struct {
 const PadBinding *pad_binding(int i);
 void pad_reload(void);          /* after the INI's [Port] Pad... changed */
 
-/* The port's settings screen (settings.c): Alt+P where no menu or
+/* The port's settings screen (settings.c): F11 (input.c), or Alt+P where no menu or
  * dialog mnemonic takes it (DefWindowProc's and IsDialogMessage's
  * WM_SYSCHAR; the 1994 game has no Alt+P), or the pad's Back + Start.  A modal
  * dialog of another task, so the game stops as for WinHelp. */
@@ -329,6 +335,8 @@ void GetScrollRange(HWND h, int16_t which, int16_t *lo, int16_t *hi);
 #define DIALOG_CLASS "#32770"
 int dialog_is(HWND h);
 int dialog_ended(HWND h, int16_t *result);   /* EndDialog was called, with *result */
+/* The client area, in pixels, of a DS_PORTFONT dialog of cx x cy units. */
+POINT dialog_size(const char *face, int points, int cx, int cy);
 int16_t dialog_box_indirect(const uint8_t *res, uint32_t size, HWND owner, DLGPROC proc, LPARAM init);
 void dialog_register(void);
 

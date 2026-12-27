@@ -23,6 +23,9 @@ void video_close(void);
 /* The game's screen ([Port] Screen=WxH): a new, black framebuffer of
  * that size, before anything draws. */
 int  video_set_screen(int width, int height);
+/* The size of this computer's display in pixels, wider than high; 0 when
+ * it cannot be told. */
+int  video_display_size(int *width, int *height);
 Framebuffer *video_framebuffer(void);
 /* The game waits (for a message or for time), so what it drew is
  * finished: shown at once, or a little later when it draws faster than
@@ -49,7 +52,7 @@ void video_present_frames(const char *dir);
 
 /* How the host window shows the picture (port/README.md "Display"):
  * options with named choices, set by their INI values. */
-enum { VIDEO_WINDOW, VIDEO_SCALE, VIDEO_FILTER, VIDEO_BLOOM, VIDEO_OPTIONS };
+enum { VIDEO_WINDOW, VIDEO_SCALE, VIDEO_FILTER, VIDEO_COLOURS, VIDEO_BRIGHTNESS, VIDEO_BLOOM, VIDEO_OPTIONS };
 /* Choice i of an option: its INI value and label; 0 past the last (and
  * past the first when the others cannot be had: Bloom without GPU effects). */
 int  video_choice(int option, int i, const char **value, const char **label);

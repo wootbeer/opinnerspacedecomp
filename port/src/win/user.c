@@ -251,7 +251,7 @@ static const Chrome chromes[INTERFACES][ROLES] = {
 
 /* What an interface answers for the game's own INSPACE.INI settings
  * (profile.c): Modern fills the screen as 1994's Full=1 does, and keeps
- * it (1994's double click in the play area does not make it a window). */
+ * it whatever [Port] DoubleClick says. */
 static const struct {
     const char *full;   /* [Inner Space] Full, NULL for the INI's */
     int fixed;          /* the game keeps the whole screen */
@@ -266,8 +266,7 @@ static const struct {
 static int interface;
 
 /* Android has no desktop to show the game's window on: the game keeps
- * the whole screen whatever the interface, and 1994's double click in the
- * play area does not make it a window (seg02 fn_02_1046). */
+ * the whole screen whatever the interface. */
 #ifdef SDL_PLATFORM_ANDROID
 #define SCREEN_FIXED 1
 #else
@@ -279,9 +278,31 @@ const char *wnd_full_setting(void)
     return SCREEN_FIXED ? "1" : game_settings[interface].full;
 }
 
-int wnd_screen_fixed(void)
+/* [Port] DoubleClick: 1994's double click in the play area, which
+ * switches between the whole screen and a window (seg02 fn_02_1046). */
+static int double_click;
+
+int wnd_double_click_choice(int which, int i, const char **value, const char **label)
 {
-    return SCREEN_FIXED || game_settings[interface].fixed;
+    static const char *const choices[][2] = {{"0", "Does nothing"}, {"1", "Resizes (1994)"}};
+
+    (void)which;
+    if (i < 0 || i >= (int)SDL_arraysize(choices))
+        return 0;
+    *value = choices[i][0];
+    *label = choices[i][1];
+    return 1;
+}
+
+void wnd_double_click_set(int which, const char *value)
+{
+    (void)which;
+    double_click = SDL_atoi(value) != 0;
+}
+
+int wnd_double_click_sizes(void)
+{
+    return double_click && !SCREEN_FIXED && !game_settings[interface].fixed;
 }
 
 static const Chrome *chrome(const Wnd *w)

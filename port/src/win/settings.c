@@ -1,8 +1,9 @@
-/* The port's settings screen: its own INSPACE.INI [Port] options in one
- * dialog in the look of the game's (Helv 8, Windows 3.1 controls), built
- * from the table below, and the keyboard's controls and the gamepad's
- * keys in two more that its Keyboard... and Gamepad... buttons open, and
- * About... the port's credits and licences; OK writes what
+/* The port's settings screen: its own INSPACE.INI [Port] options in
+ * dialogs with the game's Windows 3.1 controls, built from the table
+ * below: the first page's buttons open the display's, the sound's, the
+ * keyboard's controls, the gamepad's keys, and About... the port's
+ * credits and licences.  The text is as large as the screen has room for
+ * (font_points).  OK writes what
  * changed, Cancel nothing (port/README.md "Settings screen").  It is a modal
  * dialog of another task, as WinHelp was: the game's idle check (2:11f8)
  * sees another task's window active and stops the game (and its music),
@@ -19,7 +20,9 @@
 #include "tween.h"
 #include "user.h"
 #include "ispace.h"
+#include "loudness.h"
 #include "reverb.h"
+#include "platform/tone.h"
 
 #define INI "INSPACE.INI"
 #define CB_GETCOUNT (WM_USER + 6)
@@ -54,6 +57,8 @@
 #define ID_DEFAULTS 4           /* a page's button that puts every row back */
 #define ID_GAMEPAD 5            /* the Gamepad... button */
 #define ID_ABOUT 6              /* the About... button */
+#define ID_DISPLAY 7            /* the Display... button */
+#define ID_SOUND 8              /* the Sound... button */
 #define BUTTON_H 14
 #define DIALOG_W (4 * MARGIN + COLUMNS * COLUMN_W + (COLUMNS - 1) * MARGIN) /* columns inside group boxes */
 
@@ -97,10 +102,11 @@ static void waves_read(const Row *row, HWND c, char *out, int size);
 static void choice_show(const Row *row, HWND c, const char *value);
 static void choice_read(const Row *row, HWND c, char *out, int size);
 static int list_choice(int which, int i, const char **value, const char **label);
+static int screen_choice(int which, int i, const char **value, const char **label);
 static int pad_choice(int which, int i, const char **value, const char **label);
 static int keyboard_choice(int which, int i, const char **value, const char **label);
 
-enum { LIST_THEMES, LIST_INTERFACES, LIST_SCREENS, LIST_PAD_JOYSTICK, LIST_LAPS };
+enum { LIST_THEMES, LIST_INTERFACES, LIST_PAD_JOYSTICK, LIST_LAPS };
 
 #define LIST (CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP)
 static const Kind KEYS = {1, LABEL_W, CLASS_COMBO, LIST, DROP_H, keys_show, list_read};
@@ -118,10 +124,13 @@ static const Kind LINK = {1, 0, CLASS_BUTTON, WS_TABSTOP, FIELD_H, NULL, NULL};
 static const Chooser THEMES = {list_choice, LIST_THEMES, NULL};
 static void interface_set(int which, const char *value);
 static const Chooser INTERFACES = {list_choice, LIST_INTERFACES, interface_set};
-static const Chooser SCREENS = {list_choice, LIST_SCREENS, NULL};
+static const Chooser DOUBLE_CLICK = {wnd_double_click_choice, 0, wnd_double_click_set};
+static const Chooser SCREENS = {screen_choice, 0, NULL};
 static const Chooser WINDOW = {video_choice, VIDEO_WINDOW, video_set};
 static const Chooser SCALE = {video_choice, VIDEO_SCALE, video_set};
 static const Chooser FILTER = {video_choice, VIDEO_FILTER, video_set};
+static const Chooser COLOURS = {video_choice, VIDEO_COLOURS, video_set};
+static const Chooser BRIGHTNESS = {video_choice, VIDEO_BRIGHTNESS, video_set};
 static const Chooser BLOOM = {video_choice, VIDEO_BLOOM, video_set};
 static const Chooser SMOOTH = {tween_choice, 0, tween_set};
 static const Chooser SEE_THROUGH = {seethrough_choice, 0, seethrough_set};
@@ -132,6 +141,11 @@ static const Chooser KEYBOARD_KEYS = {keyboard_choice, 0, NULL};
 static const Chooser MIX = {ispace_sound_mix_choice, 0, ispace_sound_mix_set};
 static const Chooser REVERB = {reverb_choice, 0, reverb_set};
 static const Chooser STEREO = {wavemix_stereo_choice, 0, wavemix_stereo_set};
+static const Chooser ALL_VOLUME = {volume_choice, VOLUME_ALL, volume_set};
+static const Chooser MUSIC_VOLUME = {volume_choice, VOLUME_MUSIC, volume_set};
+static const Chooser EFFECTS_VOLUME = {volume_choice, VOLUME_EFFECTS, volume_set};
+static const Chooser BASS = {tone_choice, TONE_BASS, tone_choose};
+static const Chooser NIGHT = {tone_choice, TONE_NIGHT, tone_choose};
 
 /* Phones and tablets fit the picture to the screen, as before. */
 #ifdef SDL_PLATFORM_ANDROID
@@ -140,42 +154,58 @@ static const Chooser STEREO = {wavemix_stereo_choice, 0, wavemix_stereo_set};
 #define DEFAULT_SCALE "Whole"
 #endif
 
-#define PORT_OPTIONS "Port options (Window: this computer's window; Alt+Enter switches it)"
+#define LOOK "Look and windows"
 #define GAMEPLAY "Gameplay (changes 1994 play; from the next wave)"
+#define WINDOW_SECTION "Window and size (Alt+Enter: windowed or fullscreen)"
+#define PICTURE "Picture"
+#define MOTION "In the game"
+#define VOLUMES_SECTION "Volume (on top of the game's own, in Game Settings)"
+#define MUSIC "Music"
+#define EFFECTS "Sound effects"
+#define MIX_SECTION "All sound"
 
-/* The port's options (port/README.md "Settings"), one row each: the
- * [Port] key, the label, the control (and its list), the default,
- * whether it is read only when the game starts, the section. */
+enum { PAGE_PORT, PAGE_DISPLAY, PAGE_SOUND, PAGE_KEYBOARD, PAGE_GAMEPAD, PAGE_ABOUT, PAGES };
+
+/* The port's options (port/README.md "Settings"), one row each: the page
+ * and its section, the [Port] key, the label, the control (and its
+ * list), the default, whether it is read only when the game starts. */
 static const struct {
+    int page;
+    const char *section;
     const char *key, *label;
     const Kind *kind;
     const Chooser *chooser;
     const char *def;
     int restart;
-    const char *section;
 } options[] = {
-    {"SoundFont", "SoundFont:", &SOUNDFONT, NULL, "", 1, PORT_OPTIONS},
-    {"Theme", "Look:", &CHOICE, &THEMES, "Modern", 0, PORT_OPTIONS},
-    {"Interface", "Interface:", &CHOICE, &INTERFACES, "Classic", 0, PORT_OPTIONS},
-    {"Window", "Window:", &CHOICE, &WINDOW, "Windowed", 0, PORT_OPTIONS},
-    {"Scale", "Scaling:", &CHOICE, &SCALE, DEFAULT_SCALE, 0, PORT_OPTIONS},
-    {"Filter", "Filter:", &CHOICE, &FILTER, "Sharp", 0, PORT_OPTIONS},
-    {"Bloom", "Bloom:", &CHOICE, &BLOOM, "Off", 1, PORT_OPTIONS},
-    {"Screen", "Screen:", &CHOICE, &SCREENS, "640x480", 1, PORT_OPTIONS},
-    {"Interpolate", "Smooth motion:", &CHOICE, &SMOOTH, "0", 0, PORT_OPTIONS},
-    {"SeeThrough", "See-through:", &CHOICE, &SEE_THROUGH, "0", 0, PORT_OPTIONS},
-    {"MixChannels", "Mix channels:", &CHOICE, &MIX, "", 0, PORT_OPTIONS},
-    {"Reverb", "Reverb:", &CHOICE, &REVERB, "", 0, PORT_OPTIONS},
-    {"Stereo", "Stereo:", &CHOICE, &STEREO, "0", 0, PORT_OPTIONS},
-    {"DefendersFrom", "Defenders:", &WAVES, NULL, "", 0, GAMEPLAY},
-    {"MaxLaps", "Race laps:", &CHOICE, &LAPS, "", 0, GAMEPLAY},
+    {PAGE_PORT, LOOK, "Theme", "Look:", &CHOICE, &THEMES, "Modern", 0},
+    {PAGE_PORT, LOOK, "Interface", "Interface:", &CHOICE, &INTERFACES, "Classic", 0},
+    {PAGE_PORT, LOOK, "DoubleClick", "Double click:", &CHOICE, &DOUBLE_CLICK, "0", 0},
+    {PAGE_PORT, GAMEPLAY, "DefendersFrom", "Defenders:", &WAVES, NULL, "", 0},
+    {PAGE_PORT, GAMEPLAY, "MaxLaps", "Race laps:", &CHOICE, &LAPS, "", 0},
+    {PAGE_DISPLAY, WINDOW_SECTION, "Window", "Window:", &CHOICE, &WINDOW, "Windowed", 0},
+    {PAGE_DISPLAY, WINDOW_SECTION, "Screen", "Size:", &CHOICE, &SCREENS, "640x480", 1},
+    {PAGE_DISPLAY, WINDOW_SECTION, "Scale", "Scaling:", &CHOICE, &SCALE, DEFAULT_SCALE, 0},
+    {PAGE_DISPLAY, PICTURE, "Filter", "Filter:", &CHOICE, &FILTER, "SharpSmooth", 0},
+    {PAGE_DISPLAY, PICTURE, "Colours", "Colours:", &CHOICE, &COLOURS, "1994", 0},
+    {PAGE_DISPLAY, PICTURE, "Brightness", "Brightness:", &CHOICE, &BRIGHTNESS, "1994", 0},
+    {PAGE_DISPLAY, PICTURE, "Bloom", "Bloom:", &CHOICE, &BLOOM, "Off", 1},
+    {PAGE_DISPLAY, MOTION, "Interpolate", "Smooth motion:", &CHOICE, &SMOOTH, "0", 0},
+    {PAGE_DISPLAY, MOTION, "SeeThrough", "See-through:", &CHOICE, &SEE_THROUGH, "0", 0},
+    {PAGE_SOUND, VOLUMES_SECTION, "Volume", "All:", &CHOICE, &ALL_VOLUME, "100", 0},
+    {PAGE_SOUND, VOLUMES_SECTION, "MusicVolume", "Music:", &CHOICE, &MUSIC_VOLUME, "100", 0},
+    {PAGE_SOUND, VOLUMES_SECTION, "EffectsVolume", "Effects:", &CHOICE, &EFFECTS_VOLUME, "100", 0},
+    {PAGE_SOUND, MUSIC, "SoundFont", "SoundFont:", &SOUNDFONT, NULL, "", 1},
+    {PAGE_SOUND, EFFECTS, "MixChannels", "Mix channels:", &CHOICE, &MIX, "", 0},
+    {PAGE_SOUND, EFFECTS, "Stereo", "Stereo:", &CHOICE, &STEREO, "0", 0},
+    {PAGE_SOUND, EFFECTS, "Reverb", "Reverb:", &CHOICE, &REVERB, "", 0},
+    {PAGE_SOUND, MIX_SECTION, "Bass", "Deep bass:", &CHOICE, &BASS, "0", 0},
+    {PAGE_SOUND, MIX_SECTION, "Night", "Night mode:", &CHOICE, &NIGHT, "0", 0},
 };
 
 /* What a pad button can send: the keys of port/README.md's Gamepad table. */
 static const char *const pad_keys[] = {"Return", "Escape", "Space", "Tab", "P", "Alt+G", SETTINGS_KEYS, "H", "R",
                                        "Up", "Down", "Left", "Right", "Ctrl", "CapsLock", "None"};
-
-enum { PAGE_PORT, PAGE_KEYBOARD, PAGE_GAMEPAD, PAGE_ABOUT, PAGES };
 
 #ifndef INSPACE_COMMIT
 #define INSPACE_COMMIT "unknown"
@@ -215,12 +245,13 @@ static struct {
     int open;
 } set;
 
-static void build_keyboard(Page *p)
+static void build_keyboard(Page *p, int page)
 {
     const KeyControl *k;
     Row *r;
     int i;
 
+    (void)page;
     p->n = 0;
     for (i = 0; (k = input_control(i)) && p->n < MAX_ROWS; i++) {
         r = &p->rows[p->n++];
@@ -241,14 +272,14 @@ static int offered(const Chooser *c)
     return !c || c->choice(c->which, 1, &value, &label);
 }
 
-static void build_port(Page *p)
+static void build_options(Page *p, int page)
 {
     Row *r;
     size_t i;
 
     p->n = 0;
     for (i = 0; i < SDL_arraysize(options); i++) {
-        if (!offered(options[i].chooser))
+        if (options[i].page != page || !offered(options[i].chooser))
             continue;
         r = &p->rows[p->n++];
         SDL_strlcpy(r->key, options[i].key, sizeof r->key);
@@ -261,14 +292,15 @@ static void build_port(Page *p)
 }
 
 /* The joystick's row (ispace_joy_automatic), then the buttons'. */
-static void build_gamepad(Page *p)
+static void build_gamepad(Page *p, int page)
 {
-    static const Row joystick = {"PadAutoJoystick", "Pad as joystick:", &CHOICE, &PAD_JOYSTICK, "1",
+    static const Row joystick = {"PadAutoJoystick", "Joystick:", &CHOICE, &PAD_JOYSTICK, "1",
                                  "The 1994 joystick (Game Settings, Joystick..)"};
     const PadBinding *b;
     Row *r;
     int i;
 
+    (void)page;
     p->rows[0] = joystick;
     p->n = 1;
     for (i = 0; (b = pad_binding(i)) && p->n < MAX_ROWS; i++) {
@@ -282,11 +314,12 @@ static void build_gamepad(Page *p)
     }
 }
 
-static void build_about(Page *p)
+static void build_about(Page *p, int page)
 {
     Row *r;
     size_t i;
 
+    (void)page;
     p->n = 0;
     for (i = 0; i < SDL_arraysize(about); i++) {
         r = &p->rows[p->n++];
@@ -420,10 +453,6 @@ static void waves_read(const Row *row, HWND c, char *out, int size)
 /* Fixed lists: INI value and label. */
 static const char *const themes[][2] = {{"Modern", "Modern"}, {"Win31", "Windows 3.1"}, {"Game", "Game"}};
 static const char *const interfaces[][2] = {{"Classic", "Classic (1994)"}, {"Modern", "Modern"}};
-static const char *const screens[][2] = {
-    {"640x480", "640x480 (1994)"}, {"800x600", "800x600"},       {"854x480", "854x480 wide"},
-    {"1024x576", "1024x576 wide"}, {"1280x720", "1280x720 wide"},
-};
 static const char *const pad_joystick[][2] = {{"1", "Automatic"}, {"0", "Manual (1994)"}};
 static const char *const laps[][2] = {{"", "1994"}, {"5", "At most 5"}, {"1", "1"}};
 
@@ -433,7 +462,6 @@ static const struct {
 } lists[] = {
     [LIST_THEMES] = {themes, (int)SDL_arraysize(themes)},
     [LIST_INTERFACES] = {interfaces, (int)SDL_arraysize(interfaces)},
-    [LIST_SCREENS] = {screens, (int)SDL_arraysize(screens)},
     [LIST_PAD_JOYSTICK] = {pad_joystick, (int)SDL_arraysize(pad_joystick)},
     [LIST_LAPS] = {laps, (int)SDL_arraysize(laps)},
 };
@@ -447,6 +475,62 @@ static int list_choice(int which, int i, const char **value, const char **label)
     return 1;
 }
 
+/* Screen: the display's own size and half of it (each pixel then 2 x 2 of
+ * the display's), then sizes by shape. */
+#define DISPLAY_SIZE "Display"
+#define DISPLAY_HALF "DisplayHalf"
+#define MIN_SCREEN_W 640
+#define MIN_SCREEN_H 480
+#define MAX_SCREEN 4096
+
+static const struct {
+    const char *value, *label;
+    int divide;
+} display_screens[] = {{DISPLAY_SIZE, "This display", 1}, {DISPLAY_HALF, "Half of it", 2}};
+
+static const char *const screens[][2] = {
+    {"640x480", "640x480 (1994)"},     {"800x600", "800x600 4:3"},        {"1024x768", "1024x768 4:3"},
+    {"1280x960", "1280x960 4:3"},      {"960x600", "960x600 16:10"},      {"1280x800", "1280x800 16:10"},
+    {"1920x1200", "1920x1200 16:10"},  {"854x480", "854x480 16:9"},       {"960x540", "960x540 16:9"},
+    {"1024x576", "1024x576 16:9"},     {"1280x720", "1280x720 16:9"},     {"1600x900", "1600x900 16:9"},
+    {"1920x1080", "1920x1080 16:9"},   {"2560x1440", "2560x1440 16:9"},   {"1280x540", "1280x540 21:9"},
+    {"1720x720", "1720x720 21:9"},     {"2560x1080", "2560x1080 21:9"},   {"3440x1440", "3440x1440 21:9"},
+    {"1920x540", "1920x540 32:9"},     {"2560x720", "2560x720 32:9"},     {"3840x1080", "3840x1080 32:9"},
+};
+
+/* The screen display_screens[i] is here; 0 when it is below 1994's. */
+static int display_screen(size_t i, int *w, int *h)
+{
+    if (!video_display_size(w, h))
+        return 0;
+    *w /= display_screens[i].divide;
+    *h /= display_screens[i].divide;
+    return *w >= MIN_SCREEN_W && *h >= MIN_SCREEN_H;
+}
+
+static int screen_choice(int which, int i, const char **value, const char **label)
+{
+    static char text[SDL_arraysize(display_screens)][64];
+    size_t d;
+    int w, h;
+
+    (void)which;
+    if (i >= 0 && i < (int)SDL_arraysize(screens)) {
+        *value = screens[i][0];
+        *label = screens[i][1];
+        return 1;
+    }
+    i -= (int)SDL_arraysize(screens);
+    for (d = 0; d < SDL_arraysize(display_screens); d++)
+        if (display_screen(d, &w, &h) && i-- == 0) {
+            SDL_snprintf(text[d], sizeof text[d], "%s, %dx%d", display_screens[d].label, w, h);
+            *value = display_screens[d].value;
+            *label = text[d];
+            return 1;
+        }
+    return 0;
+}
+
 /* Interface: Classic, the game's windows as 1994's; Modern, fixed panels. */
 static void interface_set(int which, const char *value)
 {
@@ -454,7 +538,8 @@ static void interface_set(int which, const char *value)
     wnd_set_interface(!SDL_strcasecmp(value, "Modern"));
 }
 
-/* A list of the chooser's labels; a value not among them is the first. */
+/* A list of the chooser's labels; a value not among them (set in the INI)
+ * is added as it is, an empty one is the first. */
 static void choice_show(const Row *row, HWND c, const char *value)
 {
     const Chooser *ch = row->chooser;
@@ -463,10 +548,12 @@ static void choice_show(const Row *row, HWND c, const char *value)
 
     for (i = 0; ch->choice(ch->which, i, &v, &label); i++) {
         SendMessage(c, CB_ADDSTRING, 0, (LPARAM)label);
-        if (!pick || !SDL_strcasecmp(value, v))
+        if ((!pick && !*value) || !SDL_strcasecmp(value, v))
             pick = label;
     }
-    SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, pick ? pick : ""), 0);
+    if (!pick)
+        pick = value;
+    SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, pick), 0);
 }
 
 static void choice_read(const Row *row, HWND c, char *out, int size)
@@ -477,8 +564,9 @@ static void choice_read(const Row *row, HWND c, char *out, int size)
     int i;
 
     list_read(row, c, item, sizeof item);
+    SDL_strlcpy(out, item, (size_t)size);
     for (i = 0; ch->choice(ch->which, i, &v, &label); i++)
-        if (!i || !SDL_strcmp(item, label))
+        if (!SDL_strcmp(item, label))
             SDL_strlcpy(out, v, (size_t)size);
 }
 
@@ -578,13 +666,16 @@ typedef struct {
 
 static const struct {
     const char *title;
-    void (*build)(Page *p);
-    Button buttons[3];
+    void (*build)(Page *p, int page);
+    Button buttons[5];
     const char *note;
 } pages[PAGES] = {
-    [PAGE_PORT] = {"Port Settings", build_port,
-                   {{ID_KEYBOARD, "Keyboard..."}, {ID_GAMEPAD, "Gamepad..."}, {ID_ABOUT, "About..."}},
-                   "* At the next start."},
+    [PAGE_PORT] = {"Port Settings", build_options,
+                   {{ID_DISPLAY, "Display..."}, {ID_SOUND, "Sound..."}, {ID_KEYBOARD, "Keyboard..."},
+                    {ID_GAMEPAD, "Gamepad..."}, {ID_ABOUT, "About..."}},
+                   "Double click: in the play area. F11 opens these settings, F9 the game's own."},
+    [PAGE_DISPLAY] = {"Port Settings: Display", build_options, {{ID_DEFAULTS, "Defaults"}}, "* At the next start."},
+    [PAGE_SOUND] = {"Port Settings: Sound", build_options, {{ID_DEFAULTS, "Defaults"}}, "* At the next start."},
     [PAGE_KEYBOARD] = {"Port Settings: Keyboard", build_keyboard, {{ID_DEFAULTS, "1994 keys"}}, NULL},
     [PAGE_GAMEPAD] = {"Port Settings: Gamepad", build_gamepad, {{ID_DEFAULTS, "Defaults"}}, NULL},
     [PAGE_ABOUT] = {"About the Port", build_about, {{0, NULL}}, NULL},
@@ -593,11 +684,32 @@ static const struct {
 /* The buttons that open a page. */
 static const struct {
     int id, page;
-} opens[] = {{ID_KEYBOARD, PAGE_KEYBOARD}, {ID_GAMEPAD, PAGE_GAMEPAD}, {ID_ABOUT, PAGE_ABOUT}};
+} opens[] = {{ID_DISPLAY, PAGE_DISPLAY}, {ID_SOUND, PAGE_SOUND}, {ID_KEYBOARD, PAGE_KEYBOARD},
+             {ID_GAMEPAD, PAGE_GAMEPAD}, {ID_ABOUT, PAGE_ABOUT}};
+
+/* The text's size for a dialog of h units: it grows with the screen, as
+ * far as the dialog fits with its caption and frame. */
+#define FACE "Arial"
+#define MIN_POINTS 8
+#define LINES_PER_POINT 48      /* of the screen: 10 points at 480 */
+#define ROOM_W 12
+#define ROOM_H 40
+
+static int font_points(int h)
+{
+    int points = SDL_max(GetSystemMetrics(SM_CYSCREEN) / LINES_PER_POINT, MIN_POINTS);
+
+    for (; points > MIN_POINTS; points--) {
+        POINT size = dialog_size(FACE, points, DIALOG_W, h);
+        if (size.x + ROOM_W <= GetSystemMetrics(SM_CXSCREEN) && size.y + ROOM_H <= GetSystemMetrics(SM_CYSCREEN))
+            break;
+    }
+    return points;
+}
 
 static uint32_t make_template(Tpl *t, int page)
 {
-    static const DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_MODALFRAME | DS_SETFONT;
+    static const DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_MODALFRAME | DS_SETFONT | DS_PORTFONT;
     Tpl body = {{0}, 0, 0};
     const Page *p = &set.pages[page];
     int y = put_rows(&body, p), x = MARGIN;
@@ -610,6 +722,8 @@ static uint32_t make_template(Tpl *t, int page)
     for (i = 0; i < SDL_arraysize(pages[page].buttons) && pages[page].buttons[i].label; i++, x += BUTTON_W + MARGIN)
         put_control(&body, x, y, BUTTON_W, BUTTON_H, pages[page].buttons[i].id, WS_TABSTOP, CLASS_BUTTON,
                     pages[page].buttons[i].label);
+    if (x > DIALOG_W - 2 * MARGIN - 2 * BUTTON_W)
+        y += BUTTON_H + MARGIN / 2;
     put_control(&body, DIALOG_W - MARGIN - 2 * BUTTON_W - 4, y, BUTTON_W, BUTTON_H, IDOK,
                 BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, CLASS_BUTTON, "OK");
     put_control(&body, DIALOG_W - MARGIN - BUTTON_W, y, BUTTON_W, BUTTON_H, IDCANCEL, WS_TABSTOP, CLASS_BUTTON,
@@ -625,8 +739,8 @@ static uint32_t make_template(Tpl *t, int page)
     put_bytes(t, "", 1);        /* no menu */
     put_bytes(t, "", 1);        /* the dialog class */
     put_string(t, pages[page].title);
-    put_word(t, 8);
-    put_string(t, "Helv");
+    put_word(t, (unsigned)font_points(y));
+    put_string(t, FACE);
     put_bytes(t, body.b, body.n);
     return t->n;
 }
@@ -675,9 +789,10 @@ static void save(HWND h, const Page *p)
     }
     pad_reload();
     input_reload();
+    settings_apply();
 }
 
-/* Every row's list back on its default (the keyboard's: 1994's keys). */
+/* Every row back on its default (the keyboard's: 1994's keys). */
 static void defaults(HWND h, const Page *p)
 {
     int i;
@@ -731,7 +846,7 @@ static void run_page(HWND owner, int page)
     static Tpl t[PAGES];
     Page *before = set.page;
 
-    pages[page].build(&set.pages[page]);
+    pages[page].build(&set.pages[page], page);
     dialog_box_indirect(t[page].b, make_template(&t[page], page), owner, settings_proc, page);
     set.page = before;
 }
@@ -790,19 +905,26 @@ static void border_for_screen(int wide)
     }
 }
 
-/* [Port] Screen=WxH: the size of the Windows screen the game lays itself
- * out on (640x480, 1994's and the port's tests' size, unless set; the
- * settings screen offers 4:3 and 16:9 sizes).
+/* [Port] Screen=WxH, Display or DisplayHalf: the size of the Windows
+ * screen the game lays itself out on (640x480, 1994's and the port's
+ * tests' size, unless set).
  * At least 640x480, as the game's fixed pictures need. */
 int settings_screen(void)
 {
     char value[VALUE_LEN];
-    int w = 640, h = 480;
+    int w = MIN_SCREEN_W, h = MIN_SCREEN_H, known = 1;
+    size_t i;
 
-    if (port_setting("Screen", value, sizeof value) && SDL_sscanf(value, "%dx%d", &w, &h) != 2)
-        w = 640, h = 480;
-    w = SDL_clamp(w, 640, 4096);
-    h = SDL_clamp(h, 480, 4096);
+    if (port_setting("Screen", value, sizeof value)) {
+        known = SDL_sscanf(value, "%dx%d", &w, &h) == 2;
+        for (i = 0; i < SDL_arraysize(display_screens); i++)
+            if (!SDL_strcasecmp(value, display_screens[i].value))
+                known = display_screen(i, &w, &h);
+    }
+    if (!known)
+        w = MIN_SCREEN_W, h = MIN_SCREEN_H;
+    w = SDL_clamp(w, MIN_SCREEN_W, MAX_SCREEN);
+    h = SDL_clamp(h, MIN_SCREEN_H, MAX_SCREEN);
     border_for_screen(w * 3 > h * 4);
     return video_set_screen(w, h);
 }

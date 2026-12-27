@@ -26,7 +26,7 @@ point says otherwise.
   as much as the play area).
 
 ## Settings screen
-- One screen in the game for all port options (done: Alt+P), in the
+- One screen in the game for all port options (done: F11, Alt+P), in the
   selected theme.
 - Usable with keyboard, mouse, gamepad and touch. The rest of the port's
   interface follows the same rule.
@@ -39,7 +39,8 @@ point says otherwise.
 ## Display
 - Fullscreen, integer scaling, smooth scaling, scanline and CRT filters
   (done; blended layers that work on every SDL renderer).
-- Widescreen (done): Screen= 800x600 to 1280x720, laid out by the game
+- Colours, brightness and rounded edges (done).
+- Widescreen (done): Screen= up to the display's own size, 4:3 to 32:9, laid out by the game
   itself; Game Border off drops the frame. The view shows more of the
   world. Not planned for now: a 1994-sized view, the panel as an overlay.
 - GPU effects (SDL 3.4 renderer shaders, Vulkan/SPIR-V): bloom (done).
@@ -47,7 +48,8 @@ point says otherwise.
   switch, only if wanted.
 
 ## Audio
-- More channels than WaveMix's 8, optional stereo and reverb (done). The
+- More channels than WaveMix's 8, optional stereo and reverb (done).
+- Volumes for music and effects, deep bass, night mode (done). The
   original mix stays available.
 
 ## Testing only

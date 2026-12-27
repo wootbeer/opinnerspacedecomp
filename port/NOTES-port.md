@@ -2377,8 +2377,8 @@ records and no ticks.
   main window full screen itself (6:17e0, as with Full=1); switching
   interface takes effect at the next start. Its own toggle (a double
   click in the play area, 2:1046) does nothing in Modern
-  (`game_settings[].fixed`, read by `wnd_screen_fixed`, as on Android);
-  Classic keeps it.
+  (`game_settings[].fixed`), nor on Android; Classic has it with [Port]
+  DoubleClick=1 (user.c `wnd_double_click_sizes`).
 - **On screen (Modern):** a top-level window that fits is moved to lie
   wholly on the screen (`game_settings[].on_screen`, user.c `place`):
   1994 put the icon window at the screen's width less 48 (6:0000), 50
@@ -2409,7 +2409,14 @@ records and no ticks.
   one (`video_set`), called for those rows on OK and at start
   (`settings_apply`). Port options and display share one group box and
   rows are 13 dialog units apart so the dialog stays within 480 lines.
-- **Key:** Alt+P. MainAccel (ENG_LANG.DLL) has Alt+A, B, E, G, H, I, R,
+- **Keys:** F11 (input.c `port_key`), and F9 for the game's Game Settings
+  (its command 0xc0, as Alt+G): F12 is 1994's Strategy mode. 1994 uses F3
+  to F9 only as cheat keys (g_951c), which then keep F9. Both can be put
+  on other keys (`KeyPortSettings`, `KeyGameSettings`).
+- **Text:** Arial, not bold (DS_PORTFONT), 10 points at 480 lines and
+  larger on larger screens, down to 8 where a page needs the room
+  (settings.c `font_points`).
+- **Older key:** Alt+P. MainAccel (ENG_LANG.DLL) has Alt+A, B, E, G, H, I, R,
   S, W, X, Alt + - =, F1, F2; the menu bar's letters are M, C, R, F, T,
   L (St&rategy's R in menu 102); the game's window procedure leaves
   WM_SYSKEYDOWN/WM_SYSCHAR to DefWindowProc, so in 1994 Alt+P beeped.

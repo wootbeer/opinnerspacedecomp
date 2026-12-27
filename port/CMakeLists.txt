@@ -29,6 +29,8 @@ endif()
 target_sources(inspace PRIVATE
     src/main.c
     src/video.c
+    src/scale2x.c
+    src/platform/tone.c
     src/platform/platform_sdl.c
     src/platform/hostfs.c
     src/platform/platform_music.c
@@ -70,6 +72,7 @@ target_sources(inspace PRIVATE
     src/win/ispace_surface.c
     src/win/kernel.c
     src/win/listbox.c
+    src/win/loudness.c
     src/win/mci.c
     src/win/menu.c
     src/win/module.c

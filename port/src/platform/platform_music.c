@@ -15,13 +15,20 @@ static const MusicBackend *const system_music = NULL;
 
 static const MusicBackend *backend;     /* the one with a file open */
 static uint16_t volume_left = 0xffff, volume_right = 0xffff;
+static float share = 1;
+
+static void set_volume(void)
+{
+    if (backend)
+        backend->volume((uint16_t)(volume_left * share), (uint16_t)(volume_right * share));
+}
 
 static int open_with(const MusicBackend *b, const char *path, const char *soundfont)
 {
     if (!b || !b->open(path, soundfont))
         return 0;
     backend = b;
-    backend->volume(volume_left, volume_right);
+    set_volume();
     return 1;
 }
 
@@ -69,6 +76,11 @@ void platform_music_volume(uint16_t left, uint16_t right)
 {
     volume_left = left;
     volume_right = right;
-    if (backend)
-        backend->volume(left, right);
+    set_volume();
+}
+
+void platform_music_level(float level)
+{
+    share = level;
+    set_volume();
 }

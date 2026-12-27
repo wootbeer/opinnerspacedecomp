@@ -2,6 +2,7 @@
  * Host files and folder roots are in hostfs.c. */
 #include "platform/platform.h"
 #include "platform/sdl_audio.h"
+#include "platform/tone.h"
 
 #include <SDL3/SDL.h>
 #include <string.h>
@@ -145,6 +146,8 @@ static struct {
     SDL_AudioDeviceID device;
     int failed;                 /* no device: not tried again */
     SDL_AudioStream *effects;   /* platform_audio_open's */
+    float quiet;                /* how much quieter it is than full, 0 to 1 */
+    int tones[TONE_OPTIONS];
     PlatformAudioFn fn;
     void *user;
     SDL_IOStream *dump;
@@ -172,12 +175,11 @@ static void write_wav_header(SDL_IOStream *io, const SDL_AudioSpec *spec, Uint32
 }
 
 /* The device's final mix, as 16-bit samples, to the dump. */
-static void SDLCALL dump_mix(void *userdata, const SDL_AudioSpec *spec, float *buffer, int buflen)
+static void dump_mix(const SDL_AudioSpec *spec, const float *buffer, int n)
 {
     Sint16 out[1024];
-    int n = buflen / (int)sizeof *buffer, i, k;
+    int i, k;
 
-    (void)userdata;
     audio.dump_spec = *spec;
     for (i = 0; i < n; i += k) {
         for (k = 0; k < (int)SDL_arraysize(out) && i + k < n; k++)
@@ -185,6 +187,48 @@ static void SDLCALL dump_mix(void *userdata, const SDL_AudioSpec *spec, float *b
         if (SDL_WriteIO(audio.dump, out, (size_t)k * 2) == (size_t)k * 2)
             audio.dumped += (Uint32)k * 2;
     }
+}
+
+static void SDLCALL finish_mix(void *userdata, const SDL_AudioSpec *spec, float *buffer, int buflen)
+{
+    int n = buflen / (int)sizeof *buffer;
+
+    (void)userdata;
+    tone_process(buffer, n, spec->channels, spec->freq);
+    if (audio.dump)
+        dump_mix(spec, buffer, n);
+}
+
+/* Changing the callback waits for the device's thread, so the tone
+ * changes while nothing runs it; with nothing to do there is none. */
+static void set_finish(void)
+{
+    int i, needed = audio.dump != NULL;
+
+    if (!audio.device)
+        return;
+    SDL_SetAudioPostmixCallback(audio.device, NULL, NULL);
+    for (i = 0; i < TONE_OPTIONS; i++) {
+        tone_set(i, audio.tones[i]);
+        needed |= audio.tones[i];
+    }
+    if (needed)
+        SDL_SetAudioPostmixCallback(audio.device, finish_mix, NULL);
+}
+
+void platform_audio_tone(int option, int n)
+{
+    if (audio.tones[option] == n)
+        return;
+    audio.tones[option] = n;
+    set_finish();
+}
+
+void platform_audio_level(float level)
+{
+    audio.quiet = 1 - level;
+    if (audio.effects)
+        SDL_SetAudioStreamGain(audio.effects, level);
 }
 
 SDL_AudioDeviceID platform_sdl_audio_device(void)
@@ -199,10 +243,9 @@ SDL_AudioDeviceID platform_sdl_audio_device(void)
         audio.failed = 1;
         return 0;
     }
-    if (audio.dump && SDL_GetAudioDeviceFormat(audio.device, &audio.dump_spec, NULL)) {
+    if (audio.dump && SDL_GetAudioDeviceFormat(audio.device, &audio.dump_spec, NULL))
         write_wav_header(audio.dump, &audio.dump_spec, 0);
-        SDL_SetAudioPostmixCallback(audio.device, dump_mix, NULL);
-    }
+    set_finish();
     return audio.device;
 }
 
@@ -238,6 +281,7 @@ int platform_audio_open(int rate, PlatformAudioFn fn, void *user)
         audio.effects = NULL;
         return 0;
     }
+    platform_audio_level(1 - audio.quiet);
     return 1;
 }
 

@@ -2,7 +2,7 @@
  * 2:1ac8-end is seg02b.c). */
 #include "game.h"
 
-int wnd_screen_fixed(void);
+int wnd_double_click_sizes(void);
 
 /* The program's entry point (called by the C runtime start-up): sets up,
  * then runs the message loop; while the game runs (g_8f68, an inactive
@@ -489,7 +489,7 @@ void fn_02_1046(int16_t x, int16_t y)
         open_help_window();
         return;
     }
-    if (g_001e && !wnd_screen_fixed()) {
+    if (g_001e && wnd_double_click_sizes()) {
         if (full_screen) {
             style = GetWindowLong(main_window, GWL_STYLE);
             style |= WS_OVERLAPPEDWINDOW;

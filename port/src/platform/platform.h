@@ -44,6 +44,9 @@ typedef void (*PlatformAudioFn)(int16_t *frames, int count, void *user);
 int platform_audio_open(int rate, PlatformAudioFn fn, void *user);
 void platform_audio_lock(void);
 void platform_audio_unlock(void);
+/* How loud fn's sound is, 0 to 1, and an option of the whole mix (tone.h). */
+void platform_audio_level(float level);
+void platform_audio_tone(int option, int n);
 /* Test option: everything played (the device's mix, 16-bit at its rate)
  * is also written to a WAV file at path (call before platform_audio_open);
  * platform_audio_close finishes it. */
@@ -65,6 +68,8 @@ void platform_music_pause(void);
 int platform_music_ended(void);
 void platform_music_close(void);
 void platform_music_volume(uint16_t left, uint16_t right);
+/* The player's own share of that volume, 0 to 1. */
+void platform_music_level(float level);
 
 /* The system's default beep (Windows' MessageBeep); nothing elsewhere. */
 void platform_beep(void);

@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "user.h"
+#include "game.h"
 #include "platform/platform.h"
 #include "video.h"
 
@@ -55,6 +56,8 @@ static const KeyControl controls[] = {
     {"SelfPreserve", "Self-preserve", "S"},
     {"Exit", "Exit the wave", "E"},
     {"Fight", "Challenge to a fight", "F"},
+    {"PortSettings", "Port Settings", "F11"},
+    {"GameSettings", "Game Settings", "F9"},
 };
 
 /* The keys a control can be put on (a run of key codes, or one key
@@ -251,6 +254,29 @@ static void post_key(int vk, int down, int repeat)
         PostMessage(target, msg, (WPARAM)vk, lp);
 }
 
+/* The port's function keys, beside the Alt combinations that do the
+ * same: Port Settings (Alt+P) and the game's Game Settings (its Alt+G,
+ * command 0xc0, in its main window only).  1994 has no use for F11, and
+ * one for F9 only as a cheat key, which it stays while cheats are on. */
+#define CMD_GAME_SETTINGS 0xc0
+
+static int port_key(int vk, int down)
+{
+    HWND target = user_key_target();
+
+    if (vk == VK_F11) {
+        if (down && target && !menu_running())
+            PostMessage(target, WM_SYSCHAR, SETTINGS_CHAR, 1 | KF_ALT);
+        return 1;
+    }
+    if (vk == VK_F9 && !g_951c) {
+        if (down && in_play())
+            PostMessage(main_window, WM_COMMAND, CMD_GAME_SETTINGS, MAKELONG(0, 1));
+        return 1;
+    }
+    return 0;
+}
+
 static void on_key(SDL_Keycode key, int down, int repeat, int own)
 {
     int vk = vk_of(key);
@@ -267,7 +293,7 @@ static void on_key(SDL_Keycode key, int down, int repeat, int own)
         host_key = down ? vk : 0;
         return;
     }
-    if (!(vk = played(vk, down, repeat, own)))
+    if (!(vk = played(vk, down, repeat, own)) || port_key(vk, down && !repeat))
         return;
     if (down) {
         if (!(keys[vk] & 0x80))
