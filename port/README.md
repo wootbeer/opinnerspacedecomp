@@ -467,7 +467,7 @@ game, on the settings screen ("Settings screen").
   and the game moves and sizes them as before. Modern also always
   fills the screen, as the game's own full-screen setting (INI `Full=1`)
   does, whatever that setting is; the player's `Full` is kept for
-  Classic (from the next start). Modern also keeps
+  Classic. Modern also keeps
   the windows wholly on the screen (1994 put the icon window 2 pixels
   past the right edge). Applied on OK.
 

@@ -2381,7 +2381,7 @@ records and no ticks.
   game's write of it (6:033e at exit), so Classic keeps the player's
   own. The game reads it once at start (6:0000), so it then makes its
   main window full screen itself (6:17e0, as with Full=1); switching
-  interface takes effect at the next start. Its own toggle (a double
+  interface while it runs is look.c's (`look_interface`). Its own toggle (a double
   click in the play area, 2:1046) does nothing in Modern
   (`game_settings[].fixed`), nor on Android; Classic has it with [Port]
   DoubleClick=1 (user.c `wnd_double_click_sizes`).
