@@ -563,7 +563,7 @@ inside it, and stays as it was.
   here. Sizes above 1280x720 have not been tried in a whole game. A
   window larger than the desktop opens smaller, in the same shape. A wide size turns the game's own Game Border (Alt+G,
   Display) off once, as the frame looks wrong tiled across a wide
-  screen; turned on again there, it stays on. Going back to a 4:3 size
+  screen; turned on again there, it stays on. Left off, going back to a 4:3 size
   turns it on again if the port turned it off (`[Port]
   BorderOffForWide=1` remembers that). The game lays itself out on it: a larger play view (more
   of the world in sight, which changes play), its panel's larger layout

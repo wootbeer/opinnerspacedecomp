@@ -119,6 +119,8 @@ static const struct Bloom {
     {{"Strong", "Strong"}, 0.5f},
 };
 
+#define TITLE_BAND 40           /* the part of a window that must be on a display */
+
 static int chosen[VIDEO_OPTIONS];
 static int applied[VIDEO_OPTIONS];      /* chosen[] has taken effect */
 
@@ -348,6 +350,21 @@ const char *video_toggle_window(void)
     return value;
 }
 
+/* A window at r can be seen and dragged: some of its top edge is on a
+ * display (the one it was saved on may be gone). */
+static int reachable(const VideoRect *r)
+{
+    SDL_Rect top = {r->x, r->y, r->w > 0 ? r->w : windowed.w, TITLE_BAND}, room, seen;
+    int i, n = 0, found = 0;
+    SDL_DisplayID *displays = SDL_GetDisplays(&n);
+
+    for (i = 0; i < n && !found; i++)
+        found = SDL_GetDisplayUsableBounds(displays[i], &room) && SDL_GetRectIntersection(&top, &room, &seen) &&
+                seen.w >= TITLE_BAND;
+    SDL_free(displays);
+    return found;
+}
+
 void video_place_window(VideoRect r)
 {
     if (r.w > 0 && r.h > 0) {
@@ -355,7 +372,7 @@ void video_place_window(VideoRect r)
         windowed.h = r.h;
         SDL_SetWindowSize(window, r.w, r.h);
     }
-    if (r.x != VIDEO_NOWHERE && r.y != VIDEO_NOWHERE) {
+    if (r.x != VIDEO_NOWHERE && r.y != VIDEO_NOWHERE && reachable(&r)) {
         windowed.x = r.x;
         windowed.y = r.y;
         SDL_SetWindowPosition(window, r.x, r.y);

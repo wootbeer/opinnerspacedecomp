@@ -675,8 +675,9 @@ static const struct {
     [PAGE_PORT] = {"Port Settings", build_options,
                    {{ID_DISPLAY, "Display..."}, {ID_SOUND, "Sound..."}, {ID_KEYBOARD, "Keyboard..."},
                     {ID_GAMEPAD, "Gamepad..."}, {ID_ABOUT, "About..."}},
-                   "Double click: in the play area. F11 opens these settings, F9 the game's own."},
-    [PAGE_DISPLAY] = {"Port Settings: Display", build_options, {{ID_DEFAULTS, "Defaults"}}, "* At the next start."},
+                   "Double click: in Classic's play area. F11 opens these settings, F9 the game's own."},
+    [PAGE_DISPLAY] = {"Port Settings: Display", build_options, {{ID_DEFAULTS, "Defaults"}},
+                      "* At the next start. The metal frame around the play: F9, Display, Game Border."},
     [PAGE_SOUND] = {"Port Settings: Sound", build_options, {{ID_DEFAULTS, "Defaults"}}, "* At the next start."},
     [PAGE_KEYBOARD] = {"Port Settings: Keyboard", build_keyboard, {{ID_DEFAULTS, "1994 keys"}}, NULL},
     [PAGE_GAMEPAD] = {"Port Settings: Gamepad", build_gamepad, {{ID_DEFAULTS, "Defaults"}}, NULL},
@@ -916,8 +917,8 @@ void settings_apply(void)
 /* A wide screen turns the game's own Game Border (INI Border, read at
  * start by 6:0b3e with the other display settings) off: the frame tiled
  * across a wide screen looks wrong.  Only once ([Port] BorderOffForWide):
- * turned on again in Display Options, it stays on.  Going back to 4:3
- * turns it on again. */
+ * turned on again in Display Options, it stays on on every size.  Left
+ * off, going back to 4:3 turns it on again. */
 static void border_for_screen(int wide)
 {
     static const char *const flag = "BorderOffForWide";
@@ -926,7 +927,7 @@ static void border_for_screen(int wide)
     if (wide && on && !port_option(flag)) {
         WritePrivateProfileString("Inner Space", "Border", "0", "INSPACE.INI");
         WritePrivateProfileString("Port", flag, "1", "INSPACE.INI");
-    } else if (!wide && port_option(flag)) {
+    } else if (!wide && !on && port_option(flag)) {
         WritePrivateProfileString("Inner Space", "Border", "1", "INSPACE.INI");
         WritePrivateProfileString("Port", flag, NULL, "INSPACE.INI");
     }
