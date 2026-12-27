@@ -447,7 +447,7 @@ game, on the settings screen ("Settings screen").
   Navigation status bar, the debriefing and help windows, the ship
   previews) as teal lines, their headings yellow on black. The HUD's
   riveted plates turn black with teal rivets, its grey boxes black
-  with teal lines, its silver lines teal and the systems' names cyan (from the next wave); the icons,
+  with teal lines, its silver lines teal and the systems' names cyan; the icons,
   the other pictures and the scenes (the desk, the Ambulance's
   computers) stay. Only the drawing changes: every control
   keeps its 1994 place, size, text and keys. The looks use only the 20
@@ -493,7 +493,8 @@ time counts in the game. On it:
   The game's own sound settings are in Game Settings, Audio (F9 or Alt+G).
 - Keyboard... opens "Port Settings: Keyboard": a list of keys for each
   of the game's controls (`Key<control>`, see "Keyboard"), and 1994 keys,
-  which puts every list back on 1994's key.
+  which puts every list back on 1994's key. A key works one control:
+  the control that had the key just chosen shows None.
 - Gamepad... opens "Port Settings: Gamepad": Pad as joystick
   (`PadAutoJoystick`: Automatic, or Manual (1994) in the Joystick dialog
   only; see "Gamepad"), each button's keys (`Pad<button>`), chosen from the keys of the table in "Gamepad" and
@@ -533,7 +534,8 @@ inside it, and stays as it was.
   Alt+Enter of its own: its accelerators are listed under "Settings
   screen"; the Return of Alt+Enter does not reach the game). Windowed,
   the window's place and size are kept on exit as `WindowPos=X,Y` and
-  `WindowSize=WxH`. Android is always fullscreen and ignores `Window`.
+  `WindowSize=WxH` (used while the screen is the size in
+  `WindowScreen=WxH`). Android is always fullscreen and ignores `Window`.
 - `Scale=Whole` (the default, Fit on Android; the largest whole
   multiple that fits, black bars around), `Fit` (the largest 4:3 picture that fits) or
   `Stretch` (the whole window, not 4:3).

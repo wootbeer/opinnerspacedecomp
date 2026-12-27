@@ -201,6 +201,7 @@ void wnd_menu_rect(const Wnd *w, RECT *r);
 /* [Port] Interface (settings.c): Classic (1994's movable windows) or
  * Modern (on); the frames are repainted when it changes. */
 void wnd_set_interface(int modern);
+int wnd_interface_modern(void);
 /* The interface's [Inner Space] Full (Modern: 1, the game fills the
  * screen), or NULL for the INI's. */
 const char *wnd_full_setting(void);

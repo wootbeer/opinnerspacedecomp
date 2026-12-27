@@ -2284,7 +2284,8 @@ records and no ticks.
   (15:8ae6) and the Ambulance (16:2144), signatures.txt fixes; the
   Ambulance also takes METAL and SYSTEMS in their own colours
   (`ispace_plain_bitmap`, `ispace_plain_brush`, made once). `Theme.recolor` changes colour table entries of named bitmaps
-  as ispace_load_bitmap loads them (once per wave): METAL (the riveted
+  as ispace_load_bitmap loads them (once per wave, and when the theme
+  changes): METAL (the riveted
   plates' pattern brush) gray to black, silver to teal, black to navy;
   SYSTEMS (the systems' names) silver to black, black to cyan, white to
   teal. The icons and the other pictures (palette images such as the
@@ -2294,9 +2295,14 @@ records and no ticks.
   only in themes that show it (Modern), so Win31 sends no extra
   messages.
 - **Switching:** OK on the settings screen re-reads the theme; when it
-  changed, every window frame is repainted (WM_NCPAINT) and dialogs,
-  their controls, built-in controls elsewhere and the help viewer are
-  invalidated. The game's own windows (desk, wave) keep their pictures.
+  changed, look.c makes the HUD's themed pictures again (METAL's brush,
+  SYSTEMS and the fuel and systems panels, as 11:0000, 11:0344 and
+  11:3cc2 do once a wave), every window frame is repainted (WM_NCPAINT)
+  and every window is invalidated, the game's own too: its main window
+  draws all of itself on WM_PAINT (2:0970). `Interface` changes at once
+  as well: open windows go where it would have put them, and the main
+  window takes its `Full` ("1" in Modern, the player's own in Classic,
+  written to the INI before Modern answers for it).
   A window's class brush that is a theme's (the Navigation window's
   `TC_FACE`) is erased with the current theme's brush of that role
   (`theme_current_brush`), so it follows a change at once.
@@ -2444,7 +2450,9 @@ records and no ticks.
 - **Keyboard page:** the keyboard's 29 controls do not fit beside the
   other rows within 480 lines, so they are a second dialog of the same
   machinery (a Page of rows; `run_page`), opened by Keyboard... and
-  modal over the first; it writes its own rows on its OK. Its rows are
+  modal over the first; it writes its own rows on its OK. A chosen key
+  is taken from the control that had it (`take_key`), as input.c's map
+  gives a key to one control. Its rows are
   input.c's table (`input_control`), each a list of input.c's keys
   (`input_key_choice`, SDL's key names, Ctrl, Shift, None); 1994 keys
   selects every row's default. The label column is wider there (a

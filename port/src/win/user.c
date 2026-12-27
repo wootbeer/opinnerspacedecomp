@@ -314,12 +314,9 @@ static const Chrome *chrome(const Wnd *w)
     return &chromes[interface][role];
 }
 
-void wnd_set_interface(int modern)
+int wnd_interface_modern(void)
 {
-    if (interface == (modern ? MODERN : CLASSIC))
-        return;
-    interface = modern ? MODERN : CLASSIC;
-    wnd_repaint_all();
+    return interface == MODERN;
 }
 
 /* WS_THICKFRAME gives a sizing border, but not to a modal dialog. */
@@ -1218,20 +1215,9 @@ void wnd_reframe(HWND h)
         SendMessage(h, WM_NCPAINT, 0, 0);
 }
 
-static int is_control_class(const Wnd *w)
-{
-    static const char *const classes[] = {"Button", "Static", "Edit", "ListBox", "ComboBox", "ComboLBox", "ScrollBar"};
-    size_t i;
-
-    for (i = 0; i < SDL_arraysize(classes); i++)
-        if (!SDL_strcasecmp(w->cls, classes[i]))
-            return 1;
-    return 0;
-}
-
 /* What the theme draws in area (screen; NULL: everywhere) is drawn
- * again: frames, dialogs, the help viewer, controls.  The game's own
- * windows keep their pictures. */
+ * again: frames, dialogs, the help viewer, controls, and the game's own
+ * windows (its main window, which draws all of itself, without erasing). */
 static void repaint_themed(const Wnd *except, const RECT *area)
 {
     RECT r;
@@ -1243,14 +1229,12 @@ static void repaint_themed(const Wnd *except, const RECT *area)
             continue;
         if (has_frame(w))
             SendMessage(w->hwnd, WM_NCPAINT, 0, 0);
-        if (dialog_is(top_level(w)->hwnd) || w->inst == WINHELP_INSTANCE || is_control_class(w))
-            InvalidateRect(w->hwnd, NULL, 1);
+        InvalidateRect(w->hwnd, NULL, w->parent || dialog_is(w->hwnd));
     }
 }
 
 /* Screens kept under dialogs were drawn in the old theme: they are
- * still put back (the game's pictures), and what the theme draws in them
- * is drawn again. */
+ * still put back, and then drawn again. */
 void wnd_repaint_all(void)
 {
     int i;
@@ -1261,6 +1245,24 @@ void wnd_repaint_all(void)
             w->saved_stale = 1;
     }
     repaint_themed(NULL, NULL);
+}
+
+/* Windows already open go where the new interface would have put them. */
+void wnd_set_interface(int modern)
+{
+    RECT r;
+    int i;
+
+    interface = modern ? MODERN : CLASSIC;
+    for (i = 0; i < MAX_WINDOWS; i++) {
+        Wnd *w = wnd_get(windows[i]);
+        if (!w || wnd_is_child(w) || !wnd_visible(w))
+            continue;
+        r = w->rect;
+        if (place(w, r.left, r.top, r.right - r.left, r.bottom - r.top))
+            w->proc(w->hwnd, WM_MOVE, 0, MAKELONG(w->client.left, w->client.top));
+    }
+    wnd_repaint_all();
 }
 
 /* System commands: Move, Minimize, Maximize, Restore. */
@@ -1644,15 +1646,25 @@ LRESULT DefWindowProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 }
 
 /* Messages. */
+
+/* Mouse moves not read yet are one message, the latest, as in Windows. */
+static MSG *queue_slot(HWND h, UINT msg)
+{
+    MSG *last = &queue[(q_head + q_count - 1) % QUEUE_LEN];
+
+    if (q_count && (msg == WM_MOUSEMOVE || msg == WM_NCMOUSEMOVE) && last->message == msg && last->hwnd == h)
+        return last;
+    return q_count == QUEUE_LEN ? NULL : &queue[(q_head + q_count++) % QUEUE_LEN];
+}
+
 BOOL PostMessage(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
-    MSG *m;
+    MSG *m = queue_slot(h, msg);
     POINT pt;
 
-    if (q_count == QUEUE_LEN)
+    if (!m)
         return 0;
     GetCursorPos(&pt);
-    m = &queue[(q_head + q_count++) % QUEUE_LEN];
     m->hwnd = h;
     m->message = msg;
     m->wParam = wp;

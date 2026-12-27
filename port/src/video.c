@@ -120,6 +120,7 @@ static const struct Bloom {
 };
 
 static int chosen[VIDEO_OPTIONS];
+static int applied[VIDEO_OPTIONS];      /* chosen[] has taken effect */
 
 static void apply_window(void);
 static void apply_effects(void);
@@ -322,14 +323,18 @@ static void apply_window(void)
 
 void video_set(int option, const char *value)
 {
-    int i;
+    int i, was;
 
     if (option < 0 || option >= VIDEO_OPTIONS)
         return;
+    was = chosen[option];
     chosen[option] = 0;
     for (i = 0; i < options[option].count; i++)
         if (value && !SDL_strcasecmp(value, named(option, i)->value))
             chosen[option] = i;
+    if (applied[option] && chosen[option] == was)
+        return;
+    applied[option] = 1;
     if (options[option].apply)
         options[option].apply();
     pending = 1;

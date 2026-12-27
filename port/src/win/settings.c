@@ -20,6 +20,7 @@
 #include "tween.h"
 #include "user.h"
 #include "ispace.h"
+#include "look.h"
 #include "loudness.h"
 #include "reverb.h"
 #include "platform/tone.h"
@@ -535,7 +536,7 @@ static int screen_choice(int which, int i, const char **value, const char **labe
 static void interface_set(int which, const char *value)
 {
     (void)which;
-    wnd_set_interface(!SDL_strcasecmp(value, "Modern"));
+    look_interface(!SDL_strcasecmp(value, "Modern"));
 }
 
 /* A list of the chooser's labels; a value not among them (set in the INI)
@@ -789,7 +790,8 @@ static void save(HWND h, const Page *p)
     }
     pad_reload();
     input_reload();
-    settings_apply();
+    if (p != &set.pages[PAGE_PORT]) /* the first page's: when it has gone */
+        settings_apply();
 }
 
 /* Every row back on its default (the keyboard's: 1994's keys). */
@@ -815,6 +817,27 @@ static void follow(const Page *p, WPARAM id)
         SDL_Log("settings: %s: %s", p->rows[i].def, SDL_GetError());
 }
 
+/* A key works one control: the control that had the key just chosen in
+ * row n has none now. */
+static void take_key(HWND h, const Page *p, int n)
+{
+    char key[VALUE_LEN], other[VALUE_LEN];
+    int i;
+
+    if (n < 0 || n >= p->n || p->rows[n].kind != &KEY)
+        return;
+    list_read(&p->rows[n], GetDlgItem(h, (int16_t)(FIRST_ID + n)), key, sizeof key);
+    if (!SDL_strcasecmp(key, "None"))
+        return;
+    for (i = 0; i < p->n; i++) {
+        HWND c = GetDlgItem(h, (int16_t)(FIRST_ID + i));
+
+        list_read(&p->rows[i], c, other, sizeof other);
+        if (i != n && !SDL_strcasecmp(key, other))
+            SendMessage(c, CB_SETCURSEL, (WPARAM)item_of(c, "None"), 0);
+    }
+}
+
 static BOOL settings_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
     size_t i;
@@ -832,6 +855,8 @@ static BOOL settings_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         for (i = 0; i < SDL_arraysize(opens); i++)
             if (wp == (WPARAM)opens[i].id)
                 run_page(h, opens[i].page);
+        if (HIWORD(lp) == CBN_SELCHANGE)
+            take_key(h, set.page, (int)wp - FIRST_ID);
         follow(set.page, wp);
         if (wp == ID_DEFAULTS)
             defaults(h, set.page);
@@ -865,7 +890,7 @@ void settings_open(HWND owner)
     run_page(owner, PAGE_PORT);
     game_clock_hold(0);
     if (theme_load())
-        wnd_repaint_all();
+        look_theme_changed();
     settings_apply();
     for (i = 0; i < SDL_arraysize(closing_keys); i++)
         if (GetKeyState(closing_keys[i]) < 0)
@@ -930,7 +955,22 @@ int settings_screen(void)
 }
 
 /* The windowed window's place and size: [Port] WindowPos=X,Y and
- * WindowSize=WxH. */
+ * WindowSize=WxH, the size for the Screen in WindowScreen=WxH only. */
+static void screen_name(char *out, size_t size)
+{
+    const Framebuffer *fb = video_framebuffer();
+
+    SDL_snprintf(out, size, "%dx%d", fb->width, fb->height);
+}
+
+static int size_is_for_screen(void)
+{
+    char was[VALUE_LEN], is[VALUE_LEN];
+
+    screen_name(is, sizeof is);
+    return !port_setting("WindowScreen", was, sizeof was) || !SDL_strcasecmp(was, is);
+}
+
 void settings_start(void)
 {
     VideoRect r = {VIDEO_NOWHERE, VIDEO_NOWHERE, 0, 0};
@@ -938,7 +978,7 @@ void settings_start(void)
 
     if (port_setting("WindowPos", value, sizeof value) && SDL_sscanf(value, "%d,%d", &r.x, &r.y) != 2)
         r.x = r.y = VIDEO_NOWHERE;
-    if (port_setting("WindowSize", value, sizeof value) && SDL_sscanf(value, "%dx%d", &r.w, &r.h) != 2)
+    if (size_is_for_screen() && port_setting("WindowSize", value, sizeof value) && SDL_sscanf(value, "%dx%d", &r.w, &r.h) != 2)
         r.w = r.h = 0;
     settings_apply();
     video_place_window(r);
@@ -957,6 +997,8 @@ void settings_exit(void)
     }
     SDL_snprintf(value, sizeof value, "%dx%d", r.w, r.h);
     WritePrivateProfileString("Port", "WindowSize", value, INI);
+    screen_name(value, sizeof value);
+    WritePrivateProfileString("Port", "WindowScreen", value, INI);
 }
 
 /* Alt+Enter. */
