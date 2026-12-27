@@ -915,14 +915,15 @@ void settings_apply(void)
 
 /* A wide screen turns the game's own Game Border (INI Border, read at
  * start by 6:0b3e with the other display settings) off: the frame tiled
- * across a wide screen looks wrong.  Going back to 4:3 turns it on again
- * if it was the port that turned it off ([Port] BorderOffForWide). */
+ * across a wide screen looks wrong.  Only once ([Port] BorderOffForWide):
+ * turned on again in Display Options, it stays on.  Going back to 4:3
+ * turns it on again. */
 static void border_for_screen(int wide)
 {
     static const char *const flag = "BorderOffForWide";
     int on = GetPrivateProfileInt("Inner Space", "Border", 1, "INSPACE.INI") != 0;
 
-    if (wide && on) {
+    if (wide && on && !port_option(flag)) {
         WritePrivateProfileString("Inner Space", "Border", "0", "INSPACE.INI");
         WritePrivateProfileString("Port", flag, "1", "INSPACE.INI");
     } else if (!wide && port_option(flag)) {
