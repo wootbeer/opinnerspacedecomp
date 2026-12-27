@@ -3,8 +3,8 @@
  * step records the object sprites and stars as drawn (their pixels read
  * back from the screen), and the presented picture redraws them at
  * positions between the step before and the latest.  What else the step
- * drew in the play view, and everything outside it, is the latest real
- * picture.  The game and its framebuffer are never changed. */
+ * drew in the play view, the windows over it and everything outside it,
+ * is the latest real picture.  The game and its framebuffer are never changed. */
 #include <SDL3/SDL_stdinc.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,12 +12,14 @@
 #include "gdi.h"
 #include "platform/platform.h"
 #include "tween.h"
+#include "user.h"
 #include "video.h"
 
 #define MAX_SPRITES 512
 #define MAX_STARS 256
 #define STAR_PX 3               /* a star's largest size */
 #define JUMP 64                 /* further between steps: not a motion */
+#define MAX_OVER 32             /* windows over the main one */
 #define NONE 0xffff             /* own[]: no recorded pixel */
 #define RACE 6                  /* g_9320, the wave's kind */
 
@@ -284,6 +286,21 @@ static void draw_recorded(float t, uint16_t *own)
     }
 }
 
+/* The windows over the main one (dialogs, menus, the Icon Watch) as they
+ * are: their black is not the play view's. */
+static void keep_windows(const Framebuffer *fb)
+{
+    RECT over[MAX_OVER], r;
+    int i, y, n = wnd_occluders(wnd_get(main_window), over, MAX_OVER);
+
+    for (i = 0; i < n; i++)
+        if (IntersectRect(&r, &over[i], &tw.view))
+            for (y = r.top; y < r.bottom; y++) {
+                size_t at = (size_t)y * tw.w + r.left;
+                memcpy(tw.out + at, fb->pixels + at, (size_t)(r.right - r.left));
+            }
+}
+
 const uint8_t *tween_picture(const Framebuffer *fb, uint64_t now)
 {
     float t = progress(now);
@@ -317,5 +334,6 @@ const uint8_t *tween_picture(const Framebuffer *fb, uint64_t now)
             if (fb->pixels[at] && tw.own[at] != fb->pixels[at])
                 tw.out[at] = fb->pixels[at];
         }
+    keep_windows(fb);
     return tw.out;
 }

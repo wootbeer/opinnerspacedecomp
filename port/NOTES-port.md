@@ -2329,6 +2329,12 @@ records and no ticks.
   | IS_HELP | 2:088e (F1) | WS_CAPTION, WS_SYSMENU | in-game Online Help | width from the screen | HelpLeft/Top |
   | IS_INFO, scrollbar | 11:3845 | WS_CHILD | panel read-outs, radar zoom | — | — |
 
+  Their places are for one screen size: when [Port] `Screen` changes,
+  places.c moves them in the INI before the game reads it, each kept as
+  far from the nearer edge (`PlacesFor`). An INI without it is taken as
+  from the width whose right edge the Icon Watch is at: Modern moves it
+  2 pixels onto the screen, which the game saves as if dragged there.
+
   Dialogs (Game Settings and its pages, Save/Restore/New Game, message
   boxes, the port's settings screen) and the port's help viewer are
   the other captioned windows; menu popups and combo box lists have no

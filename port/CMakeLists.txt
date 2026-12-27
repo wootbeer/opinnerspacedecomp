@@ -74,6 +74,7 @@ target_sources(inspace PRIVATE
     src/win/listbox.c
     src/win/look.c
     src/win/loudness.c
+    src/win/places.c
     src/win/mci.c
     src/win/menu.c
     src/win/module.c

@@ -536,6 +536,9 @@ inside it, and stays as it was.
   the window's place and size are kept on exit as `WindowPos=X,Y` and
   `WindowSize=WxH` (used while the screen is the size in
   `WindowScreen=WxH`). Android is always fullscreen and ignores `Window`.
+- `PlacesFor=WxH`: the screen size the game's own windows (Icon Watch,
+  Navigation, ...) were placed on. When `Screen` changes, a window near
+  the right or bottom edge stays as far from it. Written by the port.
 - `Scale=Whole` (the default, Fit on Android; the largest whole
   multiple that fits, black bars around), `Fit` (the largest 4:3 picture that fits) or
   `Stretch` (the whole window, not 4:3).

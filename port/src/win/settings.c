@@ -22,6 +22,7 @@
 #include "ispace.h"
 #include "look.h"
 #include "loudness.h"
+#include "places.h"
 #include "reverb.h"
 #include "platform/tone.h"
 
@@ -971,6 +972,17 @@ static int size_is_for_screen(void)
     return !port_setting("WindowScreen", was, sizeof was) || !SDL_strcasecmp(was, is);
 }
 
+static void fit_places(void)
+{
+    const Framebuffer *fb = video_framebuffer();
+    int widths[SDL_arraysize(screens) + 1] = {0};
+    size_t i;
+
+    for (i = 0; i < SDL_arraysize(screens); i++)
+        widths[i] = SDL_atoi(screens[i][0]);
+    places_fit(fb->width, fb->height, widths);
+}
+
 void settings_start(void)
 {
     VideoRect r = {VIDEO_NOWHERE, VIDEO_NOWHERE, 0, 0};
@@ -981,6 +993,7 @@ void settings_start(void)
     if (size_is_for_screen() && port_setting("WindowSize", value, sizeof value) && SDL_sscanf(value, "%dx%d", &r.w, &r.h) != 2)
         r.w = r.h = 0;
     settings_apply();
+    fit_places();
     video_place_window(r);
 }
 
