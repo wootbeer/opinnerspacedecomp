@@ -233,7 +233,7 @@ static int has_caption(const Wnd *w)
 /* [Port] Interface: what the port draws around a window and lets the
  * player do with it, by interface and the window's role.  Modern keeps
  * the game's rectangles and client areas; its windows with a caption or
- * sizing border become fixed panels, and dialogs stay where they open. */
+ * sizing border become panels of one size, moved by their title. */
 enum { ROLE_PLAIN, ROLE_PANEL, ROLE_DIALOG, ROLES };
 enum { CLASSIC, MODERN, INTERFACES };
 
@@ -246,7 +246,7 @@ typedef struct {
 
 static const Chrome chromes[INTERFACES][ROLES] = {
     [CLASSIC] = {[ROLE_PLAIN] = {0, 1, 1, 1}, [ROLE_PANEL] = {0, 1, 1, 1}, [ROLE_DIALOG] = {0, 1, 1, 1}},
-    [MODERN] = {[ROLE_PLAIN] = {0, 0, 0, 0}, [ROLE_PANEL] = {1, 0, 0, 0}, [ROLE_DIALOG] = {0, 0, 0, 0}},
+    [MODERN] = {[ROLE_PLAIN] = {0, 0, 0, 0}, [ROLE_PANEL] = {1, 0, 1, 0}, [ROLE_DIALOG] = {0, 0, 1, 0}},
 };
 
 /* What an interface answers for the game's own INSPACE.INI settings

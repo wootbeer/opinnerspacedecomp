@@ -459,8 +459,8 @@ game, on the settings screen ("Settings screen").
   a caption, a system menu box and a sizing border, and can be dragged
   and minimised. Modern makes the screen one game: those windows are
   plain panels (a black border with a thin gray outline, the title in
-  the band where the caption was) that stay where the game puts them;
-  dialogs keep their title bar but cannot be dragged; no window has a
+  the band where the caption was) of one size; they and the dialogs are
+  dragged by their title; no window has a
   system menu (Alt+Space beeps, as on a window without one), so the
   Icon Watch's "1/2x Scale" is not offered (the INI `VScale` and
   `SScale` still set it). Every window keeps its 1994 place and size,
@@ -537,9 +537,9 @@ inside it, and stays as it was.
   the window's place and size are kept on exit as `WindowPos=X,Y` and
   `WindowSize=WxH` (used while the screen is the size in
   `WindowScreen=WxH`). Android is always fullscreen and ignores `Window`.
-- `PlacesFor=WxH`: the screen size the game's own windows (Icon Watch,
-  Navigation, ...) were placed on. When `Screen` changes, a window near
-  the right or bottom edge stays as far from it. Written by the port.
+- `PlacesScreen=WxH`: the screen size the game's own windows (Icon Watch,
+  Navigation, ...) were placed on. When `Screen` changes, each goes where
+  it was in proportion. Written by the port.
 - `Scale=Whole` (the default, Fit on Android; the largest whole
   multiple that fits, black bars around), `Fit` (the largest 4:3 picture that fits) or
   `Stretch` (the whole window, not 4:3).

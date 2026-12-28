@@ -2330,8 +2330,8 @@ records and no ticks.
   | IS_INFO, scrollbar | 11:3845 | WS_CHILD | panel read-outs, radar zoom | — | — |
 
   Their places are for one screen size: when [Port] `Screen` changes,
-  places.c moves them in the INI before the game reads it, each kept as
-  far from the nearer edge (`PlacesFor`). An INI without it is taken as
+  places.c moves them in the INI before the game reads it, each where it
+  was in proportion (`PlacesScreen`). An INI without it is taken as
   from the width whose right edge the Icon Watch is at: Modern moves it
   2 pixels onto the screen, which the game saves as if dragged there.
 
@@ -2348,8 +2348,8 @@ records and no ticks.
   `TC_PANEL_LINE`, the title in `TC_PANEL_TEXT` at the caption's left)
   and ignore activation; no window shows a system menu (wnd_hit gives
   HTCAPTION where the box was, menu_syscommand gets none, so Alt+Space
-  beeps as for a window without one); SC_MOVE and SC_SIZE do nothing
-  (caption and border drags, the menu's Move and Size) and a sizing
+  beeps as for a window without one); a title drags its window (SC_MOVE)
+  but SC_SIZE does nothing (border drags, the menu's Size) and a sizing
   border is a plain border to the mouse. The port has no minimise and
   maximise buttons in either interface; the game's own SC_MINIMIZE and
   SC_MAXIMIZE (its keys, the host window minimised) still work.
