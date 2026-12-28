@@ -1,3 +1,5 @@
+#include <SDL3/SDL_stdinc.h>
+
 #include "look.h"
 #include "user.h"
 #include "theme.h"
@@ -95,4 +97,37 @@ void look_interface(int modern)
     if (full != (full_screen != 0))
         show_full(full);
     g_8f64 = 1;
+}
+
+int look_border_choice(int which, int i, const char **value, const char **label)
+{
+    static const char *const choices[][2] = {{"1", "Shown (1994)"}, {"0", "Hidden"}};
+
+    (void)which;
+    if (i < 0 || i >= (int)SDL_arraysize(choices))
+        return 0;
+    *value = choices[i][0];
+    *label = choices[i][1];
+    return 1;
+}
+
+/* As 6:0b3e does after Display Options; at start the game reads it. */
+void look_border(int which, const char *value)
+{
+    int on = SDL_atoi(value) != 0;
+
+    (void)which;
+    if (!main_window || !g_001e || on == (border_on != 0))
+        return;
+    border_on = (int16_t)on;
+    g_1038 = 1;                 /* the next step measures the play view again (2:0ba4) */
+    PostMessage(main_window, WM_PAINT, 0, 0);
+}
+
+void look_toggle_border(void)
+{
+    const char *value = border_on ? "0" : "1";
+
+    WritePrivateProfileString(GAME_SECTION, "Border", value, INI);
+    look_border(0, value);
 }

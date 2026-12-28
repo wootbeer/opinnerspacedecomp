@@ -2424,7 +2424,9 @@ records and no ticks.
 - **Keys:** F11 (input.c `port_key`), and F9 for the game's Game Settings
   (its command 0xc0, as Alt+G): F12 is 1994's Strategy mode. 1994 uses F3
   to F9 only as cheat keys (g_951c), which then keep F9. Both can be put
-  on other keys (`KeyPortSettings`, `KeyGameSettings`).
+  on other keys (`KeyPortSettings`, `KeyGameSettings`). F8 (`KeyBorder`) and the
+  Border row switch the game's own [Inner Space] `Border` at once, as
+  6:0b3e does after Display Options (look.c `look_border`).
 - **Text:** Arial, not bold (DS_PORTFONT), 10 points at 480 lines and
   larger on larger screens, down to 8 where a page needs the room
   (settings.c `font_points`).

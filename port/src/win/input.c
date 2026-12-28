@@ -6,6 +6,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include <string.h>
 
+#include "look.h"
 #include "user.h"
 #include "game.h"
 #include "platform/platform.h"
@@ -58,6 +59,7 @@ static const KeyControl controls[] = {
     {"Fight", "Challenge to a fight", "F"},
     {"PortSettings", "Port Settings", "F11"},
     {"GameSettings", "Game Settings", "F9"},
+    {"Border", "Show / hide border", "F8"},
 };
 
 /* The keys a control can be put on (a run of key codes, or one key
@@ -256,8 +258,9 @@ static void post_key(int vk, int down, int repeat)
 
 /* The port's function keys, beside the Alt combinations that do the
  * same: Port Settings (Alt+P) and the game's Game Settings (its Alt+G,
- * command 0xc0, in its main window only).  1994 has no use for F11, and
- * one for F9 only as a cheat key, which it stays while cheats are on. */
+ * command 0xc0, in its main window only); and F8 shows or hides the
+ * game's border.  1994 has no use for F11, and one for F8 and F9 only as
+ * cheat keys, which they stay while cheats are on. */
 #define CMD_GAME_SETTINGS 0xc0
 
 static int port_key(int vk, int down)
@@ -272,6 +275,11 @@ static int port_key(int vk, int down)
     if (vk == VK_F9 && !g_951c) {
         if (down && in_play())
             PostMessage(main_window, WM_COMMAND, CMD_GAME_SETTINGS, MAKELONG(0, 1));
+        return 1;
+    }
+    if (vk == VK_F8 && !g_951c) {
+        if (down && in_play())
+            look_toggle_border();
         return 1;
     }
     return 0;

@@ -42,6 +42,8 @@
 #define FIRST_ID 100            /* the control of row i is FIRST_ID + i */
 #define MAX_ROWS 64
 #define VALUE_LEN 256
+#define GAME_INI "Inner Space"  /* the section of the game's own settings */
+#define BORDER_KEY "Border"     /* the one of them with a row here */
 
 /* Layout, in dialog units. */
 #define MARGIN 7
@@ -126,6 +128,7 @@ static const Kind LINK = {1, 0, CLASS_BUTTON, WS_TABSTOP, FIELD_H, NULL, NULL};
 static const Chooser THEMES = {list_choice, LIST_THEMES, NULL};
 static void interface_set(int which, const char *value);
 static const Chooser INTERFACES = {list_choice, LIST_INTERFACES, interface_set};
+static const Chooser BORDER = {look_border_choice, 0, look_border};
 static const Chooser DOUBLE_CLICK = {wnd_double_click_choice, 0, wnd_double_click_set};
 static const Chooser SCREENS = {screen_choice, 0, NULL};
 static const Chooser WINDOW = {video_choice, VIDEO_WINDOW, video_set};
@@ -183,6 +186,7 @@ static const struct {
     {PAGE_PORT, LOOK, "Theme", "Look:", &CHOICE, &THEMES, "Modern", 0},
     {PAGE_PORT, LOOK, "Interface", "Interface:", &CHOICE, &INTERFACES, "Classic", 0},
     {PAGE_PORT, LOOK, "DoubleClick", "Double click:", &CHOICE, &DOUBLE_CLICK, "0", 0},
+    {PAGE_PORT, LOOK, BORDER_KEY, "Border:", &CHOICE, &BORDER, "1", 0},
     {PAGE_PORT, GAMEPLAY, "DefendersFrom", "Defenders:", &WAVES, NULL, "", 0},
     {PAGE_PORT, GAMEPLAY, "MaxLaps", "Race laps:", &CHOICE, &LAPS, "", 0},
     {PAGE_DISPLAY, WINDOW_SECTION, "Window", "Window:", &CHOICE, &WINDOW, "Windowed", 0},
@@ -675,9 +679,8 @@ static const struct {
     [PAGE_PORT] = {"Port Settings", build_options,
                    {{ID_DISPLAY, "Display..."}, {ID_SOUND, "Sound..."}, {ID_KEYBOARD, "Keyboard..."},
                     {ID_GAMEPAD, "Gamepad..."}, {ID_ABOUT, "About..."}},
-                   "Double click: in Classic's play area. F11 opens these settings, F9 the game's own."},
-    [PAGE_DISPLAY] = {"Port Settings: Display", build_options, {{ID_DEFAULTS, "Defaults"}},
-                      "* At the next start. The metal frame around the play: F9, Display, Game Border."},
+                   "In play: F11 these settings, F9 the game's own, F8 the border. Double click: Classic only."},
+    [PAGE_DISPLAY] = {"Port Settings: Display", build_options, {{ID_DEFAULTS, "Defaults"}}, "* At the next start."},
     [PAGE_SOUND] = {"Port Settings: Sound", build_options, {{ID_DEFAULTS, "Defaults"}}, "* At the next start."},
     [PAGE_KEYBOARD] = {"Port Settings: Keyboard", build_keyboard, {{ID_DEFAULTS, "1994 keys"}}, NULL},
     [PAGE_GAMEPAD] = {"Port Settings: Gamepad", build_gamepad, {{ID_DEFAULTS, "Defaults"}}, NULL},
@@ -748,10 +751,16 @@ static uint32_t make_template(Tpl *t, int page)
     return t->n;
 }
 
-static void value_of(const Row *row, char *out, int size)
+static const char *ini_section(const char *key)
 {
-    if (!port_setting(row->key, out, size))
-        SDL_strlcpy(out, row->def, (size_t)size);
+    return SDL_strcmp(key, BORDER_KEY) ? "Port" : GAME_INI;
+}
+
+static void setting(const char *key, const char *def, char *out, int size)
+{
+    GetPrivateProfileString(ini_section(key), key, "", out, (int16_t)size, INI);
+    if (!*out)
+        SDL_strlcpy(out, def, (size_t)size);
 }
 
 static void centre(HWND h)
@@ -772,7 +781,7 @@ static void init(HWND h, Page *p)
     for (i = 0; i < p->n; i++) {
         if (!p->rows[i].kind->show)
             continue;
-        value_of(&p->rows[i], p->was[i], VALUE_LEN);
+        setting(p->rows[i].key, p->rows[i].def, p->was[i], VALUE_LEN);
         p->rows[i].kind->show(&p->rows[i], GetDlgItem(h, (int16_t)(FIRST_ID + i)), p->was[i]);
     }
     centre(h);
@@ -788,7 +797,7 @@ static void save(HWND h, const Page *p)
             continue;
         p->rows[i].kind->read(&p->rows[i], GetDlgItem(h, (int16_t)(FIRST_ID + i)), now, sizeof now);
         if (SDL_strcmp(now, p->was[i]))
-            WritePrivateProfileString("Port", p->rows[i].key, now, INI);
+            WritePrivateProfileString(ini_section(p->rows[i].key), p->rows[i].key, now, INI);
     }
     pad_reload();
     input_reload();
@@ -908,8 +917,7 @@ void settings_apply(void)
 
     for (i = 0; i < SDL_arraysize(options); i++)
         if (options[i].chooser && options[i].chooser->apply) {
-            if (!port_setting(options[i].key, value, sizeof value))
-                SDL_strlcpy(value, options[i].def, sizeof value);
+            setting(options[i].key, options[i].def, value, sizeof value);
             options[i].chooser->apply(options[i].chooser->which, value);
         }
 }
@@ -917,18 +925,18 @@ void settings_apply(void)
 /* A wide screen turns the game's own Game Border (INI Border, read at
  * start by 6:0b3e with the other display settings) off: the frame tiled
  * across a wide screen looks wrong.  Only once ([Port] BorderOffForWide):
- * turned on again in Display Options, it stays on on every size.  Left
+ * turned on again, it stays on on every size.  Left
  * off, going back to 4:3 turns it on again. */
 static void border_for_screen(int wide)
 {
     static const char *const flag = "BorderOffForWide";
-    int on = GetPrivateProfileInt("Inner Space", "Border", 1, "INSPACE.INI") != 0;
+    int on = GetPrivateProfileInt(GAME_INI, BORDER_KEY, 1, INI) != 0;
 
     if (wide && on && !port_option(flag)) {
-        WritePrivateProfileString("Inner Space", "Border", "0", "INSPACE.INI");
+        WritePrivateProfileString(GAME_INI, BORDER_KEY, "0", INI);
         WritePrivateProfileString("Port", flag, "1", "INSPACE.INI");
     } else if (!wide && !on && port_option(flag)) {
-        WritePrivateProfileString("Inner Space", "Border", "1", "INSPACE.INI");
+        WritePrivateProfileString(GAME_INI, BORDER_KEY, "1", INI);
         WritePrivateProfileString("Port", flag, NULL, "INSPACE.INI");
     }
 }

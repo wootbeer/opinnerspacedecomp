@@ -480,7 +480,8 @@ it did while another program was active (music too), and none of that
 time counts in the game. On it:
 
 - Look and windows: the look (`Theme`), the interface (`Interface`) and the
-  double click (`DoubleClick`).
+  double click (`DoubleClick`), and the border around the play view (the
+  game's own Game Border, `[Inner Space] Border`; also F8).
 - Gameplay (changes 1994 play; from the next wave): Defenders
   (`DefendersFrom`): 1994, From wave 2 to From wave 20, or Never. Race
   laps (`MaxLaps`): 1994, At most 5, or 1.
@@ -723,6 +724,7 @@ game's, see "Gamepad").
 | Challenge to a fight (Ctrl-F) | `KeyFight` | F |
 | Port Settings (also Alt+P) | `KeyPortSettings` | F11 |
 | Game Settings (also Alt+G) | `KeyGameSettings` | F9 |
+| Show or hide the border around the play view | `KeyBorder` | F8 |
 
 The other keys the game reads in a wave are not in the table and stay
 where they were: Escape (leave the wave), F1 (help), B, + and -, Delete,
