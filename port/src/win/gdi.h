@@ -78,6 +78,9 @@ HPALETTE gdi_new_palette(const PALETTEENTRY *e, int n);
 /* Device pixel (x, y) may be drawn: inside the clip and, for a window
  * DC, not under a popup above its window. */
 int gdi_drawable(Dc *d, int x, int y);
+/* The next pixels of row y from *x on, before end, that can be drawn on:
+ * *x their start, the result how many (0: none left). */
+int gdi_drawable_run(Dc *d, int *x, int end, int y);
 
 /* A COLORREF as a pixel value in d's bitmap. */
 uint8_t gdi_pixel_of(const Dc *d, COLORREF c);

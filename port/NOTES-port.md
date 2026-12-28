@@ -2350,7 +2350,9 @@ records and no ticks.
   HTCAPTION where the box was, menu_syscommand gets none, so Alt+Space
   beeps as for a window without one); a title drags its window (SC_MOVE)
   but SC_SIZE does nothing (border drags, the menu's Size) and a sizing
-  border is a plain border to the mouse. The port has no minimise and
+  border is a plain border to the mouse. An open drop-down list's
+  highlight follows the mouse without the button (Classic: only with it,
+  as in 1994). The port has no minimise and
   maximise buttons in either interface; the game's own SC_MINIMIZE and
   SC_MAXIMIZE (its keys, the host window minimised) still work.
 - **Sizing (Classic):** a window with a sizing border (WS_THICKFRAME,

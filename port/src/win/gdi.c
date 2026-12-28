@@ -1,5 +1,6 @@
 /* GDI objects: device contexts, bitmaps, palettes, brushes, pens, fonts
  * and regions, on a 256-colour screen (the framebuffer). */
+#include <SDL3/SDL_stdinc.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -327,6 +328,46 @@ static void window_clip(Dc *d)
         IntersectRect(&d->clip, &d->clip, &w->client);
 }
 
+/* Takes a window DC's hidden and excl again if the stacking changed. */
+static void take_occluders(Dc *d)
+{
+    if (d->zgen == wnd_zgen())
+        return;
+    d->zgen = wnd_zgen();
+    d->hidden = !wnd_visible(wnd_get(d->hwnd));
+    d->nexcl = wnd_occluders(wnd_get(d->hwnd), d->excl, (int)(sizeof d->excl / sizeof d->excl[0]));
+}
+
+int gdi_drawable_run(Dc *d, int *x, int end, int y)
+{
+    int i, from = SDL_max(*x, d->clip.left);
+
+    end = SDL_min(end, d->clip.right);
+    if (y < d->clip.top || y >= d->clip.bottom)
+        return 0;
+    if (d->hwnd) {
+        take_occluders(d);
+        if (d->hidden)
+            return 0;
+        for (i = 0; i < d->nexcl && from < end; i++) {
+            const RECT *r = &d->excl[i];
+            if (y < r->top || y >= r->bottom || r->left >= r->right)
+                continue;
+            if (from >= r->left && from < r->right) {
+                from = r->right;
+                i = -1;             /* the ones before may cover this place */
+            }
+        }
+        for (i = 0; i < d->nexcl; i++) {
+            const RECT *r = &d->excl[i];
+            if (y >= r->top && y < r->bottom && r->left < r->right && r->left > from)
+                end = SDL_min(end, r->left);
+        }
+    }
+    *x = from;
+    return SDL_max(end - from, 0);
+}
+
 int gdi_drawable(Dc *d, int x, int y)
 {
     POINT p;
@@ -336,11 +377,7 @@ int gdi_drawable(Dc *d, int x, int y)
         return 0;
     if (!d->hwnd)
         return 1;
-    if (d->zgen != wnd_zgen()) {
-        d->zgen = wnd_zgen();
-        d->hidden = !wnd_visible(wnd_get(d->hwnd));
-        d->nexcl = wnd_occluders(wnd_get(d->hwnd), d->excl, (int)(sizeof d->excl / sizeof d->excl[0]));
-    }
+    take_occluders(d);
     if (d->hidden)
         return 0;
     p.x = (int16_t)x;

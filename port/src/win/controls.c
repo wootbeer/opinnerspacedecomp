@@ -1058,7 +1058,7 @@ static LRESULT list_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         }
         i = (int16_t)LOWORD(lp) >= 0 && (int16_t)LOWORD(lp) < w && y >= 0 && y < r.bottom
                 ? c->top + y / combo_item_h(combo) : -1;
-        if (i >= 0 && i < c->count && i != c->hot && (msg != WM_MOUSEMOVE || wp & MK_LBUTTON)) {
+        if (i >= 0 && i < c->count && i != c->hot && (msg != WM_MOUSEMOVE || wp & MK_LBUTTON || wnd_interface_modern())) {
             c->hot = i;
             InvalidateRect(h, NULL, 0);
         }

@@ -299,7 +299,12 @@ BOOL WritePrivateProfileString(LPCSTR section, LPCSTR key, LPCSTR value, LPCSTR 
         ini->n -= end - sec;
     } else if ((k = find_key(ini, sec, key, &end)) >= 0) {
         if (value) {
-            snprintf(ini->line[k], LINE_LEN, "%s=%s", key, value);
+            char line[LINE_LEN];
+
+            snprintf(line, sizeof line, "%s=%s", key, value);
+            if (!strcmp(line, ini->line[k]))
+                return 1;
+            SDL_strlcpy(ini->line[k], line, LINE_LEN);
         } else {
             memmove(ini->line[k], ini->line[k + 1], (size_t)(ini->n - k - 1) * LINE_LEN);
             ini->n--;

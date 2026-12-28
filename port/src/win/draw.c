@@ -102,6 +102,29 @@ static void span(int k, int n, int m, int merging, int *a, int *b)
         *b = *a + 1;
 }
 
+/* One run of n pixels of an unscaled blit: rop3 on whole rows for the
+ * codes the game and the windows use most.  pat is the brush's row, k the
+ * run's place in it; src is NULL without a source. */
+static void blit_run(unsigned code, uint8_t *dst, const uint8_t *src, const uint8_t *pat, int k, int n, uint8_t mask)
+{
+    int i;
+
+    if (code == 0xf0 && !memcmp(pat, pat + 1, 7)) {
+        memset(dst, pat[0] & mask, (size_t)n);
+    } else if (src && code == 0xcc && mask == 0xff) {
+        memcpy(dst, src, (size_t)n);
+    } else if (src && code == 0x88) {
+        for (i = 0; i < n; i++)
+            dst[i] = dst[i] & src[i] & mask;
+    } else if (src && code == 0xee) {
+        for (i = 0; i < n; i++)
+            dst[i] = (dst[i] | src[i]) & mask;
+    } else {
+        for (i = 0; i < n; i++)
+            dst[i] = rop3(code, pat[(k + i) & 7], src ? src[i] : 0, dst[i]) & mask;
+    }
+}
+
 void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw, int sh, DWORD rop)
 {
     Bmp *db = dc_target(d), *sb = s ? dc_bmp(s) : NULL;
@@ -116,7 +139,7 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
     uint8_t pattern[64], map[256];
     const uint8_t *conv;
     int merging = d->stretch_mode == BLACKONWHITE || d->stretch_mode == WHITEONBLACK;
-    int seen;
+    int seen, runs;
     int i, j;
     uint8_t mask;
 
@@ -135,15 +158,26 @@ void draw_blit(Dc *d, int x, int y, int w, int h, Dc *s, int sx, int sy, int sw,
     seen = seethrough_on(db->px);
     brush_pixels(d, br, pattern);
     conv = sb ? conversion(d, db, s, sb, map) : NULL;
+    /* Whole rows, when nothing is converted, scaled, mirrored, read from
+     * outside the source or kept by see-through. */
+    runs = !seen && (!sb || (!conv && aw == asw && ah == ash && !mx && !my && sx0 >= 0 && sy0 >= 0
+                             && sx0 + aw <= sb->w && sy0 + ah <= sb->h));
     for (j = 0; j < ah; j++) {
         int ty = y0 + j, ya = 0, yb = 0;
         const uint8_t *prow = pattern + 8 * ((ty - d->oy) & 7);
         uint8_t *row;
         if (ty < d->clip.top || ty >= d->clip.bottom)
             continue;
+        row = db->px + (size_t)ty * db->w;
+        if (runs) {
+            const uint8_t *from = sb ? spx + (size_t)(sy0 + j) * sb->w + sx0 : NULL;
+            int tx = x0, n;
+            for (; (n = gdi_drawable_run(d, &tx, x0 + aw, ty)) > 0; tx += n)
+                blit_run(code, row + tx, from ? from + (tx - x0) : NULL, prow, (tx - d->ox) & 7, n, mask);
+            continue;
+        }
         if (sb)
             span(j, ah, ash, merging && ash > ah, &ya, &yb);
-        row = db->px + (size_t)ty * db->w;
         for (i = 0; i < aw; i++) {
             int tx = x0 + i;
             uint8_t sv = 0, pv, v;

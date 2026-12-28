@@ -320,6 +320,40 @@ static const char *base_of(int drive, char comp[][256], int n, int *used)
     return roots[drive - 'A'].path[0] ? roots[drive - 'A'].path : NULL;
 }
 
+/* Finding a name lists every folder on its path, and the game reads
+ * INSPACE.INI one setting at a time: the last files found are kept, each
+ * good while it exists.  Aliases (~) are not, as a new file can take one. */
+static struct {
+    char dos[300], base[1024], host[1024];
+} found[8];
+
+static int found_before(const char *dos, const char *base, char *out, size_t size)
+{
+    PlatformPathInfo info;
+    size_t i;
+
+    for (i = 0; i < SDL_arraysize(found); i++)
+        if (found[i].host[0] && !strcmp(found[i].dos, dos) && !strcmp(found[i].base, base)) {
+            if (platform_path_info(found[i].host, &info))
+                return SDL_strlcpy(out, found[i].host, size) < size;
+            found[i].host[0] = 0;
+        }
+    return 0;
+}
+
+static void keep_found(const char *dos, const char *base, const char *host)
+{
+    static size_t next;
+
+    if (strchr(dos, '~') || strlen(dos) >= sizeof found[0].dos || strlen(base) >= sizeof found[0].base ||
+        strlen(host) >= sizeof found[0].host)
+        return;
+    SDL_strlcpy(found[next].dos, dos, sizeof found[next].dos);
+    SDL_strlcpy(found[next].base, base, sizeof found[next].base);
+    SDL_strlcpy(found[next].host, host, sizeof found[next].host);
+    next = (next + 1) % SDL_arraysize(found);
+}
+
 int dos_to_host(const char *dos, char *out, size_t size)
 {
     char comp[32][256];
@@ -329,6 +363,8 @@ int dos_to_host(const char *dos, char *out, size_t size)
     n = split(dos, comp, 32, &drive);
     if (n < 0 || !(base = base_of(drive, comp, n, &used)))
         return 0;
+    if (found_before(dos, base, out, size))
+        return 1;
     SDL_strlcpy(out, base, size);
     for (i = used; i < n; i++) {
         HostDir d;
@@ -342,6 +378,8 @@ int dos_to_host(const char *dos, char *out, size_t size)
         }
         exists = h != NULL;
     }
+    if (exists && n > used)
+        keep_found(dos, base, out);
     return 1;
 }
 
