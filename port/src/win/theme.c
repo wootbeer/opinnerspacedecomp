@@ -604,6 +604,19 @@ void theme_panel(HDC dc, int wd, int ht, const RECT *inside, const RECT *caption
     title_text(dc, caption->left + 4, caption->top + 2, title);
 }
 
+void theme_close_box(HDC dc, const RECT *r, int pressed)
+{
+    int x = (r->left + r->right) / 2 - 5, y = (r->top + r->bottom) / 2 - 4, i;
+    int cross = pressed ? TC_PANEL : TC_PANEL_TEXT;
+
+    fill(dc, r->left, r->top, r->right, r->bottom, pressed ? TC_PANEL_TEXT : TC_PANEL);
+    fill(dc, r->left - 1, r->top, r->left, r->bottom, TC_PANEL_LINE);
+    for (i = 0; i < 9; i++) {
+        fill(dc, x + i, y + i, x + i + 2, y + i + 1, cross);
+        fill(dc, x + 8 - i, y + i, x + 10 - i, y + i + 1, cross);
+    }
+}
+
 static const Theme *current;
 
 int theme_load(void)

@@ -410,6 +410,12 @@ static int dialog_key(HWND dlg, const MSG *m, LRESULT code)
         return 1;
     case VK_ESCAPE:
         input_eat_key_up(vk);
+        /* Navigation is no dialog and has no Cancel: Escape is its close box. */
+        if (!dialog_is(dlg) && !GetDlgItem(dlg, IDCANCEL) && wnd_has_close_box(wnd_get(dlg))) {
+            if (!(m->lParam & KF_REPEAT))
+                PostMessage(dlg, WM_SYSCOMMAND, SC_CLOSE, 0);
+            return 1;
+        }
         command(dlg, IDCANCEL);
         return 1;
     }

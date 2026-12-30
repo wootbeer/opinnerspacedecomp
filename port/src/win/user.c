@@ -230,6 +230,19 @@ static int has_caption(const Wnd *w)
     return (w->style & WS_CAPTION) == WS_CAPTION;
 }
 
+/* Android has no desktop to show the game's window on: the game keeps
+ * the whole screen whatever the interface.  It is used by touch: a close
+ * box in either interface, wide enough for a finger. */
+#ifdef SDL_PLATFORM_ANDROID
+#define SCREEN_FIXED 1
+#define TOUCH 1
+#else
+#define SCREEN_FIXED 0
+#define TOUCH 0
+#endif
+#define CLOSE_MIN_W 200          /* the narrowest window with one */
+#define CLOSE_W (TOUCH ? 3 * SYSBOX : SYSBOX + 6)
+
 /* [Port] Interface: what the port draws around a window and lets the
  * player do with it, by interface and the window's role.  Modern keeps
  * the game's rectangles and client areas; its windows with a caption or
@@ -242,11 +255,12 @@ typedef struct {
     int sysmenu;        /* the system menu box and menu (Alt+Space) */
     int moves;          /* SC_MOVE: caption drag, the system menu's Move */
     int sizes;          /* SC_SIZE: sizing border drag, the system menu's Size */
+    int closes;         /* a close box, on windows wide enough for one */
 } Chrome;
 
 static const Chrome chromes[INTERFACES][ROLES] = {
-    [CLASSIC] = {[ROLE_PLAIN] = {0, 1, 1, 1}, [ROLE_PANEL] = {0, 1, 1, 1}, [ROLE_DIALOG] = {0, 1, 1, 1}},
-    [MODERN] = {[ROLE_PLAIN] = {0, 0, 0, 0}, [ROLE_PANEL] = {1, 0, 1, 0}, [ROLE_DIALOG] = {0, 0, 1, 0}},
+    [CLASSIC] = {[ROLE_PLAIN] = {0, 1, 1, 1, 0}, [ROLE_PANEL] = {0, 1, 1, 1, TOUCH}, [ROLE_DIALOG] = {0, 1, 1, 1, 0}},
+    [MODERN] = {[ROLE_PLAIN] = {0, 0, 0, 0, 0}, [ROLE_PANEL] = {1, 0, 1, 0, 1}, [ROLE_DIALOG] = {0, 0, 1, 0, 0}},
 };
 
 /* What an interface answers for the game's own INSPACE.INI settings
@@ -264,14 +278,6 @@ static const struct {
 };
 
 static int interface;
-
-/* Android has no desktop to show the game's window on: the game keeps
- * the whole screen whatever the interface. */
-#ifdef SDL_PLATFORM_ANDROID
-#define SCREEN_FIXED 1
-#else
-#define SCREEN_FIXED 0
-#endif
 
 const char *wnd_full_setting(void)
 {
@@ -344,6 +350,20 @@ void wnd_caption_rect(const Wnd *w, RECT *r)
         SetRect(r, (int16_t)b, (int16_t)b, (int16_t)(w->rect.right - w->rect.left - b), (int16_t)(b + CAPTION_H - 1));
 }
 
+/* The Icon Watch and the ship watches are too narrow for one. */
+int wnd_has_close_box(const Wnd *w)
+{
+    return w && chrome(w)->closes && has_caption(w) && w->style & WS_SYSMENU &&
+           w->rect.right - w->rect.left >= CLOSE_MIN_W;
+}
+
+/* The close box in window coordinates. */
+static void close_box(const Wnd *w, RECT *r)
+{
+    wnd_caption_rect(w, r);
+    r->left = (int16_t)(r->right - CLOSE_W);
+}
+
 void wnd_menu_rect(const Wnd *w, RECT *r)
 {
     int b = w->client.left - w->rect.left, top = w->client.top - w->rect.top;
@@ -383,6 +403,11 @@ int wnd_hit(const Wnd *w, int x, int y)
     wnd_menu_rect(w, &r);
     if (PtInRect(&r, p))
         return HTMENU;
+    if (wnd_has_close_box(w)) {
+        close_box(w, &r);
+        if (PtInRect(&r, p))
+            return HTCLOSE;
+    }
     wnd_caption_rect(w, &r);
     if (PtInRect(&r, p))
         return chrome(w)->sysmenu && w->style & WS_SYSMENU && p.x < r.left + SYSBOX ? HTSYSMENU : HTCAPTION;
@@ -1166,6 +1191,14 @@ static void paint_panel(Wnd *w, HDC dc)
     SelectObject(dc, old);
 }
 
+static void paint_close_box(const Wnd *w, HDC dc, int pressed)
+{
+    RECT r;
+
+    close_box(w, &r);
+    theme_close_box(dc, &r, pressed);
+}
+
 /* The frame of a window in the theme's look: border or dialog frame,
  * caption, menu bar; or a panel. */
 static void paint_frame(Wnd *w)
@@ -1182,8 +1215,58 @@ static void paint_frame(Wnd *w)
         if (has_caption(w))
             paint_caption(w, dc, on);
     }
+    if (wnd_has_close_box(w))
+        paint_close_box(w, dc, 0);
     menu_paint_bar(w, dc);
     ReleaseDC(w->hwnd, dc);
+}
+
+/* The button's release in a loop begun by a press on the frame: one read
+ * together with the press was queued before the mouse was captured, for
+ * the frame. */
+static int is_release(const MSG *m)
+{
+    return m->message == WM_LBUTTONUP || m->message == WM_NCLBUTTONUP;
+}
+
+/* The close box held down: released on it closes the window, as the
+ * system menu's Close; released elsewhere does nothing. */
+static void track_close(HWND h)
+{
+    Wnd *w;
+    HDC dc;
+    MSG m;
+    int over = 1, was = 0;
+
+    SetCapture(h);
+    while ((w = wnd_get(h)) != NULL && wnd_capture() == h) {
+        if (over != was) {
+            dc = GetWindowDC(h);
+            paint_close_box(w, dc, over);
+            ReleaseDC(h, dc);
+            was = over;
+        }
+        if (!GetMessage(&m, 0, 0, 0)) {
+            PostQuitMessage((int16_t)m.wParam);
+            over = 0;
+            break;
+        }
+        if (m.message == WM_MOUSEMOVE || is_release(&m))
+            over = wnd_hit(w, m.pt.x, m.pt.y) == HTCLOSE;
+        if (is_release(&m))
+            break;
+        if (m.message < WM_MOUSEMOVE || m.message > WM_RBUTTONDBLCLK)
+            DispatchMessage(&m);
+    }
+    if (wnd_capture() == h)
+        ReleaseCapture();
+    else
+        over = 0;
+    if (!IsWindow(h))
+        return;
+    SendMessage(h, WM_NCPAINT, 0, 0);
+    if (over)
+        SendMessage(h, WM_SYSCOMMAND, SC_CLOSE, 0);
 }
 
 static int has_frame(const Wnd *w)
@@ -1500,6 +1583,7 @@ static void track_loop(Wnd *w, WPARAM cmd, LPARAM lp)
             at = m.pt;
             break;
         case WM_LBUTTONUP:
+        case WM_NCLBUTTONUP:
             done = by_mouse;
             continue;
         case WM_LBUTTONDOWN:
@@ -1564,8 +1648,14 @@ LRESULT DefWindowProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         if (wnd_visible(w) && has_frame(w))
             paint_frame(w);
         return 1;
+    case WM_NCLBUTTONDBLCLK:
+        if (wp == HTCLOSE)
+            track_close(h);
+        return 0;
     case WM_NCLBUTTONDOWN:
-        if (wp == HTMENU || wp == HTSYSMENU)
+        if (wp == HTCLOSE)
+            track_close(h);
+        else if (wp == HTMENU || wp == HTSYSMENU)
             SendMessage(h, WM_SYSCOMMAND, SC_MOUSEMENU + (wp == HTSYSMENU ? HTSYSMENU : 0), lp);
         else if (wp == HTCAPTION)
             SendMessage(h, WM_SYSCOMMAND, SC_MOVE + HTCAPTION, lp);

@@ -2352,7 +2352,13 @@ records and no ticks.
   but SC_SIZE does nothing (border drags, the menu's Size) and a sizing
   border is a plain border to the mouse. An open drop-down list's
   highlight follows the mouse without the button (Classic: only with it,
-  as in 1994). The port has no minimise and
+  as in 1994). Panels at least CLOSE_MIN_W wide (Navigation, Online
+  Help; not the watches, 50 wide) have a close box, HTCLOSE, tracked by
+  `track_close`: it sends SC_CLOSE, which Navigation (6:1f22's
+  WM_SYSCOMMAND) hands to the main window's exit question. Android has
+  it in Classic too, 3 times as wide. IsDialogMessage makes Escape the
+  same in a window that is no dialog, has the box and no Cancel button
+  (Navigation, which in 1994 ignored it). The port has no minimise and
   maximise buttons in either interface; the game's own SC_MINIMIZE and
   SC_MAXIMIZE (its keys, the host window minimised) still work.
 - **Sizing (Classic):** a window with a sizing border (WS_THICKFRAME,

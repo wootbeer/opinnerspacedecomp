@@ -460,7 +460,10 @@ game, on the settings screen ("Settings screen").
   and minimised. Modern makes the screen one game: those windows are
   plain panels (a black border with a thin gray outline, the title in
   the band where the caption was) of one size; they and the dialogs are
-  dragged by their title; no window has a
+  dragged by their title. Navigation and the help window have a close
+  box at the title's right end (on Android in Classic too), which does
+  what the system menu's Close did: Navigation's asks whether to leave
+  the game. Escape does the same in Navigation. No window has a
   system menu (Alt+Space beeps, as on a window without one), so the
   Icon Watch's "1/2x Scale" is not offered (the INI `VScale` and
   `SScale` still set it). Every window keeps its 1994 place and size,

@@ -89,6 +89,9 @@ HBRUSH theme_hud_face_brush(void);  /* theme_brush(TC_HUD_FACE), for the game's 
  * inside, an outline, the line under caption and title in it (none when
  * caption is empty), in the selected font. */
 void theme_panel(HDC dc, int wd, int ht, const RECT *inside, const RECT *caption, const char *title);
+/* A panel's close box r: a cross on the caption band, in the title's
+ * colour; the other way round while pressed. */
+void theme_close_box(HDC dc, const RECT *r, int pressed);
 /* 11:1774's frame (c: its depth, -1 for a filled one of depth 2) drawn
  * by the theme; 0 when the theme leaves it to the game. */
 int theme_bevel(HDC dc, int c, int l, int t, int r, int b);

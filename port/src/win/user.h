@@ -18,6 +18,8 @@
 #define WM_NCACTIVATE 0x0086
 #define WM_NCMOUSEMOVE 0x00A0  /* WM_MOUSEMOVE .. WM_RBUTTONDBLCLK less 0x160 */
 #define WM_NCLBUTTONDOWN 0x00A1
+#define WM_NCLBUTTONUP 0x00A2
+#define WM_NCLBUTTONDBLCLK 0x00A3
 #define WM_INITMENU 0x0116
 #define WM_INITMENUPOPUP 0x0117
 #define WM_MENUSELECT 0x011F
@@ -105,6 +107,7 @@ void button_click(HWND h);
 #define HTBOTTOMLEFT 16
 #define HTBOTTOMRIGHT 17
 #define HTBORDER 18
+#define HTCLOSE 20             /* the close box (Interface=Modern) */
 
 #define SIZE_RESTORED 0
 #define SIZE_MINIMIZED 1
@@ -212,6 +215,8 @@ void wnd_double_click_set(int which, const char *value);
 int wnd_double_click_sizes(void);
 /* Whether w shows its system menu (box, Alt+Space) in this interface. */
 int wnd_sysmenu_shown(const Wnd *w);
+/* Whether w has a close box at its caption's right end. */
+int wnd_has_close_box(const Wnd *w);
 /* The System font (Liberation Sans Bold standing in), made once. */
 HFONT wnd_system_font(void);
 HWND wnd_capture(void);
