@@ -2742,3 +2742,14 @@ framebuffer and `--dump` are unchanged.
   or margins in --present-frames sequences; one ASan+UBSan run through a
   wave with nothing in the new code.
 
+## Cheats page (cheats.c)
+
+"Port Settings: Cheats" does not change the game's state itself:
+`cheats_poll` (each win_pump) posts the keys of 11:6b64 to the main window,
+WM_KEYDOWN Delete for the codes (DS:951c), WM_KEYUP F3-F9 and 1-9 for the
+rest, one each KEY_GAP ms and only while the game takes them (the tests of
+2:0000's key case and the start of 11:6b64). Boxes that stay (codes
+DS:951c, invulnerable DS:104c, wildcards DS:104e) show the game's state
+and are sent a key only when it differs; Delete off clears DS:104c. After
+MAX_KEYS keys without an end it gives up (an unregistered copy ignores
+Delete).

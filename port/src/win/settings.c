@@ -19,6 +19,7 @@
 #include "seethrough.h"
 #include "tween.h"
 #include "user.h"
+#include "cheats.h"
 #include "ispace.h"
 #include "look.h"
 #include "loudness.h"
@@ -63,6 +64,7 @@
 #define ID_ABOUT 6              /* the About... button */
 #define ID_DISPLAY 7            /* the Display... button */
 #define ID_SOUND 8              /* the Sound... button */
+#define ID_CHEATS 9             /* the Cheats... button */
 #define BUTTON_H 14
 #define DIALOG_W (4 * MARGIN + COLUMNS * COLUMN_W + (COLUMNS - 1) * MARGIN) /* columns inside group boxes */
 
@@ -123,6 +125,8 @@ static const Kind CHOICE = {1, LABEL_W, CLASS_COMBO, LIST, DROP_H, choice_show, 
  * button opens the row's def in the browser). */
 static const Kind TEXT = {COLUMNS, 0, CLASS_STATIC, SS_NOPREFIX, FIELD_H, NULL, NULL};
 static const Kind HALF_TEXT = {1, 0, CLASS_STATIC, SS_NOPREFIX, FIELD_H, NULL, NULL};
+/* The Cheats page's: a box to tick. */
+static const Kind TICK = {1, 0, CLASS_BUTTON, BS_AUTOCHECKBOX | WS_TABSTOP, FIELD_H, NULL, NULL};
 static const Kind LINK = {1, 0, CLASS_BUTTON, WS_TABSTOP, FIELD_H, NULL, NULL};
 
 static const Chooser THEMES = {list_choice, LIST_THEMES, NULL};
@@ -169,7 +173,7 @@ static const Chooser NIGHT = {tone_choice, TONE_NIGHT, tone_choose};
 #define EFFECTS "Sound effects"
 #define MIX_SECTION "All sound"
 
-enum { PAGE_PORT, PAGE_DISPLAY, PAGE_SOUND, PAGE_KEYBOARD, PAGE_GAMEPAD, PAGE_ABOUT, PAGES };
+enum { PAGE_PORT, PAGE_DISPLAY, PAGE_SOUND, PAGE_KEYBOARD, PAGE_GAMEPAD, PAGE_CHEATS, PAGE_ABOUT, PAGES };
 
 /* The port's options (port/README.md "Settings"), one row each: the page
  * and its section, the [Port] key, the label, the control (and its
@@ -249,6 +253,7 @@ static struct {
     Page pages[PAGES];
     Page *page;                 /* the open dialog's */
     int open;
+    int leave;                  /* cheats chosen: back to the game */
 } set;
 
 static void build_keyboard(Page *p, int page)
@@ -317,6 +322,25 @@ static void build_gamepad(Page *p, int page)
         r->chooser = &PAD_KEYS;
         r->def = b->keys;
         r->section = "Gamepad buttons send";
+    }
+}
+
+static void build_cheats(Page *p, int page)
+{
+    const Cheat *c;
+    Row *r;
+    int i;
+
+    (void)page;
+    p->n = 0;
+    for (i = 0; (c = cheat(i)) && p->n < MAX_ROWS; i++) {
+        r = &p->rows[p->n++];
+        r->key[0] = 0;
+        SDL_strlcpy(r->label, c->label, sizeof r->label);
+        r->kind = &TICK;
+        r->chooser = NULL;
+        r->def = "";
+        r->section = c->section;
     }
 }
 
@@ -673,17 +697,19 @@ typedef struct {
 static const struct {
     const char *title;
     void (*build)(Page *p, int page);
-    Button buttons[5];
+    Button buttons[6];
     const char *note;
 } pages[PAGES] = {
     [PAGE_PORT] = {"Port Settings", build_options,
                    {{ID_DISPLAY, "Display..."}, {ID_SOUND, "Sound..."}, {ID_KEYBOARD, "Keyboard..."},
-                    {ID_GAMEPAD, "Gamepad..."}, {ID_ABOUT, "About..."}},
+                    {ID_GAMEPAD, "Gamepad..."}, {ID_CHEATS, "Cheats..."}, {ID_ABOUT, "About..."}},
                    "In play: F11 these settings, F9 the game's own, F8 the border. Double click: Classic only."},
     [PAGE_DISPLAY] = {"Port Settings: Display", build_options, {{ID_DEFAULTS, "Defaults"}}, "* At the next start."},
     [PAGE_SOUND] = {"Port Settings: Sound", build_options, {{ID_DEFAULTS, "Defaults"}}, "* At the next start."},
     [PAGE_KEYBOARD] = {"Port Settings: Keyboard", build_keyboard, {{ID_DEFAULTS, "1994 keys"}}, NULL},
     [PAGE_GAMEPAD] = {"Port Settings: Gamepad", build_gamepad, {{ID_DEFAULTS, "Defaults"}}, NULL},
+    [PAGE_CHEATS] = {"Port Settings: Cheats", build_cheats, {{0, NULL}},
+                     "Done once you fly a wave. With the codes on, F3 to F9 and 1 to 9 are their keys."},
     [PAGE_ABOUT] = {"About the Port", build_about, {{0, NULL}}, NULL},
 };
 
@@ -691,7 +717,7 @@ static const struct {
 static const struct {
     int id, page;
 } opens[] = {{ID_DISPLAY, PAGE_DISPLAY}, {ID_SOUND, PAGE_SOUND}, {ID_KEYBOARD, PAGE_KEYBOARD},
-             {ID_GAMEPAD, PAGE_GAMEPAD}, {ID_ABOUT, PAGE_ABOUT}};
+             {ID_GAMEPAD, PAGE_GAMEPAD}, {ID_CHEATS, PAGE_CHEATS}, {ID_ABOUT, PAGE_ABOUT}};
 
 /* The text's size for a dialog of h units: it grows with the screen, as
  * far as the dialog fits with its caption and frame. */
@@ -725,9 +751,14 @@ static uint32_t make_template(Tpl *t, int page)
         put_control(&body, MARGIN, y, DIALOG_W - 2 * MARGIN, FIELD_H, NO_ID, 0, CLASS_STATIC, pages[page].note);
         y += FIELD_H;
     }
-    for (i = 0; i < SDL_arraysize(pages[page].buttons) && pages[page].buttons[i].label; i++, x += BUTTON_W + MARGIN)
+    for (i = 0; i < SDL_arraysize(pages[page].buttons) && pages[page].buttons[i].label; i++, x += BUTTON_W + MARGIN) {
+        if (x + BUTTON_W > DIALOG_W - MARGIN) {
+            x = MARGIN;
+            y += BUTTON_H + MARGIN / 2;
+        }
         put_control(&body, x, y, BUTTON_W, BUTTON_H, pages[page].buttons[i].id, WS_TABSTOP, CLASS_BUTTON,
                     pages[page].buttons[i].label);
+    }
     if (x > DIALOG_W - 2 * MARGIN - 2 * BUTTON_W)
         y += BUTTON_H + MARGIN / 2;
     put_control(&body, DIALOG_W - MARGIN - 2 * BUTTON_W - 4, y, BUTTON_W, BUTTON_H, IDOK,
@@ -779,6 +810,8 @@ static void init(HWND h, Page *p)
 
     wnd_get(h)->inst = PORT_INSTANCE;
     for (i = 0; i < p->n; i++) {
+        if (p->rows[i].kind == &TICK)
+            CheckDlgButton(h, (int16_t)(FIRST_ID + i), (UINT)cheat_on(i));
         if (!p->rows[i].kind->show)
             continue;
         setting(p->rows[i].key, p->rows[i].def, p->was[i], VALUE_LEN);
@@ -849,6 +882,17 @@ static void take_key(HWND h, const Page *p, int n)
     }
 }
 
+/* The Cheats page's OK: what is ticked, and back to the game. */
+static void take_cheats(HWND h, const Page *p)
+{
+    uint8_t ticked[MAX_ROWS] = {0};
+    int i;
+
+    for (i = 0; i < p->n; i++)
+        ticked[i] = IsDlgButtonChecked(h, (int16_t)(FIRST_ID + i)) != 0;
+    set.leave = cheats_ask(ticked);
+}
+
 static BOOL settings_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
     size_t i;
@@ -859,13 +903,21 @@ static BOOL settings_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         init(h, set.page);
         return 1;
     case WM_COMMAND:
-        if (wp == IDOK)
+        if (wp == IDOK && set.page == &set.pages[PAGE_CHEATS])
+            take_cheats(h, set.page);
+        else if (wp == IDOK)
             save(h, set.page);
         if (wp == IDOK || wp == IDCANCEL)
             EndDialog(h, (int16_t)wp);
         for (i = 0; i < SDL_arraysize(opens); i++)
             if (wp == (WPARAM)opens[i].id)
                 run_page(h, opens[i].page);
+        if (set.leave && set.page == &set.pages[PAGE_PORT]) {
+            set.leave = 0;
+            save(h, set.page);
+            EndDialog(h, IDOK);
+            return 1;
+        }
         if (HIWORD(lp) == CBN_SELCHANGE)
             take_key(h, set.page, (int)wp - FIRST_ID);
         follow(set.page, wp);

@@ -72,6 +72,7 @@ target_sources(inspace PRIVATE
     src/win/ispace_surface.c
     src/win/kernel.c
     src/win/listbox.c
+    src/win/cheats.c
     src/win/look.c
     src/win/loudness.c
     src/win/places.c

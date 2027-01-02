@@ -26,7 +26,7 @@ import java.util.Collections;
  * (README.md "Gamepad"): the stick is the 1994 joystick, each button sends its pad button's keys.
  * Touches that land on no control go on to the game as the mouse, as SDL's surface would send them.
  * The flight controls show while the port says the player flies (nativeState), a small button
- * hiding all but itself; ESC alone shows at other times, and alone outside a wave while another controller
+ * hiding all but itself; ESC and SET (F11, the port's settings) alone show at other times, also while another controller
  * is in use (a handheld's own).  ESC is the Escape key itself, so it works whichever controller the game uses.  Sizes follow the screen's height (dp bounds), inside the
  * display cutout; left-handed mirrors the layout.  After Descent-GX's TouchControls.
  */
@@ -45,10 +45,10 @@ final class TouchControls extends View {
     private static final int PAD_X = 2, PAD_Y = 3, PAD_BACK = 4, PAD_START = 5, PAD_LEFT_STICK = 6,
             PAD_LEFT_SHOULDER = 8, PAD_RIGHT_SHOULDER = 9, PAD_DOWN = 11, PAD_LEFT_TRIGGER = 14,
             PAD_RIGHT_TRIGGER = 15;
-    private static final int STICK = -1, TOGGLE = -2;
+    private static final int STICK = -1, TOGGLE = -2, SETTINGS = -3;
 
     /**
-     * A control: its pad button (or STICK, TOGGLE), on the buttons' side or the stick's, in the top
+     * A control: its pad button (or STICK, TOGGLE, SETTINGS), on the buttons' side or the stick's, in the top
      * row or the bottom cluster; its centre (dx, dy) from that corner and radius in units.
      */
     private static final class Control {
@@ -82,6 +82,7 @@ final class TouchControls extends View {
             new Control(PAD_LEFT_SHOULDER, true, true, 1.2f, 3.2f, 0.85f, "AMBUL"),
             new Control(PAD_BACK, false, true, 1.2f, 1.2f, 0.85f, "ESC"),
             new Control(TOGGLE, false, true, 3.2f, 1.2f, 0.85f, ""),
+            new Control(SETTINGS, false, true, 1.2f, 3.2f, 0.85f, "SET"),
     };
     private static final float DEAD_ZONE = 0.6f;    // the game's: the stick's middle three fifths
     private static final float OPACITY = 0.45f;
@@ -196,11 +197,11 @@ final class TouchControls extends View {
         return c.top ? safe.top + margin + c.dy * unit : getHeight() - safe.bottom - margin - c.dy * unit;
     }
 
-    /** Flying: all, or HIDE's SHOW alone (nothing with another controller); else ESC alone (the
-     *  title's "ESC to play", dialogs) */
+    /** Flying: all, or HIDE's SHOW alone (nothing with another controller); else ESC (the
+     *  title's "ESC to play", dialogs) and SET alone */
     private boolean drawn(Control c) {
         if (!flying) {
-            return c.pad == PAD_BACK;
+            return c.pad == PAD_BACK || c.pad == SETTINGS;
         }
         return !otherPad && (!hidden || c.pad == TOGGLE);
     }
@@ -267,6 +268,9 @@ final class TouchControls extends View {
                     performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                     if (p.control.pad == TOGGLE) {
                         toggle();
+                    } else if (p.control.pad == SETTINGS) {
+                        SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_F11);
+                        SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_F11);
                     }
                 }
                 break;
@@ -351,7 +355,7 @@ final class TouchControls extends View {
         boolean escape = false;
         for (int i = 0; i < pointers.size(); i++) {
             Pointer p = pointers.valueAt(i);
-            if (p.control == null || p.control.pad == TOGGLE) {
+            if (p.control == null || p.control.pad == TOGGLE || p.control.pad == SETTINGS) {
                 continue;
             }
             if (p.control.pad == PAD_BACK) {

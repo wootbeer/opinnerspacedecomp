@@ -298,7 +298,7 @@ folder); it pauses while the app is in the background.
 **Touch controls.** On a device with a touchscreen, a stick and buttons
 show over the game while you fly a wave (the game's window active: no
 dialog, help or settings over it), unless another controller is in
-use; at other times only ESC, top corner (the title's "ESC to play",
+use; at other times only SET (Port Settings) and ESC, top corner (the title's "ESC to play",
 dialogs), which is the Escape key itself and so works whatever
 controller is in use. They are a gamepad: SDL's virtual gamepad "Touch controls"
 (`src/platform/platform_pad.c`, attached when `INSPACE_TOUCH` is set),
@@ -323,6 +323,7 @@ are pad buttons, labelled with their default keys in a wave (with
 | AMBUL | left shoulder | call the ambulance |
 | PERSP | Start | Perspective Shifting |
 | ESC | Back | Escape (also outside waves) |
+| SET | (F11) | Port Settings (also outside waves) |
 
 HIDE (top, stick side) hides all but itself (SHOW brings them back; kept
 across runs). Touches that land on no control are the mouse, also while
@@ -504,6 +505,10 @@ time counts in the game. On it:
   only; see "Gamepad"), each button's keys (`Pad<button>`), chosen from the keys of the table in "Gamepad" and
   None (a value set in INSPACE.INI that is not in the list is kept and
   shown), and Defaults, which puts every list back.
+- Cheats... opens "Port Settings: Cheats": the game's secret codes as boxes
+  to tick (`../docs/HIDDEN.md`). OK goes straight back to the game, which
+  gets the codes' own keys once you fly a wave; nothing is saved in
+  INSPACE.INI.
 - About... opens "About the Port": the build's commit, the author with
   a link to github.com/wootbeer (Return or A opens it in the browser),
   the game's copyright, and the code and fonts the port is built with

@@ -6,6 +6,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include <string.h>
 
+#include "cheats.h"
 #include "look.h"
 #include "user.h"
 #include "game.h"
@@ -399,6 +400,7 @@ void win_pump(void)
         }
     }
     pad_poll();
+    cheats_poll();
     wavemix_notify();
     mci_notify();
     now = platform_time_ms();
